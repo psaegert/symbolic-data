@@ -66,7 +66,10 @@ Formulas as written (2026-11-26/27): a prepared formula is the authors' formula 
 the inputs become v1..vN, a named constant its number, sympy's E and Symbol('I') what SimpliPy reads, a two-argument
 log and the harmonic sum their definitions; pi and e stay names; nothing is reordered, simplified, expanded or
 folded). The formula builders, the data builders and `written_catalogs.py` write every formula this way; one that
-renames cannot write is reported, not rewritten. A catalog whose prepared formulas change gets a version above the
+renames cannot write is reported, not rewritten. A formula that yields no usable data as written is dropped, and so is
+a small set that needs an operator SimpliPy lacks (`tags/dropped.json`, per problem where only some go; the builders
+skip what it lists, a dropped `-points` catalog included). `tags/problem_changes.json` lists every problem-level change
+of the as-written rebuild (removed, returned, truth-now-exists, rows-changed), one row per problem. A catalog whose prepared formulas change gets a version above the
 latest published or rendered one (`paths.VERSIONS`, `tags/versions_in_use.json`).
 
 Gates (2026-11-27 audit): every formula builder checks numerically that each entry's prepared formula, as SimpliPy

@@ -1028,6 +1028,10 @@ def main() -> None:
         for key, entry in entries.items():                         # the compilation's own subsets, for every member
             if key in subset_of:
                 entry["subset"] = subset_of[key]
+        points_dropped = paths.dropped_whole(f"{slug}-points")      # a small set needing an operator SimpliPy lacks
+        if points_dropped:
+            (out / f"{slug}-points.npz").unlink(missing_ok=True)
+            pinned = []
         if pinned:
             from symbolic_data.catalog import ProblemCatalog
             modified = {"modified_by_srbf": MODIFIED_POINTS[tag]} if tag in MODIFIED_POINTS else {}
@@ -1066,6 +1070,7 @@ def main() -> None:
         unchecked = {k: r.get("error") or "no point where both formulas are finite" for k, r in GATE.items()
                      if k in built_ids and r.get("ok") is None}
         report[tag] = {"catalog": slug, "problems": len(by_set[tag]), "built": len(entries), "pinned_points": len(pinned),
+                       **({"pinned_points_dropped": paths.dropped()[f"{slug}-points"]["reason"]} if points_dropped else {}),
                        "raw_vs_prepared": {"checked": sum(1 for k, r in GATE.items() if k in built_ids and r.get("ok")),
                                            "allowed": {k: r["allowed"] for k, r in GATE.items() if r.get("allowed")},
                                            "unchecked": unchecked},

@@ -210,9 +210,22 @@ def check_build_environment() -> dict[str, str]:
 def dropped() -> dict[str, dict[str, Any]]:
     """What srbf's release leaves out by rule (tags/dropped.json), by catalog: the whole catalog (``members`` null) or
     the listed problems of it, each with its public ``reason`` (scope: y = f(x) on one data set, 2026-11-27; formulas as
-    their authors wrote them, 2026-11-26). The builders skip what it names, and count_release lists it."""
+    their authors wrote them, 2026-11-26; a formula that yields no usable data as written, and a small set that needs an
+    operator SimpliPy lacks, 2026-11-30). The builders skip what it names, and count_release lists it."""
     with open(Path(__file__).resolve().parent / "tags" / "dropped.json", encoding="utf-8") as fh:
-        return {r["catalog"]: r for r in json.load(fh)}
+        rows = json.load(fh)
+    out = {r["catalog"]: r for r in rows}
+    if len(out) != len(rows):
+        raise ValueError("tags/dropped.json: one row per catalog (list a catalog's dropped problems in its members)")
+    return out
+
+
+@lru_cache(maxsize=1)
+def problem_changes() -> list[dict[str, Any]]:
+    """Every problem-level change of the formulas-as-written rebuild (tags/problem_changes.json): catalog, problem id,
+    kind (removed, returned, truth-now-exists, rows-changed), reason and date."""
+    with open(Path(__file__).resolve().parent / "tags" / "problem_changes.json", encoding="utf-8") as fh:
+        return json.load(fh)["rows"]
 
 
 def _dropped_row(catalog: str) -> dict[str, Any]:

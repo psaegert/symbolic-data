@@ -31,7 +31,8 @@
   "catalog": "autora-synthetic-behavioural-science-models",
   "problems": 7,
   "built": 0,
-  "pinned_points": 7,
+  "pinned_points": 0,
+  "pinned_points_dropped": "srbf poses every formula as its authors wrote it, in SimpliPy, its expression engine. One of the set's 7 formulas (prospect theory) is piecewise, which SimpliPy cannot read, and a small set that needs an operator SimpliPy lacks is left out whole.",
   "raw_vs_prepared": {
    "checked": 0,
    "allowed": {},
@@ -2251,7 +2252,8 @@
   "catalog": "mcdermott-table-1-predictive-modelling-sets",
   "problems": 1,
   "built": 0,
-  "pinned_points": 1,
+  "pinned_points": 0,
+  "pinned_points_dropped": "srbf poses every formula as its authors wrote it, in SimpliPy, its expression engine. Its one problem, the simulated DyFor series, is piecewise, which SimpliPy cannot read, and a small set that needs an operator SimpliPy lacks is left out whole; the benchmark's two other catalogs (the published McDermott et al. data) stay.",
   "raw_vs_prepared": {
    "checked": 0,
    "allowed": {},
@@ -2510,7 +2512,11 @@
    "allowed": {},
    "unchecked": {}
   },
-  "skipped": {},
+  "skipped": {
+   "sgpt-gen-d4-026": "dropped by rule (tags/dropped.json)",
+   "sgpt-gen-d4-157": "dropped by rule (tags/dropped.json)",
+   "sgpt-gen-d4-172": "dropped by rule (tags/dropped.json)"
+  },
   "check_failed": {
    "sgpt-1v-350": "NoValidSampleFoundError: non-finite support/target for 'sgpt-1v-350': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
    "sgpt-1v-426": "NoValidSampleFoundError: non-finite support/target for 'sgpt-1v-426': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
@@ -2542,41 +2548,14 @@
    "sgpt-gen-d3-162": "NoValidSampleFoundError: non-finite support/target for 'sgpt-gen-d3-162': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
    "sgpt-gen-d4-000": "NoValidSampleFoundError: non-finite support/target for 'sgpt-gen-d4-000': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
    "sgpt-gen-d4-020": "NoValidSampleFoundError: non-finite support/target for 'sgpt-gen-d4-020': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
-   "sgpt-gen-d4-026": "NoValidSampleFoundError: non-finite support/target for 'sgpt-gen-d4-026': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
    "sgpt-gen-d4-043": "NoValidSampleFoundError: non-finite support/target for 'sgpt-gen-d4-043': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
    "sgpt-gen-d4-054": "NoValidSampleFoundError: non-finite support/target for 'sgpt-gen-d4-054': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
    "sgpt-gen-d4-068": "NoValidSampleFoundError: non-finite support/target for 'sgpt-gen-d4-068': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
    "sgpt-gen-d4-079": "NoValidSampleFoundError: non-finite support/target for 'sgpt-gen-d4-079': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
    "sgpt-gen-d4-152": "NoValidSampleFoundError: non-finite support/target for 'sgpt-gen-d4-152': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
-   "sgpt-gen-d4-157": "NoValidSampleFoundError: non-finite support/target for 'sgpt-gen-d4-157': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
-   "sgpt-gen-d4-172": "NoValidSampleFoundError: non-finite support/target for 'sgpt-gen-d4-172': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
    "sgpt-gen-d5-076": "NoValidSampleFoundError: non-finite support/target for 'sgpt-gen-d5-076': only 0/64 valid points within 12800 draws (valid-domain fraction too low)"
   },
-  "needs_simplipy_015": [],
-  "needs_version_above": 1,
-  "changed": [
-   "sgpt-1v-001",
-   "sgpt-1v-005",
-   "sgpt-1v-007",
-   "sgpt-1v-010",
-   "sgpt-1v-020",
-   "sgpt-1v-026",
-   "sgpt-1v-028",
-   "sgpt-1v-029",
-   "sgpt-1v-031",
-   "sgpt-1v-040",
-   "sgpt-1v-042",
-   "sgpt-1v-047",
-   "sgpt-1v-048",
-   "sgpt-1v-049",
-   "sgpt-1v-052",
-   "sgpt-1v-060",
-   "sgpt-1v-064",
-   "sgpt-1v-074",
-   "sgpt-1v-076",
-   "sgpt-1v-080"
-  ],
-  "n_changed": 964
+  "needs_simplipy_015": []
  },
  "fresh-80": {
   "catalog": "symbolicgpt-bivariate-set",

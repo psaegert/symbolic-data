@@ -64,10 +64,16 @@ All notable changes to `symbolic-data` are documented here. The format follows
   SimpliPy reads them: 4,948 prepared formulas in 67 catalogs change (571 only in how pi or e is spelled), and ERBench
   SynEq and OEIS change only in spacing; every catalog whose prepared formulas changed is one version above the latest
   published or rendered one (`paths.VERSIONS`, `tags/versions_in_use.json`). The pinned-points truths are compiled as written on SimpliPy 0.15 (Keijzer-8/9,
-  cp3-bench F8 and four LLM-Lex functions keep `sqrt` and their written constants; harmonic, erf, besselj and max
+  cp3-bench F8 and four LLM-Lex functions keep `sqrt` and their written constants; harmonic, erf and besselj
   truths that 0.14 could not compile now exist). SymbolicGPT's three formulas with a square root of a negative
-  argument (sgpt-gen-d4-026, -157, -172) have no real value as written and leave the catalog; one SymbolicGPT bivariate
-  formula whose drawn constants make it real on some runs returns.
+  argument (sgpt-gen-d4-026, -157, -172) have no real value as written and are dropped; one SymbolicGPT bivariate
+  formula whose drawn constants make it real on some runs returns. Small sets that need an operator SimpliPy lacks
+  are dropped whole: AutoRA's pinned points (7 problems, prospect theory is piecewise; its benchmark goes) and
+  McDermott's simulated DyFor series (1). Each drop is in `tags/dropped.json` with its reason, and every
+  problem-level change of the rebuild (11 removed, 1 returned, 42 ground truths that now exist, 1 problem whose rows
+  changed) in the new `tags/problem_changes.json`, one row per problem (also in count_release.py's report). The
+  builders skip a dropped `-points` catalog. A two-argument log stays `(log(u)/log(b))` until SimpliPy has a binary
+  logarithm (pending; it changes pricing, not data).
 - **The formula gate evaluates the prepared formula as SimpliPy reads it** (`formula_gate.py`): sympy reads the raw
   formula (unevaluated, so it keeps its evaluation order), SimpliPy's infix reader and realization the prepared one;
   they must agree to 1e-8 relative, beyond the formula's own float noise (its change under input moves of 1e-12 and

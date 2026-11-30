@@ -180,7 +180,8 @@ def main() -> None:
               "subsets_below_floor": [{"catalog": c, "subset": s, "problems": n} for c, s, n in small],
               "name_clashes": {n: [r["file"] for r in rows if r["name"] == n] for n in clash}, "empty_catalogs": empty,
               "superseded_in_symbolic_data": SUPERSEDED, "left_out_for_license": left_out,
-              "left_out_by_rule": left_out_by_rule(), "dropped_files_ignored": stale,
+              "left_out_by_rule": left_out_by_rule(), "problem_changes": paths.problem_changes(),
+              "dropped_files_ignored": stale,
               "rows": sorted(rows, key=lambda r: -r["problems"])}
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(json.dumps(report, indent=1))

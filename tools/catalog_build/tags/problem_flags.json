@@ -1024,14 +1024,6 @@
     "first_principles_supernovae_zr"
    ]
   },
-  "mcdermott-table-1-predictive-modelling-sets-points": {
-   "low-signal": [
-    "dyfor-simulated"
-   ],
-   "tiny": [
-    "dyfor-simulated"
-   ]
-  },
   "gecco-2013-2017-real-share-alike": {
    "ordered": [
     "OZO"

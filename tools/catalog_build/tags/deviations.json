@@ -72,21 +72,6 @@
   "follows_first_publication": []
  },
  {
-  "catalog": "autora-synthetic-behavioural-science-models-points",
-  "authors_total": 10,
-  "changes": [
-   {
-    "kind": "part",
-    "problems": 3,
-    "text": "srbf runs 7 of the package's 10 models: the Q-learning agent is not a fixed function of its inputs, and the linear-mixed-model and template models have no fixed formula."
-   }
-  ],
-  "follows_first_publication": [],
-  "paper_vs_code": [
-   "Weber-Fechner uses the authors' code: log(S2/S1) on the 100 x 100 grid with S1 <= S2 (5,050 points), as the code keeps them."
-  ]
- },
- {
   "catalog": "black-hole-spiral-plane",
   "authors_total": 1,
   "changes": [],
@@ -1081,19 +1066,7 @@
    {
     "kind": "part",
     "problems": 9,
-    "text": "srbf runs 3 of the 12 problems of McDermott et al.'s list here: Mackey-Glass (no license stated) and the two sunspot problems (non-commercial license) are in 'McDermott et al. predictive-modelling sets (restricted)', the two trading, the prime-number and the DyFor GDP and CPI problems have no published data, and the simulated DyFor series is in the pinned-points set."
-   }
-  ],
-  "follows_first_publication": []
- },
- {
-  "catalog": "mcdermott-table-1-predictive-modelling-sets-points",
-  "authors_total": 12,
-  "changes": [
-   {
-    "kind": "part",
-    "problems": 11,
-    "text": "srbf runs here only the simulated DyFor series; the other problems are in 'McDermott et al. predictive-modelling sets' or not run."
+    "text": "srbf runs 3 of the 12 problems of McDermott et al.'s list here: Mackey-Glass (no license stated) and the two sunspot problems (non-commercial license) are in 'McDermott et al. predictive-modelling sets (restricted)', the two trading, the prime-number and the DyFor GDP and CPI problems have no published data, and the simulated DyFor series, whose formula is piecewise, is left out (tags/dropped.json)."
    }
   ],
   "follows_first_publication": []
@@ -1642,12 +1615,12 @@
   "changes": [
    {
     "kind": "part",
-    "problems": 5977,
-    "text": "The authors evaluate 7,000 validation samples but publish the formulas of only 1,024; srbf runs 1,023 of these: 1 has no real value at all."
+    "problems": 5976,
+    "text": "The authors evaluate 7,000 validation samples but publish the formulas of only 1,024; srbf runs all 1,024."
    },
    {
     "kind": "filled",
-    "problems": 1023,
+    "problems": 1024,
     "text": "The authors publish these formulas with their constants masked; srbf draws the constants anew in every run, uniform on [-2.1, 2.1], the authors' generator law."
    }
   ],
@@ -1659,8 +1632,8 @@
   "changes": [
    {
     "kind": "part",
-    "problems": 2792,
-    "text": "srbf runs 988 problems of a fixed sample of 1,024 of the 3,780 published test formulas (the paper speaks of 4,000): 21 have no point where they are defined and 15 have no real value at all."
+    "problems": 2795,
+    "text": "srbf runs 985 problems of a fixed sample of 1,024 of the 3,780 published test formulas (the paper speaks of 4,000): 21 have no point where they are defined, 15 have no real value at all, and 3 take the square root of a negative argument, so as written they have no real value on the sampled inputs (tags/dropped.json)."
    },
    {
     "kind": "changed",

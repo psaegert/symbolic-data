@@ -2460,46 +2460,6 @@
   "notes": "No extrapolation: the 6 test blocks are finer grids/meshes on the fit range; Keijzer-6's 1..120 extrapolation test sits in keijzer-points."
  },
  {
-  "catalog": "autora-synthetic-behavioural-science-models-points",
-  "display_name": "AutoRA synthetic behavioural-science models (autora-synthetic: Weber-Fechner, Stevens power law, exponential learning, Luce choice ratio, expected value theory, prospect theory) (pinned points)*",
-  "kind": "data",
-  "problems": 7,
-  "file": "assets/catalogs/autora-synthetic-behavioural-science-models-points.npz",
-  "origin": "science formula",
-  "origin_source": "sets/critic-2.json notes: autora-synthetic 'implements established models of human information processing': Weber-Fechner, Stevens power law, prospect theory, ... (psychophysics, psychology, economics)",
-  "origin_proposal": null,
-  "tags": [
-   "no test split",
-   "fixed points",
-   "srbf-modified"
-  ],
-  "detail": {
-   "fixed points": {
-    "share": [
-     7,
-     7
-    ],
-    "source": "the catalog files"
-   },
-   "srbf-modified": {
-    "share": [
-     7,
-     7
-    ],
-    "source": "the catalog files"
-   },
-   "no test split": {
-    "share": [
-     7,
-     7
-    ],
-    "source": "the catalog files"
-   }
-  },
-  "below_half": {},
-  "notes": null
- },
- {
   "catalog": "gp-gomea-real-world",
   "display_name": "GP-GOMEA real-world set*",
   "kind": "data",
@@ -4627,38 +4587,6 @@
      1
     ],
     "source": "facts split_readings / -points npz: 'fit on x = 1..50, test on x = 1..120' (Keijzer-6/Neat-6, harmonic sum; White et al. 2013: test sets that 'require extrapolation, not just interpolation')"
-   }
-  },
-  "below_half": {},
-  "notes": null
- },
- {
-  "catalog": "mcdermott-table-1-predictive-modelling-sets-points",
-  "display_name": "McDermott Table 1 predictive-modelling sets (pinned points)*",
-  "kind": "data",
-  "problems": 1,
-  "file": "assets/catalogs/mcdermott-table-1-predictive-modelling-sets-points.npz",
-  "origin": "classic benchmark",
-  "origin_source": "sets/fresh-48.json problems[dyfor-simulated]: 'The simulated series of the DyFor Time Series Forecasting entry, a step function of three segments' (Wagner et al. 2007, Eq. 7) on x = 1..60",
-  "origin_proposal": null,
-  "tags": [
-   "fixed points",
-   "srbf-modified"
-  ],
-  "detail": {
-   "fixed points": {
-    "share": [
-     1,
-     1
-    ],
-    "source": "the catalog files"
-   },
-   "srbf-modified": {
-    "share": [
-     1,
-     1
-    ],
-    "source": "the catalog files"
    }
   },
   "below_half": {},

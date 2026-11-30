@@ -143,3 +143,41 @@ def test_no_catalog_falls_below_a_published_or_rendered_version():
             assert version >= P.used_version(name), (path.name, version, P.used_version(name))
             if name in P.VERSIONS:
                 assert version == P.version_of(name), (path.name, version, P.version_of(name))
+
+
+def _problems(catalog: str):
+    """A catalog in git: {id: has a ground truth}, or None where the catalog is not in git (a data build)."""
+    import json
+    for folder in (ROOT / "assets/catalogs", ROOT / "assets_sa/catalogs"):
+        if (folder / f"{catalog}.yaml").exists():
+            return {str(k): not e.get("needs_simplipy") for k, e in P.load_yaml(folder / f"{catalog}.yaml")["expressions"].items()}
+        if (folder / f"{catalog}.npz").exists():
+            with np.load(folder / f"{catalog}.npz", allow_pickle=False) as z:
+                meta = json.loads(str(z["_meta"].item()))
+            return {str(p["eq_id"]): bool(p.get("expression")) for p in meta["problems"]}
+    return None
+
+
+def test_every_problem_level_change_is_recorded_and_holds():
+    """tags/problem_changes.json: each removed problem is gone and its drop is listed with a reason (tags/dropped.json),
+    each returned problem is back, each truth that now exists exists; every drop of 2026-11-30 is listed per problem."""
+    rows = P.problem_changes()
+    kinds = {"removed", "returned", "truth-now-exists", "rows-changed"}
+    dropped = P.dropped()
+    for r in rows:
+        assert r["kind"] in kinds and r["catalog"] and r["id"] and r["reason"], r
+        have = _problems(r["catalog"])
+        if r["kind"] == "removed":
+            assert have is None or r["id"] not in have, r
+            row = dropped.get(r["catalog"]) or {}
+            assert row.get("reason") and (row.get("members") is None or r["id"] in row["members"]), r
+        elif have is not None:
+            assert r["id"] in have, r
+            if r["kind"] == "truth-now-exists":
+                assert have[r["id"]], r
+    removed = {(r["catalog"], r["id"]) for r in rows if r["kind"] == "removed"}
+    for name, row in dropped.items():
+        if row.get("ruled") == "2026-11-30":
+            listed = {i for c, i in removed if c == name}
+            assert listed and (row["members"] is None or listed == set(row["members"])), name
+            assert row["problems"] == len(listed), name

@@ -29,12 +29,6 @@
   }
  },
  {
-  "benchmark": "autora-synthetic-behavioural-science-models",
-  "catalogs": [
-   "autora-synthetic-behavioural-science-models-points"
-  ]
- },
- {
   "benchmark": "black-hole-spiral-plane",
   "catalogs": [
    "black-hole-spiral-plane"
@@ -496,12 +490,8 @@
   "benchmark": "mcdermott-predictive-modelling",
   "catalogs": [
    "mcdermott-predictive-modelling",
-   "mcdermott-predictive-modelling-restricted",
-   "mcdermott-table-1-predictive-modelling-sets-points"
-  ],
-  "parts": {
-   "mcdermott-table-1-predictive-modelling-sets-points": "dyfor"
-  }
+   "mcdermott-predictive-modelling-restricted"
+  ]
  },
  {
   "benchmark": "meier",

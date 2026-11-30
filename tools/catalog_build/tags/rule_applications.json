@@ -13,13 +13,6 @@
    "changed_2026_11_27": true
   },
   {
-   "catalog": "autora-synthetic-behavioural-science-models-points",
-   "rule": "paper vs code",
-   "text": "Weber-Fechner uses the authors' code: log(S2/S1) on the 100 x 100 grid with S1 <= S2 (5,050 points), as the code keeps them.",
-   "star": false,
-   "changed_2026_11_27": true
-  },
-  {
    "catalog": "cp3-bench-standard-tuning-datasets-points",
    "rule": "paper vs code",
    "text": "F7's y takes the authors' CSV grid, 30 values on [-50, 5]; the paper's Table 6 prints [-5, 5].",

@@ -160,15 +160,25 @@ A curated catalog's `prepared` formula is its authors' formula (`raw`) with 1:1 
   `srbf_changes` says so and its display name carries the star;
 - `pi` and `e` stay names; sympy's `E` is written `e`, and `Symbol('I')` is the input `I`;
 - a function SimpliPy has no head for is written by its definition: a two-argument `log(u, b)` as
-  `(log(u)/log(b))` (`log(u, E)` as `log(u)`), the harmonic sum `Sum(1/i, (i, 1, n))` as `harmonic(n)`.
+  `(log(u)/log(b))` (`log(u, E)` as `log(u)`), the harmonic sum `Sum(1/i, (i, 1, n))` as `harmonic(n)`. Pending: once
+  SimpliPy has a binary logarithm, ERBench's formulas take the authors' `log(u, b)` again; that changes how they are
+  priced, not their values or data.
 
 Nothing is reordered, simplified, expanded or folded: `(a + b)/5` stays `(a + b)/5`, Korns' `11*sqrt(7.23*x0*x3*x4)`
 keeps both numbers, and E2E's generated trees keep their structure. SimpliPy 0.15 reads the authors' function names
 as they write them (aliases such as `Abs`, `ln`, `arcsin`, `pow`, `div`; the defined functions `sqrt`, `cot`, `acot`,
-`sec`, `csc`), so a ground truth is priced as written. A formula that renames cannot write (a `Piecewise`) is not
-rewritten: its problem is left out (`tools/catalog_build/tags/dropped.json`) or keeps its rows without a ground truth
-(`meta["formula_pending"]`). Where the authors fit a transform of the published law (PySR's EmpiricalBench fits
-`ln y`, ESR's mock data `H^2`), `prepared` is that target as written and the entry's `target` says so.
+`sec`, `csc`), so a ground truth is priced as written. Where the authors fit a transform of the published law (PySR's
+EmpiricalBench fits `ln y`, ESR's mock data `H^2`), `prepared` is that target as written and the entry's `target` says
+so.
+
+The original formula is used. A formula that renames cannot write (a `Piecewise`, a finite sum, the hypergeometric
+function) is never rewritten into something else, and a problem whose formula, as written, yields no usable data
+under srbf's sampling and its freezing rule is dropped (three SymbolicGPT formulas take the square root of a negative
+argument). A small set that needs an operator SimpliPy lacks is dropped whole (AutoRA's models and McDermott's
+simulated DyFor series, each with one piecewise formula); a large one loses only the problems that need it. Every
+drop is listed with its reason in `tools/catalog_build/tags/dropped.json`, and every problem-level change of the
+as-written rebuild (a problem removed or returned, a ground truth that now exists, rows that changed) in
+`tools/catalog_build/tags/problem_changes.json`, one row per problem; count_release.py and the release list carry both.
 
 The catalog builders check numerically that every prepared formula, read and evaluated by SimpliPy, computes the raw
 formula as sympy reads it on points of the entry's input ranges, and that every pinned-points truth computes its
