@@ -6,6 +6,9 @@ split is the authors' procedure: SRBench 2021 and 2.0 both split every run 75/25
 train_test_split, so every problem's rule is {"random": 0.25}. The tracks are named apart (srbf 2026-10-17) so that
 nobody reads Feynman into "SRBench": srbf's Feynman is its own formula catalogs.
 
+The license pass routes each dataset (owner 2026-11-09): those whose source sets non-commercial terms or states no
+license go to ``<track>-restricted``, with their terms and statement (build_data_catalogs.split_members).
+
 Inputs are the survey's records (paths.data_set_record): each dataset's pinned URL,
 the sha256 of its .tsv.gz (from PMLB's Git LFS pointer), its row count and feature names. Every file is checked
 against them before it enters a catalog; a mismatch stops the build.
@@ -32,9 +35,12 @@ from symbolic_data.catalog import ProblemCatalog
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import paths  # noqa: E402  the survey's records
+from build_data_catalogs import split_members  # noqa: E402  the license pass's routing, shared with the data catalogs
 
 CACHE = paths.CACHE / "pmlb"
 SPLIT = {"random": 0.25}
+RULES = ("srbf data catalogs: the benchmark's rows as published, held as pools; srbf fits on at most 512 rows and tests on "
+         "at most 512 (a random 512 where the authors' test set is larger); a test split only where the authors give one")
 
 TRACKS = {
     # name: (survey set tag, display name, authors' split as published)
@@ -54,6 +60,21 @@ STROGATZ = ["strogatz_bacres1", "strogatz_bacres2", "strogatz_barmag1", "strogat
 STROGATZ_SPLIT = "train_test_split(train_size=0.75, test_size=0.25), one split per seed (SRBench 2021 ground-truth problems)"
 # srbf 2026-10-17: SRBench 2.0 first-principles without supernovae_zg (redundant with its sibling)
 LEAVE_OUT = {"srbench-2.0-first-principles": {"first_principles_supernovae_zg"}}
+# Datasets whose source permits redistribution only with its permission note attached: the note travels in the
+# problem's metadata (and in the dataset card's notices). Tecator's statement, section 1 of the StatLib file
+# (OpenML 505's description quotes it).
+PERMISSION_NOTES = {
+    "505_tecator": (
+        "Statement of permission from Tecator (the original data source): These data are recorded on a Tecator "
+        "Infratec Food and Feed Analyzer working in the wavelength range 850 - 1050 nm by the Near Infrared "
+        "Transmission (NIT) principle. Each sample contains finely chopped pure meat with different moisture, fat and "
+        "protein contents. If results from these data are used in a publication we want you to mention the "
+        "instrument and company name (Tecator) in the publication. In addition, please send a preprint of your "
+        "article to Karin Thente, Tecator AB, Box 70, S-263 21 Hoganas, Sweden. The data are available in the public "
+        "domain with no responsability from the original data source. The data can be redistributed as long as this "
+        "permission note is attached. For more information about the instrument - call Perstorp Analytical's "
+        "representative in your area."),
+}
 
 
 def _sha256(data: bytes) -> str:
@@ -97,6 +118,7 @@ def problem_of(entry: dict, track: str, display: str, split_text: str, set_meta:
         "catalog": track, "catalog_display": display, "source": entry.get("source"), "url": entry["url"],
         "sha256": entry["sha256"], "pmlb_name": entry.get("pmlb_name"), "feature_names": features,
         "subset": entry.get("subset"), "split_as_published": split_text, "n_rows": int(len(frame)),
+        **({"permission_note": PERMISSION_NOTES[entry["id"]]} if entry["id"] in PERMISSION_NOTES else {}),
     }
     if entry.get("reference_law"):
         # information only (the authors' accepted hypothesis, not used to score runs): kept for readers
@@ -178,7 +200,7 @@ def build_strogatz(out: Path) -> dict:
     problems = [strogatz_problem(n, engine) for n in STROGATZ]
     meta = {"display_name": "SRBench 2021 Strogatz", "kind": "data", "test_split": SPLIT, "split_as_published": STROGATZ_SPLIT,
             "pmlb_commit": STROGATZ_COMMIT, "built_from": "build_srbench_catalogs.py",
-            "rules": "srbf data catalogs (2026-10-17): pools, <= 512 fitting + 512 test rows drawn per run"}
+            "rules": RULES, "test_splits": [json.dumps(SPLIT)], "built_with": paths.build_environment()}
     path = ProblemCatalog.from_problems(problems, name="srbench-2021-strogatz", version=1, meta=meta).save(out / "srbench-2021-strogatz.npz")
     return {"track": "srbench-2021-strogatz", "problems": len(problems), "rows": int(sum(p.x_support.shape[0] for p in problems)),
             "path": str(path), "bytes": os.path.getsize(path), "gt_kinds": sorted({p.gt_kind for p in problems})}
@@ -192,12 +214,23 @@ def build(track: str, out: Path) -> dict:
     for i, e in enumerate(entries):
         problems.append(problem_of(e, track, display, split_text, rec))
         print(f"  {track} {i + 1}/{len(entries)} {e['id']}: {problems[-1].x_support.shape}", flush=True)
+    # each dataset as the license pass routes it (owner 2026-11-09): licensed ones in the track's catalog, those under
+    # non-commercial terms or with no license in <track>-restricted, with their statement
+    parts, left_out = split_members(problems, paths.licenses().get(track) or {})
     meta = {"display_name": display, "kind": "data", "test_split": SPLIT, "split_as_published": split_text,
-            "source_record": f"catalog-prep/sets/{tag}.json", "built_from": "build_srbench_catalogs.py",
-            "rules": "srbf data catalogs (2026-10-17): pools, <= 512 fitting + 512 test rows drawn per run"}
-    path = ProblemCatalog.from_problems(problems, name=track, version=1, meta=meta).save(out / f"{track}.npz")
-    return {"track": track, "problems": len(problems), "rows": int(sum(p.x_support.shape[0] for p in problems)),
-            "path": str(path), "bytes": os.path.getsize(path)}
+            "built_from": "build_srbench_catalogs.py",
+            "rules": RULES, "test_splits": [json.dumps(SPLIT)], "built_with": paths.build_environment()}
+    report = {"track": track, "left_out": left_out}
+    for suffix, part in parts.items():
+        (out / f"{track}{suffix}.npz").unlink(missing_ok=True)
+        if part:
+            label = {"": "", "-share-alike": " (share-alike)", "-restricted": " (restricted)"}[suffix]
+            flag = {"": {}, "-share-alike": {"share_alike": True}, "-restricted": {"restricted": True}}[suffix]
+            path = ProblemCatalog.from_problems(part, name=track + suffix, version=1,
+                                                meta={**meta, **flag, "display_name": display + label}).save(out / f"{track}{suffix}.npz")
+            report[track + suffix] = {"problems": len(part), "rows": int(sum(p.x_support.shape[0] for p in part)),
+                                      "path": str(path), "bytes": os.path.getsize(path)}
+    return report
 
 
 def main() -> None:
@@ -205,10 +238,12 @@ def main() -> None:
     ap.add_argument("--out", default=str(paths.DATA_BUILD))
     ap.add_argument("--only", default=None)
     a = ap.parse_args()
+    env = paths.check_build_environment()
     out = Path(os.path.expanduser(a.out))
     out.mkdir(parents=True, exist_ok=True)
     tracks = a.only.split(",") if a.only else list(TRACKS) + ["srbench-2021-strogatz"]
     report = [build_strogatz(out) if t == "srbench-2021-strogatz" else build(t, out) for t in tracks]
+    report.append({"_environment": env})                  # the build manifest: what decided the bytes
     print(json.dumps(report, indent=1))
     (out / "build_srbench_report.json").write_text(json.dumps(report, indent=1))
 

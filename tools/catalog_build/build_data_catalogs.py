@@ -16,11 +16,13 @@ row). There is a test split ONLY where the benchmark's authors give one:
 Where the authors give several test sets (in- and out-of-domain), each is a problem of its own in its own subset
 (srbf ruling 9, 2026-10-05). The SRBench tracks are built by build_srbench_catalogs.py.
 
-srbf republishes data only where its license allows it (srbf ruling 2026-11-05: what may not be shared is left out of
-the benchmark and listed on the benchmarks page). The license pass (tags/licenses.json, paths.licenses) decides: a set
-that may not be shared is not built, and a stale catalog of it is removed; a set whose datasets differ keeps the
-members that may be shared, each with its license in its metadata, and its share-alike members go to a catalog of
-their own, ``<slug>-share-alike``, published with the share-alike catalogs.
+The license pass (tags/licenses.json, paths.licenses) routes every set and member (owner rulings 2026-11-05 and
+2026-11-09): licensed data go to the main assets repo; share-alike and copyleft data to the share-alike repo; data
+under non-commercial terms or with no license are republished, with a statement of their source, their terms and why
+srbf republishes them (paths.statement), in the restricted repo; only data whose terms restrict redistribution are
+left out (listed on the benchmarks page), and a stale catalog of such a set is removed. A set whose datasets differ
+keeps each member in its metadata with its license, and its share-alike and restricted members go to catalogs of
+their own, ``<slug>-share-alike`` and ``<slug>-restricted``.
 
 Inputs are the survey's records (paths.py): ``final_problems.json`` says which data problems srbf keeps after every
 exclusion, ``data_sets.json`` holds each dataset's files, sha256, columns and split as published. The files themselves
@@ -52,8 +54,24 @@ from symbolic_data import data_problem  # noqa: E402
 from symbolic_data.catalog import ProblemCatalog  # noqa: E402
 
 BUILT_ELSEWHERE = {"done-0", "done-7", "done-8"}  # the SRBench tracks: build_srbench_catalogs.py
-RULES = ("srbf data catalogs (2026-10-17): pools; <= 512 fitting + 512 test rows drawn per run; a test split only "
-         "where the authors give one")
+# Transcription fixes to the survey's records (the 2026-11-27 audit: three cp3-bench reference formulas did not fit their
+# own data, FVU 68 / 0.09 / 1.4; each corrected form reproduces every row of its file to float precision). The reason
+# goes into the problem's metadata.
+FORMULA_FIXES = {
+    ("fresh-54", "C3h"): ("300*(a_av_tt/a_av + 0.07158985**2*Omega_m0/(2*a_av**3))",
+                          "the record's prefactor 10^2*(-6) is the authors' -6 Q_D convention applied twice; the published "
+                          "target 10^2 Q_D is 300 (a_D_ddot/a_D + H_D0^2 Omega_m0/(2 a_D^3)), exact on every row"),
+    ("fresh-54", "C6a"): ("-(2*1*0.25/5)*((-4*1**2*(-3*t + 10)**(-10/3) + 2*(-3*t + 10)**(2/3))*cos(-3*t**2/1 + 2*10*t/1) "
+                          "+ 4*1*(-3*t + 10)**(-4/3)*sin(-3*t**2/1 + 2*10*t/1))",
+                          "the sine's phase is -3 t^2/M + 2 v0 t/M, as in the cosine (the record had v0 t/M); exact on every "
+                          "row of the authors' file"),
+    ("fresh-54", "C6c"): ("-(2*(m1 + m1)*(m1*m1/(m1 + m1)**2)/5)*((-4*(m1 + m1)**2*(-3*t + 10)**(-10/3) + 2*(-3*t + 10)**(2/3))"
+                          "*cos(-3*t**2/(m1 + m1) + 2*10*t/(m1 + m1)) + 4*(m1 + m1)*(-3*t + 10)**(-4/3)*sin(-3*t**2/(m1 + m1) "
+                          "+ 2*10*t/(m1 + m1)))",
+                          "the authors' data set the second mass equal to the first (m2 = m1, not 0.5) and the sine's phase "
+                          "is -3 t^2/M + 2 v0 t/M; exact on every row of the authors' file"),
+}
+RULES = "srbf data catalogs: the benchmark's rows as published, held as pools; srbf fits on at most 512 rows and tests on at most 512 (a random 512 where the authors' test set is larger); a test split only where the authors give one"
 
 
 def _split_key(p) -> str:
@@ -67,7 +85,8 @@ def wanted() -> dict[str, list[dict]]:
     by_set: dict[str, list[dict]] = defaultdict(list)
     for p in paths.final_problems():
         if p["kind"] == "D" and p["set"] not in BUILT_ELSEWHERE:
-            by_set[p["set"]].append(p)
+            fix = FORMULA_FIXES.get((p["set"], p["id"]))
+            by_set[p["set"]].append({**p, "formula": fix[0], "formula_fix": fix[1]} if fix else p)
     return dict(by_set)
 
 
@@ -101,12 +120,45 @@ class Formulas:
         return compile_expression(self.engine(), eq_id, prepared, {v: {} for v in rename.values()}, name="data")
 
 
-def with_ground_truth(rows: R.Rows, prob: dict, formulas: Formulas) -> dict:
+def stated_kind(rows: R.Rows, prob: dict) -> str | None:
+    """The ground-truth kind a record states, honoured only with the record's own check over the fitting rows
+    (``gt_check``: ``rows``, ``rows_within_input_rounding``, ``fit_fvu``). A stated ``exact`` needs every fitting row
+    within float32 input rounding: the authors computed each target before storing its row as float32, so where a
+    formula is steep a row misses by more than eps while agreeing within that rounding (LLM-SRBench;
+    llm_srbench_records.py). Anything else a record states is refused, not trusted."""
+    kind = prob.get("gt_kind")
+    if kind is None:
+        return None
+    if kind not in ("exact", "reference"):
+        raise ValueError(f"{prob['id']}: stated gt_kind {kind!r} is neither 'exact' nor 'reference'")
+    check, n = prob.get("gt_check") or {}, len(rows.y)
+    if check.get("rows") != n:
+        raise ValueError(f"{prob['id']}: states gt_kind {kind!r} without a check over its {n} fitting rows")
+    if kind == "exact" and check.get("rows_within_input_rounding") != n:
+        raise ValueError(f"{prob['id']}: states gt_kind 'exact', but its check puts "
+                         f"{check.get('rows_within_input_rounding')} of {n} fitting rows within float32 input rounding")
+    return kind
+
+
+def reference_of(prob: dict, catalog: str, eq_id: str | None) -> dict | None:
+    """Why the problem's formula may miss its rows and by how much (FVU): the record's own ``gt_reason`` and
+    ``gt_fvu_bound``, else its row in tags/reference_laws.json (paths.reference_laws), else None."""
+    if prob.get("gt_reason") and prob.get("gt_fvu_bound") is not None:
+        return {"reason": prob["gt_reason"], "fvu_bound": float(prob["gt_fvu_bound"])}
+    laws = paths.reference_laws()
+    return laws.get((catalog, str(eq_id))) or laws.get((catalog, str(prob["id"])))
+
+
+def with_ground_truth(rows: R.Rows, prob: dict, formulas: Formulas, catalog: str = "") -> dict:
     """data_problem keyword arguments for the problem's formula: exact when it reproduces the fitting rows to float32
-    eps, a reference law otherwise; a formula SimpliPy cannot read yet is kept as text and the problem is black-box."""
+    eps; a reference law only with a stated reason and an FVU bound it meets (reference_of), and refused otherwise
+    (the 2026-11-27 audit: three transcription errors stood as 'reference' laws); a formula SimpliPy cannot read yet is
+    kept as text and the problem is black-box. A record may state the kind with its own check (stated_kind); the check
+    goes into the problem's meta."""
     f = formula_of(prob)
     if f is None:
         return {"gt_kind": "none"}
+    stated = stated_kind(rows, prob)
     from symbolic_data._evaluation import evaluate
     names = rows.formula_names or rows.features
     try:
@@ -120,13 +172,27 @@ def with_ground_truth(rows: R.Rows, prob: dict, formulas: Formulas) -> dict:
     fvu = float(np.mean((rows.y - pred) ** 2) / np.var(rows.y)) if np.var(rows.y) > 0 else float("nan")
     rows.meta["formula"] = f
     rows.meta["formula_fvu_on_fit_rows"] = fvu
-    kind = "exact" if fvu <= float(np.finfo(np.float32).eps) else "reference"
+    if stated:
+        rows.meta["gt_kind_stated"] = True
+        rows.meta["gt_check"] = dict(prob["gt_check"])
+    if prob.get("formula_fix"):
+        rows.meta["formula_corrected"] = prob["formula_fix"]
+    kind = stated or ("exact" if fvu <= float(np.finfo(np.float32).eps) else "reference")
+    if kind == "reference":
+        ref = reference_of(prob, catalog, rows.eq_id)
+        if ref is None:
+            raise ValueError(f"{catalog}:{rows.eq_id or prob['id']}: the formula misses its rows (FVU {fvu:.3g}) and "
+                             "no reason states it as a reference law (tags/reference_laws.json)")
+        if not fvu <= ref["fvu_bound"]:
+            raise ValueError(f"{catalog}:{rows.eq_id or prob['id']}: the reference law misses its rows by FVU {fvu:.3g}, "
+                             f"above its bound {ref['fvu_bound']:g}")
+        rows.meta["reference_reason"], rows.meta["reference_fvu_bound"] = ref["reason"], ref["fvu_bound"]
     return {"gt_kind": kind, "expression": compiled["expression"], "skeleton": compiled["prefix"],
             "constants": compiled["constants"]}
 
 
 def problem(rows: R.Rows, prob: dict, catalog: str, display: str, record: dict, formulas: Formulas):
-    gt = with_ground_truth(rows, prob, formulas)
+    gt = with_ground_truth(rows, prob, formulas, catalog)
     meta = {
         "catalog": catalog, "catalog_display": display, "subset": rows.subset or prob["unit"].split(":", 1)[1],
         "source_id": prob["id"], "url": record.get("url"), "sha256": record.get("sha256"),
@@ -135,13 +201,51 @@ def problem(rows: R.Rows, prob: dict, catalog: str, display: str, record: dict, 
         **({"transforms": rows.transforms} if rows.transforms else {}),
         **rows.meta,
     }
+    meta = paths.public(meta)          # public metadata: no local paths, record ids or internal wording
     test = {"x_test": rows.x_test, "y_test": rows.y_test} if R.rule_of(rows.split) == "given" else {}
     return data_problem(rows.x, rows.y, variables=[f"v{i + 1}" for i in range(rows.x.shape[1])],
                         test_split=rows.split, eq_id=rows.eq_id or prob["id"], meta=meta, **test, **gt)
 
 
+PARTS = {"yes": "", "share-alike": "-share-alike", "restricted": "-restricted"}
+
+
+def split_members(problems: list, lic: dict) -> tuple[dict[str, list], list[str]]:
+    """The problems by the catalog they go to (``""`` the set's own, ``-share-alike``, ``-restricted``) and those left
+    out, as the license pass routes them. Each kept member carries its license; restricted data (a member marked
+    ``restricted``, or every problem of a set routed whole to the restricted repo) also carry their terms and the
+    statement of why srbf republishes them."""
+    parts: dict[str, list] = {suffix: [] for suffix in PARTS.values()}
+    left_out = []
+    whole_restricted = lic.get("redistribute") == "yes, restricted repo"
+    whole_elsewhere = whole_restricted or lic.get("redistribute") == "yes, share-alike repo"
+    for p in problems:
+        member = (lic.get("members") or {}).get(p.eq_id)
+        if member is None and lic.get("members"):
+            raise ValueError(f"{p.eq_id}: not in the license pass's members of {lic['catalog']}")
+        if member is not None and member["share"] == "no":
+            left_out.append(f"{p.eq_id}: {member['reason']}")
+            continue
+        if member is not None:
+            p.meta["license"] = member["license"]
+        elif whole_elsewhere:                                          # a set routed whole to another repo
+            p.meta["license"] = lic["license"]
+        if whole_restricted or (member is not None and member["share"] == "restricted"):
+            terms = member["terms"] if member is not None else lic["terms"]
+            p.meta["terms"] = terms
+            p.meta["statement"] = paths.statement(p.meta["license"] if member is not None else lic["upstream"], terms)
+        parts[PARTS[member["share"]] if member is not None else ""].append(p)
+    return parts, left_out
+
+
 def build(tag: str, probs: list[dict], out: Path, formulas: Formulas) -> dict:
     spec = R.SETS[tag]
+    if paths.dropped_whole(spec.slug):          # left out by rule (tags/dropped.json): no catalog, no stale part
+        for name in (spec.slug, f"{spec.slug}-share-alike", f"{spec.slug}-restricted"):
+            (out / f"{name}.npz").unlink(missing_ok=True)
+        return {"tag": tag, "catalog": spec.slug, "problems": 0, "dropped": paths.dropped()[spec.slug]["reason"]}
+    gone = paths.dropped_members(spec.slug)
+    probs = [p for p in probs if p["id"] not in gone]
     lic = paths.licenses().get(spec.slug) or {}
     if lic and not lic["redistribute"].startswith("yes"):
         stale = out / f"{spec.slug}.npz"
@@ -162,30 +266,27 @@ def build(tag: str, probs: list[dict], out: Path, formulas: Formulas) -> dict:
             rows.finish()
             problems.append(problem(rows, prob, spec.slug, spec.display, record, formulas))
             notes.append(rows.summary())
-    share_alike, left_out = [], []
-    if lic.get("members"):
-        kept = []
-        for p in problems:
-            member = lic["members"][p.eq_id]
-            if member["share"] == "no":
-                left_out.append(f"{p.eq_id}: {member['reason']}")
-                continue
-            p.meta["license"] = member["license"]
-            (kept if member["share"] == "yes" else share_alike).append(p)
-        problems = kept
-    if not problems:
+    parts, left_out = split_members(problems, lic)
+    problems, share_alike, restricted = parts[""], parts["-share-alike"], parts["-restricted"]
+    for name in (spec.slug, f"{spec.slug}-share-alike", f"{spec.slug}-restricted"):
+        (out / f"{name}.npz").unlink(missing_ok=True)                 # a part that lost its members leaves no stale file
+    meta = {"display_name": spec.display, "kind": "data", "source_name": rec["name"], "built_from": "build_data_catalogs.py",
+            "rules": RULES, "built_with": paths.build_environment()}
+    whole = {"yes, restricted repo": {"restricted": True}, "yes, share-alike repo": {"share_alike": True}}.get(
+        lic.get("redistribute"), {})                                # a set the license pass routes whole to one repo
+    path = None
+    for suffix, part, label, flag in (("", problems, "", whole), ("-share-alike", share_alike, " (share-alike)", {"share_alike": True}),
+                                      ("-restricted", restricted, " (restricted)", {"restricted": True})):
+        if part:
+            saved = ProblemCatalog.from_problems(part, name=spec.slug + suffix, version=paths.version_of(spec.slug + suffix), meta={
+                **meta, **flag, "display_name": spec.display + label,
+                "test_splits": sorted({_split_key(p) for p in part})}).save(out / f"{spec.slug}{suffix}.npz")
+            path = path or saved
+    if path is None:
         return {"tag": tag, "catalog": spec.slug, "problems": 0, "skipped": skipped, "left_out": left_out}
-    meta = {"display_name": spec.display, "kind": "data", "source_record": f"catalog-prep/sets/{tag}.json",
-            "source_name": rec["name"], "built_from": "build_data_catalogs.py", "rules": RULES,
-            "test_splits": sorted({_split_key(p) for p in problems})}
-    path = ProblemCatalog.from_problems(problems, name=spec.slug, version=1, meta=meta).save(out / f"{spec.slug}.npz")
-    if share_alike:
-        name = f"{spec.slug}-share-alike"
-        sa_meta = {**meta, "display_name": f"{spec.display} (share-alike)", "share_alike": True,
-                   "test_splits": sorted({_split_key(p) for p in share_alike})}
-        ProblemCatalog.from_problems(share_alike, name=name, version=1, meta=sa_meta).save(out / f"{name}.npz")
-    return {"tag": tag, "catalog": spec.slug, "display": spec.display, "problems": len(problems),
-            "share_alike": len(share_alike), "left_out": left_out,
+    problems = problems or share_alike or restricted                  # the set's own catalog, else its first part
+    return {"tag": tag, "catalog": spec.slug, "display": spec.display, "problems": len(parts[""]),
+            "share_alike": len(share_alike), "restricted": len(restricted), "left_out": left_out,
             "path": str(path), "bytes": os.path.getsize(path),
             "splits": dict(sorted(_count(_split_key(p) for p in problems).items())),
             "gt_kinds": dict(_count(p.gt_kind for p in problems)),
@@ -216,12 +317,14 @@ def main() -> None:
             spec = R.SETS.get(tag)
             print(f"{tag:14s} {len(probs):4d}  {spec.slug if spec else '-- no reader --'}")
         return
+    env = paths.check_build_environment()
     out = Path(os.path.expanduser(a.out))
     out.mkdir(parents=True, exist_ok=True)
     tags = a.only.split(",") if a.only else [t for t in sets if t in R.SETS]
     formulas = Formulas()
     report_path = out / "build_data_report.json"
     report = json.loads(report_path.read_text()) if report_path.exists() else {}
+    report["_environment"] = env                          # the build manifest: what decided the bytes
     failed = []
     for tag in tags:
         try:

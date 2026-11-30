@@ -51,6 +51,38 @@ All notable changes to `symbolic-data` are documented here. The format follows
 
 ### Added
 
+- **`catalog_metadata(ref)`**: a catalog's metadata without its problems (a yaml's `metadata` block read up to its
+  expressions, a frozen npz's catalog record from its `_meta` member alone): milliseconds where loading a large
+  catalog takes seconds. Every release catalog's metadata now carries `benchmark`, the slug srbf averages by.
+- **The benchmark audit of 2026-11-27, in tools/catalog_build** (srbf's next release): what the rules leave out with
+  each reason (`tags/dropped.json`: y = f(x) on one data set; formulas as written); three added sets (the LLM-SR
+  oscillators, the Bayesian machine scientist's Rössler series, Brum et al.'s dynamical systems); compilations kept
+  whole as published (`residues_2026-11.json`) and their overlap measured (`overlap.py`, `tags/overlap.json`); the
+  rule for paper-vs-code conflicts with every instance listed (`tags/rule_applications.json`); stars derived from the
+  deviations; the tags "fit only" and "generator in-distribution" and per-problem flags; builder gates (a numeric
+  raw-vs-prepared check; a reference ground truth only with a stated reason and an FVU bound); and transcription
+  fixes (ERBench's two-argument log, HeuristicLab's AircraftLift, three cp3-bench formulas, PhySO's expansion law,
+  HEP LLM-SR's target). tools/catalog_build/README.md describes each step.
+
+- **Frozen draws** (`symbolic_data.draws`, `symbolic-data render-draws` / `verify-draws`, docs/draws.md). Every
+  problem of a catalog is drawn once and written to `<root>/<catalog>/repeat-<r>.npz` with a `manifest.json` of
+  sha256 sums, for every method, budget, shard and machine to read instead of drawing: a formula problem's fitting
+  and held-out points, its per-run values with the ground truth written with them, and a standard normal noise
+  vector per side (a noise level `s` gives `y + s * std(y) * noise`, the scalar noise of a `ProblemSource`); a data
+  problem's rows of one draw from its pools. Seeds derive from (seed root, catalog, problem id, repeat); one draw per
+  problem (repeat 1) by default, with the repeat index kept in the format. A second render writes the same bytes.
+  `tools/catalog_build/render_draws.py` renders the release's catalogs.
+- **Frozen draws: attempts, so that every draw lets its formula be recognized.** A problem's draw is chosen among
+  seeded attempts `k = 1, 2, ...` (attempt `k` from `sha256(seed root, catalog, id, repeat, k)`), which differ only in
+  what the benchmark leaves to chance. `CatalogDraws.draw(row, repeat, attempt)` is the interface an acceptance check
+  draws through, and `render(..., attempts=...)` / `render-draws --attempts` take an attempts document
+  (`symbolic-data/draw-attempts`) naming each checked problem's attempt and its `formula_inherent` flag; records carry
+  `attempt`, `checked` and `formula_inherent`, the manifest the per-catalog counts and the document's sha256 and rule.
+  symbolic-data does not judge (srbf does, `srbf.draw_acceptance`); docs/draws.md states the rule as a deviation from
+  every benchmark with random values. `render_draws.py --plan` writes the release's catalogs and frozen ids for the
+  check.
+- **`ProblemSource.draw(index, rng)`**: problem `index` of a finite catalog drawn from `rng` alone (an entry
+  realized, a data problem's pools drawn, a realized problem as stored), the unit the renderer seeds.
 - **`holdout_family`** (optional catalog key, `legacy` | `precise`; default `precise` since the change above): the
   holdout FAMILY KEY. The legacy key masks every literal and folds every operator with a `<constant>` operand into its
   other operand. Since pow/rootn carry their exponent as a literal (typed slots), that also strips exponents and root
