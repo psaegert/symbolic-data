@@ -148,8 +148,9 @@ def test_every_deviation_earns_a_star_running_part_of_a_benchmark_included():
 
 # ------------------------------------------------------------------------------------------------ the review round
 def test_a_catalog_whose_problems_changed_carries_its_bumped_version():
+    files = {"fastsrb": "fastsrb.v2"}                                     # fastsrb@1 stays as hosted in fastsrb.yaml
     for name, version in P.VERSIONS.items():
-        path = REPO / "assets/catalogs" / f"{name}.yaml"
+        path = REPO / "assets/catalogs" / f"{files.get(name, name)}.yaml"
         if path.exists():
             assert yaml.safe_load(path.read_text().split("\nexpressions:", 1)[0])["metadata"]["version"] == version, name
         elif (REPO / "assets/catalogs" / f"{name}.npz").exists():

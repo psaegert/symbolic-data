@@ -149,6 +149,32 @@ says where it sits:
 `tools/catalog_build/catalog_tags.py apply` writes the benchmark and every problem's subset; `count_release.py` counts
 benchmarks, subsets, catalogs and problems.
 
+## Formulas as written
+
+A curated catalog's `prepared` formula is its authors' formula (`raw`) with 1:1 renames only:
+
+- the inputs become `v1..vN`; a value the authors draw anew for every run keeps a name of its own (the entry's
+  `per_run` block), and `prepared` holds one reference draw of it;
+- a named constant becomes its number (FastSRB's and SRSD's `c`, `G`, `g` and `alpha`, AI Hilbert's natural units,
+  the values PhySO's astrophysics mocks name, HEP LLM-SR's `alpha`, `s` and `(hbar c)^2`); the catalog's
+  `srbf_changes` says so and its display name carries the star;
+- `pi` and `e` stay names; sympy's `E` is written `e`, and `Symbol('I')` is the input `I`;
+- a function SimpliPy has no head for is written by its definition: a two-argument `log(u, b)` as
+  `(log(u)/log(b))` (`log(u, E)` as `log(u)`), the harmonic sum `Sum(1/i, (i, 1, n))` as `harmonic(n)`.
+
+Nothing is reordered, simplified, expanded or folded: `(a + b)/5` stays `(a + b)/5`, Korns' `11*sqrt(7.23*x0*x3*x4)`
+keeps both numbers, and E2E's generated trees keep their structure. SimpliPy 0.15 reads the authors' function names
+as they write them (aliases such as `Abs`, `ln`, `arcsin`, `pow`, `div`; the defined functions `sqrt`, `cot`, `acot`,
+`sec`, `csc`), so a ground truth is priced as written. A formula that renames cannot write (a `Piecewise`) is not
+rewritten: its problem is left out (`tools/catalog_build/tags/dropped.json`) or keeps its rows without a ground truth
+(`meta["formula_pending"]`). Where the authors fit a transform of the published law (PySR's EmpiricalBench fits
+`ln y`, ESR's mock data `H^2`), `prepared` is that target as written and the entry's `target` says so.
+
+The catalog builders check numerically that every prepared formula, read and evaluated by SimpliPy, computes the raw
+formula as sympy reads it on points of the entry's input ranges, and that every pinned-points truth computes its
+rows (`tools/catalog_build/formula_gate.py`); a difference stops the build unless
+`tools/catalog_build/tags/raw_vs_prepared_allowed.json` lists it with its reason.
+
 ## Provenance
 
 A loaded `ProblemCatalog` carries its `name`, `version`, and `source` (`"local"` or `"huggingface"`)

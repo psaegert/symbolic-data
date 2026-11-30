@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -28,7 +29,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import erbench_to_catalogs as E  # noqa: E402  the version-1 import: ERBench's sympy text -> SimpliPy infix
+import as_written as A  # noqa: E402  the authors' formula with 1:1 renames (owner 2026-11-26/27)
 import formula_gate  # noqa: E402  the numeric check that each prepared formula computes its raw formula
 import freeze as F  # noqa: E402  the 1,024-problem subsamples
 import paths  # noqa: E402  the curated inputs
@@ -53,9 +54,10 @@ def dummies_of(catalog: str, eq_id: str) -> int:
 
 
 def prepared_of(raw: str) -> str:
-    """ERBench's sympy text in SimpliPy's infix, as the version-1 import writes it (erbench_to_catalogs), re-derived
-    here from ``raw`` so a fix of that rewrite reaches every catalog (2026-11-27: log(u, 10) parenthesized)."""
-    return E.substitute_pi(E.to_v_space(E.normalize_expression(raw))[0])
+    """ERBench's formula as written (as_written.py; owner 2026-11-26/27): ERBench's inputs x_0, x_1, ... renamed to
+    v1, v2, ..., its E to e, its two-argument logarithms written by their definition, nothing else changed."""
+    names = sorted(set(re.findall(r"\bx_(\d+)\b", raw)), key=int)
+    return A.as_written(raw, {f"x_{i}": f"v{int(i) + 1}" for i in names})
 
 
 def gated(catalog: str, key: str, raw: str, prepared: str, supports: list[list[float]]) -> None:
@@ -141,12 +143,14 @@ def main() -> None:
                               capture_output=True, text=True, check=True).stdout
         doc = convert(catalog, yaml.safe_load(text))
         target = root / where / f"{catalog}.yaml"
-        if target.exists():          # a catalog whose problems change gets its next version (a published one is fixed)
+        # the version paths.VERSIONS names: one above the latest published or used one once the problems change
+        doc["metadata"]["version"] = max(doc["metadata"]["version"], paths.version_of(catalog))
+        if target.exists():
             current = yaml.safe_load(target.read_text())
-            if current["expressions"] != doc["expressions"]:
-                doc["metadata"]["version"] = max(doc["metadata"]["version"], int(current["metadata"]["version"]) + 1)
-            else:
-                doc["metadata"]["version"] = int(current["metadata"]["version"])
+            if current["expressions"] != doc["expressions"] and doc["metadata"]["version"] <= int(current["metadata"]["version"]) \
+                    and doc["metadata"]["version"] <= paths.used_version(catalog):
+                raise SystemExit(f"{catalog}: the problems changed; paths.VERSIONS must name a version above "
+                                 f"{paths.used_version(catalog)}, the latest published or used one")
         target.write_text(yaml.safe_dump(paths.public(doc), sort_keys=False, allow_unicode=True, width=120))
         rec = {"formulas": len(yaml.safe_load(text)["expressions"]), "problems": len(doc["expressions"]),
                "with_dummy": sum(e["meta"]["dummies"] for e in doc["expressions"].values()),

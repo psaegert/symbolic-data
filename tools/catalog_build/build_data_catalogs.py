@@ -37,9 +37,7 @@ from __future__ import annotations
 
 import argparse
 import json
-import math
 import os
-import re
 import sys
 import traceback
 from collections import defaultdict
@@ -48,6 +46,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import as_written  # noqa: E402  the authors' formula with 1:1 renames
 import data_catalog_readers as R  # noqa: E402
 import paths  # noqa: E402  the survey's records and where the raw files are
 from symbolic_data import data_problem  # noqa: E402
@@ -111,12 +110,10 @@ class Formulas:
         return self._engine
 
     def compile(self, eq_id: str, formula: str, names: list[str]) -> dict:
+        """The formula as written (as_written.py: the inputs renamed v1..vN, nothing else changed), compiled."""
         from symbolic_data._evaluation import compile_expression
         rename = {n: f"v{i + 1}" for i, n in enumerate(names)}
-        # sympy spellings SimpliPy reads differently: Abs -> abs, the constant pi -> its value
-        formula = re.sub(r"\bpi\b", repr(math.pi), re.sub(r"\bAbs\(", "abs(", formula))
-        prepared = re.sub(r"\b(" + "|".join(map(re.escape, sorted(names, key=len, reverse=True))) + r")\b",
-                          lambda m: rename[m.group(1)], formula)
+        prepared = as_written.as_written(formula, rename)
         return compile_expression(self.engine(), eq_id, prepared, {v: {} for v in rename.values()}, name="data")
 
 

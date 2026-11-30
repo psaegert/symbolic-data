@@ -14,6 +14,9 @@ own generator, and the release catalogs' corrections. Run them from the reposito
    and `--family-points` for the release catalogs' companion `-points` catalogs. Writes into `assets/catalogs` and a
    `build_formula_report.json` (what was built, skipped, and why).
 4. `python tools/build_srsd_dummy.py` — srsd-dummy on FastSRB's corrected laws with SRSD's published dummy columns.
+   Then `python tools/catalog_build/written_catalogs.py` — the release's hand-curated formula catalogs (the DSO,
+   Feynman, FastSRB, SRSD, SOOSE and PhySO transcriptions) with each prepared formula written as the authors wrote it
+   (below); it changes only `prepared` lines, gates each one and is idempotent.
 5. `python tools/catalog_build/catalog_tags.py flags ...`, `facts ...`, `merge ...`, `apply ...` — the catalog tags
    (origin and what the catalog tests) and the catalog-level metadata srbf reads into every catalog: its `benchmark`
    (`tags/benchmarks.json`: srbf averages by benchmark; the -restricted, -share-alike, -points parts and the formula/data
@@ -59,9 +62,17 @@ the Bayesian machine scientist's Rössler experiment, recovered from its supplem
 not hold yet, which build_formula_catalogs.py copies back from the identical srbf problem (every compilation is kept
 whole as published).
 
-Gates (2026-11-27 audit): every formula builder checks numerically that each entry's prepared formula computes the
-formula the authors wrote (`formula_gate.py`; an expected difference needs its row in `tags/raw_vs_prepared_allowed.json`
-with the reason), and stops otherwise; the data builder keeps a formula that misses its rows as a `reference` ground
+Formulas as written (2026-11-26/27): a prepared formula is the authors' formula with 1:1 renames only (`as_written.py`:
+the inputs become v1..vN, a named constant its number, sympy's E and Symbol('I') what SimpliPy reads, a two-argument
+log and the harmonic sum their definitions; pi and e stay names; nothing is reordered, simplified, expanded or
+folded). The formula builders, the data builders and `written_catalogs.py` write every formula this way; one that
+renames cannot write is reported, not rewritten. A catalog whose prepared formulas change gets a version above the
+latest published or rendered one (`paths.VERSIONS`, `tags/versions_in_use.json`).
+
+Gates (2026-11-27 audit): every formula builder checks numerically that each entry's prepared formula, as SimpliPy
+reads and evaluates it, computes the formula the authors wrote, as sympy reads it (`formula_gate.py`; pinned-points
+truths against their rows; an expected difference needs its row in `tags/raw_vs_prepared_allowed.json` with the
+reason), and stops otherwise; the data builder keeps a formula that misses its rows as a `reference` ground
 truth only with a stated reason and an FVU bound it meets (`tags/reference_laws.json`, or `gt_reason` and
 `gt_fvu_bound` in the record), and refuses it otherwise. Transcription fixes to the survey's records are explicit, each
 with its reason (`RECORD_FIXES` in build_formula_catalogs.py, `FORMULA_FIXES` in build_data_catalogs.py). What the

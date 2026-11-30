@@ -51,6 +51,30 @@ All notable changes to `symbolic-data` are documented here. The format follows
   `engine.to_realization`, as its definition). Engines without the section behave as before. Training generation (the skeleton pool, the training holdout, SymPy simplification)
   still writes `rootn(u, 2)`: the generating vocabulary has no defined heads.
 
+- **Formulas as written** (owner rulings 2026-11-26/27; `tools/catalog_build/as_written.py`, docs/benchmarks.md). A
+  curated catalog's `prepared` formula is now its authors' formula with 1:1 renames only: the inputs become
+  `v1..vN`, a named constant its number (FastSRB's/SRSD's `c`, `G`, `g`, `alpha`; AI Hilbert's natural units; PhySO's
+  mock values; HEP LLM-SR's: each catalog says so in `srbf_changes` and carries the star), sympy's `E` and
+  `Symbol('I')` what SimpliPy reads, a two-argument `log(u, b)` `(log(u)/log(b))` and the harmonic sum `harmonic(n)`.
+  Nothing is reordered, simplified, expanded or folded; `pi` and `e` stay names (708 prepared formulas spelled pi as
+  digits, 104 still do: their authors write the digits). The formula builders' SymPy print path is gone, so is the per-run grouping of drawn values (`g1`, ...):
+  a drawn value keeps its own name. The data builders write their formulas the same way (Strogatz keeps `cot`), and
+  `written_catalogs.py` rewrites the release's hand-curated catalogs (Korns' 0-based family members from their
+  records, FastSRB's constants learned from its own prepared formulas). Measured against the previous catalogs, as
+  SimpliPy reads them: 4,948 prepared formulas in 67 catalogs change (571 only in how pi or e is spelled), and ERBench
+  SynEq and OEIS change only in spacing; every catalog whose prepared formulas changed is one version above the latest
+  published or rendered one (`paths.VERSIONS`, `tags/versions_in_use.json`). The pinned-points truths are compiled as written on SimpliPy 0.15 (Keijzer-8/9,
+  cp3-bench F8 and four LLM-Lex functions keep `sqrt` and their written constants; harmonic, erf, besselj and max
+  truths that 0.14 could not compile now exist). SymbolicGPT's three formulas with a square root of a negative
+  argument (sgpt-gen-d4-026, -157, -172) have no real value as written and leave the catalog; one SymbolicGPT bivariate
+  formula whose drawn constants make it real on some runs returns.
+- **The formula gate evaluates the prepared formula as SimpliPy reads it** (`formula_gate.py`): sympy reads the raw
+  formula (unevaluated, so it keeps its evaluation order), SimpliPy's infix reader and realization the prepared one;
+  they must agree to 1e-8 relative, beyond the formula's own float noise (its change under input moves of 1e-12 and
+  1e-10, times ten) on at least 99% of the points. Pinned-points truths are gated against their rows.
+  `tests/test_as_written.py` checks every catalog: each prepared formula reads as its raw formula's tree with the raw
+  names renamed to inputs or numbers, and no catalog is below a published or rendered version.
+
 ### Added
 
 - **`catalog_metadata(ref)`**: a catalog's metadata without its problems (a yaml's `metadata` block read up to its

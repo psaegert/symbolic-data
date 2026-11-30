@@ -60,9 +60,10 @@ NOTICE_LICENSES = ("MIT", "BSD-3-Clause", "Apache-2.0")
 # bare name resolves to. v1 files stay byte-identical forever (pinned refs keep resolving);
 # content fixes ship as NEW versions. fastsrb@2 = the 2026-07-10 audit repair (III.21.20
 # unrealizable, string bounds, missing n_variables); see the changelog inside fastsrb.v2.yaml.
-# fastsrb.v2.yaml now holds fastsrb@3 (the 2026-11 source-audit fixes); fastsrb@2 stays hosted.
+# fastsrb.v2.yaml now holds fastsrb@4 (the 2026-11 source-audit fixes, @3 as frozen-draw renders read it, and the
+# formulas as written); fastsrb@2 stays hosted.
 MULTI_VERSION = {
-    "fastsrb": {"versions": {"1": "fastsrb.yaml", "3": "fastsrb.v2.yaml"}, "default": 3},
+    "fastsrb": {"versions": {"1": "fastsrb.yaml", "4": "fastsrb.v2.yaml"}, "default": 4},
 }
 
 # logical name -> (filename, entry/skeleton count for the log, manifest type)
