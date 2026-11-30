@@ -35,7 +35,7 @@ expressions:
   Feynman-A-1:
     subset: "additional-feynman"
     raw: x3*x1*x2/((x5-x4)**2+(x7-x6)**2+(x9-x8)**2)
-    prepared: v1*v2*v3/((-v4 + v5)**2 + (-v6 + v7)**2 + (-v8 + v9)**2)
+    prepared: v3*v1*v2/((v5-v4)**2+(v7-v6)**2+(v9-v8)**2)
     n_variables: 9
     vars:
       v1:
@@ -127,7 +127,7 @@ expressions:
   Feynman-A-6:
     subset: "additional-feynman"
     raw: x1*(1+x3)*x2
-    prepared: v1*v2*(v3 + 1)
+    prepared: v1*(1+v3)*v2
     n_variables: 6
     vars:
       v1:
@@ -192,7 +192,7 @@ expressions:
   Feynman-A-9:
     subset: "additional-feynman"
     raw: 1/(x1-1)*x2*x4/x3
-    prepared: v2*v4/(v3*(v1 - 1))
+    prepared: 1/(v1-1)*v2*v4/v3
     n_variables: 4
     vars:
       v1:
@@ -239,7 +239,7 @@ expressions:
   Feynman-A-21:
     subset: "additional-feynman"
     raw: 1/(x1-1)*x2*x3
-    prepared: v2*v3/(v1 - 1)
+    prepared: 1/(v1-1)*v2*v3
     n_variables: 3
     vars:
       v1:
@@ -277,7 +277,7 @@ expressions:
   Feynman-A-22:
     subset: "additional-feynman"
     raw: x3/(1-x2/x1)
-    prepared: v3/(1 - v2/v1)
+    prepared: v3/(1-v2/v1)
     n_variables: 3
     vars:
       v1:
@@ -315,7 +315,7 @@ expressions:
   Feynman-A-29:
     subset: "additional-feynman"
     raw: (x1*x2*x3*x4*x5/(4*x6*sin(x7/2)**2))**2
-    prepared: v1**2*v2**2*v3**2*v4**2*v5**2/(16*v6**2*sin(v7/2)**4)
+    prepared: (v1*v2*v3*v4*v5/(4*v6*sin(v7/2)**2))**2
     n_variables: 7
     vars:
       v1:
@@ -389,7 +389,7 @@ expressions:
   Feynman-A-31:
     subset: "additional-feynman"
     raw: x1*(1-x2**2)/(1+x2*cos(x3-x4))
-    prepared: v1*(1 - v2**2)/(v2*cos(v3 - v4) + 1)
+    prepared: v1*(1-v2**2)/(1+v2*cos(v3-v4))
     n_variables: 4
     vars:
       v1:
@@ -436,7 +436,7 @@ expressions:
   Feynman-A-32:
     subset: "additional-feynman"
     raw: x1*(sin(x2/2)*sin(x4*x3/2)/(x2/2*sin(x3/2)))**2
-    prepared: 4*v1*sin(v2/2)**2*sin(v3*v4/2)**2/(v2**2*sin(v3/2)**2)
+    prepared: v1*(sin(v2/2)*sin(v4*v3/2)/(v2/2*sin(v3/2)))**2
     n_variables: 4
     vars:
       v1:

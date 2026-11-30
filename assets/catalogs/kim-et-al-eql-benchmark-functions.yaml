@@ -1,7 +1,7 @@
 metadata:
   name: kim-et-al-eql-benchmark-functions
   display_name: "kim-et-al-eql-benchmark-functions*"
-  version: 1
+  version: 2
   benchmark: "kim-et-al-eql-benchmark-functions"
   tags: {"origin": "classic benchmark", "tags": ["extrapolation", "srbf-modified"]}
   license: "MIT (samuelkim314/DeepSymReg) + CC BY 4.0 (Kim et al. 2020, IEEE TNNLS)"
@@ -123,7 +123,7 @@ expressions:
   Kim-4:
     subset: "kim-et-al-eql-benchmark-functions"
     raw: sin(2*pi*x)
-    prepared: sin(2*3.141592653589793*v1)
+    prepared: sin(2*pi*v1)
     n_variables: 1
     vars:
       v1:
@@ -292,7 +292,7 @@ expressions:
   Kim-9:
     subset: "kim-et-al-eql-benchmark-functions"
     raw: x**2 + sin(2*pi*y)
-    prepared: v1**2 + sin(2*3.141592653589793*v2)
+    prepared: v1**2 + sin(2*pi*v2)
     n_variables: 2
     vars:
       v1:
@@ -430,7 +430,7 @@ expressions:
   Kim-12:
     subset: "kim-et-al-eql-benchmark-functions"
     raw: sin(2*pi*x) + sin(4*pi*y)
-    prepared: sin(2*3.141592653589793*v1) + sin(4*3.141592653589793*v2)
+    prepared: sin(2*pi*v1) + sin(4*pi*v2)
     n_variables: 2
     vars:
       v1:

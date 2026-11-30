@@ -1,6 +1,6 @@
 metadata:
   name: feynman
-  version: 2
+  version: 3
   benchmark: "feynman"
   tags: {"origin": "science formula", "tags": []}
   license: "facts only: formulas and ranges from the Feynman Symbolic Regression Database (Udrescu & Tegmark 2020); its data files are not redistributed"
@@ -22,7 +22,7 @@ expressions:
   I.6.2a:
     subset: "feynman"
     raw: exp(-theta**2/2)/sqrt(2*pi)
-    prepared: exp(-v1**2/2)/sqrt(2*3.141592653589793)
+    prepared: exp(-v1**2/2)/sqrt(2*pi)
     n_variables: 1
     sources:
     - Feynman Symbolic Regression Database (Udrescu & Tegmark 2020, AI Feynman)
@@ -41,7 +41,7 @@ expressions:
   I.6.2:
     subset: "feynman"
     raw: exp(-(theta/sigma)**2/2)/(sqrt(2*pi)*sigma)
-    prepared: exp(-(v2/v1)**2/2)/(sqrt(2*3.141592653589793)*v1)
+    prepared: exp(-(v2/v1)**2/2)/(sqrt(2*pi)*v1)
     n_variables: 2
     sources:
     - Feynman Symbolic Regression Database (Udrescu & Tegmark 2020, AI Feynman)
@@ -68,7 +68,7 @@ expressions:
   I.6.2b:
     subset: "feynman"
     raw: exp(-((theta-theta1)/sigma)**2/2)/(sqrt(2*pi)*sigma)
-    prepared: exp(-((v2-v3)/v1)**2/2)/(sqrt(2*3.141592653589793)*v1)
+    prepared: exp(-((v2-v3)/v1)**2/2)/(sqrt(2*pi)*v1)
     n_variables: 3
     sources:
     - Feynman Symbolic Regression Database (Udrescu & Tegmark 2020, AI Feynman)
@@ -350,7 +350,7 @@ expressions:
   I.12.2:
     subset: "feynman"
     raw: q1*q2*r/(4*pi*epsilon*r**3)
-    prepared: v1*v2*v4/(4*3.141592653589793*v3*v4**3)
+    prepared: v1*v2*v4/(4*pi*v3*v4**3)
     n_variables: 4
     sources:
     - Feynman Symbolic Regression Database (Udrescu & Tegmark 2020, AI Feynman)
@@ -393,7 +393,7 @@ expressions:
   I.12.4:
     subset: "feynman"
     raw: q1*r/(4*pi*epsilon*r**3)
-    prepared: v1*v3/(4*3.141592653589793*v2*v3**3)
+    prepared: v1*v3/(4*pi*v2*v3**3)
     n_variables: 3
     sources:
     - Feynman Symbolic Regression Database (Udrescu & Tegmark 2020, AI Feynman)
@@ -1211,7 +1211,7 @@ expressions:
   I.32.5:
     subset: "feynman"
     raw: q**2*a**2/(6*pi*epsilon*c**3)
-    prepared: v1**2*v2**2/(6*3.141592653589793*v3*v4**3)
+    prepared: v1**2*v2**2/(6*pi*v3*v4**3)
     n_variables: 4
     sources:
     - Feynman Symbolic Regression Database (Udrescu & Tegmark 2020, AI Feynman)
@@ -1254,7 +1254,7 @@ expressions:
   I.32.17:
     subset: "feynman"
     raw: (1/2*epsilon*c*Ef**2)*(8*pi*r**2/3)*(omega**4/(omega**2-omega_0**2)**2)
-    prepared: (1/2*v1*v2*v3**2)*(8*3.141592653589793*v4**2/3)*(v5**4/(v5**2-v6**2)**2)
+    prepared: (1/2*v1*v2*v3**2)*(8*pi*v4**2/3)*(v5**4/(v5**2-v6**2)**2)
     n_variables: 6
     sources:
     - Feynman Symbolic Regression Database (Udrescu & Tegmark 2020, AI Feynman)
@@ -1426,7 +1426,7 @@ expressions:
   I.34.27:
     subset: "feynman"
     raw: (h/(2*pi))*omega
-    prepared: (v2/(2*3.141592653589793))*v1
+    prepared: (v2/(2*pi))*v1
     n_variables: 2
     sources:
     - Feynman Symbolic Regression Database (Udrescu & Tegmark 2020, AI Feynman)
@@ -1488,7 +1488,7 @@ expressions:
   I.38.12:
     subset: "feynman"
     raw: 4*pi*epsilon*(h/(2*pi))**2/(m*q**2)
-    prepared: 4*3.141592653589793*v4*(v3/(2*3.141592653589793))**2/(v1*v2**2)
+    prepared: 4*pi*v4*(v3/(2*pi))**2/(v1*v2**2)
     n_variables: 4
     sources:
     - Feynman Symbolic Regression Database (Udrescu & Tegmark 2020, AI Feynman)
@@ -1695,7 +1695,7 @@ expressions:
   I.41.16:
     subset: "feynman"
     raw: h/(2*pi)*omega**3/(pi**2*c**2*(exp((h/(2*pi))*omega/(kb*T))-1))
-    prepared: v3/(2*3.141592653589793)*v1**3/(3.141592653589793**2*v5**2*(exp((v3/(2*3.141592653589793))*v1/(v4*v2))-1))
+    prepared: v3/(2*pi)*v1**3/(pi**2*v5**2*(exp((v3/(2*pi))*v1/(v4*v2))-1))
     n_variables: 5
     sources:
     - Feynman Symbolic Regression Database (Udrescu & Tegmark 2020, AI Feynman)
@@ -2082,7 +2082,7 @@ expressions:
   II.3.24:
     subset: "feynman"
     raw: Pwr/(4*pi*r**2)
-    prepared: v1/(4*3.141592653589793*v2**2)
+    prepared: v1/(4*pi*v2**2)
     n_variables: 2
     sources:
     - Feynman Symbolic Regression Database (Udrescu & Tegmark 2020, AI Feynman)
@@ -2109,7 +2109,7 @@ expressions:
   II.4.23:
     subset: "feynman"
     raw: q/(4*pi*epsilon*r)
-    prepared: v1/(4*3.141592653589793*v2*v3)
+    prepared: v1/(4*pi*v2*v3)
     n_variables: 3
     sources:
     - Feynman Symbolic Regression Database (Udrescu & Tegmark 2020, AI Feynman)
@@ -2144,7 +2144,7 @@ expressions:
   II.6.11:
     subset: "feynman"
     raw: 1/(4*pi*epsilon)*p_d*cos(theta)/r**2
-    prepared: 1/(4*3.141592653589793*v1)*v2*cos(v3)/v4**2
+    prepared: 1/(4*pi*v1)*v2*cos(v3)/v4**2
     n_variables: 4
     sources:
     - Feynman Symbolic Regression Database (Udrescu & Tegmark 2020, AI Feynman)
@@ -2187,7 +2187,7 @@ expressions:
   II.6.15a:
     subset: "feynman"
     raw: p_d/(4*pi*epsilon)*3*z/r**5*sqrt(x**2+y**2)
-    prepared: v2/(4*3.141592653589793*v1)*3*v6/v3**5*sqrt(v4**2+v5**2)
+    prepared: v2/(4*pi*v1)*3*v6/v3**5*sqrt(v4**2+v5**2)
     n_variables: 6
     sources:
     - Feynman Symbolic Regression Database (Udrescu & Tegmark 2020, AI Feynman)
@@ -2246,7 +2246,7 @@ expressions:
   II.6.15b:
     subset: "feynman"
     raw: p_d/(4*pi*epsilon)*3*cos(theta)*sin(theta)/r**3
-    prepared: v2/(4*3.141592653589793*v1)*3*cos(v3)*sin(v3)/v4**3
+    prepared: v2/(4*pi*v1)*3*cos(v3)*sin(v3)/v4**3
     n_variables: 4
     sources:
     - Feynman Symbolic Regression Database (Udrescu & Tegmark 2020, AI Feynman)
@@ -2289,7 +2289,7 @@ expressions:
   II.8.7:
     subset: "feynman"
     raw: 3/5*q**2/(4*pi*epsilon*d)
-    prepared: 3/5*v1**2/(4*3.141592653589793*v2*v3)
+    prepared: 3/5*v1**2/(4*pi*v2*v3)
     n_variables: 3
     sources:
     - Feynman Symbolic Regression Database (Udrescu & Tegmark 2020, AI Feynman)
@@ -2617,7 +2617,7 @@ expressions:
   II.13.17:
     subset: "feynman"
     raw: 1/(4*pi*epsilon*c**2)*2*I/r
-    prepared: 1/(4*3.141592653589793*v1*v2**2)*2*v3/v4
+    prepared: 1/(4*pi*v1*v2**2)*2*v3/v4
     n_variables: 4
     sources:
     - Feynman Symbolic Regression Database (Udrescu & Tegmark 2020, AI Feynman)
@@ -2800,7 +2800,7 @@ expressions:
   II.21.32:
     subset: "feynman"
     raw: q/(4*pi*epsilon*r*(1-v/c))
-    prepared: v1/(4*3.141592653589793*v2*v3*(1-v4/v5))
+    prepared: v1/(4*pi*v2*v3*(1-v4/v5))
     n_variables: 5
     sources:
     - Feynman Symbolic Regression Database (Udrescu & Tegmark 2020, AI Feynman)
@@ -2851,7 +2851,7 @@ expressions:
   II.24.17:
     subset: "feynman"
     raw: sqrt(omega**2/c**2-pi**2/d**2)
-    prepared: sqrt(v1**2/v2**2-3.141592653589793**2/v3**2)
+    prepared: sqrt(v1**2/v2**2-pi**2/v3**2)
     n_variables: 3
     sources:
     - Feynman Symbolic Regression Database (Udrescu & Tegmark 2020, AI Feynman)
@@ -2948,7 +2948,7 @@ expressions:
   II.34.2a:
     subset: "feynman"
     raw: q*v/(2*pi*r)
-    prepared: v1*v2/(2*3.141592653589793*v3)
+    prepared: v1*v2/(2*pi*v3)
     n_variables: 3
     sources:
     - Feynman Symbolic Regression Database (Udrescu & Tegmark 2020, AI Feynman)
@@ -3061,7 +3061,7 @@ expressions:
   II.34.29a:
     subset: "feynman"
     raw: q*h/(4*pi*m)
-    prepared: v1*v2/(4*3.141592653589793*v3)
+    prepared: v1*v2/(4*pi*v3)
     n_variables: 3
     sources:
     - Feynman Symbolic Regression Database (Udrescu & Tegmark 2020, AI Feynman)
@@ -3096,7 +3096,7 @@ expressions:
   II.34.29b:
     subset: "feynman"
     raw: g_*mom*B*Jz/(h/(2*pi))
-    prepared: v1*v4*v5*v3/(v2/(2*3.141592653589793))
+    prepared: v1*v4*v5*v3/(v2/(2*pi))
     n_variables: 5
     sources:
     - Feynman Symbolic Regression Database (Udrescu & Tegmark 2020, AI Feynman)
@@ -3429,7 +3429,7 @@ expressions:
   III.4.32:
     subset: "feynman"
     raw: 1/(exp((h/(2*pi))*omega/(kb*T))-1)
-    prepared: 1/(exp((v1/(2*3.141592653589793))*v2/(v3*v4))-1)
+    prepared: 1/(exp((v1/(2*pi))*v2/(v3*v4))-1)
     n_variables: 4
     sources:
     - Feynman Symbolic Regression Database (Udrescu & Tegmark 2020, AI Feynman)
@@ -3472,7 +3472,7 @@ expressions:
   III.4.33:
     subset: "feynman"
     raw: (h/(2*pi))*omega/(exp((h/(2*pi))*omega/(kb*T))-1)
-    prepared: (v1/(2*3.141592653589793))*v2/(exp((v1/(2*3.141592653589793))*v2/(v3*v4))-1)
+    prepared: (v1/(2*pi))*v2/(exp((v1/(2*pi))*v2/(v3*v4))-1)
     n_variables: 4
     sources:
     - Feynman Symbolic Regression Database (Udrescu & Tegmark 2020, AI Feynman)
@@ -3515,7 +3515,7 @@ expressions:
   III.7.38:
     subset: "feynman"
     raw: 2*mom*B/(h/(2*pi))
-    prepared: 2*v1*v2/(v3/(2*3.141592653589793))
+    prepared: 2*v1*v2/(v3/(2*pi))
     n_variables: 3
     sources:
     - Feynman Symbolic Regression Database (Udrescu & Tegmark 2020, AI Feynman)
@@ -3550,7 +3550,7 @@ expressions:
   III.8.54:
     subset: "feynman"
     raw: sin(E_n*t/(h/(2*pi)))**2
-    prepared: sin(v1*v2/(v3/(2*3.141592653589793)))**2
+    prepared: sin(v1*v2/(v3/(2*pi)))**2
     n_variables: 3
     sources:
     - Feynman Symbolic Regression Database (Udrescu & Tegmark 2020, AI Feynman)
@@ -3585,7 +3585,7 @@ expressions:
   III.9.52:
     subset: "feynman"
     raw: (p_d*Ef*t/(h/(2*pi)))*sin((omega-omega_0)*t/2)**2/((omega-omega_0)*t/2)**2
-    prepared: (v1*v2*v3/(v4/(2*3.141592653589793)))*sin((v5-v6)*v3/2)**2/((v5-v6)*v3/2)**2
+    prepared: (v1*v2*v3/(v4/(2*pi)))*sin((v5-v6)*v3/2)**2/((v5-v6)*v3/2)**2
     n_variables: 6
     sources:
     - Feynman Symbolic Regression Database (Udrescu & Tegmark 2020, AI Feynman)
@@ -3687,7 +3687,7 @@ expressions:
   III.12.43:
     subset: "feynman"
     raw: n*(h/(2*pi))
-    prepared: v1*(v2/(2*3.141592653589793))
+    prepared: v1*(v2/(2*pi))
     n_variables: 2
     sources:
     - Feynman Symbolic Regression Database (Udrescu & Tegmark 2020, AI Feynman)
@@ -3714,7 +3714,7 @@ expressions:
   III.13.18:
     subset: "feynman"
     raw: 2*E_n*d**2*k/(h/(2*pi))
-    prepared: 2*v1*v2**2*v3/(v4/(2*3.141592653589793))
+    prepared: 2*v1*v2**2*v3/(v4/(2*pi))
     n_variables: 4
     sources:
     - Feynman Symbolic Regression Database (Udrescu & Tegmark 2020, AI Feynman)
@@ -3843,7 +3843,7 @@ expressions:
   III.15.14:
     subset: "feynman"
     raw: (h/(2*pi))**2/(2*E_n*d**2)
-    prepared: (v1/(2*3.141592653589793))**2/(2*v2*v3**2)
+    prepared: (v1/(2*pi))**2/(2*v2*v3**2)
     n_variables: 3
     sources:
     - Feynman Symbolic Regression Database (Udrescu & Tegmark 2020, AI Feynman)
@@ -3878,7 +3878,7 @@ expressions:
   III.15.27:
     subset: "feynman"
     raw: 2*pi*alpha/(n*d)
-    prepared: 2*3.141592653589793*v1/(v2*v3)
+    prepared: 2*pi*v1/(v2*v3)
     n_variables: 3
     sources:
     - Feynman Symbolic Regression Database (Udrescu & Tegmark 2020, AI Feynman)
@@ -3948,7 +3948,7 @@ expressions:
   III.19.51:
     subset: "feynman"
     raw: -m*q**4/(2*(4*pi*epsilon)**2*(h/(2*pi))**2)*(1/n**2)
-    prepared: -v1*v2**4/(2*(4*3.141592653589793*v5)**2*(v3/(2*3.141592653589793))**2)*(1/v4**2)
+    prepared: -v1*v2**4/(2*(4*pi*v5)**2*(v3/(2*pi))**2)*(1/v4**2)
     n_variables: 5
     sources:
     - Feynman Symbolic Regression Database (Udrescu & Tegmark 2020, AI Feynman)

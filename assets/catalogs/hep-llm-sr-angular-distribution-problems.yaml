@@ -33,7 +33,7 @@ expressions:
   ee_mumu_angular_id:
     subset: "hep-llm-sr-angular-distribution-problems"
     raw: 2*pi*hbarc2*alpha**2/(4*s)*(1 + cos_theta**2)
-    prepared: 0.0110977988290651*3.141592653589793*(v1**2 + 1)
+    prepared: 2*pi*389379372.1*0.00755**2/(4*1000000.0)*(1 + v1**2)
     n_variables: 1
     vars:
       v1:
@@ -53,7 +53,7 @@ expressions:
   ee_mumu_angular_ood:
     subset: "hep-llm-sr-angular-distribution-problems"
     raw: 2*pi*hbarc2*alpha**2/(4*s)*(1 + cos_theta**2)
-    prepared: 0.0110977988290651*3.141592653589793*(v1**2 + 1)
+    prepared: 2*pi*389379372.1*0.00755**2/(4*1000000.0)*(1 + v1**2)
     n_variables: 1
     vars:
       v1:

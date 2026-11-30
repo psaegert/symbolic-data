@@ -6,7 +6,7 @@ metadata:
   tags: {"origin": "science formula", "tags": ["srbf-modified"]}
   license: "MIT (IBM/AI-Hilbert)"
   citation: {"paper": {"short": "Cory-Wright et al. 2024", "title": "Evolving scientific discovery by unifying data and background knowledge with AI Hilbert", "venue": "Nature Communications 15(1):5922", "url": "https://doi.org/10.1038/s41467-024-50074-w"}, "data": {"short": "Zenodo 10.5281/zenodo.11453179", "title": "IBM/AI-Hilbert: AI-Hilbert Open-Source Code Release v1.0.1", "url": "https://doi.org/10.5281/zenodo.11453179"}}
-  srbf_changes: [{"kind": "part", "problems": 8, "text": "srbf runs 9 problems here (8 of the paper's 17 plus a second, synthetic version of the Kepler problem): the real-data Kepler and time-dilation problems are in 'AI Hilbert real data', the 6 problems taken from the Feynman database are run once in srbf's Feynman set, and the Bell-inequality problem, which has no data, is not run."}]
+  srbf_changes: [{"kind": "part", "problems": 8, "text": "srbf runs 9 problems here (8 of the paper's 17 plus a second, synthetic version of the Kepler problem): the real-data Kepler and time-dilation problems are in 'AI Hilbert real data', the 6 problems taken from the Feynman database are run once in srbf's Feynman set, and the Bell-inequality problem, which has no data, is not run."}, {"kind": "changed", "problems": 4, "text": "The constants the authors set to 1 (natural units: G, c, h and m_e) are priced as the number 1.0 where the formula names them."}]
   srbf_notes: ["Paper and code differ: Kepler with missing axioms draws m1 and m2 on [0.5, 2], the range of the data the authors' notebook reads; their script data_gen_kepler.py draws [0.5, 3]."]
   description: AI Hilbert problem set
   sources:
@@ -33,7 +33,7 @@ expressions:
   hagen_poiseuille:
     subset: "problem-set"
     raw: -Delta_p*(r**2 - R**2)/(4*L*mu)
-    prepared: -v1*(-v4**2 + v5**2)/(4*v2*v3)
+    prepared: -v1*(v5**2 - v4**2)/(4*v2*v3)
     n_variables: 5
     vars:
       v1:
@@ -94,7 +94,7 @@ expressions:
   gw_power:
     subset: "problem-set"
     raw: -32*G**4*(m1*m2)**2*(m1 + m2)/(5*c**5*r**5)
-    prepared: -6.4*v1**2*v2**2*(v1 + v2)/v3**5
+    prepared: -32*1.0**4*(v1*v2)**2*(v1 + v2)/(5*1.0**5*v3**5)
     n_variables: 3
     vars:
       v1:
@@ -170,7 +170,7 @@ expressions:
   inelastic_collision:
     subset: "problem-set"
     raw: 16*m*v_c*c/(3*sqrt(c**2 - v_c**2))
-    prepared: 5.33333333333333*v1*v2/sqrt(1.0 - v2**2)
+    prepared: 16*v1*v2*1.0/(3*sqrt(1.0**2 - v2**2))
     n_variables: 2
     vars:
       v1:
@@ -228,7 +228,7 @@ expressions:
   radiation_damping:
     subset: "problem-set"
     raw: (4/3)*pi*q_c**2*x_0**2*w**4
-    prepared: 4*3.141592653589793*v1**2*v2**2*v3**4/3
+    prepared: (4/3)*pi*v1**2*v2**2*v3**4
     n_variables: 3
     vars:
       v1:
@@ -266,7 +266,7 @@ expressions:
   escape_velocity:
     subset: "problem-set"
     raw: sqrt(2*G*M/r)
-    prepared: 1.4142135623731*sqrt(v1/v2)
+    prepared: sqrt(2*1.0*v1/v2)
     n_variables: 2
     vars:
       v1:
@@ -360,7 +360,7 @@ expressions:
   compton_scattering:
     subset: "problem-set"
     raw: lambda_1 + h*(1 - cos_t)/(m_e*c)
-    prepared: v1 - 1.0*v2 + 1.0
+    prepared: v1 + 1.0*(1 - v2)/(1.0*1.0)
     n_variables: 2
     vars:
       v1:

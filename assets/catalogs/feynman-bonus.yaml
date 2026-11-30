@@ -1,6 +1,6 @@
 metadata:
   name: feynman-bonus
-  version: 2
+  version: 3
   benchmark: "feynman-bonus"
   tags: {"origin": "science formula", "tags": []}
   citation: {"paper": {"short": "Udrescu & Tegmark 2020", "title": "AI Feynman: A physics-inspired method for symbolic regression", "venue": "Science Advances 6(16):eaay2631", "url": "https://doi.org/10.1126/sciadv.aay2631"}, "data": {"short": "GitHub WassimTenachi/PhySO@bfbfa88", "title": "BonusEquations.csv (PhySO copy; MIT)", "url": "https://github.com/WassimTenachi/PhySO/blob/bfbfa88d5def09d3d0cd47f3e2252b5a25836721/physo/benchmark/FeynmanDataset/BonusEquations.csv"}}
@@ -261,7 +261,7 @@ expressions:
   B5:
     subset: "feynman-bonus"
     raw: 2*pi*d**(3/2)/sqrt(G*(m1+m2))
-    prepared: 2*3.141592653589793*v1**(3/2)/sqrt(v2*(v3+v4))
+    prepared: 2*pi*v1**(3/2)/sqrt(v2*(v3+v4))
     n_variables: 4
     sources: *id001
     vars:
@@ -377,7 +377,7 @@ expressions:
   B7:
     subset: "feynman-bonus"
     raw: sqrt(8*pi*G*rho/3-alpha*c**2/d**2)
-    prepared: sqrt(8*3.141592653589793*v1*v2/3-v3*v4**2/v5**2)
+    prepared: sqrt(8*pi*v1*v2/3-v3*v4**2/v5**2)
     n_variables: 5
     sources: *id001
     vars:
@@ -615,7 +615,7 @@ expressions:
   B12:
     subset: "feynman-bonus"
     raw: q/(4*pi*epsilon*y**2)*(4*pi*epsilon*Volt*d-q*d*y**3/(y**2-d**2)**2)
-    prepared: v1/(4*3.141592653589793*v5*v2**2)*(4*3.141592653589793*v5*v3*v4-v1*v4*v2**3/(v2**2-v4**2)**2)
+    prepared: v1/(4*pi*v5*v2**2)*(4*pi*v5*v3*v4-v1*v4*v2**3/(v2**2-v4**2)**2)
     n_variables: 5
     sources: *id001
     vars:
@@ -670,7 +670,7 @@ expressions:
   B13:
     subset: "feynman-bonus"
     raw: 1/(4*pi*epsilon)*q/sqrt(r**2+d**2-2*r*d*cos(alpha))
-    prepared: 1/(4*3.141592653589793*v5)*v1/sqrt(v2**2+v3**2-2*v2*v3*cos(v4))
+    prepared: 1/(4*pi*v5)*v1/sqrt(v2**2+v3**2-2*v2*v3*cos(v4))
     n_variables: 5
     sources: *id001
     vars:
@@ -949,7 +949,7 @@ expressions:
   B18:
     subset: "feynman-bonus"
     raw: 3/(8*pi*G)*(c**2*k_f/r**2+H_G**2)
-    prepared: 3/(8*3.141592653589793*v1)*(v5**2*v2/v3**2+v4**2)
+    prepared: 3/(8*pi*v1)*(v5**2*v2/v3**2+v4**2)
     n_variables: 5
     sources: *id001
     vars:
@@ -1004,7 +1004,7 @@ expressions:
   B19:
     subset: "feynman-bonus"
     raw: -1/(8*pi*G)*(c**4*k_f/r**2+H_G**2*c**2*(1-2*alpha))
-    prepared: -1/(8*3.141592653589793*v1)*(v6**4*v2/v3**2+v4**2*v6**2*(1-2*v5))
+    prepared: -1/(8*pi*v1)*(v6**4*v2/v3**2+v4**2*v6**2*(1-2*v5))
     n_variables: 6
     sources: *id001
     vars:
@@ -1067,7 +1067,7 @@ expressions:
   B20:
     subset: "feynman-bonus"
     raw: 1/(4*pi)*alpha**2*h**2/(m**2*c**2)*(omega_0/omega)**2*(omega_0/omega+omega/omega_0-sin(beta)**2)
-    prepared: 1/(4*3.141592653589793)*v3**2*v4**2/(v5**2*v6**2)*(v2/v1)**2*(v2/v1+v1/v2-sin(v7)**2)
+    prepared: 1/(4*pi)*v3**2*v4**2/(v5**2*v6**2)*(v2/v1)**2*(v2/v1+v1/v2-sin(v7)**2)
     n_variables: 7
     sources: *id001
     vars:

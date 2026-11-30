@@ -35,8 +35,7 @@ expressions:
   AIF2-table4-eq12:
     subset: "legacy"
     raw: x_0*x_1*x_2 - x_2*sqrt(1 - x_0**2)*sqrt(1-x_1**2)- x_1*sqrt(1 - x_0**2)*sqrt(1-x_2**2) - x_0*sqrt(1 - x_1**2)*sqrt(1-x_2**2)
-    prepared: v1*v2*v3 - v1*sqrt(1 - v2**2)*sqrt(1 - v3**2) - v2*sqrt(1 - v1**2)*sqrt(1 - v3**2) - v3*sqrt(1 - v1**2)*sqrt(1
-      - v2**2)
+    prepared: v1*v2*v3 - v3*sqrt(1 - v1**2)*sqrt(1-v2**2)- v2*sqrt(1 - v1**2)*sqrt(1-v3**2) - v1*sqrt(1 - v2**2)*sqrt(1-v3**2)
     n_variables: 3
     vars:
       v1:
@@ -121,7 +120,7 @@ expressions:
   Korns-14:
     subset: "legacy"
     raw: -(4.2*cos(x_0) - 4.2*tan(x_1))*tanh(x_2)/sin(x_3) + 22
-    prepared: (-4.2*cos(v1) + 4.2*tan(v2))*tanh(v3)/sin(v4) + 22
+    prepared: -(4.2*cos(v1) - 4.2*tan(v2))*tanh(v3)/sin(v4) + 22
     n_variables: 4
     vars:
       v1:

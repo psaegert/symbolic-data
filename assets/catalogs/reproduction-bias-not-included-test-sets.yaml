@@ -1,6 +1,6 @@
 metadata:
   name: reproduction-bias-not-included-test-sets
-  version: 1
+  version: 2
   benchmark: "reproduction-bias-not-included-test-sets"
   tags: {"origin": "generated formulas", "tags": []}
   license: "MIT (Shun-0922/Mem-Bias-NSR; Sato & Sato 2025, arXiv:2505.22081)"
@@ -3610,7 +3610,7 @@ expressions:
   not_included-038:
     subset: "reproduction-bias-not-included-test-sets"
     raw: x_2 + 1.08934187034868*sin(x_1 + 0.25*pi) + tan(x_1)
-    prepared: v2 + 1.08934187034868*sin(v1 + 0.25*3.141592653589793) + tan(v1)
+    prepared: v2 + 1.08934187034868*sin(v1 + 0.25*pi) + tan(v1)
     n_variables: 2
     vars:
       v1:
@@ -3736,7 +3736,7 @@ expressions:
   not_included-040:
     subset: "reproduction-bias-not-included-test-sets"
     raw: x_1 + 1.08934187034868*cos(5.909*x_1 + 0.25*pi) - 0.211*cos(0.515*x_2 + 1.320975) - 1.984244
-    prepared: v1 + 1.08934187034868*cos(5.909*v1 + 0.25*3.141592653589793) - 0.211*cos(0.515*v2 + 1.320975) - 1.984244
+    prepared: v1 + 1.08934187034868*cos(5.909*v1 + 0.25*pi) - 0.211*cos(0.515*v2 + 1.320975) - 1.984244
     n_variables: 2
     vars:
       v1:

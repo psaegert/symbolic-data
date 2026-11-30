@@ -1,6 +1,6 @@
 metadata:
   name: nsrwh-only-five-variables-wc
-  version: 1
+  version: 2
   benchmark: "nsrwh"
   tags: {"origin": "generated formulas", "tags": ["generator in-distribution"]}
   license: "MIT (SymposiumOrganization/ControllableNeuralSymbolicRegression)"
@@ -1213,7 +1213,7 @@ expressions:
   only_five_variables_wc-021:
     subset: "only-five-variables-wc"
     raw: (1.426*x_1*x_5 - x_2 - sqrt(1/x_4)*Abs(x_3))/x_5
-    prepared: (1.426*v1*v5 - v2 - sqrt(1/v4)*abs(v3))/v5
+    prepared: (1.426*v1*v5 - v2 - sqrt(1/v4)*Abs(v3))/v5
     n_variables: 5
     vars:
       v1:
@@ -7267,7 +7267,7 @@ expressions:
   only_five_variables_wc-129:
     subset: "only-five-variables-wc"
     raw: -(x_1 + x_2)*(x_1 - x_4*x_5)*(x_3 + 6.601)
-    prepared: (-v1 - v2)*(v1 - v4*v5)*(v3 + 6.601)
+    prepared: -(v1 + v2)*(v1 - v4*v5)*(v3 + 6.601)
     n_variables: 5
     vars:
       v1:
@@ -10741,7 +10741,7 @@ expressions:
   only_five_variables_wc-191:
     subset: "only-five-variables-wc"
     raw: -(-2.562*x_1 + 0.039*x_2 + x_3 + 6.432)*(-0.332*x_2 + x_4 + x_5 + 5.654)
-    prepared: (2.562*v1 - 0.039*v2 - v3 - 6.432)*(-0.332*v2 + v4 + v5 + 5.654)
+    prepared: -(-2.562*v1 + 0.039*v2 + v3 + 6.432)*(-0.332*v2 + v4 + v5 + 5.654)
     n_variables: 5
     vars:
       v1:
@@ -11581,7 +11581,7 @@ expressions:
   only_five_variables_wc-206:
     subset: "only-five-variables-wc"
     raw: -(x_4 + 0.005*x_5 + 1.339)*(-x_1 + x_2 + x_3**2 + 4.354)
-    prepared: (-v4 - 0.005*v5 - 1.339)*(-v1 + v2 + v3**2 + 4.354)
+    prepared: -(v4 + 0.005*v5 + 1.339)*(-v1 + v2 + v3**2 + 4.354)
     n_variables: 5
     vars:
       v1:
@@ -13375,7 +13375,7 @@ expressions:
   only_five_variables_wc-238:
     subset: "only-five-variables-wc"
     raw: 3*x_1*(-7.796 + exp(-(x_5 - 1.635)*(0.1024*x_2**3*x_3 - x_4)))
-    prepared: 3*v1*(exp((1.635 - v5)*(0.1024*v2**3*v3 - v4)) - 7.796)
+    prepared: 3*v1*(-7.796 + exp(-(v5 - 1.635)*(0.1024*v2**3*v3 - v4)))
     n_variables: 5
     vars:
       v1:

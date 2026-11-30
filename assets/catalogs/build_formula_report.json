@@ -1318,7 +1318,12 @@
   },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "table4-eq12"
+  ],
+  "n_changed": 1
  },
  "fresh-102": {
   "catalog": "phye2e-llm-generated-synthetic-formulas",
@@ -1332,7 +1337,31 @@
   },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "phye2e-000",
+   "phye2e-001",
+   "phye2e-002",
+   "phye2e-003",
+   "phye2e-004",
+   "phye2e-005",
+   "phye2e-006",
+   "phye2e-007",
+   "phye2e-008",
+   "phye2e-009",
+   "phye2e-010",
+   "phye2e-011",
+   "phye2e-012",
+   "phye2e-013",
+   "phye2e-014",
+   "phye2e-016",
+   "phye2e-017",
+   "phye2e-018",
+   "phye2e-020",
+   "phye2e-021"
+  ],
+  "n_changed": 337
  },
  "fresh-104": {
   "catalog": "decomposable-nsr-synthetic-e1-e13",
@@ -1346,7 +1375,31 @@
   },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "E1",
+   "E1.extrap",
+   "E10",
+   "E10.extrap",
+   "E11",
+   "E11.extrap",
+   "E12",
+   "E12.extrap",
+   "E13",
+   "E13.extrap",
+   "E2",
+   "E2.extrap",
+   "E3",
+   "E3.extrap",
+   "E4",
+   "E4.extrap",
+   "E5",
+   "E5.extrap",
+   "E6",
+   "E6.extrap"
+  ],
+  "n_changed": 24
  },
  "fresh-105": {
   "catalog": "ddrsr-simple-test-and-complex-test",
@@ -1360,7 +1413,29 @@
   },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "complex-test1",
+   "complex-test2",
+   "complex-test3",
+   "complex-test4",
+   "complex-test5",
+   "complex-test6",
+   "complex-test7",
+   "complex-test8",
+   "complex-test9",
+   "simple_test-1",
+   "simple_test-10",
+   "simple_test-11",
+   "simple_test-2",
+   "simple_test-3",
+   "simple_test-4",
+   "simple_test-5",
+   "simple_test-6",
+   "simple_test-8"
+  ],
+  "n_changed": 18
  },
  "fresh-106": {
   "catalog": "pse-high-dimensional-distractor-set",
@@ -1374,7 +1449,31 @@
   },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "Problem-1",
+   "Problem-10",
+   "Problem-11",
+   "Problem-12",
+   "Problem-13",
+   "Problem-14",
+   "Problem-15",
+   "Problem-16",
+   "Problem-17",
+   "Problem-18",
+   "Problem-19",
+   "Problem-2",
+   "Problem-20",
+   "Problem-3",
+   "Problem-4",
+   "Problem-5",
+   "Problem-6",
+   "Problem-7",
+   "Problem-8",
+   "Problem-9"
+  ],
+  "n_changed": 20
  },
  "fresh-107": {
   "catalog": "rils-rols-random-instances",
@@ -1388,7 +1487,13 @@
   },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "random_12_01_0010000_01",
+   "random_15_03_0010000_04"
+  ],
+  "n_changed": 2
  },
  "fresh-109": {
   "catalog": "gsr-symset",
@@ -1402,7 +1507,18 @@
   },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "SymSet-1",
+   "SymSet-10",
+   "SymSet-11",
+   "SymSet-12",
+   "SymSet-16",
+   "SymSet-2",
+   "SymSet-4"
+  ],
+  "n_changed": 7
  },
  "fresh-110": {
   "catalog": "gfn-sr-noisy-near-twin-set",
@@ -1416,7 +1532,13 @@
   },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "g1",
+   "g3"
+  ],
+  "n_changed": 2
  },
  "fresh-111": {
   "catalog": "rsrm-gaussian-cdf-extrapolation-test",
@@ -1444,7 +1566,14 @@
   },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "Synthetic_1",
+   "Synthetic_3",
+   "Synthetic_6"
+  ],
+  "n_changed": 3
  },
  "fresh-114": {
   "catalog": "torchsisso-synthetic-expressions",
@@ -1458,7 +1587,16 @@
   },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "1",
+   "10",
+   "2",
+   "4",
+   "8"
+  ],
+  "n_changed": 5
  },
  "fresh-123": {
   "catalog": "hierbosss-single-atom-catalysis-and-synthetic-polynomial",
@@ -1472,7 +1610,12 @@
   },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "hierbosss-v1-sim-eq5.2"
+  ],
+  "n_changed": 1
  },
  "fresh-127": {
   "catalog": "hep-llm-sr-angular-distribution-problems",
@@ -1500,7 +1643,12 @@
   },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "kanlex-ex1"
+  ],
+  "n_changed": 1
  },
  "fresh-133": {
   "catalog": "knowledge-integration-newtonian-cases",
@@ -1514,7 +1662,14 @@
   },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "ball_drop",
+   "shm",
+   "wave"
+  ],
+  "n_changed": 3
  },
  "fresh-136": {
   "catalog": "evomo-sr-random-expression-datasets-p1-p4",
@@ -1542,7 +1697,13 @@
   },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "synthetic_2",
+   "synthetic_3"
+  ],
+  "n_changed": 2
  },
  "fresh-139": {
   "catalog": "gpu-lm-inner-constant-recovery-problems",
@@ -1584,7 +1745,17 @@
   },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "F11",
+   "F12",
+   "F13",
+   "F17",
+   "F6",
+   "F8"
+  ],
+  "n_changed": 6
  },
  "fresh-145": {
   "catalog": "coevolved-fitness-predictors-test-problems",
@@ -1640,7 +1811,14 @@
   },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "eql-pendulum-y1",
+   "eql-pendulum-y1.extrap-far",
+   "eql-pendulum-y1.extrap-near"
+  ],
+  "n_changed": 3
  },
  "fresh-153": {
   "catalog": "eql-robotic-arm-forward-kinematics",
@@ -1654,7 +1832,31 @@
   },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "kin-3-end_x",
+   "kin-3-end_x.extrap",
+   "kin-3-end_y",
+   "kin-3-end_y.extrap",
+   "kin-4-end_x",
+   "kin-4-end_x.extrap",
+   "kin-4-end_y",
+   "kin-4-end_y.extrap",
+   "kin-5-all_seg1_x",
+   "kin-5-all_seg1_x.extrap",
+   "kin-5-all_seg1_y",
+   "kin-5-all_seg1_y.extrap",
+   "kin-5-all_seg2_x",
+   "kin-5-all_seg2_x.extrap",
+   "kin-5-all_seg2_y",
+   "kin-5-all_seg2_y.extrap",
+   "kin-5-all_seg3_x",
+   "kin-5-all_seg3_x.extrap",
+   "kin-5-all_seg3_y",
+   "kin-5-all_seg3_y.extrap"
+  ],
+  "n_changed": 28
  },
  "fresh-154": {
   "catalog": "eql-formulas-f-1-f-4-and-division-formula",
@@ -1668,7 +1870,24 @@
   },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "F-1",
+   "F-1.extrap",
+   "F-1.extrap-near",
+   "F-2",
+   "F-2.extrap",
+   "F-2.extrap-near",
+   "F-3",
+   "F-3.extrap",
+   "F-3.extrap-near",
+   "F-4",
+   "F-4.extrap",
+   "div",
+   "div.extrap"
+  ],
+  "n_changed": 13
  },
  "fresh-157": {
   "catalog": "eql-cart-pendulum",
@@ -1682,7 +1901,13 @@
   },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "eql-cartpendulum-y4",
+   "eql-cartpendulum-y4.extrap"
+  ],
+  "n_changed": 2
  },
  "fresh-158": {
   "catalog": "kim-et-al-eql-benchmark-functions",
@@ -1696,7 +1921,14 @@
   },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "Kim-12",
+   "Kim-4",
+   "Kim-9"
+  ],
+  "n_changed": 3
  },
  "fresh-159": {
   "catalog": "scimed-settling-sphere-configurations",
@@ -1712,7 +1944,14 @@
    "D": "no formula"
   },
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "B",
+   "C",
+   "E"
+  ],
+  "n_changed": 3
  },
  "fresh-167": {
   "catalog": "syren-matter-power-spectrum-emulators",
@@ -1725,8 +1964,8 @@
    "unchecked": {}
   },
   "skipped": {
-   "wider-2f1-comoving": "the formula needs the hypergeometric function, which SimpliPy does not have",
-   "wider-2f1-growth": "the formula needs the hypergeometric function, which SimpliPy does not have"
+   "wider-2f1-comoving": "SimpliPy has no head 'hyper' ('hyper((2/3, 1), (7/6,), x)')",
+   "wider-2f1-growth": "SimpliPy has no head 'hyper' ('hyper((1/3, 1), (11/6,), x)')"
   },
   "check_failed": {},
   "needs_simplipy_015": []
@@ -1743,7 +1982,15 @@
   },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "ideal_gas",
+   "planck",
+   "rydberg",
+   "schechter"
+  ],
+  "n_changed": 4
  },
  "fresh-29": {
   "catalog": "rsrm-constant-optimization-benchmark",
@@ -1833,7 +2080,13 @@
   },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "friedman-additive",
+   "friedman1"
+  ],
+  "n_changed": 2
  },
  "fresh-43": {
   "catalog": "friedman-random-function-generator-instances",
@@ -1861,7 +2114,20 @@
   },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "Case-10",
+   "Case-11",
+   "Case-13",
+   "Case-2",
+   "Case-3",
+   "Case-6",
+   "Case-7",
+   "Case-8",
+   "Case-9"
+  ],
+  "n_changed": 9
  },
  "fresh-45": {
   "catalog": "heuristiclab-physics-instances",
@@ -2038,7 +2304,12 @@
   },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "lcdm-mock-cc"
+  ],
+  "n_changed": 1
  },
  "fresh-55": {
   "catalog": "cp3-bench-standard-tuning-datasets",
@@ -2092,9 +2363,13 @@
   },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": [
-   "bessel-J0-4-xmax4"
-  ]
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "bessel-J0-4-xmax4",
+   "bms-prior-expression"
+  ],
+  "n_changed": 2
  },
  "fresh-66": {
   "catalog": "kan-toy-functions",
@@ -2108,9 +2383,15 @@
   },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": [
-   "kan-1"
-  ]
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "kan-1",
+   "kan-2",
+   "kan-4",
+   "kan-5"
+  ],
+  "n_changed": 4
  },
  "fresh-68": {
   "catalog": "occamnet-analytic-and-non-analytic-suites",
@@ -2144,7 +2425,13 @@
   },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "train_nc-108",
+   "train_nc-117"
+  ],
+  "n_changed": 2
  },
  "fresh-76": {
   "catalog": "nsrwh-train-wc",
@@ -2161,7 +2448,13 @@
    "train_wc-128": "NoValidSampleFoundError: non-finite support/target for 'train_wc-128': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
    "train_wc-233": "NoValidSampleFoundError: non-finite support/target for 'train_wc-233': only 0/64 valid points within 12800 draws (valid-domain fraction too low)"
   },
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "train_wc-117",
+   "train_wc-275"
+  ],
+  "n_changed": 2
  },
  "fresh-77": {
   "catalog": "nsrwh-only-five-variables-nc",
@@ -2175,7 +2468,14 @@
   },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "only_five_variables_nc-021",
+   "only_five_variables_nc-191",
+   "only_five_variables_nc-206"
+  ],
+  "n_changed": 3
  },
  "fresh-78": {
   "catalog": "nsrwh-only-five-variables-wc",
@@ -2189,15 +2489,24 @@
   },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "only_five_variables_wc-021",
+   "only_five_variables_wc-129",
+   "only_five_variables_wc-191",
+   "only_five_variables_wc-206",
+   "only_five_variables_wc-238"
+  ],
+  "n_changed": 5
  },
  "fresh-79": {
   "catalog": "symbolicgpt-test-sets",
   "problems": 1024,
-  "built": 988,
+  "built": 985,
   "pinned_points": 0,
   "raw_vs_prepared": {
-   "checked": 988,
+   "checked": 985,
    "allowed": {},
    "unchecked": {}
   },
@@ -2219,33 +2528,60 @@
    "sgpt-3v-403": "NoValidSampleFoundError: non-finite support/target for 'sgpt-3v-403': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
    "sgpt-3v-630": "NoValidSampleFoundError: non-finite support/target for 'sgpt-3v-630': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
    "sgpt-gen-d1-038": "NoValidSampleFoundError: non-finite support/target for 'sgpt-gen-d1-038': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
-   "sgpt-gen-d1-053": "no real value: the formula is complex everywhere on the authors' input range",
-   "sgpt-gen-d1-073": "no real value: the formula is complex everywhere on the authors' input range",
-   "sgpt-gen-d1-109": "no real value: the formula is complex everywhere on the authors' input range",
+   "sgpt-gen-d1-053": "NoValidSampleFoundError: non-finite support/target for 'sgpt-gen-d1-053': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
+   "sgpt-gen-d1-073": "NoValidSampleFoundError: non-finite support/target for 'sgpt-gen-d1-073': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
+   "sgpt-gen-d1-109": "NoValidSampleFoundError: non-finite support/target for 'sgpt-gen-d1-109': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
    "sgpt-gen-d1-125": "NoValidSampleFoundError: non-finite support/target for 'sgpt-gen-d1-125': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
    "sgpt-gen-d1-142": "NoValidSampleFoundError: non-finite support/target for 'sgpt-gen-d1-142': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
-   "sgpt-gen-d2-020": "no real value: the formula is complex everywhere on the authors' input range",
+   "sgpt-gen-d2-020": "NoValidSampleFoundError: non-finite support/target for 'sgpt-gen-d2-020': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
    "sgpt-gen-d2-117": "NoValidSampleFoundError: non-finite support/target for 'sgpt-gen-d2-117': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
-   "sgpt-gen-d2-169": "no real value: the formula is complex everywhere on the authors' input range",
-   "sgpt-gen-d2-185": "no real value: the formula is complex everywhere on the authors' input range",
-   "sgpt-gen-d3-065": "no real value: the formula is complex everywhere on the authors' input range",
-   "sgpt-gen-d3-141": "no real value: the formula is complex everywhere on the authors' input range",
-   "sgpt-gen-d3-162": "no real value: the formula is complex everywhere on the authors' input range",
-   "sgpt-gen-d4-000": "no real value: the formula is complex everywhere on the authors' input range",
-   "sgpt-gen-d4-020": "no real value: the formula is complex everywhere on the authors' input range",
-   "sgpt-gen-d4-043": "no real value: the formula is complex everywhere on the authors' input range",
+   "sgpt-gen-d2-169": "NoValidSampleFoundError: non-finite support/target for 'sgpt-gen-d2-169': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
+   "sgpt-gen-d2-185": "NoValidSampleFoundError: non-finite support/target for 'sgpt-gen-d2-185': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
+   "sgpt-gen-d3-065": "NoValidSampleFoundError: non-finite support/target for 'sgpt-gen-d3-065': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
+   "sgpt-gen-d3-141": "NoValidSampleFoundError: non-finite support/target for 'sgpt-gen-d3-141': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
+   "sgpt-gen-d3-162": "NoValidSampleFoundError: non-finite support/target for 'sgpt-gen-d3-162': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
+   "sgpt-gen-d4-000": "NoValidSampleFoundError: non-finite support/target for 'sgpt-gen-d4-000': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
+   "sgpt-gen-d4-020": "NoValidSampleFoundError: non-finite support/target for 'sgpt-gen-d4-020': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
+   "sgpt-gen-d4-026": "NoValidSampleFoundError: non-finite support/target for 'sgpt-gen-d4-026': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
+   "sgpt-gen-d4-043": "NoValidSampleFoundError: non-finite support/target for 'sgpt-gen-d4-043': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
    "sgpt-gen-d4-054": "NoValidSampleFoundError: non-finite support/target for 'sgpt-gen-d4-054': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
-   "sgpt-gen-d4-068": "no real value: the formula is complex everywhere on the authors' input range",
-   "sgpt-gen-d4-079": "no real value: the formula is complex everywhere on the authors' input range",
-   "sgpt-gen-d4-152": "no real value: the formula is complex everywhere on the authors' input range",
+   "sgpt-gen-d4-068": "NoValidSampleFoundError: non-finite support/target for 'sgpt-gen-d4-068': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
+   "sgpt-gen-d4-079": "NoValidSampleFoundError: non-finite support/target for 'sgpt-gen-d4-079': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
+   "sgpt-gen-d4-152": "NoValidSampleFoundError: non-finite support/target for 'sgpt-gen-d4-152': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
+   "sgpt-gen-d4-157": "NoValidSampleFoundError: non-finite support/target for 'sgpt-gen-d4-157': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
+   "sgpt-gen-d4-172": "NoValidSampleFoundError: non-finite support/target for 'sgpt-gen-d4-172': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
    "sgpt-gen-d5-076": "NoValidSampleFoundError: non-finite support/target for 'sgpt-gen-d5-076': only 0/64 valid points within 12800 draws (valid-domain fraction too low)"
   },
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "sgpt-1v-001",
+   "sgpt-1v-005",
+   "sgpt-1v-007",
+   "sgpt-1v-010",
+   "sgpt-1v-020",
+   "sgpt-1v-026",
+   "sgpt-1v-028",
+   "sgpt-1v-029",
+   "sgpt-1v-031",
+   "sgpt-1v-040",
+   "sgpt-1v-042",
+   "sgpt-1v-047",
+   "sgpt-1v-048",
+   "sgpt-1v-049",
+   "sgpt-1v-052",
+   "sgpt-1v-060",
+   "sgpt-1v-064",
+   "sgpt-1v-074",
+   "sgpt-1v-076",
+   "sgpt-1v-080"
+  ],
+  "n_changed": 964
  },
  "fresh-80": {
   "catalog": "symbolicgpt-bivariate-set",
   "problems": 1024,
-  "built": 1023,
+  "built": 1024,
   "pinned_points": 0,
   "raw_vs_prepared": {
    "checked": 1000,
@@ -2257,6 +2593,7 @@
     "symdiff-valv9-0282": "no point where both formulas are finite",
     "symdiff-valv9-0293": "no point where both formulas are finite",
     "symdiff-valv9-0328": "no point where both formulas are finite",
+    "symdiff-valv9-0361": "no point where both formulas are finite",
     "symdiff-valv9-0374": "no point where both formulas are finite",
     "symdiff-valv9-0482": "no point where both formulas are finite",
     "symdiff-valv9-0520": "no point where both formulas are finite",
@@ -2277,10 +2614,37 @@
    }
   },
   "skipped": {},
-  "check_failed": {
-   "symdiff-valv9-0361": "no real value: the formula is complex everywhere on the authors' input range"
+  "check_failed": {},
+  "needs_simplipy_015": [],
+  "per_run_skeleton_differs": {
+   "symdiff-valv9-0115": "1 of 5 runs",
+   "symdiff-valv9-0361": "1 of 1 runs",
+   "symdiff-valv9-0847": "1 of 5 runs"
   },
-  "needs_simplipy_015": []
+  "needs_version_above": 1,
+  "changed": [
+   "symdiff-valv9-0001",
+   "symdiff-valv9-0002",
+   "symdiff-valv9-0003",
+   "symdiff-valv9-0004",
+   "symdiff-valv9-0005",
+   "symdiff-valv9-0006",
+   "symdiff-valv9-0007",
+   "symdiff-valv9-0008",
+   "symdiff-valv9-0009",
+   "symdiff-valv9-0010",
+   "symdiff-valv9-0011",
+   "symdiff-valv9-0012",
+   "symdiff-valv9-0013",
+   "symdiff-valv9-0014",
+   "symdiff-valv9-0015",
+   "symdiff-valv9-0016",
+   "symdiff-valv9-0017",
+   "symdiff-valv9-0018",
+   "symdiff-valv9-0019",
+   "symdiff-valv9-0021"
+  ],
+  "n_changed": 930
  },
  "fresh-81": {
   "catalog": "e2e-in-domain-synthetic-validation-set",
@@ -2294,7 +2658,31 @@
   },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "e2e-indomain-00012",
+   "e2e-indomain-00039",
+   "e2e-indomain-00040",
+   "e2e-indomain-00058",
+   "e2e-indomain-00060",
+   "e2e-indomain-00062",
+   "e2e-indomain-00075",
+   "e2e-indomain-00077",
+   "e2e-indomain-00079",
+   "e2e-indomain-00087",
+   "e2e-indomain-00088",
+   "e2e-indomain-00112",
+   "e2e-indomain-00138",
+   "e2e-indomain-00154",
+   "e2e-indomain-00164",
+   "e2e-indomain-00165",
+   "e2e-indomain-00180",
+   "e2e-indomain-00195",
+   "e2e-indomain-00200",
+   "e2e-indomain-00202"
+  ],
+  "n_changed": 1024
  },
  "fresh-84": {
   "catalog": "symformer-in-domain-synthetic-evaluation",
@@ -2308,7 +2696,31 @@
   },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "symformer-biv-p000-d02",
+   "symformer-biv-p006-d52",
+   "symformer-biv-p006-d58",
+   "symformer-biv-p011-d52",
+   "symformer-biv-p014-d69",
+   "symformer-biv-p018-d30",
+   "symformer-biv-p020-d57",
+   "symformer-biv-p020-d67",
+   "symformer-biv-p021-d08",
+   "symformer-biv-p024-d71",
+   "symformer-biv-p026-d18",
+   "symformer-biv-p034-d26",
+   "symformer-biv-p034-d66",
+   "symformer-biv-p039-d41",
+   "symformer-biv-p039-d45",
+   "symformer-biv-p039-d67",
+   "symformer-biv-p044-d75",
+   "symformer-biv-p045-d37",
+   "symformer-biv-p045-d45",
+   "symformer-biv-p046-d22"
+  ],
+  "n_changed": 73
  },
  "fresh-86": {
   "catalog": "dgsr-synthetic-d-12",
@@ -2322,7 +2734,18 @@
   },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "l_cd_12_1",
+   "l_cd_12_11",
+   "l_cd_12_13",
+   "l_cd_12_2",
+   "l_cd_12_4",
+   "l_cd_12_45",
+   "l_cd_12_67"
+  ],
+  "n_changed": 7
  },
  "fresh-87": {
   "catalog": "reproduction-bias-not-included-test-sets",
@@ -2340,7 +2763,13 @@
   },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "not_included-038",
+   "not_included-040"
+  ],
+  "n_changed": 2
  },
  "fresh-88": {
   "catalog": "pre-trained-sr-generalization-regimes",
@@ -2385,7 +2814,31 @@
   },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "inv_nv10_nt1016_prog_39",
+   "inv_nv10_nt1016_prog_46",
+   "inv_nv10_nt1016_prog_49",
+   "inv_nv10_nt1020_prog_18",
+   "inv_nv10_nt1020_prog_25",
+   "inv_nv10_nt1020_prog_37",
+   "inv_nv2_nt11_prog_31",
+   "inv_nv2_nt11_prog_40",
+   "inv_nv2_nt11_prog_49",
+   "inv_nv3_nt22_prog_24",
+   "inv_nv3_nt22_prog_32",
+   "inv_nv3_nt22_prog_43",
+   "inv_nv4_nt46_prog_27",
+   "inv_nv4_nt46_prog_41",
+   "inv_nv5_nt55_prog_0_totalvars_20_rand_1",
+   "inv_nv5_nt55_prog_0_totalvars_20_rand_6",
+   "inv_nv5_nt55_prog_0_totalvars_30_rand_9",
+   "inv_nv5_nt55_prog_10_totalvars_20_rand_3",
+   "inv_nv5_nt55_prog_10_totalvars_20_rand_6",
+   "inv_nv5_nt55_prog_11_totalvars_10_rand_3"
+  ],
+  "n_changed": 1024
  },
  "fresh-92": {
   "catalog": "lasr-synthetic-equations",
@@ -2399,7 +2852,31 @@
   },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "eq0",
+   "eq1",
+   "eq10",
+   "eq11",
+   "eq12",
+   "eq13",
+   "eq14",
+   "eq15",
+   "eq16",
+   "eq17",
+   "eq18",
+   "eq19",
+   "eq2",
+   "eq20",
+   "eq21",
+   "eq22",
+   "eq23",
+   "eq24",
+   "eq25",
+   "eq26"
+  ],
+  "n_changed": 41
  },
  "fresh-97": {
   "catalog": "newtonbench",
@@ -2439,7 +2916,30 @@
   },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "I.12.2",
+   "I.32.17",
+   "I.41.16",
+   "I.6.2",
+   "I.6.2a",
+   "I.6.2b",
+   "II.21.32",
+   "II.24.17",
+   "II.34.29b",
+   "II.6.11",
+   "II.6.15a",
+   "II.6.15b",
+   "III.12.43",
+   "III.13.18",
+   "III.15.27",
+   "III.4.32",
+   "III.4.33",
+   "III.8.54",
+   "III.9.52"
+  ],
+  "n_changed": 19
  },
  "interrupted-4": {
   "catalog": "dgsr-feynman-d-2-d-5-subsets",

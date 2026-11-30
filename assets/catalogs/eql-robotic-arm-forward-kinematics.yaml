@@ -1,6 +1,6 @@
 metadata:
   name: eql-robotic-arm-forward-kinematics
-  version: 1
+  version: 2
   benchmark: "eql"
   tags: {"origin": "science formula", "tags": ["extrapolation", "several tests", "dummy inputs", "srbf-modified"]}
   license: "facts only: task geometry and ranges cited from Martius & Lampert 2016 (arXiv:1610.02995); formulas derived by srbf; no upstream license"
@@ -34,7 +34,7 @@ expressions:
   kin-3-end_x:
     subset: "robotic-arm"
     raw: 0.5*(cos(x1) + cos(x1 + x2) + cos(x1 + x2 + x3))
-    prepared: 0.5*cos(v1) + 0.5*cos(v1 + v2) + 0.5*cos(v1 + v2 + v3)
+    prepared: 0.5*(cos(v1) + cos(v1 + v2) + cos(v1 + v2 + v3))
     n_variables: 3
     vars:
       v1:
@@ -88,7 +88,7 @@ expressions:
   kin-3-end_x.extrap:
     subset: "robotic-arm"
     raw: 0.5*(cos(x1) + cos(x1 + x2) + cos(x1 + x2 + x3))
-    prepared: 0.5*cos(v1) + 0.5*cos(v1 + v2) + 0.5*cos(v1 + v2 + v3)
+    prepared: 0.5*(cos(v1) + cos(v1 + v2) + cos(v1 + v2 + v3))
     n_variables: 3
     vars:
       v1:
@@ -154,7 +154,7 @@ expressions:
   kin-3-end_y:
     subset: "robotic-arm"
     raw: 0.5*(sin(x1) + sin(x1 + x2) + sin(x1 + x2 + x3))
-    prepared: 0.5*sin(v1) + 0.5*sin(v1 + v2) + 0.5*sin(v1 + v2 + v3)
+    prepared: 0.5*(sin(v1) + sin(v1 + v2) + sin(v1 + v2 + v3))
     n_variables: 3
     vars:
       v1:
@@ -208,7 +208,7 @@ expressions:
   kin-3-end_y.extrap:
     subset: "robotic-arm"
     raw: 0.5*(sin(x1) + sin(x1 + x2) + sin(x1 + x2 + x3))
-    prepared: 0.5*sin(v1) + 0.5*sin(v1 + v2) + 0.5*sin(v1 + v2 + v3)
+    prepared: 0.5*(sin(v1) + sin(v1 + v2) + sin(v1 + v2 + v3))
     n_variables: 3
     vars:
       v1:
@@ -274,7 +274,7 @@ expressions:
   kin-4-end_x:
     subset: "robotic-arm"
     raw: 0.5*(cos(x1) + cos(x1 + x2) + cos(x1 + x2 + x3) + cos(x1 + x2 + x3 + x4))
-    prepared: 0.5*cos(v1) + 0.5*cos(v1 + v2) + 0.5*cos(v1 + v2 + v3) + 0.5*cos(v1 + v2 + v3 + v4)
+    prepared: 0.5*(cos(v1) + cos(v1 + v2) + cos(v1 + v2 + v3) + cos(v1 + v2 + v3 + v4))
     n_variables: 4
     vars:
       v1:
@@ -342,7 +342,7 @@ expressions:
   kin-4-end_x.extrap:
     subset: "robotic-arm"
     raw: 0.5*(cos(x1) + cos(x1 + x2) + cos(x1 + x2 + x3) + cos(x1 + x2 + x3 + x4))
-    prepared: 0.5*cos(v1) + 0.5*cos(v1 + v2) + 0.5*cos(v1 + v2 + v3) + 0.5*cos(v1 + v2 + v3 + v4)
+    prepared: 0.5*(cos(v1) + cos(v1 + v2) + cos(v1 + v2 + v3) + cos(v1 + v2 + v3 + v4))
     n_variables: 4
     vars:
       v1:
@@ -424,7 +424,7 @@ expressions:
   kin-4-end_y:
     subset: "robotic-arm"
     raw: 0.5*(sin(x1) + sin(x1 + x2) + sin(x1 + x2 + x3) + sin(x1 + x2 + x3 + x4))
-    prepared: 0.5*sin(v1) + 0.5*sin(v1 + v2) + 0.5*sin(v1 + v2 + v3) + 0.5*sin(v1 + v2 + v3 + v4)
+    prepared: 0.5*(sin(v1) + sin(v1 + v2) + sin(v1 + v2 + v3) + sin(v1 + v2 + v3 + v4))
     n_variables: 4
     vars:
       v1:
@@ -492,7 +492,7 @@ expressions:
   kin-4-end_y.extrap:
     subset: "robotic-arm"
     raw: 0.5*(sin(x1) + sin(x1 + x2) + sin(x1 + x2 + x3) + sin(x1 + x2 + x3 + x4))
-    prepared: 0.5*sin(v1) + 0.5*sin(v1 + v2) + 0.5*sin(v1 + v2 + v3) + 0.5*sin(v1 + v2 + v3 + v4)
+    prepared: 0.5*(sin(v1) + sin(v1 + v2) + sin(v1 + v2 + v3) + sin(v1 + v2 + v3 + v4))
     n_variables: 4
     vars:
       v1:
@@ -574,7 +574,7 @@ expressions:
   kin-5-all_seg1_x:
     subset: "robotic-arm"
     raw: 0.5*(cos(x1))
-    prepared: 0.5*cos(v1)
+    prepared: 0.5*(cos(v1))
     n_variables: 5
     vars:
       v1:
@@ -656,7 +656,7 @@ expressions:
   kin-5-all_seg1_x.extrap:
     subset: "robotic-arm"
     raw: 0.5*(cos(x1))
-    prepared: 0.5*cos(v1)
+    prepared: 0.5*(cos(v1))
     n_variables: 5
     vars:
       v1:
@@ -754,7 +754,7 @@ expressions:
   kin-5-all_seg2_x:
     subset: "robotic-arm"
     raw: 0.5*(cos(x1) + cos(x1 + x2))
-    prepared: 0.5*cos(v1) + 0.5*cos(v1 + v2)
+    prepared: 0.5*(cos(v1) + cos(v1 + v2))
     n_variables: 5
     vars:
       v1:
@@ -836,7 +836,7 @@ expressions:
   kin-5-all_seg2_x.extrap:
     subset: "robotic-arm"
     raw: 0.5*(cos(x1) + cos(x1 + x2))
-    prepared: 0.5*cos(v1) + 0.5*cos(v1 + v2)
+    prepared: 0.5*(cos(v1) + cos(v1 + v2))
     n_variables: 5
     vars:
       v1:
@@ -934,7 +934,7 @@ expressions:
   kin-5-all_seg3_x:
     subset: "robotic-arm"
     raw: 0.5*(cos(x1) + cos(x1 + x2) + cos(x1 + x2 + x3))
-    prepared: 0.5*cos(v1) + 0.5*cos(v1 + v2) + 0.5*cos(v1 + v2 + v3)
+    prepared: 0.5*(cos(v1) + cos(v1 + v2) + cos(v1 + v2 + v3))
     n_variables: 5
     vars:
       v1:
@@ -1016,7 +1016,7 @@ expressions:
   kin-5-all_seg3_x.extrap:
     subset: "robotic-arm"
     raw: 0.5*(cos(x1) + cos(x1 + x2) + cos(x1 + x2 + x3))
-    prepared: 0.5*cos(v1) + 0.5*cos(v1 + v2) + 0.5*cos(v1 + v2 + v3)
+    prepared: 0.5*(cos(v1) + cos(v1 + v2) + cos(v1 + v2 + v3))
     n_variables: 5
     vars:
       v1:
@@ -1114,7 +1114,7 @@ expressions:
   kin-5-all_seg4_x:
     subset: "robotic-arm"
     raw: 0.5*(cos(x1) + cos(x1 + x2) + cos(x1 + x2 + x3) + cos(x1 + x2 + x3 + x4))
-    prepared: 0.5*cos(v1) + 0.5*cos(v1 + v2) + 0.5*cos(v1 + v2 + v3) + 0.5*cos(v1 + v2 + v3 + v4)
+    prepared: 0.5*(cos(v1) + cos(v1 + v2) + cos(v1 + v2 + v3) + cos(v1 + v2 + v3 + v4))
     n_variables: 5
     vars:
       v1:
@@ -1196,7 +1196,7 @@ expressions:
   kin-5-all_seg4_x.extrap:
     subset: "robotic-arm"
     raw: 0.5*(cos(x1) + cos(x1 + x2) + cos(x1 + x2 + x3) + cos(x1 + x2 + x3 + x4))
-    prepared: 0.5*cos(v1) + 0.5*cos(v1 + v2) + 0.5*cos(v1 + v2 + v3) + 0.5*cos(v1 + v2 + v3 + v4)
+    prepared: 0.5*(cos(v1) + cos(v1 + v2) + cos(v1 + v2 + v3) + cos(v1 + v2 + v3 + v4))
     n_variables: 5
     vars:
       v1:
@@ -1294,8 +1294,7 @@ expressions:
   kin-5-all_seg5_x:
     subset: "robotic-arm"
     raw: 0.5*(cos(x1) + cos(x1 + x2) + cos(x1 + x2 + x3) + cos(x1 + x2 + x3 + x4) + cos(x1 + x2 + x3 + x4 + x5))
-    prepared: 0.5*cos(v1) + 0.5*cos(v1 + v2) + 0.5*cos(v1 + v2 + v3) + 0.5*cos(v1 + v2 + v3 + v4) + 0.5*cos(v1 + v2 + v3 +
-      v4 + v5)
+    prepared: 0.5*(cos(v1) + cos(v1 + v2) + cos(v1 + v2 + v3) + cos(v1 + v2 + v3 + v4) + cos(v1 + v2 + v3 + v4 + v5))
     n_variables: 5
     vars:
       v1:
@@ -1377,8 +1376,7 @@ expressions:
   kin-5-all_seg5_x.extrap:
     subset: "robotic-arm"
     raw: 0.5*(cos(x1) + cos(x1 + x2) + cos(x1 + x2 + x3) + cos(x1 + x2 + x3 + x4) + cos(x1 + x2 + x3 + x4 + x5))
-    prepared: 0.5*cos(v1) + 0.5*cos(v1 + v2) + 0.5*cos(v1 + v2 + v3) + 0.5*cos(v1 + v2 + v3 + v4) + 0.5*cos(v1 + v2 + v3 +
-      v4 + v5)
+    prepared: 0.5*(cos(v1) + cos(v1 + v2) + cos(v1 + v2 + v3) + cos(v1 + v2 + v3 + v4) + cos(v1 + v2 + v3 + v4 + v5))
     n_variables: 5
     vars:
       v1:
@@ -1476,7 +1474,7 @@ expressions:
   kin-5-all_seg1_y:
     subset: "robotic-arm"
     raw: 0.5*(sin(x1))
-    prepared: 0.5*sin(v1)
+    prepared: 0.5*(sin(v1))
     n_variables: 5
     vars:
       v1:
@@ -1558,7 +1556,7 @@ expressions:
   kin-5-all_seg1_y.extrap:
     subset: "robotic-arm"
     raw: 0.5*(sin(x1))
-    prepared: 0.5*sin(v1)
+    prepared: 0.5*(sin(v1))
     n_variables: 5
     vars:
       v1:
@@ -1656,7 +1654,7 @@ expressions:
   kin-5-all_seg2_y:
     subset: "robotic-arm"
     raw: 0.5*(sin(x1) + sin(x1 + x2))
-    prepared: 0.5*sin(v1) + 0.5*sin(v1 + v2)
+    prepared: 0.5*(sin(v1) + sin(v1 + v2))
     n_variables: 5
     vars:
       v1:
@@ -1738,7 +1736,7 @@ expressions:
   kin-5-all_seg2_y.extrap:
     subset: "robotic-arm"
     raw: 0.5*(sin(x1) + sin(x1 + x2))
-    prepared: 0.5*sin(v1) + 0.5*sin(v1 + v2)
+    prepared: 0.5*(sin(v1) + sin(v1 + v2))
     n_variables: 5
     vars:
       v1:
@@ -1836,7 +1834,7 @@ expressions:
   kin-5-all_seg3_y:
     subset: "robotic-arm"
     raw: 0.5*(sin(x1) + sin(x1 + x2) + sin(x1 + x2 + x3))
-    prepared: 0.5*sin(v1) + 0.5*sin(v1 + v2) + 0.5*sin(v1 + v2 + v3)
+    prepared: 0.5*(sin(v1) + sin(v1 + v2) + sin(v1 + v2 + v3))
     n_variables: 5
     vars:
       v1:
@@ -1918,7 +1916,7 @@ expressions:
   kin-5-all_seg3_y.extrap:
     subset: "robotic-arm"
     raw: 0.5*(sin(x1) + sin(x1 + x2) + sin(x1 + x2 + x3))
-    prepared: 0.5*sin(v1) + 0.5*sin(v1 + v2) + 0.5*sin(v1 + v2 + v3)
+    prepared: 0.5*(sin(v1) + sin(v1 + v2) + sin(v1 + v2 + v3))
     n_variables: 5
     vars:
       v1:
@@ -2016,7 +2014,7 @@ expressions:
   kin-5-all_seg4_y:
     subset: "robotic-arm"
     raw: 0.5*(sin(x1) + sin(x1 + x2) + sin(x1 + x2 + x3) + sin(x1 + x2 + x3 + x4))
-    prepared: 0.5*sin(v1) + 0.5*sin(v1 + v2) + 0.5*sin(v1 + v2 + v3) + 0.5*sin(v1 + v2 + v3 + v4)
+    prepared: 0.5*(sin(v1) + sin(v1 + v2) + sin(v1 + v2 + v3) + sin(v1 + v2 + v3 + v4))
     n_variables: 5
     vars:
       v1:
@@ -2098,7 +2096,7 @@ expressions:
   kin-5-all_seg4_y.extrap:
     subset: "robotic-arm"
     raw: 0.5*(sin(x1) + sin(x1 + x2) + sin(x1 + x2 + x3) + sin(x1 + x2 + x3 + x4))
-    prepared: 0.5*sin(v1) + 0.5*sin(v1 + v2) + 0.5*sin(v1 + v2 + v3) + 0.5*sin(v1 + v2 + v3 + v4)
+    prepared: 0.5*(sin(v1) + sin(v1 + v2) + sin(v1 + v2 + v3) + sin(v1 + v2 + v3 + v4))
     n_variables: 5
     vars:
       v1:
@@ -2196,8 +2194,7 @@ expressions:
   kin-5-all_seg5_y:
     subset: "robotic-arm"
     raw: 0.5*(sin(x1) + sin(x1 + x2) + sin(x1 + x2 + x3) + sin(x1 + x2 + x3 + x4) + sin(x1 + x2 + x3 + x4 + x5))
-    prepared: 0.5*sin(v1) + 0.5*sin(v1 + v2) + 0.5*sin(v1 + v2 + v3) + 0.5*sin(v1 + v2 + v3 + v4) + 0.5*sin(v1 + v2 + v3 +
-      v4 + v5)
+    prepared: 0.5*(sin(v1) + sin(v1 + v2) + sin(v1 + v2 + v3) + sin(v1 + v2 + v3 + v4) + sin(v1 + v2 + v3 + v4 + v5))
     n_variables: 5
     vars:
       v1:
@@ -2279,8 +2276,7 @@ expressions:
   kin-5-all_seg5_y.extrap:
     subset: "robotic-arm"
     raw: 0.5*(sin(x1) + sin(x1 + x2) + sin(x1 + x2 + x3) + sin(x1 + x2 + x3 + x4) + sin(x1 + x2 + x3 + x4 + x5))
-    prepared: 0.5*sin(v1) + 0.5*sin(v1 + v2) + 0.5*sin(v1 + v2 + v3) + 0.5*sin(v1 + v2 + v3 + v4) + 0.5*sin(v1 + v2 + v3 +
-      v4 + v5)
+    prepared: 0.5*(sin(v1) + sin(v1 + v2) + sin(v1 + v2 + v3) + sin(v1 + v2 + v3 + v4) + sin(v1 + v2 + v3 + v4 + v5))
     n_variables: 5
     vars:
       v1:

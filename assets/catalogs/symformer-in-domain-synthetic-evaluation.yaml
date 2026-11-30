@@ -1,7 +1,7 @@
 metadata:
   name: symformer-in-domain-synthetic-evaluation
   display_name: "symformer-in-domain-synthetic-evaluation*"
-  version: 1
+  version: 2
   benchmark: "symformer-in-domain-synthetic-evaluation"
   tags: {"origin": "generated formulas", "tags": ["generator in-distribution", "srbf-modified"]}
   license: "CC BY 4.0 (Vastl et al. 2024, SymFormer, IEEE Access 12:37840); formulas drawn by srbf from the authors' generator"
@@ -583,7 +583,7 @@ expressions:
   symformer-uni-p007-d02:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: acot(0.2841474156792544*x/(5**x*(-x)**x))
-    prepared: atan(3.5193*5**v1*(-v1)**v1/v1)
+    prepared: acot(0.2841474156792544*v1/(5**v1*(-v1)**v1))
     n_variables: 1
     vars:
       v1:
@@ -744,7 +744,7 @@ expressions:
   symformer-uni-p009-d12:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: cot(sin(x) + 15627)
-    prepared: 1/tan(sin(v1) + 15627)
+    prepared: cot(sin(v1) + 15627)
     n_variables: 1
     vars:
       v1:
@@ -1046,7 +1046,7 @@ expressions:
   symformer-uni-p012-d06:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: 0.5*cos(cot(x + cos(x) - 373.5138405479477))
-    prepared: 0.5*cos(1/tan(v1 + cos(v1) - 373.5138405479477))
+    prepared: 0.5*cos(cot(v1 + cos(v1) - 373.5138405479477))
     n_variables: 1
     vars:
       v1:
@@ -1591,8 +1591,8 @@ expressions:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: cos(x**3*atan(-log(pi) + log(2))/(x - 0.991378952965801) + 0.00862104703419897*x**2*atan(-log(pi) + log(2))/(x -
       0.991378952965801))
-    prepared: cos(v1**3*atan(-log(3.141592653589793) + log(2))/(v1 - 0.991378952965801) + 0.00862104703419897*v1**2*atan(-log(3.141592653589793)
-      + log(2))/(v1 - 0.991378952965801))
+    prepared: cos(v1**3*atan(-log(pi) + log(2))/(v1 - 0.991378952965801) + 0.00862104703419897*v1**2*atan(-log(pi) + log(2))/(v1
+      - 0.991378952965801))
     n_variables: 1
     vars:
       v1:
@@ -2292,7 +2292,7 @@ expressions:
   symformer-uni-p026-d62:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: x*acot(x) - x + sin(x)*acot(x) + 0.684835746884346
-    prepared: v1*atan(1/v1) - v1 + sin(v1)*atan(1/v1) + 0.684835746884346
+    prepared: v1*acot(v1) - v1 + sin(v1)*acot(v1) + 0.684835746884346
     n_variables: 1
     vars:
       v1:
@@ -2472,7 +2472,7 @@ expressions:
   symformer-uni-p029-d04:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: sin(cot(4)/x)**2
-    prepared: sin(1/(v1*tan(4)))**2
+    prepared: sin(cot(4)/v1)**2
     n_variables: 1
     vars:
       v1:
@@ -2532,7 +2532,7 @@ expressions:
   symformer-uni-p030-d40:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: cot(x*log(x))
-    prepared: 1/tan(v1*log(v1))
+    prepared: cot(v1*log(v1))
     n_variables: 1
     vars:
       v1:
@@ -2714,7 +2714,7 @@ expressions:
   symformer-uni-p033-d59:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: 3.6497999988496304*x - 1.8248999994248152*cot(x + sin(x) + 3) - 7.299599997699261
-    prepared: 3.6497999988496304*v1 - 7.299599997699261 - 1.8248999994248152/tan(v1 + sin(v1) + 3)
+    prepared: 3.6497999988496304*v1 - 1.8248999994248152*cot(v1 + sin(v1) + 3) - 7.299599997699261
     n_variables: 1
     vars:
       v1:
@@ -2814,7 +2814,7 @@ expressions:
   symformer-uni-p034-d64:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: atan(x/(x - 27.4862*sqrt(2) - 38.8598))
-    prepared: atan(v1/(v1 - 1*27.4862*sqrt(2) - 38.8598))
+    prepared: atan(v1/(v1 - 27.4862*sqrt(2) - 38.8598))
     n_variables: 1
     vars:
       v1:
@@ -2874,7 +2874,7 @@ expressions:
   symformer-uni-p035-d22:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: cot(x**3 - 15*x**2 + 75*x - 125)
-    prepared: 1/tan(v1**3 - 15*v1**2 + 75*v1 - 125)
+    prepared: cot(v1**3 - 15*v1**2 + 75*v1 - 125)
     n_variables: 1
     vars:
       v1:
@@ -3074,7 +3074,7 @@ expressions:
   symformer-uni-p038-d11:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: (x**2.522300001233816)**0.5/(cot(cos(x - 2.4862)) - 3.475499998778105)
-    prepared: (v1**2.522300001233816)**0.5/(-3.475499998778105 + 1/tan(cos(v1 - 2.4862)))
+    prepared: (v1**2.522300001233816)**0.5/(cot(cos(v1 - 2.4862)) - 3.475499998778105)
     n_variables: 1
     vars:
       v1:
@@ -3114,7 +3114,7 @@ expressions:
   symformer-uni-p039-d62:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: x - cot(x*sin(x))
-    prepared: v1 - 1/tan(v1*sin(v1))
+    prepared: v1 - cot(v1*sin(v1))
     n_variables: 1
     vars:
       v1:
@@ -3716,7 +3716,7 @@ expressions:
   symformer-uni-p045-d43:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: 1.0531159657984972*x**0.5 + 0.3132500001229346*acot(cos(x))/x
-    prepared: 1.0531159657984972*v1**0.5 + 0.3132500001229346*atan(1/cos(v1))/v1
+    prepared: 1.0531159657984972*v1**0.5 + 0.3132500001229346*acot(cos(v1))/v1
     n_variables: 1
     vars:
       v1:
@@ -4216,7 +4216,7 @@ expressions:
   symformer-uni-p050-d51:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: x*acot(x)
-    prepared: v1*atan(1/v1)
+    prepared: v1*acot(v1)
     n_variables: 1
     vars:
       v1:
@@ -4779,7 +4779,7 @@ expressions:
   symformer-uni-p056-d68:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: cot(x**4 + 1.9624089303710377) + 20.875196546316147
-    prepared: 20.875196546316147 + 1/tan(v1**4 + 1.9624089303710377)
+    prepared: cot(v1**4 + 1.9624089303710377) + 20.875196546316147
     n_variables: 1
     vars:
       v1:
@@ -5021,7 +5021,7 @@ expressions:
   symformer-uni-p060-d02:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: -x + cot(x*acot(x + 1.4613845851489616e-08)**3)
-    prepared: -v1 + 1/tan(v1*atan(1/(v1 + 1.4613845851489616e-8))**3)
+    prepared: -v1 + cot(v1*acot(v1 + 1.4613845851489616e-08)**3)
     n_variables: 1
     vars:
       v1:
@@ -5202,7 +5202,7 @@ expressions:
   symformer-uni-p061-d61:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: cot(x) + 3.424499999731779
-    prepared: 3.424499999731779 + 1/tan(v1)
+    prepared: cot(v1) + 3.424499999731779
     n_variables: 1
     vars:
       v1:
@@ -5486,7 +5486,7 @@ expressions:
   symformer-uni-p064-d05:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: 0.26528013590723276*x*acot(x)
-    prepared: 0.26528013590723276*v1*atan(1/v1)
+    prepared: 0.26528013590723276*v1*acot(v1)
     n_variables: 1
     vars:
       v1:
@@ -5506,7 +5506,7 @@ expressions:
   symformer-uni-p064-d15:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: cos(cot(x))**6
-    prepared: cos(1/tan(v1))**6
+    prepared: cos(cot(v1))**6
     n_variables: 1
     vars:
       v1:
@@ -5646,7 +5646,7 @@ expressions:
   symformer-uni-p065-d48:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: x*cot(cos(x)) + 4.0*cot(cos(x))
-    prepared: v1/tan(cos(v1)) + 4.0/tan(cos(v1))
+    prepared: v1*cot(cos(v1)) + 4.0*cot(cos(v1))
     n_variables: 1
     vars:
       v1:
@@ -5706,7 +5706,7 @@ expressions:
   symformer-uni-p066-d43:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: 1.0*cot(x)**2 - 388.2150821685791*cot(x) + 37677.73748779297
-    prepared: 37677.73748779297 - 388.2150821685791/tan(v1) + 1.0/tan(v1)**2
+    prepared: 1.0*cot(v1)**2 - 388.2150821685791*cot(v1) + 37677.73748779297
     n_variables: 1
     vars:
       v1:
@@ -6226,7 +6226,7 @@ expressions:
   symformer-uni-p074-d00:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: x**3 + acot(x) + 0.6282000001519918
-    prepared: v1**3 + atan(1/v1) + 0.6282000001519918
+    prepared: v1**3 + acot(v1) + 0.6282000001519918
     n_variables: 1
     vars:
       v1:
@@ -6972,7 +6972,7 @@ expressions:
   symformer-uni-p081-d56:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: x*acot(x**(1/4) + x + 1) + 1.1642000004649162
-    prepared: v1*atan(1/(v1 + v1**(1/4) + 1)) + 1.1642000004649162
+    prepared: v1*acot(v1**(1/4) + v1 + 1) + 1.1642000004649162
     n_variables: 1
     vars:
       v1:
@@ -7476,7 +7476,7 @@ expressions:
   symformer-uni-p088-d67:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: -223.2198576927185*cot(0.29970118084156377*x)
-    prepared: -223.2198576927185/tan(0.29970118084156377*v1)
+    prepared: -223.2198576927185*cot(0.29970118084156377*v1)
     n_variables: 1
     vars:
       v1:
@@ -7698,7 +7698,7 @@ expressions:
   symformer-uni-p092-d70:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: -acot(x)/(55.94498187303543*(0.00031950504853739403*x + 1.0)**0.5 + 3.0)
-    prepared: -atan(1/v1)/(55.94498187303543*(0.00031950504853739403*v1 + 1.0)**0.5 + 3.0)
+    prepared: -acot(v1)/(55.94498187303543*(0.00031950504853739403*v1 + 1.0)**0.5 + 3.0)
     n_variables: 1
     vars:
       v1:
@@ -7738,7 +7738,7 @@ expressions:
   symformer-uni-p093-d43:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: -5.0*acot(4*x**5 + 1.2039*x**4) - 25.0
-    prepared: -5.0*atan(1/(4*v1**5 + 1.2039*v1**4)) - 25.0
+    prepared: -5.0*acot(4*v1**5 + 1.2039*v1**4) - 25.0
     n_variables: 1
     vars:
       v1:
@@ -7800,7 +7800,7 @@ expressions:
   symformer-uni-p095-d04:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: -x + cot(x + 4.6397)
-    prepared: -v1 + 1/tan(v1 + 4.6397)
+    prepared: -v1 + cot(v1 + 4.6397)
     n_variables: 1
     vars:
       v1:
@@ -8304,7 +8304,7 @@ expressions:
   symformer-uni-p101-d13:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: -x + cot(2.5917958393270597*x**(3/2) + x**2 - 4*x - 4)
-    prepared: -v1 + 1/tan(2.5917958393270597*v1**(3/2) + v1**2 - 4*v1 - 4)
+    prepared: -v1 + cot(2.5917958393270597*v1**(3/2) + v1**2 - 4*v1 - 4)
     n_variables: 1
     vars:
       v1:
@@ -8324,7 +8324,7 @@ expressions:
   symformer-uni-p101-d18:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: -sin(cot(7.7675680780691865*x**(9/2)))
-    prepared: -sin(1/tan(7.7675680780691865*v1**(9/2)))
+    prepared: -sin(cot(7.7675680780691865*v1**(9/2)))
     n_variables: 1
     vars:
       v1:
@@ -9051,8 +9051,8 @@ expressions:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: -2.5187741753418535e-09*x**4 + 1.0075096701367414e-08*x**3*cot(x) - 1.511264505205112e-08*x**2*cot(x)**2 + 1.0075096701367414e-08*x*cot(x)**3
       - x - 2.5187741753418535e-09*cot(x)**4 + 417.07978439331055
-    prepared: -2.5187741753418535e-9*v1**4 + 1.0075096701367414e-8*v1**3/tan(v1) - 1.511264505205112e-8*v1**2/tan(v1)**2 -
-      v1 + 1.0075096701367414e-8*v1/tan(v1)**3 + 417.07978439331055 - 2.5187741753418535e-9/tan(v1)**4
+    prepared: -2.5187741753418535e-09*v1**4 + 1.0075096701367414e-08*v1**3*cot(v1) - 1.511264505205112e-08*v1**2*cot(v1)**2
+      + 1.0075096701367414e-08*v1*cot(v1)**3 - v1 - 2.5187741753418535e-09*cot(v1)**4 + 417.07978439331055
     n_variables: 1
     vars:
       v1:
@@ -9112,7 +9112,7 @@ expressions:
   symformer-uni-p110-d65:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: 3.740200001746416*cot(x)
-    prepared: 3.740200001746416/tan(v1)
+    prepared: 3.740200001746416*cot(v1)
     n_variables: 1
     vars:
       v1:
@@ -10336,7 +10336,7 @@ expressions:
   symformer-biv-p000-d02:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: 1.0 - cot(105.21438179103116*x**3)
-    prepared: 1.0 - 1/tan(105.21438179103116*v1**3)
+    prepared: 1.0 - cot(105.21438179103116*v1**3)
     n_variables: 2
     vars:
       v1:
@@ -10858,7 +10858,7 @@ expressions:
   symformer-biv-p006-d52:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: acot(x)
-    prepared: atan(1/v1)
+    prepared: acot(v1)
     n_variables: 2
     vars:
       v1:
@@ -10887,7 +10887,7 @@ expressions:
   symformer-biv-p006-d58:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: acot(1.0325*y)
-    prepared: atan(0.968523002421308/v2)
+    prepared: acot(1.0325*v2)
     n_variables: 2
     vars:
       v1:
@@ -11237,7 +11237,7 @@ expressions:
   symformer-biv-p011-d52:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: x - cot(pi*x/2) - 4.260099999606609
-    prepared: v1 - 4.260099999606609 - 1/tan(3.141592653589793*v1/2)
+    prepared: v1 - cot(pi*v1/2) - 4.260099999606609
     n_variables: 2
     vars:
       v1:
@@ -11529,7 +11529,7 @@ expressions:
   symformer-biv-p014-d69:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: cos(x + y + cot(x) + 0.7131)
-    prepared: cos(v1 + v2 + 0.7131 + 1/tan(v1))
+    prepared: cos(v1 + v2 + cot(v1) + 0.7131)
     n_variables: 2
     vars:
       v1:
@@ -11966,7 +11966,7 @@ expressions:
   symformer-biv-p018-d30:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: 2.0*cot(1.0*y/sin(2) - 2.8396)/y
-    prepared: 2.0/(v2*tan(1.0*v2/sin(2) - 2.8396))
+    prepared: 2.0*cot(1.0*v2/sin(2) - 2.8396)/v2
     n_variables: 2
     vars:
       v1:
@@ -12231,7 +12231,7 @@ expressions:
   symformer-biv-p020-d57:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: (x**4 + y)**cos(y) - 1.2588838117721934e-05/x**3
-    prepared: (v1**4 + v2)**cos(v2) - 1.2588838117721934e-5/v1**3
+    prepared: (v1**4 + v2)**cos(v2) - 1.2588838117721934e-05/v1**3
     n_variables: 2
     vars:
       v1:
@@ -12260,7 +12260,7 @@ expressions:
   symformer-biv-p020-d67:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: 4.08330000191927 - 3.0*acot(4.60460477*y/x)
-    prepared: 4.08330000191927 - 3.0*atan(0.217173905242686*v1/v2)
+    prepared: 4.08330000191927 - 3.0*acot(4.60460477*v2/v1)
     n_variables: 2
     vars:
       v1:
@@ -12318,7 +12318,7 @@ expressions:
   symformer-biv-p021-d08:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: sin(x - 1.3639263485429483*acot(3/x))
-    prepared: sin(v1 - 1.3639263485429483*atan(v1/3))
+    prepared: sin(v1 - 1.3639263485429483*acot(3/v1))
     n_variables: 2
     vars:
       v1:
@@ -12813,7 +12813,7 @@ expressions:
   symformer-biv-p024-d71:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: 1.1253517473441832e-07*x - 0.1493612052872777*y*exp(-x) - 3.652699999511242
-    prepared: 1.1253517473441832e-7*v1 - 0.1493612052872777*v2*exp(-v1) - 3.652699999511242
+    prepared: 1.1253517473441832e-07*v1 - 0.1493612052872777*v2*exp(-v1) - 3.652699999511242
     n_variables: 2
     vars:
       v1:
@@ -12958,7 +12958,7 @@ expressions:
   symformer-biv-p026-d18:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: 6.136519841849804*y/(cos(cot(0.03354375*x))**2 + 4.0*cos(cot(0.03354375*x)) + 4.0)
-    prepared: 6.136519841849804*v2/(cos(1/tan(0.03354375*v1))**2 + 4.0*cos(1/tan(0.03354375*v1)) + 4.0)
+    prepared: 6.136519841849804*v2/(cos(cot(0.03354375*v1))**2 + 4.0*cos(cot(0.03354375*v1)) + 4.0)
     n_variables: 2
     vars:
       v1:
@@ -14151,7 +14151,7 @@ expressions:
   symformer-biv-p034-d26:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: 0.4800999998115003*y + 4.084786236286163 - 8.102120986563932e-06/x
-    prepared: 0.4800999998115003*v2 + 4.084786236286163 - 8.102120986563932e-6/v1
+    prepared: 0.4800999998115003*v2 + 4.084786236286163 - 8.102120986563932e-06/v1
     n_variables: 2
     vars:
       v1:
@@ -14298,7 +14298,7 @@ expressions:
   symformer-biv-p034-d66:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: sin(y/(2*acot(x + 5*y)**3) - 2/acot(x + 5*y)**3)
-    prepared: sin(v2/(2*atan(1/(v1 + 5*v2))**3) - 2/atan(1/(v1 + 5*v2))**3)
+    prepared: sin(v2/(2*acot(v1 + 5*v2)**3) - 2/acot(v1 + 5*v2)**3)
     n_variables: 2
     vars:
       v1:
@@ -14791,7 +14791,7 @@ expressions:
   symformer-biv-p039-d41:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: cot(x**3) - 3.3101000003516674
-    prepared: -3.3101000003516674 + 1/tan(v1**3)
+    prepared: cot(v1**3) - 3.3101000003516674
     n_variables: 2
     vars:
       v1:
@@ -14821,8 +14821,8 @@ expressions:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: 0.2709366278722882*cot(x**8 - 128*x**7 + 7168*x**6 - 229376*x**5 + 4587520*x**4 - 58720256*x**3 + 469762048*x**2
       - 2147483648*x + 4294967296) + 0.2586585762910545
-    prepared: 0.2586585762910545 + 0.2709366278722882/tan(v1**8 - 128*v1**7 + 7168*v1**6 - 229376*v1**5 + 4587520*v1**4 -
-      58720256*v1**3 + 469762048*v1**2 - 2147483648*v1 + 4294967296)
+    prepared: 0.2709366278722882*cot(v1**8 - 128*v1**7 + 7168*v1**6 - 229376*v1**5 + 4587520*v1**4 - 58720256*v1**3 + 469762048*v1**2
+      - 2147483648*v1 + 4294967296) + 0.2586585762910545
     n_variables: 2
     vars:
       v1:
@@ -14909,7 +14909,7 @@ expressions:
   symformer-biv-p039-d67:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: 3.0*x/y - 3.0*cot(3/(x - 1))/y - 15.0/y**2
-    prepared: 3.0*v1/v2 - 3.0/(v2*tan(3/(v1 - 1))) - 15.0/v2**2
+    prepared: 3.0*v1/v2 - 3.0*cot(3/(v1 - 1))/v2 - 15.0/v2**2
     n_variables: 2
     vars:
       v1:
@@ -15784,7 +15784,7 @@ expressions:
   symformer-biv-p044-d75:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: 6.0*y*cot(0.2634*y)
-    prepared: 6.0*v2/tan(0.2634*v2)
+    prepared: 6.0*v2*cot(0.2634*v2)
     n_variables: 2
     vars:
       v1:
@@ -15842,7 +15842,7 @@ expressions:
   symformer-biv-p045-d37:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: 1/(y**2*(2.8090000000702275e-05**(10.0*y)*y**10)**y + 0.620299999602139)
-    prepared: 1/(v2**2*(2.8090000000702275e-5**(10.0*v2)*v2**10)**v2 + 0.620299999602139)
+    prepared: 1/(v2**2*(2.8090000000702275e-05**(10.0*v2)*v2**10)**v2 + 0.620299999602139)
     n_variables: 2
     vars:
       v1:
@@ -15900,7 +15900,7 @@ expressions:
   symformer-biv-p045-d45:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: -cot(4*x/y - 16/y)
-    prepared: -1/tan(4*v1/v2 - 16/v2)
+    prepared: -cot(4*v1/v2 - 16/v2)
     n_variables: 2
     vars:
       v1:
@@ -15958,7 +15958,7 @@ expressions:
   symformer-biv-p046-d22:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: cot(1/x)
-    prepared: 1/tan(1/v1)
+    prepared: cot(1/v1)
     n_variables: 2
     vars:
       v1:
@@ -16104,7 +16104,7 @@ expressions:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: 59049.0*(2.8679719927052205e-10*sin(x)**4 - 2.7876687758165986e-07*sin(x)**3 + 0.00010161052682633454*sin(x)**2 -
       0.016460905346320942*sin(x) + 1)**0.5 - 1.0
-    prepared: 59049.0*(2.8679719927052205e-10*sin(v1)**4 - 2.7876687758165986e-7*sin(v1)**3 + 0.00010161052682633454*sin(v1)**2
+    prepared: 59049.0*(2.8679719927052205e-10*sin(v1)**4 - 2.7876687758165986e-07*sin(v1)**3 + 0.00010161052682633454*sin(v1)**2
       - 0.016460905346320942*sin(v1) + 1)**0.5 - 1.0
     n_variables: 2
     vars:
@@ -16424,7 +16424,7 @@ expressions:
   symformer-biv-p050-d17:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: -cot(20.057499999999997*x + 100.2875)
-    prepared: -1/tan(20.057499999999997*v1 + 100.2875)
+    prepared: -cot(20.057499999999997*v1 + 100.2875)
     n_variables: 2
     vars:
       v1:
@@ -17065,7 +17065,7 @@ expressions:
     raw: y**3*tan(tan(x))/(y + 1.0567777026444674) + 1.0567777026444674*y**2*tan(tan(x))/(y + 1.0567777026444674) - tan(tan(x))*cot(tan(x))/(y
       + 1.0567777026444674)
     prepared: v2**3*tan(tan(v1))/(v2 + 1.0567777026444674) + 1.0567777026444674*v2**2*tan(tan(v1))/(v2 + 1.0567777026444674)
-      - 1/(v2 + 1.0567777026444674)
+      - tan(tan(v1))*cot(tan(v1))/(v2 + 1.0567777026444674)
     n_variables: 2
     vars:
       v1:
@@ -17444,7 +17444,7 @@ expressions:
   symformer-biv-p059-d38:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: 2.0*x*y/(x - cot(x)) - 2.0*y*cot(x)/(x - cot(x)) + 15.864523366093636/(x - cot(x))
-    prepared: 2.0*v1*v2/(v1 - 1/tan(v1)) - 2.0*v2/((v1 - 1/tan(v1))*tan(v1)) + 15.864523366093636/(v1 - 1/tan(v1))
+    prepared: 2.0*v1*v2/(v1 - cot(v1)) - 2.0*v2*cot(v1)/(v1 - cot(v1)) + 15.864523366093636/(v1 - cot(v1))
     n_variables: 2
     vars:
       v1:
@@ -17678,7 +17678,7 @@ expressions:
   symformer-biv-p060-d45:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: -16.850066155195236*x**6 + 167.3323564529419*x**5 - 553.9071731567383*x**4 + 611.1851558685303*x**3 - cot(x)
-    prepared: -16.850066155195236*v1**6 + 167.3323564529419*v1**5 - 553.9071731567383*v1**4 + 611.1851558685303*v1**3 - 1/tan(v1)
+    prepared: -16.850066155195236*v1**6 + 167.3323564529419*v1**5 - 553.9071731567383*v1**4 + 611.1851558685303*v1**3 - cot(v1)
     n_variables: 2
     vars:
       v1:
@@ -17852,7 +17852,7 @@ expressions:
   symformer-biv-p062-d47:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: acot(x)
-    prepared: atan(1/v1)
+    prepared: acot(v1)
     n_variables: 2
     vars:
       v1:
@@ -18494,7 +18494,7 @@ expressions:
   symformer-biv-p068-d01:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: -1.0226463960094634e-06*x/(y**24 - 0.01171875*y**16*cot(y) + 4.57763671875e-05*y**8*cot(y)**2 - 5.960464477539063e-08*cot(y)**3)
-    prepared: -1.0226463960094634e-6*v1/(v2**24 - 0.01171875*v2**16/tan(v2) + 4.57763671875e-5*v2**8/tan(v2)**2 - 5.960464477539063e-8/tan(v2)**3)
+    prepared: -1.0226463960094634e-06*v1/(v2**24 - 0.01171875*v2**16*cot(v2) + 4.57763671875e-05*v2**8*cot(v2)**2 - 5.960464477539063e-08*cot(v2)**3)
     n_variables: 2
     vars:
       v1:
@@ -19134,7 +19134,7 @@ expressions:
   symformer-biv-p072-d45:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: 2.5555999986827374*x*y - cot(exp(y))
-    prepared: 2.5555999986827374*v1*v2 - 1/tan(exp(v2))
+    prepared: 2.5555999986827374*v1*v2 - cot(exp(v2))
     n_variables: 2
     vars:
       v1:
@@ -19395,7 +19395,7 @@ expressions:
   symformer-biv-p074-d14:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: y*acot(cos(-x/y + cot(x)/y + 5/y)) - 3.856699999421835*y
-    prepared: v2*atan(1/cos(-v1/v2 + 5/v2 + 1/(v2*tan(v1)))) - 3.856699999421835*v2
+    prepared: v2*acot(cos(-v1/v2 + cot(v1)/v2 + 5/v2)) - 3.856699999421835*v2
     n_variables: 2
     vars:
       v1:
@@ -19424,7 +19424,7 @@ expressions:
   symformer-biv-p074-d16:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: 3.0*x**3 + 3.0*x**3*log(acot(x))/y
-    prepared: 3.0*v1**3 + 3.0*v1**3*log(atan(1/v1))/v2
+    prepared: 3.0*v1**3 + 3.0*v1**3*log(acot(v1))/v2
     n_variables: 2
     vars:
       v1:
@@ -20128,7 +20128,7 @@ expressions:
   symformer-biv-p080-d49:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: 3.0*x**2 - 0.8573000002652407*x + x/y + acot(x)
-    prepared: 3.0*v1**2 - 0.8573000002652407*v1 + v1/v2 + atan(1/v1)
+    prepared: 3.0*v1**2 - 0.8573000002652407*v1 + v1/v2 + acot(v1)
     n_variables: 2
     vars:
       v1:
@@ -20450,7 +20450,7 @@ expressions:
   symformer-biv-p083-d42:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: -x - y**2 + cot(y) - 1.3096999991685152
-    prepared: -v1 - v2**2 - 1.3096999991685152 + 1/tan(v2)
+    prepared: -v1 - v2**2 + cot(v2) - 1.3096999991685152
     n_variables: 2
     vars:
       v1:
@@ -21032,7 +21032,7 @@ expressions:
   symformer-biv-p089-d40:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: sin(x)*cot(cot(y - 1.5099))
-    prepared: sin(v1)/tan(1/tan(v2 - 1.5099))
+    prepared: sin(v1)*cot(cot(v2 - 1.5099))
     n_variables: 2
     vars:
       v1:
@@ -22051,7 +22051,7 @@ expressions:
   symformer-biv-p099-d41:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: cot(x) + 2.0
-    prepared: 2.0 + 1/tan(v1)
+    prepared: cot(v1) + 2.0
     n_variables: 2
     vars:
       v1:
@@ -22341,7 +22341,7 @@ expressions:
   symformer-biv-p102-d09:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: 0.14489999995566905/(y**2*atan(y/x)) + 1.25/(x*y**2*acot(y)*atan(y/x))
-    prepared: 0.14489999995566905/(v2**2*atan(v2/v1)) + 1.25/(v1*v2**2*atan(1/v2)*atan(v2/v1))
+    prepared: 0.14489999995566905/(v2**2*atan(v2/v1)) + 1.25/(v1*v2**2*acot(v2)*atan(v2/v1))
     n_variables: 2
     vars:
       v1:
@@ -22486,7 +22486,7 @@ expressions:
   symformer-biv-p102-d61:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: (cot(x)**4)**0.5
-    prepared: (tan(v1)**(-4))**0.5
+    prepared: (cot(v1)**4)**0.5
     n_variables: 2
     vars:
       v1:
@@ -22776,7 +22776,7 @@ expressions:
   symformer-biv-p104-d50:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: -x - y + log(1/x)**3 + acot(x) - 519.1285591125488
-    prepared: -v1 - v2 + log(1/v1)**3 + atan(1/v1) - 519.1285591125488
+    prepared: -v1 - v2 + log(1/v1)**3 + acot(v1) - 519.1285591125488
     n_variables: 2
     vars:
       v1:
@@ -23416,7 +23416,7 @@ expressions:
   symformer-biv-p110-d07:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: 7.581405679957243e-05*y**6
-    prepared: 7.581405679957243e-5*v2**6
+    prepared: 7.581405679957243e-05*v2**6
     n_variables: 2
     vars:
       v1:
@@ -23532,7 +23532,7 @@ expressions:
   symformer-biv-p111-d14:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: x + cot(x + 99.45144637000365 + y**(-3))
-    prepared: v1 + 1/tan(v1 + 99.45144637000365 + v2**(-3))
+    prepared: v1 + cot(v1 + 99.45144637000365 + v2**(-3))
     n_variables: 2
     vars:
       v1:
@@ -23822,7 +23822,7 @@ expressions:
   symformer-biv-p114-d31:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: 6.399999995210237e-05*sin(y) - 3.8792999982833862
-    prepared: 6.399999995210237e-5*sin(v2) - 3.8792999982833862
+    prepared: 6.399999995210237e-05*sin(v2) - 3.8792999982833862
     n_variables: 2
     vars:
       v1:
@@ -23938,7 +23938,7 @@ expressions:
   symformer-biv-p116-d50:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: cot(x - 4)/(x*y)
-    prepared: 1/(v1*v2*tan(v1 - 4))
+    prepared: cot(v1 - 4)/(v1*v2)
     n_variables: 2
     vars:
       v1:
@@ -25012,7 +25012,7 @@ expressions:
   symformer-biv-p125-d61:
     subset: "symformer-in-domain-synthetic-evaluation"
     raw: 1.5899025900267816e-06*x - 3.099899999797344 + 5.0/y
-    prepared: 1.5899025900267816e-6*v1 - 3.099899999797344 + 5.0/v2
+    prepared: 1.5899025900267816e-06*v1 - 3.099899999797344 + 5.0/v2
     n_variables: 2
     vars:
       v1:

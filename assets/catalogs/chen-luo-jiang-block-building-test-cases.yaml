@@ -1,7 +1,7 @@
 metadata:
   name: chen-luo-jiang-block-building-test-cases
   display_name: "chen-luo-jiang-block-building-test-cases*"
-  version: 1
+  version: 2
   benchmark: "chen-luo-jiang-block-building-test-cases"
   tags: {"origin": "classic benchmark", "tags": ["srbf-modified"]}
   license: "facts only: formulas and ranges cited from Chen, Luo & Jiang 2018 (Expert Syst. Appl., arXiv:1706.02281); no upstream license"
@@ -65,7 +65,7 @@ expressions:
   Case-2:
     subset: "toy-cases"
     raw: 2*cos(x1) + sin(3*x2 - x3)
-    prepared: sin(3*v2 - v3) + 2*cos(v1)
+    prepared: 2*cos(v1) + sin(3*v2 - v3)
     n_variables: 3
     vars:
       v1:
@@ -109,7 +109,7 @@ expressions:
   Case-3:
     subset: "toy-cases"
     raw: 1.2 + 10*sin(2*x1) - 3*x2**2*cos(x3)
-    prepared: -3*v2**2*cos(v3) + 10*sin(2*v1) + 1.2
+    prepared: 1.2 + 10*sin(2*v1) - 3*v2**2*cos(v3)
     n_variables: 3
     vars:
       v1:
@@ -252,7 +252,7 @@ expressions:
   Case-6:
     subset: "toy-cases"
     raw: 10 + 0.2*x1 - 0.2*x5**2*sin(x2) + cos(x5)*log(3*x3 + 1.2) - 1.2*exp(0.5*x4)
-    prepared: 0.2*v1 - 0.2*v5**2*sin(v2) - 1.2*exp(0.5*v4) + log(3*v3 + 1.2)*cos(v5) + 10
+    prepared: 10 + 0.2*v1 - 0.2*v5**2*sin(v2) + cos(v5)*log(3*v3 + 1.2) - 1.2*exp(0.5*v4)
     n_variables: 5
     vars:
       v1:
@@ -323,7 +323,7 @@ expressions:
   Case-7:
     subset: "toy-cases"
     raw: 2*x4*x5*sin(x1) - x5*x2 + 0.5*exp(x3)*cos(x4)
-    prepared: -v2*v5 + 2*v4*v5*sin(v1) + 0.5*exp(v3)*cos(v4)
+    prepared: 2*v4*v5*sin(v1) - v5*v2 + 0.5*exp(v3)*cos(v4)
     n_variables: 5
     vars:
       v1:
@@ -389,7 +389,7 @@ expressions:
   Case-8:
     subset: "toy-cases"
     raw: 1.2 + 2*x4*cos(x2) + 0.5*exp(1.2*x3)*sin(3*x1)*cos(x4) - 2*cos(1.5*x5 + 5)
-    prepared: 2*v4*cos(v2) + 0.5*exp(1.2*v3)*sin(3*v1)*cos(v4) - 2*cos(1.5*v5 + 5) + 1.2
+    prepared: 1.2 + 2*v4*cos(v2) + 0.5*exp(1.2*v3)*sin(3*v1)*cos(v4) - 2*cos(1.5*v5 + 5)
     n_variables: 5
     vars:
       v1:
@@ -455,7 +455,7 @@ expressions:
   Case-9:
     subset: "toy-cases"
     raw: 0.5*cos(x3*x4)/(exp(x1)*x2**2)*sin(1.5*x5 - 2*x6)
-    prepared: 0.5*exp(-v1)*sin(1.5*v5 - 2*v6)*cos(v3*v4)/v2**2
+    prepared: 0.5*cos(v3*v4)/(exp(v1)*v2**2)*sin(1.5*v5 - 2*v6)
     n_variables: 6
     vars:
       v1:
@@ -532,7 +532,7 @@ expressions:
   Case-10:
     subset: "toy-cases"
     raw: 1.2 - 2*(x1 + x2)/x3*cos(x7) + 0.5*exp(x7)*x4*sin(x5*x6)
-    prepared: 0.5*v4*exp(v7)*sin(v5*v6) + 1.2 - 2*(v1 + v2)*cos(v7)/v3
+    prepared: 1.2 - 2*(v1 + v2)/v3*cos(v7) + 0.5*exp(v7)*v4*sin(v5*v6)
     n_variables: 7
     vars:
       v1:
@@ -620,7 +620,7 @@ expressions:
   Case-11:
     subset: "real-world-cases"
     raw: 4*10**3*x1*x2/sqrt(x3)
-    prepared: 4000*v1*v2/sqrt(v3)
+    prepared: 4*10**3*v1*v2/sqrt(v3)
     n_variables: 3
     vars:
       v1:
@@ -723,7 +723,7 @@ expressions:
   Case-13:
     subset: "real-world-cases"
     raw: x1*x2*x5*(1 - x4**2/x5**2) + 1/(2*pi)*x3*log(x5/x4)
-    prepared: v1*v2*v5*(-v4**2/v5**2 + 1) + (1/(2*3.141592653589793))*v3*log(v5/v4)
+    prepared: v1*v2*v5*(1 - v4**2/v5**2) + 1/(2*pi)*v3*log(v5/v4)
     n_variables: 5
     vars:
       v1:

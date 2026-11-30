@@ -1,13 +1,13 @@
 {
  "what": "every problem set of srbf's next release (181 catalogs in 113 benchmarks; names are the stable keys, a '*' goes only into display names; srbf averages by benchmark)",
- "branch": "symbolic-data feat/audit-fixes @ d91aa4e",
- "generated": "2026-11-28 (owner rulings: scope y = f(x) on one data set; formulas as written; additions LLM-SR oscillators, BMS Rössler, Brum et al.; compilations kept whole; averaging by benchmark)",
+ "branch": "symbolic-data feat/as-written @ 9e59a10",
+ "generated": "2026-11-30 (owner rulings: scope y = f(x) on one data set; formulas as written, 1:1 renames only, on SimpliPy 0.15; additions LLM-SR oscillators, BMS Rössler, Brum et al.; compilations kept whole; averaging by benchmark)",
  "totals": {
   "sets": 181,
   "benchmarks": 113,
-  "problems": 14271,
+  "problems": 14269,
   "problems_by_kind": {
-   "formula": 13198,
+   "formula": 13196,
    "data": 1073
   },
   "subsets": 224,
@@ -222,7 +222,7 @@
    "display_name": "ai-feynman-2-0-modular-equations*",
    "benchmark": "ai-feynman-2-0-modular-equations",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 1,
    "subsets": {
     "ai-feynman-2-0-modular-equations": 1
@@ -243,7 +243,7 @@
    "display_name": "ai-feynman-database-100-main-equations*",
    "benchmark": "ai-feynman-database-100-main-equations",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 74,
    "subsets": {
     "ai-feynman-database-100-main-equations": 74
@@ -402,7 +402,7 @@
    "display_name": "BMS synthetic prior expression and Bessel functions*",
    "benchmark": "bms",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 2,
    "subsets": {
     "synthetic": 2
@@ -447,7 +447,7 @@
    "display_name": "chen-luo-jiang-block-building-test-cases*",
    "benchmark": "chen-luo-jiang-block-building-test-cases",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 13,
    "subsets": {
     "toy-cases": 10,
@@ -557,7 +557,7 @@
    "display_name": "cvgp-trigonometric-control-variable-datasets*",
    "benchmark": "cvgp-trigonometric-control-variable-datasets",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 1024,
    "subsets": {
     "cvgp-trigonometric-control-variable-datasets": 1024
@@ -579,7 +579,7 @@
    "display_name": "ddrsr-simple-test-and-complex-test*",
    "benchmark": "ddrsr-simple-test-and-complex-test",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 20,
    "subsets": {
     "simple_test": 11,
@@ -601,7 +601,7 @@
    "display_name": "decomposable-nsr-synthetic-e1-e13*",
    "benchmark": "decomposable-nsr-synthetic-e1-e13",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 24,
    "subsets": {
     "interp": 12,
@@ -664,7 +664,7 @@
    "display_name": "dgsr-synthetic-d-12",
    "benchmark": "dgsr",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 7,
    "subsets": {
     "synthetic-d-12": 7
@@ -835,7 +835,7 @@
    "display_name": "e2e-in-domain-synthetic-validation-set*",
    "benchmark": "e2e-in-domain-synthetic-validation-set",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 1024,
    "subsets": {
     "e2e-in-domain-synthetic-validation-set": 1024
@@ -857,7 +857,7 @@
    "display_name": "eql-cart-pendulum",
    "benchmark": "eql",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 8,
    "subsets": {
     "cart-pendulum": 8
@@ -902,7 +902,7 @@
    "display_name": "eql-formulas-f-1-f-4-and-division-formula",
    "benchmark": "eql",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 13,
    "subsets": {
     "formulas": 13
@@ -924,7 +924,7 @@
    "display_name": "eql-pendulum-vector-field",
    "benchmark": "eql",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 6,
    "subsets": {
     "pendulum-vector-field": 6
@@ -947,7 +947,7 @@
    "display_name": "EQL robotic-arm forward kinematics*",
    "benchmark": "eql",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 28,
    "subsets": {
     "robotic-arm": 28
@@ -971,7 +971,7 @@
    "display_name": "erbench-densities",
    "benchmark": "erbench",
    "kind": "formula",
-   "version": 2,
+   "version": 3,
    "problems": 99,
    "subsets": {
     "densities": 99
@@ -1016,7 +1016,7 @@
    "display_name": "erbench-oeis*",
    "benchmark": "erbench",
    "kind": "formula",
-   "version": 2,
+   "version": 3,
    "problems": 1024,
    "subsets": {
     "oeis": 1024
@@ -1040,7 +1040,7 @@
    "display_name": "erbench-phybench",
    "benchmark": "erbench",
    "kind": "formula",
-   "version": 2,
+   "version": 3,
    "problems": 270,
    "subsets": {
     "phybench": 270
@@ -1083,7 +1083,7 @@
    "display_name": "erbench-syneq*",
    "benchmark": "erbench",
    "kind": "formula",
-   "version": 2,
+   "version": 3,
    "problems": 1024,
    "subsets": {
     "syneq": 1024
@@ -1106,7 +1106,7 @@
    "display_name": "errless-synthetic-posterior-set",
    "benchmark": "errless-synthetic-posterior-set",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 7,
    "subsets": {
     "errless-synthetic-posterior-set": 7
@@ -1150,7 +1150,7 @@
    "display_name": "esr-cosmology-datasets*",
    "benchmark": "esr-cosmology",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 1,
    "subsets": {
     "mock": 1
@@ -1240,10 +1240,10 @@
   },
   {
    "name": "fastsrb",
-   "display_name": "fastsrb",
+   "display_name": "fastsrb*",
    "benchmark": "fastsrb",
    "kind": "formula",
-   "version": 3,
+   "version": 4,
    "problems": 120,
    "subsets": {
     "easy": 30,
@@ -1255,7 +1255,9 @@
    "repo": "psaegert/symbolic-data-assets",
    "tags": {
     "origin": "science formula",
-    "tags": []
+    "tags": [
+     "srbf-modified"
+    ]
    },
    "license": "MIT (viktmar/FastSRB; see THIRD_PARTY_LICENSES + upstream PR viktmar/FastSRB#1)"
   },
@@ -1264,7 +1266,7 @@
    "display_name": "feynman",
    "benchmark": "feynman",
    "kind": "formula",
-   "version": 2,
+   "version": 3,
    "problems": 100,
    "subsets": {
     "feynman": 100
@@ -1283,7 +1285,7 @@
    "display_name": "feynman-bonus",
    "benchmark": "feynman-bonus",
    "kind": "formula",
-   "version": 2,
+   "version": 3,
    "problems": 20,
    "subsets": {
     "feynman-bonus": 20
@@ -1342,7 +1344,7 @@
    "display_name": "friedman-functions",
    "benchmark": "friedman-functions",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 4,
    "subsets": {
     "friedman-functions": 4
@@ -1363,7 +1365,7 @@
    "display_name": "friedman-random-function-generator-instances",
    "benchmark": "friedman-random-function-generator-instances",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 12,
    "subsets": {
     "friedman-random-function-generator-instances": 12
@@ -1599,7 +1601,7 @@
    "display_name": "geobench",
    "benchmark": "geobench",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 71,
    "subsets": {
     "easy": 28,
@@ -1620,7 +1622,7 @@
    "display_name": "gfn-sr-noisy-near-twin-set",
    "benchmark": "gfn-sr-noisy-near-twin-set",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 6,
    "subsets": {
     "gfn-sr-noisy-near-twin-set": 6
@@ -1832,7 +1834,7 @@
    "display_name": "gsr-symset",
    "benchmark": "gsr-symset",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 17,
    "subsets": {
     "gsr-symset": 17
@@ -1873,7 +1875,7 @@
    "display_name": "heuristiclab-physics-instances",
    "benchmark": "heuristiclab",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 5,
    "subsets": {
     "physics": 5
@@ -1979,7 +1981,7 @@
    "display_name": "hierbosss-single-atom-catalysis-and-synthetic-polynomial*",
    "benchmark": "hierbosss",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 1,
    "subsets": {
     "simulated-example": 1
@@ -2067,7 +2069,7 @@
    "display_name": "kan-toy-functions*",
    "benchmark": "kan",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 5,
    "subsets": {
     "toy": 5
@@ -2088,7 +2090,7 @@
    "display_name": "keijzer*",
    "benchmark": "keijzer",
    "kind": "formula",
-   "version": 2,
+   "version": 3,
    "problems": 7,
    "subsets": {
     "keijzer": 7
@@ -2109,7 +2111,7 @@
    "display_name": "keijzer (pinned points)*",
    "benchmark": "keijzer",
    "kind": "data",
-   "version": 1,
+   "version": 2,
    "problems": 8,
    "subsets": {
     "keijzer": 8
@@ -2131,7 +2133,7 @@
    "display_name": "kim-et-al-eql-benchmark-functions*",
    "benchmark": "kim-et-al-eql-benchmark-functions",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 12,
    "subsets": {
     "kim-et-al-eql-benchmark-functions": 12
@@ -2153,7 +2155,7 @@
    "display_name": "knowledge-integration-newtonian-cases",
    "benchmark": "knowledge-integration-newtonian-cases",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 3,
    "subsets": {
     "knowledge-integration-newtonian-cases": 3
@@ -2174,7 +2176,7 @@
    "display_name": "korns",
    "benchmark": "korns",
    "kind": "formula",
-   "version": 2,
+   "version": 3,
    "problems": 15,
    "subsets": {
     "korns": 15
@@ -2275,7 +2277,7 @@
    "display_name": "lasr-noisy-feynman-with-distractors*",
    "benchmark": "lasr",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 100,
    "subsets": {
     "noisy-feynman": 100
@@ -2297,7 +2299,7 @@
    "display_name": "lasr-synthetic-equations",
    "benchmark": "lasr",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 41,
    "subsets": {
     "synthetic": 41
@@ -2358,7 +2360,7 @@
    "display_name": "llm-lex-random-mathematica-functions*",
    "benchmark": "llm-lex-random-mathematica-functions",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 3,
    "subsets": {
     "llm-lex-random-mathematica-functions": 3
@@ -2765,7 +2767,7 @@
    "display_name": "nsrwh-only-five-variables-nc*",
    "benchmark": "nsrwh",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 301,
    "subsets": {
     "only-five-variables-nc": 301
@@ -2788,7 +2790,7 @@
    "display_name": "nsrwh-only-five-variables-wc",
    "benchmark": "nsrwh",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 301,
    "subsets": {
     "only-five-variables-wc": 301
@@ -2809,7 +2811,7 @@
    "display_name": "nsrwh-train-nc",
    "benchmark": "nsrwh",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 301,
    "subsets": {
     "train-nc": 301
@@ -2831,7 +2833,7 @@
    "display_name": "nsrwh-train-wc*",
    "benchmark": "nsrwh",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 299,
    "subsets": {
     "train-wc": 299
@@ -2940,7 +2942,7 @@
    "display_name": "phye2e-llm-generated-synthetic-formulas",
    "benchmark": "phye2e",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 600,
    "subsets": {
     "synthetic": 600
@@ -3048,7 +3050,7 @@
    "display_name": "poly",
    "benchmark": "poly",
    "kind": "formula",
-   "version": 2,
+   "version": 3,
    "problems": 6,
    "subsets": {
     "poly": 6
@@ -3067,7 +3069,7 @@
    "display_name": "pse-high-dimensional-distractor-set",
    "benchmark": "pse-high-dimensional-distractor-set",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 20,
    "subsets": {
     "pse-high-dimensional-distractor-set": 20
@@ -3111,7 +3113,7 @@
    "display_name": "pysr-empiricalbench-formulas*",
    "benchmark": "pysr-empiricalbench",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 5,
    "subsets": {
     "formulas": 5
@@ -3154,7 +3156,7 @@
    "display_name": "reproduction-bias-not-included-test-sets",
    "benchmark": "reproduction-bias-not-included-test-sets",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 300,
    "subsets": {
     "reproduction-bias-not-included-test-sets": 300
@@ -3173,7 +3175,7 @@
    "display_name": "rils-rols-random-instances",
    "benchmark": "rils-rols-random-instances",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 235,
    "subsets": {
     "rils-rols-random-instances": 235
@@ -3303,7 +3305,7 @@
    "display_name": "scimed-settling-sphere-configurations*",
    "benchmark": "scimed-settling-sphere-configurations",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 4,
    "subsets": {
     "scimed-settling-sphere-configurations": 4
@@ -3754,10 +3756,10 @@
   },
   {
    "name": "srsd-dummy",
-   "display_name": "srsd-dummy",
+   "display_name": "srsd-dummy*",
    "benchmark": "srsd-dummy",
    "kind": "formula",
-   "version": 2,
+   "version": 3,
    "problems": 120,
    "subsets": {
     "easy": 30,
@@ -3770,7 +3772,8 @@
    "tags": {
     "origin": "science formula",
     "tags": [
-     "dummy inputs"
+     "dummy inputs",
+     "srbf-modified"
     ]
    },
    "license": "MIT (base laws: viktmar/FastSRB; dummy recipe: omron-sinicx/srsd-benchmark) + CC BY 4.0 (dummy configuration: SRSD's Hugging Face datasets); see THIRD_PARTY_LICENSES"
@@ -3803,7 +3806,7 @@
    "display_name": "sym-q-ai-feynman-with-drift-terms*",
    "benchmark": "sym-q-ai-feynman-with-drift-terms",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 15,
    "subsets": {
     "sym-q-ai-feynman-with-drift-terms": 15
@@ -3824,7 +3827,7 @@
    "display_name": "symantic-synthetic-set",
    "benchmark": "symantic-synthetic-set",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 10,
    "subsets": {
     "symantic-synthetic-set": 10
@@ -3864,10 +3867,10 @@
    "display_name": "symbolicgpt-bivariate-set*",
    "benchmark": "symbolicgpt-bivariate-set",
    "kind": "formula",
-   "version": 1,
-   "problems": 1023,
+   "version": 2,
+   "problems": 1024,
    "subsets": {
-    "symbolicgpt-bivariate-set": 1023
+    "symbolicgpt-bivariate-set": 1024
    },
    "where": "symbolic-data assets/catalogs",
    "file": "symbolicgpt-bivariate-set.yaml",
@@ -3887,10 +3890,10 @@
    "display_name": "symbolicgpt-test-sets*",
    "benchmark": "symbolicgpt-test-sets",
    "kind": "formula",
-   "version": 1,
-   "problems": 988,
+   "version": 2,
+   "problems": 985,
    "subsets": {
-    "symbolicgpt-test-sets": 988
+    "symbolicgpt-test-sets": 985
    },
    "where": "symbolic-data assets/catalogs",
    "file": "symbolicgpt-test-sets.yaml",
@@ -3933,7 +3936,7 @@
    "display_name": "symformer-in-domain-synthetic-evaluation*",
    "benchmark": "symformer-in-domain-synthetic-evaluation",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 1024,
    "subsets": {
     "symformer-in-domain-synthetic-evaluation": 1024
@@ -3955,7 +3958,7 @@
    "display_name": "symtree-benchmark-functions*",
    "benchmark": "symtree-benchmark-functions",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 16,
    "subsets": {
     "symtree-benchmark-functions": 16
@@ -4021,7 +4024,7 @@
    "display_name": "torchsisso-synthetic-expressions*",
    "benchmark": "torchsisso",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 9,
    "subsets": {
     "synthetic": 9

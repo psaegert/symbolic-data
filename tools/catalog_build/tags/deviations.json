@@ -47,6 +47,11 @@
     "kind": "part",
     "problems": 8,
     "text": "srbf runs 9 problems here (8 of the paper's 17 plus a second, synthetic version of the Kepler problem): the real-data Kepler and time-dilation problems are in 'AI Hilbert real data', the 6 problems taken from the Feynman database are run once in srbf's Feynman set, and the Bell-inequality problem, which has no data, is not run."
+   },
+   {
+    "kind": "changed",
+    "problems": 4,
+    "text": "The constants the authors set to 1 (natural units: G, c, h and m_e) are priced as the number 1.0 where the formula names them."
    }
   ],
   "follows_first_publication": [],
@@ -514,7 +519,13 @@
  {
   "catalog": "fastsrb",
   "authors_total": 120,
-  "changes": [],
+  "changes": [
+   {
+    "kind": "changed",
+    "problems": 33,
+    "text": "The named physical constants are priced as numbers: c = 2.99792458e8, G = 6.67430e-11, g = 9.80665 and alpha = 7.2973525693e-3, the values FastSRB evaluates; a method recovers each as a fitted constant."
+   }
+  ],
   "follows_first_publication": [
    "Where SRSD's own files disagree, srbf follows SRSD's code and published data: I.44.4's n on [1e24, 1e26], integer inputs on lo..hi-1, and the signs and ranges of I.29.16, B6, B7, III.15.27 and III.21.20."
   ],
@@ -1272,6 +1283,11 @@
     "kind": "part",
     "problems": 10,
     "text": "srbf runs 2 of the 12 problems of PhySO's astrophysics tests here; 9 more are in 'PhySO astrophysical case studies', and the Pantheon supernova task fits a function through an integral, not y = f(x)."
+   },
+   {
+    "kind": "changed",
+    "problems": 2,
+    "text": "The constants PhySO's mock data name are priced as numbers: rho0 = 0.984 and rs = 1.391 in the NFW profile, H0 = 1.072 and Omega_m = 1.315 in the expansion law."
    }
   ],
   "follows_first_publication": []
@@ -1435,6 +1451,11 @@
     "kind": "changed",
     "problems": 15,
     "text": "srbf uses neither the shape constraints that define this benchmark nor its fixed validation sets (uniform over each input's range); it tests on new points from the training distribution."
+   },
+   {
+    "kind": "changed",
+    "problems": 30,
+    "text": "The named physical constants are priced as numbers: c = 2.99792458e8, G = 6.67430e-11, g = 9.80665 and alpha = 7.2973525693e-3, the values of the FastSRB laws srbf copies; a method recovers each as a fitted constant."
    }
   ],
   "follows_first_publication": []
@@ -1560,7 +1581,13 @@
  {
   "catalog": "srsd-dummy",
   "authors_total": 120,
-  "changes": [],
+  "changes": [
+   {
+    "kind": "changed",
+    "problems": 32,
+    "text": "The named physical constants are priced as numbers: c = 2.99792458e8, G = 6.67430e-11, g = 9.80665 and alpha = 7.2973525693e-3, the values FastSRB evaluates; a method recovers each as a fitted constant."
+   }
+  ],
   "follows_first_publication": [
    "Built on the corrected FastSRB laws (SRSD's code and published data where SRSD's files disagree) with SRSD's own published dummy columns."
   ]

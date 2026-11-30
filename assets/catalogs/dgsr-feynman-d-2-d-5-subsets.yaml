@@ -30,7 +30,7 @@ expressions:
   Feynman-11:
     subset: "feynman-d5"
     raw: x1*x2/(x5*(x3**2-x4**2))
-    prepared: v1*v2/(v5*(v3**2 - v4**2))
+    prepared: v1*v2/(v5*(v3**2-v4**2))
     n_variables: 5
     vars:
       v1:
@@ -86,7 +86,7 @@ expressions:
   Feynman-13:
     subset: "feynman-d5"
     raw: x1*(exp(x2*x3/(x4*x5))-1)
-    prepared: v1*(exp(v2*v3/(v4*v5)) - 1)
+    prepared: v1*(exp(v2*v3/(v4*v5))-1)
     n_variables: 5
     vars:
       v1:

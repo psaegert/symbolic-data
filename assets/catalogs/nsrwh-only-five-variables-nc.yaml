@@ -1,7 +1,7 @@
 metadata:
   name: nsrwh-only-five-variables-nc
   display_name: "nsrwh-only-five-variables-nc*"
-  version: 1
+  version: 2
   benchmark: "nsrwh"
   tags: {"origin": "generated formulas", "tags": ["extrapolation", "generator in-distribution", "srbf-modified"]}
   license: "MIT (SymposiumOrganization/ControllableNeuralSymbolicRegression)"
@@ -1937,7 +1937,7 @@ expressions:
   only_five_variables_nc-021:
     subset: "only-five-variables-nc"
     raw: (x_1*x_5 - x_2 - sqrt(1/x_4)*Abs(x_3))/x_5
-    prepared: (v1*v5 - v2 - sqrt(1/v4)*abs(v3))/v5
+    prepared: (v1*v5 - v2 - sqrt(1/v4)*Abs(v3))/v5
     n_variables: 5
     vars:
       v1:
@@ -17580,7 +17580,7 @@ expressions:
   only_five_variables_nc-191:
     subset: "only-five-variables-nc"
     raw: -(-x_1 + x_2 + x_3)*(-x_2 + x_4 + x_5)
-    prepared: (v1 - v2 - v3)*(-v2 + v4 + v5)
+    prepared: -(-v1 + v2 + v3)*(-v2 + v4 + v5)
     n_variables: 5
     vars:
       v1:
@@ -18960,7 +18960,7 @@ expressions:
   only_five_variables_nc-206:
     subset: "only-five-variables-nc"
     raw: -(x_4 + x_5)*(-x_1 + x_2 + x_3**2)
-    prepared: (-v4 - v5)*(-v1 + v2 + v3**2)
+    prepared: -(v4 + v5)*(-v1 + v2 + v3**2)
     n_variables: 5
     vars:
       v1:

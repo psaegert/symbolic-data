@@ -1,6 +1,6 @@
 metadata:
   name: friedman-functions
-  version: 1
+  version: 2
   benchmark: "friedman-functions"
   tags: {"origin": "classic benchmark", "tags": ["dummy inputs"]}
   license: "facts only: test functions and input distributions cited from Friedman 1991 (Ann. Stat. 19:1-67); no upstream license"
@@ -29,7 +29,7 @@ expressions:
   friedman-additive:
     subset: "friedman-functions"
     raw: 0.1*exp(4*x1) + 4/(1 + exp(-20*(x2 - 1/2))) + 3*x3 + 2*x4 + x5
-    prepared: 3*v3 + 2*v4 + v5 + 0.1*exp(4*v1) + 4/(exp(-20*v2 + 20*1/2) + 1)
+    prepared: 0.1*exp(4*v1) + 4/(1 + exp(-20*(v2 - 1/2))) + 3*v3 + 2*v4 + v5
     n_variables: 10
     vars:
       v1:
@@ -130,7 +130,7 @@ expressions:
   friedman1:
     subset: "friedman-functions"
     raw: 10*sin(pi*x1*x2) + 20*(x3 - 1/2)**2 + 10*x4 + 5*x5
-    prepared: 10*v4 + 5*v5 + 20*(v3 - 1*1/2)**2 + 10*sin(3.141592653589793*v1*v2)
+    prepared: 10*sin(pi*v1*v2) + 20*(v3 - 1/2)**2 + 10*v4 + 5*v5
     n_variables: 10
     vars:
       v1:

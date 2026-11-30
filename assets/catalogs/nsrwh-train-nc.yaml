@@ -1,6 +1,6 @@
 metadata:
   name: nsrwh-train-nc
-  version: 1
+  version: 2
   benchmark: "nsrwh"
   tags: {"origin": "generated formulas", "tags": ["extrapolation", "generator in-distribution"]}
   license: "MIT (SymposiumOrganization/ControllableNeuralSymbolicRegression)"
@@ -5632,7 +5632,7 @@ expressions:
   train_nc-108:
     subset: "train-nc"
     raw: x_1**(3/2) + x_1**2
-    prepared: v1**2 + v1**(3/2)
+    prepared: v1**(3/2) + v1**2
     n_variables: 1
     vars:
       v1:
@@ -6085,7 +6085,7 @@ expressions:
   train_nc-117:
     subset: "train-nc"
     raw: x_1**(1/4) - x_1
-    prepared: -v1 + v1**(1/4)
+    prepared: v1**(1/4) - v1
     n_variables: 1
     vars:
       v1:

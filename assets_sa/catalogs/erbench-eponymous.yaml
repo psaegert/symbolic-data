@@ -32,7 +32,7 @@ expressions:
   eponymous_0_alpha0:
     subset: "eponymous"
     raw: sqrt((x_0 + 4*x_1/3)/x_2)
-    prepared: sqrt((v1+4*v2/3)/v3)
+    prepared: sqrt((v1 + 4*v2/3)/v3)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -88,7 +88,7 @@ expressions:
   eponymous_0_alpha0.5:
     subset: "eponymous"
     raw: sqrt((x_0 + 4*x_1/3)/x_2)
-    prepared: sqrt((v1+4*v2/3)/v3)
+    prepared: sqrt((v1 + 4*v2/3)/v3)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -146,7 +146,7 @@ expressions:
   eponymous_0_alpha1:
     subset: "eponymous"
     raw: sqrt((x_0 + 4*x_1/3)/x_2)
-    prepared: sqrt((v1+4*v2/3)/v3)
+    prepared: sqrt((v1 + 4*v2/3)/v3)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -350,7 +350,7 @@ expressions:
   eponymous_2_alpha0:
     subset: "eponymous"
     raw: x_0/(x_0**2 + 1)
-    prepared: v1/(v1**2+1)
+    prepared: v1/(v1**2 + 1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -392,7 +392,7 @@ expressions:
   eponymous_2_alpha0.5:
     subset: "eponymous"
     raw: x_0/(x_0**2 + 1)
-    prepared: v1/(v1**2+1)
+    prepared: v1/(v1**2 + 1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -436,7 +436,7 @@ expressions:
   eponymous_2_alpha1:
     subset: "eponymous"
     raw: x_0/(x_0**2 + 1)
-    prepared: v1/(v1**2+1)
+    prepared: v1/(v1**2 + 1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -664,7 +664,7 @@ expressions:
   eponymous_4_alpha0:
     subset: "eponymous"
     raw: x_0 + log(x_1/x_2, 10)
-    prepared: v1+(0.4342944819032518*log(v2/v3))
+    prepared: v1 + (log(v2/v3)/log(10))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -718,7 +718,7 @@ expressions:
   eponymous_4_alpha0.5:
     subset: "eponymous"
     raw: x_0 + log(x_1/x_2, 10)
-    prepared: v1+(0.4342944819032518*log(v2/v3))
+    prepared: v1 + (log(v2/v3)/log(10))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -774,7 +774,7 @@ expressions:
   eponymous_4_alpha1:
     subset: "eponymous"
     raw: x_0 + log(x_1/x_2, 10)
-    prepared: v1+(0.4342944819032518*log(v2/v3))
+    prepared: v1 + (log(v2/v3)/log(10))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -974,7 +974,7 @@ expressions:
   eponymous_6_alpha0:
     subset: "eponymous"
     raw: (-x_0 + x_1)/(1/x_3 - 1*1/x_2)
-    prepared: (-v1+v2)/(1/v4-1*1/v3)
+    prepared: (-v1 + v2)/(1/v4 - 1*1/v3)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -1036,7 +1036,7 @@ expressions:
   eponymous_6_alpha0.5:
     subset: "eponymous"
     raw: (-x_0 + x_1)/(1/x_3 - 1*1/x_2)
-    prepared: (-v1+v2)/(1/v4-1*1/v3)
+    prepared: (-v1 + v2)/(1/v4 - 1*1/v3)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -1098,7 +1098,7 @@ expressions:
   eponymous_6_alpha1:
     subset: "eponymous"
     raw: (-x_0 + x_1)/(1/x_3 - 1*1/x_2)
-    prepared: (-v1+v2)/(1/v4-1*1/v3)
+    prepared: (-v1 + v2)/(1/v4 - 1*1/v3)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -1160,7 +1160,7 @@ expressions:
   eponymous_7_alpha0:
     subset: "eponymous"
     raw: 1*(1/x_3 + 1/x_2)*(-x_0 + x_1)/2
-    prepared: 1*(1/v4+1/v3)*(-v1+v2)/2
+    prepared: 1*(1/v4 + 1/v3)*(-v1 + v2)/2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -1220,7 +1220,7 @@ expressions:
   eponymous_7_alpha0.5:
     subset: "eponymous"
     raw: 1*(1/x_3 + 1/x_2)*(-x_0 + x_1)/2
-    prepared: 1*(1/v4+1/v3)*(-v1+v2)/2
+    prepared: 1*(1/v4 + 1/v3)*(-v1 + v2)/2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -1280,7 +1280,7 @@ expressions:
   eponymous_7_alpha1:
     subset: "eponymous"
     raw: 1*(1/x_3 + 1/x_2)*(-x_0 + x_1)/2
-    prepared: 1*(1/v4+1/v3)*(-v1+v2)/2
+    prepared: 1*(1/v4 + 1/v3)*(-v1 + v2)/2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -1340,7 +1340,7 @@ expressions:
   eponymous_8_alpha0:
     subset: "eponymous"
     raw: x_4*(-x_0/x_2 + x_1/x_3)/(x_4 - 1) - 1*1*(1/x_3 + 1/x_2)*(-x_0 + x_1)/2
-    prepared: v5*(-v1/v3+v2/v4)/(v5-1)-1*1*(1/v4+1/v3)*(-v1+v2)/2
+    prepared: v5*(-v1/v3 + v2/v4)/(v5 - 1) - 1*1*(1/v4 + 1/v3)*(-v1 + v2)/2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -1408,7 +1408,7 @@ expressions:
   eponymous_8_alpha0.5:
     subset: "eponymous"
     raw: x_4*(-x_0/x_2 + x_1/x_3)/(x_4 - 1) - 1*1*(1/x_3 + 1/x_2)*(-x_0 + x_1)/2
-    prepared: v5*(-v1/v3+v2/v4)/(v5-1)-1*1*(1/v4+1/v3)*(-v1+v2)/2
+    prepared: v5*(-v1/v3 + v2/v4)/(v5 - 1) - 1*1*(1/v4 + 1/v3)*(-v1 + v2)/2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -1476,7 +1476,7 @@ expressions:
   eponymous_8_alpha1:
     subset: "eponymous"
     raw: x_4*(-x_0/x_2 + x_1/x_3)/(x_4 - 1) - 1*1*(1/x_3 + 1/x_2)*(-x_0 + x_1)/2
-    prepared: v5*(-v1/v3+v2/v4)/(v5-1)-1*1*(1/v4+1/v3)*(-v1+v2)/2
+    prepared: v5*(-v1/v3 + v2/v4)/(v5 - 1) - 1*1*(1/v4 + 1/v3)*(-v1 + v2)/2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -1542,7 +1542,7 @@ expressions:
   eponymous_9_alpha0:
     subset: "eponymous"
     raw: (x_0 - 1)/(x_1 - 1)
-    prepared: (v1-1)/(v2-1)
+    prepared: (v1 - 1)/(v2 - 1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -1590,7 +1590,7 @@ expressions:
   eponymous_9_alpha0.5:
     subset: "eponymous"
     raw: (x_0 - 1)/(x_1 - 1)
-    prepared: (v1-1)/(v2-1)
+    prepared: (v1 - 1)/(v2 - 1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -1640,7 +1640,7 @@ expressions:
   eponymous_9_alpha1:
     subset: "eponymous"
     raw: (x_0 - 1)/(x_1 - 1)
-    prepared: (v1-1)/(v2-1)
+    prepared: (v1 - 1)/(v2 - 1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -1688,7 +1688,7 @@ expressions:
   eponymous_10_alpha0:
     subset: "eponymous"
     raw: x_0*(x_1*Abs(x_2)*Abs(x_3))*(-x_6/(x_4 + x_5) + 1)/(x_4 + x_5)
-    prepared: v1*(v2*abs(v3)*abs(v4))*(-v7/(v5+v6)+1)/(v5+v6)
+    prepared: v1*(v2*Abs(v3)*Abs(v4))*(-v7/(v5 + v6) + 1)/(v5 + v6)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -1768,7 +1768,7 @@ expressions:
   eponymous_10_alpha0.5:
     subset: "eponymous"
     raw: x_0*(x_1*Abs(x_2)*Abs(x_3))*(-x_6/(x_4 + x_5) + 1)/(x_4 + x_5)
-    prepared: v1*(v2*abs(v3)*abs(v4))*(-v7/(v5+v6)+1)/(v5+v6)
+    prepared: v1*(v2*Abs(v3)*Abs(v4))*(-v7/(v5 + v6) + 1)/(v5 + v6)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -1846,7 +1846,7 @@ expressions:
   eponymous_10_alpha1:
     subset: "eponymous"
     raw: x_0*(x_1*Abs(x_2)*Abs(x_3))*(-x_6/(x_4 + x_5) + 1)/(x_4 + x_5)
-    prepared: v1*(v2*abs(v3)*abs(v4))*(-v7/(v5+v6)+1)/(v5+v6)
+    prepared: v1*(v2*Abs(v3)*Abs(v4))*(-v7/(v5 + v6) + 1)/(v5 + v6)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -1926,7 +1926,7 @@ expressions:
   eponymous_11_alpha0:
     subset: "eponymous"
     raw: x_0*(x_1*Abs(x_2)*Abs(x_3))/(x_4 + x_5)
-    prepared: v1*(v2*abs(v3)*abs(v4))/(v5+v6)
+    prepared: v1*(v2*Abs(v3)*Abs(v4))/(v5 + v6)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -2000,7 +2000,7 @@ expressions:
   eponymous_11_alpha0.5:
     subset: "eponymous"
     raw: x_0*(x_1*Abs(x_2)*Abs(x_3))/(x_4 + x_5)
-    prepared: v1*(v2*abs(v3)*abs(v4))/(v5+v6)
+    prepared: v1*(v2*Abs(v3)*Abs(v4))/(v5 + v6)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -2072,7 +2072,7 @@ expressions:
   eponymous_11_alpha1:
     subset: "eponymous"
     raw: x_0*(x_1*Abs(x_2)*Abs(x_3))/(x_4 + x_5)
-    prepared: v1*(v2*abs(v3)*abs(v4))/(v5+v6)
+    prepared: v1*(v2*Abs(v3)*Abs(v4))/(v5 + v6)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -2144,7 +2144,7 @@ expressions:
   eponymous_12_alpha0:
     subset: "eponymous"
     raw: -x_0*x_1*x_2*x_3*x_4**2*(1 - 1*1/x_7)/(4*pi*x_5*x_6)
-    prepared: -v1*v2*v3*v4*v5**2*(1-1*1/v8)/(4*3.141592653589793*v6*v7)
+    prepared: -v1*v2*v3*v4*v5**2*(1 - 1*1/v8)/(4*pi*v6*v7)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -2228,7 +2228,7 @@ expressions:
   eponymous_12_alpha0.5:
     subset: "eponymous"
     raw: -x_0*x_1*x_2*x_3*x_4**2*(1 - 1*1/x_7)/(4*pi*x_5*x_6)
-    prepared: -v1*v2*v3*v4*v5**2*(1-1*1/v8)/(4*3.141592653589793*v6*v7)
+    prepared: -v1*v2*v3*v4*v5**2*(1 - 1*1/v8)/(4*pi*v6*v7)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -2314,7 +2314,7 @@ expressions:
   eponymous_12_alpha1:
     subset: "eponymous"
     raw: -x_0*x_1*x_2*x_3*x_4**2*(1 - 1*1/x_7)/(4*pi*x_5*x_6)
-    prepared: -v1*v2*v3*v4*v5**2*(1-1*1/v8)/(4*3.141592653589793*v6*v7)
+    prepared: -v1*v2*v3*v4*v5**2*(1 - 1*1/v8)/(4*pi*v6*v7)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -2398,7 +2398,7 @@ expressions:
   eponymous_13_alpha0:
     subset: "eponymous"
     raw: -x_0**3 + x_0
-    prepared: -v1**3+v1
+    prepared: -v1**3 + v1
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -2442,7 +2442,7 @@ expressions:
   eponymous_13_alpha0.5:
     subset: "eponymous"
     raw: -x_0**3 + x_0
-    prepared: -v1**3+v1
+    prepared: -v1**3 + v1
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -2486,7 +2486,7 @@ expressions:
   eponymous_13_alpha1:
     subset: "eponymous"
     raw: -x_0**3 + x_0
-    prepared: -v1**3+v1
+    prepared: -v1**3 + v1
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -2528,7 +2528,7 @@ expressions:
   eponymous_14_alpha0:
     subset: "eponymous"
     raw: x_0*cos(2*x_1) + x_2*cos(x_1) + x_3
-    prepared: v1*cos(2*v2)+v3*cos(v2)+v4
+    prepared: v1*cos(2*v2) + v3*cos(v2) + v4
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -2588,7 +2588,7 @@ expressions:
   eponymous_14_alpha0.5:
     subset: "eponymous"
     raw: x_0*cos(2*x_1) + x_2*cos(x_1) + x_3
-    prepared: v1*cos(2*v2)+v3*cos(v2)+v4
+    prepared: v1*cos(2*v2) + v3*cos(v2) + v4
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -2648,7 +2648,7 @@ expressions:
   eponymous_14_alpha1:
     subset: "eponymous"
     raw: x_0*cos(2*x_1) + x_2*cos(x_1) + x_3
-    prepared: v1*cos(2*v2)+v3*cos(v2)+v4
+    prepared: v1*cos(2*v2) + v3*cos(v2) + v4
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -2838,7 +2838,7 @@ expressions:
   eponymous_16_alpha0:
     subset: "eponymous"
     raw: (150*x_0)*x_4*(1 - x_3)**2/(((x_1**2*x_2**2))*(x_3**3))
-    prepared: (150*v1)*v5*(1-v4)**2/(((v2**2*v3**2))*(v4**3))
+    prepared: (150*v1)*v5*(1 - v4)**2/(((v2**2*v3**2))*(v4**3))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -2904,7 +2904,7 @@ expressions:
   eponymous_16_alpha0.5:
     subset: "eponymous"
     raw: (150*x_0)*x_4*(1 - x_3)**2/(((x_1**2*x_2**2))*(x_3**3))
-    prepared: (150*v1)*v5*(1-v4)**2/(((v2**2*v3**2))*(v4**3))
+    prepared: (150*v1)*v5*(1 - v4)**2/(((v2**2*v3**2))*(v4**3))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -2972,7 +2972,7 @@ expressions:
   eponymous_16_alpha1:
     subset: "eponymous"
     raw: (150*x_0)*x_4*(1 - x_3)**2/(((x_1**2*x_2**2))*(x_3**3))
-    prepared: (150*v1)*v5*(1-v4)**2/(((v2**2*v3**2))*(v4**3))
+    prepared: (150*v1)*v5*(1 - v4)**2/(((v2**2*v3**2))*(v4**3))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -3224,7 +3224,7 @@ expressions:
   eponymous_18_alpha0:
     subset: "eponymous"
     raw: x_0**2*(x_1**3*x_2**2)/((180*(1 - x_1)**2))
-    prepared: v1**2*(v2**3*v3**2)/((180*(1-v2)**2))
+    prepared: v1**2*(v2**3*v3**2)/((180*(1 - v2)**2))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -3280,7 +3280,7 @@ expressions:
   eponymous_18_alpha0.5:
     subset: "eponymous"
     raw: x_0**2*(x_1**3*x_2**2)/((180*(1 - x_1)**2))
-    prepared: v1**2*(v2**3*v3**2)/((180*(1-v2)**2))
+    prepared: v1**2*(v2**3*v3**2)/((180*(1 - v2)**2))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -3334,7 +3334,7 @@ expressions:
   eponymous_18_alpha1:
     subset: "eponymous"
     raw: x_0**2*(x_1**3*x_2**2)/((180*(1 - x_1)**2))
-    prepared: v1**2*(v2**3*v3**2)/((180*(1-v2)**2))
+    prepared: v1**2*(v2**3*v3**2)/((180*(1 - v2)**2))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -3390,7 +3390,7 @@ expressions:
   eponymous_19_alpha0:
     subset: "eponymous"
     raw: x_0**(1 + 1/x_2)*x_1
-    prepared: v1**(1+1/v3)*v2
+    prepared: v1**(1 + 1/v3)*v2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -3446,7 +3446,7 @@ expressions:
   eponymous_19_alpha0.5:
     subset: "eponymous"
     raw: x_0**(1 + 1/x_2)*x_1
-    prepared: v1**(1+1/v3)*v2
+    prepared: v1**(1 + 1/v3)*v2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -3502,7 +3502,7 @@ expressions:
   eponymous_19_alpha1:
     subset: "eponymous"
     raw: x_0**(1 + 1/x_2)*x_1
-    prepared: v1**(1+1/v3)*v2
+    prepared: v1**(1 + 1/v3)*v2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -3722,7 +3722,7 @@ expressions:
   eponymous_21_alpha0:
     subset: "eponymous"
     raw: -1*1*x_0**2/6 + 1
-    prepared: -1*1*v1**2/6+1
+    prepared: -1*1*v1**2/6 + 1
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -3766,7 +3766,7 @@ expressions:
   eponymous_21_alpha0.5:
     subset: "eponymous"
     raw: -1*1*x_0**2/6 + 1
-    prepared: -1*1*v1**2/6+1
+    prepared: -1*1*v1**2/6 + 1
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -3810,7 +3810,7 @@ expressions:
   eponymous_21_alpha1:
     subset: "eponymous"
     raw: -1*1*x_0**2/6 + 1
-    prepared: -1*1*v1**2/6+1
+    prepared: -1*1*v1**2/6 + 1
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -4570,7 +4570,7 @@ expressions:
   eponymous_27_alpha0:
     subset: "eponymous"
     raw: x_0*x_1 + x_2
-    prepared: v1*v2+v3
+    prepared: v1*v2 + v3
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -4624,7 +4624,7 @@ expressions:
   eponymous_27_alpha0.5:
     subset: "eponymous"
     raw: x_0*x_1 + x_2
-    prepared: v1*v2+v3
+    prepared: v1*v2 + v3
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -4680,7 +4680,7 @@ expressions:
   eponymous_27_alpha1:
     subset: "eponymous"
     raw: x_0*x_1 + x_2
-    prepared: v1*v2+v3
+    prepared: v1*v2 + v3
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -4900,7 +4900,7 @@ expressions:
   eponymous_29_alpha0:
     subset: "eponymous"
     raw: (x_0*x_1)/(x_1 + x_2)
-    prepared: (v1*v2)/(v2+v3)
+    prepared: (v1*v2)/(v2 + v3)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -4956,7 +4956,7 @@ expressions:
   eponymous_29_alpha0.5:
     subset: "eponymous"
     raw: (x_0*x_1)/(x_1 + x_2)
-    prepared: (v1*v2)/(v2+v3)
+    prepared: (v1*v2)/(v2 + v3)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -5010,7 +5010,7 @@ expressions:
   eponymous_29_alpha1:
     subset: "eponymous"
     raw: (x_0*x_1)/(x_1 + x_2)
-    prepared: (v1*v2)/(v2+v3)
+    prepared: (v1*v2)/(v2 + v3)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -5064,7 +5064,7 @@ expressions:
   eponymous_30_alpha0:
     subset: "eponymous"
     raw: x_0*(x_1 + x_2*x_3)
-    prepared: v1*(v2+v3*v4)
+    prepared: v1*(v2 + v3*v4)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -5128,7 +5128,7 @@ expressions:
   eponymous_30_alpha0.5:
     subset: "eponymous"
     raw: x_0*(x_1 + x_2*x_3)
-    prepared: v1*(v2+v3*v4)
+    prepared: v1*(v2 + v3*v4)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -5192,7 +5192,7 @@ expressions:
   eponymous_30_alpha1:
     subset: "eponymous"
     raw: x_0*(x_1 + x_2*x_3)
-    prepared: v1*(v2+v3*v4)
+    prepared: v1*(v2 + v3*v4)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -5256,7 +5256,7 @@ expressions:
   eponymous_32_alpha0:
     subset: "eponymous"
     raw: (4*pi)*x_0*x_1/3
-    prepared: (4*3.141592653589793)*v1*v2/3
+    prepared: (4*pi)*v1*v2/3
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -5308,7 +5308,7 @@ expressions:
   eponymous_32_alpha0.5:
     subset: "eponymous"
     raw: (4*pi)*x_0*x_1/3
-    prepared: (4*3.141592653589793)*v1*v2/3
+    prepared: (4*pi)*v1*v2/3
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -5360,7 +5360,7 @@ expressions:
   eponymous_32_alpha1:
     subset: "eponymous"
     raw: (4*pi)*x_0*x_1/3
-    prepared: (4*3.141592653589793)*v1*v2/3
+    prepared: (4*pi)*v1*v2/3
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -6176,7 +6176,7 @@ expressions:
   eponymous_40_alpha0:
     subset: "eponymous"
     raw: x_0*x_1*x_2*x_3 + 1*x_0*x_4*x_5*x_6*Abs(x_6)/2
-    prepared: v1*v2*v3*v4+1*v1*v5*v6*v7*abs(v7)/2
+    prepared: v1*v2*v3*v4 + 1*v1*v5*v6*v7*Abs(v7)/2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -6254,7 +6254,7 @@ expressions:
   eponymous_40_alpha0.5:
     subset: "eponymous"
     raw: x_0*x_1*x_2*x_3 + 1*x_0*x_4*x_5*x_6*Abs(x_6)/2
-    prepared: v1*v2*v3*v4+1*v1*v5*v6*v7*abs(v7)/2
+    prepared: v1*v2*v3*v4 + 1*v1*v5*v6*v7*Abs(v7)/2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -6334,7 +6334,7 @@ expressions:
   eponymous_40_alpha1:
     subset: "eponymous"
     raw: x_0*x_1*x_2*x_3 + 1*x_0*x_4*x_5*x_6*Abs(x_6)/2
-    prepared: v1*v2*v3*v4+1*v1*v5*v6*v7*abs(v7)/2
+    prepared: v1*v2*v3*v4 + 1*v1*v5*v6*v7*Abs(v7)/2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -6412,7 +6412,7 @@ expressions:
   eponymous_41_alpha0:
     subset: "eponymous"
     raw: x_0*x_1*x_2 + x_0*x_1*x_3*(x_2 - x_4) + 1*x_0*x_5*x_6*(x_7 - x_8)*Abs(x_7 - x_8)/2
-    prepared: v1*v2*v3+v1*v2*v4*(v3-v5)+1*v1*v6*v7*(v8-v9)*abs(v8-v9)/2
+    prepared: v1*v2*v3 + v1*v2*v4*(v3 - v5) + 1*v1*v6*v7*(v8 - v9)*Abs(v8 - v9)/2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -6504,7 +6504,7 @@ expressions:
   eponymous_41_alpha0.5:
     subset: "eponymous"
     raw: x_0*x_1*x_2 + x_0*x_1*x_3*(x_2 - x_4) + 1*x_0*x_5*x_6*(x_7 - x_8)*Abs(x_7 - x_8)/2
-    prepared: v1*v2*v3+v1*v2*v4*(v3-v5)+1*v1*v6*v7*(v8-v9)*abs(v8-v9)/2
+    prepared: v1*v2*v3 + v1*v2*v4*(v3 - v5) + 1*v1*v6*v7*(v8 - v9)*Abs(v8 - v9)/2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -6596,7 +6596,7 @@ expressions:
   eponymous_41_alpha1:
     subset: "eponymous"
     raw: x_0*x_1*x_2 + x_0*x_1*x_3*(x_2 - x_4) + 1*x_0*x_5*x_6*(x_7 - x_8)*Abs(x_7 - x_8)/2
-    prepared: v1*v2*v3+v1*v2*v4*(v3-v5)+1*v1*v6*v7*(v8-v9)*abs(v8-v9)/2
+    prepared: v1*v2*v3 + v1*v2*v4*(v3 - v5) + 1*v1*v6*v7*(v8 - v9)*Abs(v8 - v9)/2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -6686,7 +6686,7 @@ expressions:
   eponymous_42_alpha0:
     subset: "eponymous"
     raw: x_0 - x_1*log(x_3/x_4, E)/x_2
-    prepared: v1-v2*log(v4/v5)/v3
+    prepared: v1 - v2*log(v4/v5)/v3
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -6754,7 +6754,7 @@ expressions:
   eponymous_42_alpha0.5:
     subset: "eponymous"
     raw: x_0 - x_1*log(x_3/x_4, E)/x_2
-    prepared: v1-v2*log(v4/v5)/v3
+    prepared: v1 - v2*log(v4/v5)/v3
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -6820,7 +6820,7 @@ expressions:
   eponymous_42_alpha1:
     subset: "eponymous"
     raw: x_0 - x_1*log(x_3/x_4, E)/x_2
-    prepared: v1-v2*log(v4/v5)/v3
+    prepared: v1 - v2*log(v4/v5)/v3
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -6888,7 +6888,7 @@ expressions:
   eponymous_43_alpha0:
     subset: "eponymous"
     raw: x_0/(x_0*x_1 + 1)
-    prepared: v1/(v1*v2+1)
+    prepared: v1/(v1*v2 + 1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -6938,7 +6938,7 @@ expressions:
   eponymous_43_alpha0.5:
     subset: "eponymous"
     raw: x_0/(x_0*x_1 + 1)
-    prepared: v1/(v1*v2+1)
+    prepared: v1/(v1*v2 + 1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -6986,7 +6986,7 @@ expressions:
   eponymous_43_alpha1:
     subset: "eponymous"
     raw: x_0/(x_0*x_1 + 1)
-    prepared: v1/(v1*v2+1)
+    prepared: v1/(v1*v2 + 1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -7034,7 +7034,7 @@ expressions:
   eponymous_44_alpha0:
     subset: "eponymous"
     raw: x_0 - 1
-    prepared: v1-1
+    prepared: v1 - 1
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -7078,7 +7078,7 @@ expressions:
   eponymous_44_alpha0.5:
     subset: "eponymous"
     raw: x_0 - 1
-    prepared: v1-1
+    prepared: v1 - 1
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -7122,7 +7122,7 @@ expressions:
   eponymous_44_alpha1:
     subset: "eponymous"
     raw: x_0 - 1
-    prepared: v1-1
+    prepared: v1 - 1
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -7164,7 +7164,7 @@ expressions:
   eponymous_45_alpha0:
     subset: "eponymous"
     raw: 3/2 + (-x_0*(x_0 + 1) + 3/4)/((2*x_1*(x_1 + 1)))
-    prepared: 3/2+(-v1*(v1+1)+3/4)/((2*v2*(v2+1)))
+    prepared: 3/2 + (-v1*(v1 + 1) + 3/4)/((2*v2*(v2 + 1)))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -7214,7 +7214,7 @@ expressions:
   eponymous_45_alpha0.5:
     subset: "eponymous"
     raw: 3/2 + (-x_0*(x_0 + 1) + 3/4)/((2*x_1*(x_1 + 1)))
-    prepared: 3/2+(-v1*(v1+1)+3/4)/((2*v2*(v2+1)))
+    prepared: 3/2 + (-v1*(v1 + 1) + 3/4)/((2*v2*(v2 + 1)))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -7262,7 +7262,7 @@ expressions:
   eponymous_45_alpha1:
     subset: "eponymous"
     raw: 3/2 + (-x_0*(x_0 + 1) + 3/4)/((2*x_1*(x_1 + 1)))
-    prepared: 3/2+(-v1*(v1+1)+3/4)/((2*v2*(v2+1)))
+    prepared: 3/2 + (-v1*(v1 + 1) + 3/4)/((2*v2*(v2 + 1)))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -7310,7 +7310,7 @@ expressions:
   eponymous_46_alpha0:
     subset: "eponymous"
     raw: (3*x_0)*((x_1/x_2)**(7/3) - (x_1/x_2)**(5/3))*(3*(x_3 - 4)*((x_1/x_2)**(2/3) - 1)/4 + 1)/2
-    prepared: (3*v1)*((v2/v3)**(7/3)-(v2/v3)**(5/3))*(3*(v4-4)*((v2/v3)**(2/3)-1)/4+1)/2
+    prepared: (3*v1)*((v2/v3)**(7/3) - (v2/v3)**(5/3))*(3*(v4 - 4)*((v2/v3)**(2/3) - 1)/4 + 1)/2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -7370,7 +7370,7 @@ expressions:
   eponymous_46_alpha0.5:
     subset: "eponymous"
     raw: (3*x_0)*((x_1/x_2)**(7/3) - (x_1/x_2)**(5/3))*(3*(x_3 - 4)*((x_1/x_2)**(2/3) - 1)/4 + 1)/2
-    prepared: (3*v1)*((v2/v3)**(7/3)-(v2/v3)**(5/3))*(3*(v4-4)*((v2/v3)**(2/3)-1)/4+1)/2
+    prepared: (3*v1)*((v2/v3)**(7/3) - (v2/v3)**(5/3))*(3*(v4 - 4)*((v2/v3)**(2/3) - 1)/4 + 1)/2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -7432,7 +7432,7 @@ expressions:
   eponymous_46_alpha1:
     subset: "eponymous"
     raw: (3*x_0)*((x_1/x_2)**(7/3) - (x_1/x_2)**(5/3))*(3*(x_3 - 4)*((x_1/x_2)**(2/3) - 1)/4 + 1)/2
-    prepared: (3*v1)*((v2/v3)**(7/3)-(v2/v3)**(5/3))*(3*(v4-4)*((v2/v3)**(2/3)-1)/4+1)/2
+    prepared: (3*v1)*((v2/v3)**(7/3) - (v2/v3)**(5/3))*(3*(v4 - 4)*((v2/v3)**(2/3) - 1)/4 + 1)/2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -7494,7 +7494,7 @@ expressions:
   eponymous_47_alpha0:
     subset: "eponymous"
     raw: (x_0*x_1 + x_2*(643/100)*(67*x_3/125 + 1)*x_4)/((x_5*(x_0 + x_2)))
-    prepared: (v1*v2+v3*(643/100)*(67*v4/125+1)*v5)/((v6*(v1+v3)))
+    prepared: (v1*v2 + v3*(643/100)*(67*v4/125 + 1)*v5)/((v6*(v1 + v3)))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -7568,7 +7568,7 @@ expressions:
   eponymous_47_alpha0.5:
     subset: "eponymous"
     raw: (x_0*x_1 + x_2*(643/100)*(67*x_3/125 + 1)*x_4)/((x_5*(x_0 + x_2)))
-    prepared: (v1*v2+v3*(643/100)*(67*v4/125+1)*v5)/((v6*(v1+v3)))
+    prepared: (v1*v2 + v3*(643/100)*(67*v4/125 + 1)*v5)/((v6*(v1 + v3)))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -7644,7 +7644,7 @@ expressions:
   eponymous_47_alpha1:
     subset: "eponymous"
     raw: (x_0*x_1 + x_2*(643/100)*(67*x_3/125 + 1)*x_4)/((x_5*(x_0 + x_2)))
-    prepared: (v1*v2+v3*(643/100)*(67*v4/125+1)*v5)/((v6*(v1+v3)))
+    prepared: (v1*v2 + v3*(643/100)*(67*v4/125 + 1)*v5)/((v6*(v1 + v3)))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -7720,7 +7720,7 @@ expressions:
   eponymous_48_alpha0:
     subset: "eponymous"
     raw: exp(2107/100 - 1*5336/x_0)
-    prepared: exp(2107/100-1*5336/v1)
+    prepared: exp(2107/100 - 1*5336/v1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -7764,7 +7764,7 @@ expressions:
   eponymous_48_alpha0.5:
     subset: "eponymous"
     raw: exp(2107/100 - 1*5336/x_0)
-    prepared: exp(2107/100-1*5336/v1)
+    prepared: exp(2107/100 - 1*5336/v1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -7806,7 +7806,7 @@ expressions:
   eponymous_48_alpha1:
     subset: "eponymous"
     raw: exp(2107/100 - 1*5336/x_0)
-    prepared: exp(2107/100-1*5336/v1)
+    prepared: exp(2107/100 - 1*5336/v1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -7848,7 +7848,7 @@ expressions:
   eponymous_49_alpha0:
     subset: "eponymous"
     raw: 5336*exp(2107/100 - 1*5336/x_0)/(x_0**2)
-    prepared: 5336*exp(2107/100-1*5336/v1)/(v1**2)
+    prepared: 5336*exp(2107/100 - 1*5336/v1)/(v1**2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -7890,7 +7890,7 @@ expressions:
   eponymous_49_alpha0.5:
     subset: "eponymous"
     raw: 5336*exp(2107/100 - 1*5336/x_0)/(x_0**2)
-    prepared: 5336*exp(2107/100-1*5336/v1)/(v1**2)
+    prepared: 5336*exp(2107/100 - 1*5336/v1)/(v1**2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -7934,7 +7934,7 @@ expressions:
   eponymous_49_alpha1:
     subset: "eponymous"
     raw: 5336*exp(2107/100 - 1*5336/x_0)/(x_0**2)
-    prepared: 5336*exp(2107/100-1*5336/v1)/(v1**2)
+    prepared: 5336*exp(2107/100 - 1*5336/v1)/(v1**2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -7976,7 +7976,7 @@ expressions:
   eponymous_50_alpha0:
     subset: "eponymous"
     raw: x_0**3/(x_0**3 - 1*27*x_1**2)
-    prepared: v1**3/(v1**3-1*27*v2**2)
+    prepared: v1**3/(v1**3 - 1*27*v2**2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -8024,7 +8024,7 @@ expressions:
   eponymous_50_alpha0.5:
     subset: "eponymous"
     raw: x_0**3/(x_0**3 - 1*27*x_1**2)
-    prepared: v1**3/(v1**3-1*27*v2**2)
+    prepared: v1**3/(v1**3 - 1*27*v2**2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -8072,7 +8072,7 @@ expressions:
   eponymous_50_alpha1:
     subset: "eponymous"
     raw: x_0**3/(x_0**3 - 1*27*x_1**2)
-    prepared: v1**3/(v1**3-1*27*v2**2)
+    prepared: v1**3/(v1**3 - 1*27*v2**2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -8122,7 +8122,7 @@ expressions:
   eponymous_51_alpha0:
     subset: "eponymous"
     raw: 4*x_0**3 - x_0*x_1 - x_2
-    prepared: 4*v1**3-v1*v2-v3
+    prepared: 4*v1**3 - v1*v2 - v3
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -8178,7 +8178,7 @@ expressions:
   eponymous_51_alpha0.5:
     subset: "eponymous"
     raw: 4*x_0**3 - x_0*x_1 - x_2
-    prepared: 4*v1**3-v1*v2-v3
+    prepared: 4*v1**3 - v1*v2 - v3
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -8232,7 +8232,7 @@ expressions:
   eponymous_51_alpha1:
     subset: "eponymous"
     raw: 4*x_0**3 - x_0*x_1 - x_2
-    prepared: 4*v1**3-v1*v2-v3
+    prepared: 4*v1**3 - v1*v2 - v3
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -8584,7 +8584,7 @@ expressions:
   eponymous_54_alpha0:
     subset: "eponymous"
     raw: (2*pi*x_0)/(x_1 + 2/x_2)
-    prepared: (2*3.141592653589793*v1)/(v2+2/v3)
+    prepared: (2*pi*v1)/(v2 + 2/v3)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -8638,7 +8638,7 @@ expressions:
   eponymous_54_alpha0.5:
     subset: "eponymous"
     raw: (2*pi*x_0)/(x_1 + 2/x_2)
-    prepared: (2*3.141592653589793*v1)/(v2+2/v3)
+    prepared: (2*pi*v1)/(v2 + 2/v3)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -8694,7 +8694,7 @@ expressions:
   eponymous_54_alpha1:
     subset: "eponymous"
     raw: (2*pi*x_0)/(x_1 + 2/x_2)
-    prepared: (2*3.141592653589793*v1)/(v2+2/v3)
+    prepared: (2*pi*v1)/(v2 + 2/v3)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -8748,7 +8748,7 @@ expressions:
   eponymous_55_alpha0:
     subset: "eponymous"
     raw: x_0*(x_2*x_3 + x_3**2*x_4)/x_1
-    prepared: v1*(v3*v4+v4**2*v5)/v2
+    prepared: v1*(v3*v4 + v4**2*v5)/v2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -8814,7 +8814,7 @@ expressions:
   eponymous_55_alpha0.5:
     subset: "eponymous"
     raw: x_0*(x_2*x_3 + x_3**2*x_4)/x_1
-    prepared: v1*(v3*v4+v4**2*v5)/v2
+    prepared: v1*(v3*v4 + v4**2*v5)/v2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -8882,7 +8882,7 @@ expressions:
   eponymous_55_alpha1:
     subset: "eponymous"
     raw: x_0*(x_2*x_3 + x_3**2*x_4)/x_1
-    prepared: v1*(v3*v4+v4**2*v5)/v2
+    prepared: v1*(v3*v4 + v4**2*v5)/v2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -9160,7 +9160,7 @@ expressions:
   eponymous_57_alpha0:
     subset: "eponymous"
     raw: 1*((x_0/x_1)**(2/3) - 1)/2
-    prepared: 1*((v1/v2)**(2/3)-1)/2
+    prepared: 1*((v1/v2)**(2/3) - 1)/2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -9210,7 +9210,7 @@ expressions:
   eponymous_57_alpha0.5:
     subset: "eponymous"
     raw: 1*((x_0/x_1)**(2/3) - 1)/2
-    prepared: 1*((v1/v2)**(2/3)-1)/2
+    prepared: 1*((v1/v2)**(2/3) - 1)/2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -9260,7 +9260,7 @@ expressions:
   eponymous_57_alpha1:
     subset: "eponymous"
     raw: 1*((x_0/x_1)**(2/3) - 1)/2
-    prepared: 1*((v1/v2)**(2/3)-1)/2
+    prepared: 1*((v1/v2)**(2/3) - 1)/2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -9310,7 +9310,7 @@ expressions:
   eponymous_58_alpha0:
     subset: "eponymous"
     raw: x_0 + x_1*(x_2/(-3 + 1*E))**x_3
-    prepared: v1+v2*(v3/(-3+1*2.718281828459045))**v4
+    prepared: v1 + v2*(v3/(-3 + 1*e))**v4
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -9372,7 +9372,7 @@ expressions:
   eponymous_58_alpha0.5:
     subset: "eponymous"
     raw: x_0 + x_1*(x_2/(-3 + 1*E))**x_3
-    prepared: v1+v2*(v3/(-3+1*2.718281828459045))**v4
+    prepared: v1 + v2*(v3/(-3 + 1*e))**v4
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -9432,7 +9432,7 @@ expressions:
   eponymous_58_alpha1:
     subset: "eponymous"
     raw: x_0 + x_1*(x_2/(-3 + 1*E))**x_3
-    prepared: v1+v2*(v3/(-3+1*2.718281828459045))**v4
+    prepared: v1 + v2*(v3/(-3 + 1*e))**v4
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -9492,7 +9492,7 @@ expressions:
   eponymous_59_alpha0:
     subset: "eponymous"
     raw: 1*(1/x_3 + 1/x_2)*(-x_0 + x_1)/2
-    prepared: 1*(1/v4+1/v3)*(-v1+v2)/2
+    prepared: 1*(1/v4 + 1/v3)*(-v1 + v2)/2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -9554,7 +9554,7 @@ expressions:
   eponymous_59_alpha0.5:
     subset: "eponymous"
     raw: 1*(1/x_3 + 1/x_2)*(-x_0 + x_1)/2
-    prepared: 1*(1/v4+1/v3)*(-v1+v2)/2
+    prepared: 1*(1/v4 + 1/v3)*(-v1 + v2)/2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -9614,7 +9614,7 @@ expressions:
   eponymous_59_alpha1:
     subset: "eponymous"
     raw: 1*(1/x_3 + 1/x_2)*(-x_0 + x_1)/2
-    prepared: 1*(1/v4+1/v3)*(-v1+v2)/2
+    prepared: 1*(1/v4 + 1/v3)*(-v1 + v2)/2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -9676,7 +9676,7 @@ expressions:
   eponymous_60_alpha0:
     subset: "eponymous"
     raw: x_0*4*pi*x_1**2*x_2
-    prepared: v1*4*3.141592653589793*v2**2*v3
+    prepared: v1*4*pi*v2**2*v3
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -9732,7 +9732,7 @@ expressions:
   eponymous_60_alpha0.5:
     subset: "eponymous"
     raw: x_0*4*pi*x_1**2*x_2
-    prepared: v1*4*3.141592653589793*v2**2*v3
+    prepared: v1*4*pi*v2**2*v3
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -9786,7 +9786,7 @@ expressions:
   eponymous_60_alpha1:
     subset: "eponymous"
     raw: x_0*4*pi*x_1**2*x_2
-    prepared: v1*4*3.141592653589793*v2**2*v3
+    prepared: v1*4*pi*v2**2*v3
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -9840,7 +9840,7 @@ expressions:
   eponymous_61_alpha0:
     subset: "eponymous"
     raw: x_0 + x_1/x_2 + x_2*(x_3 + x_4)
-    prepared: v1+v2/v3+v3*(v4+v5)
+    prepared: v1 + v2/v3 + v3*(v4 + v5)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -9908,7 +9908,7 @@ expressions:
   eponymous_61_alpha0.5:
     subset: "eponymous"
     raw: x_0 + x_1/x_2 + x_2*(x_3 + x_4)
-    prepared: v1+v2/v3+v3*(v4+v5)
+    prepared: v1 + v2/v3 + v3*(v4 + v5)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -9974,7 +9974,7 @@ expressions:
   eponymous_61_alpha1:
     subset: "eponymous"
     raw: x_0 + x_1/x_2 + x_2*(x_3 + x_4)
-    prepared: v1+v2/v3+v3*(v4+v5)
+    prepared: v1 + v2/v3 + v3*(v4 + v5)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -10774,7 +10774,7 @@ expressions:
   eponymous_67_alpha0:
     subset: "eponymous"
     raw: log(x_0*(x_4*(4*pi*x_2)/(x_1*((3*x_3**2))))**(3/2)/x_1, E) + 5/2
-    prepared: log(v1*(v5*(4*3.141592653589793*v3)/(v2*((3*v4**2))))**(3/2)/v2)+5/2
+    prepared: log(v1*(v5*(4*pi*v3)/(v2*((3*v4**2))))**(3/2)/v2) + 5/2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -10844,7 +10844,7 @@ expressions:
   eponymous_67_alpha0.5:
     subset: "eponymous"
     raw: log(x_0*(x_4*(4*pi*x_2)/(x_1*((3*x_3**2))))**(3/2)/x_1, E) + 5/2
-    prepared: log(v1*(v5*(4*3.141592653589793*v3)/(v2*((3*v4**2))))**(3/2)/v2)+5/2
+    prepared: log(v1*(v5*(4*pi*v3)/(v2*((3*v4**2))))**(3/2)/v2) + 5/2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -10916,7 +10916,7 @@ expressions:
   eponymous_67_alpha1:
     subset: "eponymous"
     raw: log(x_0*(x_4*(4*pi*x_2)/(x_1*((3*x_3**2))))**(3/2)/x_1, E) + 5/2
-    prepared: log(v1*(v5*(4*3.141592653589793*v3)/(v2*((3*v4**2))))**(3/2)/v2)+5/2
+    prepared: log(v1*(v5*(4*pi*v3)/(v2*((3*v4**2))))**(3/2)/v2) + 5/2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -10986,7 +10986,7 @@ expressions:
   eponymous_68_alpha0:
     subset: "eponymous"
     raw: x_0 + (9*x_1*x_2)*(x_4*((x_1/x_3)**(2/3) - 1)**3 + (-1*4*(x_1/x_3)**(2/3) + 6)*((x_1/x_3)**(2/3) - 1)**2)/16
-    prepared: v1+(9*v2*v3)*(v5*((v2/v4)**(2/3)-1)**3+(-1*4*(v2/v4)**(2/3)+6)*((v2/v4)**(2/3)-1)**2)/16
+    prepared: v1 + (9*v2*v3)*(v5*((v2/v4)**(2/3) - 1)**3 + (-1*4*(v2/v4)**(2/3) + 6)*((v2/v4)**(2/3) - 1)**2)/16
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -11054,7 +11054,7 @@ expressions:
   eponymous_68_alpha0.5:
     subset: "eponymous"
     raw: x_0 + (9*x_1*x_2)*(x_4*((x_1/x_3)**(2/3) - 1)**3 + (-1*4*(x_1/x_3)**(2/3) + 6)*((x_1/x_3)**(2/3) - 1)**2)/16
-    prepared: v1+(9*v2*v3)*(v5*((v2/v4)**(2/3)-1)**3+(-1*4*(v2/v4)**(2/3)+6)*((v2/v4)**(2/3)-1)**2)/16
+    prepared: v1 + (9*v2*v3)*(v5*((v2/v4)**(2/3) - 1)**3 + (-1*4*(v2/v4)**(2/3) + 6)*((v2/v4)**(2/3) - 1)**2)/16
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -11120,7 +11120,7 @@ expressions:
   eponymous_68_alpha1:
     subset: "eponymous"
     raw: x_0 + (9*x_1*x_2)*(x_4*((x_1/x_3)**(2/3) - 1)**3 + (-1*4*(x_1/x_3)**(2/3) + 6)*((x_1/x_3)**(2/3) - 1)**2)/16
-    prepared: v1+(9*v2*v3)*(v5*((v2/v4)**(2/3)-1)**3+(-1*4*(v2/v4)**(2/3)+6)*((v2/v4)**(2/3)-1)**2)/16
+    prepared: v1 + (9*v2*v3)*(v5*((v2/v4)**(2/3) - 1)**3 + (-1*4*(v2/v4)**(2/3) + 6)*((v2/v4)**(2/3) - 1)**2)/16
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -11186,7 +11186,7 @@ expressions:
   eponymous_69_alpha0:
     subset: "eponymous"
     raw: log(x_0/((x_1*x_2**3)), E) + 5/2
-    prepared: log(v1/((v2*v3**3)))+5/2
+    prepared: log(v1/((v2*v3**3))) + 5/2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -11242,7 +11242,7 @@ expressions:
   eponymous_69_alpha0.5:
     subset: "eponymous"
     raw: log(x_0/((x_1*x_2**3)), E) + 5/2
-    prepared: log(v1/((v2*v3**3)))+5/2
+    prepared: log(v1/((v2*v3**3))) + 5/2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -11298,7 +11298,7 @@ expressions:
   eponymous_69_alpha1:
     subset: "eponymous"
     raw: log(x_0/((x_1*x_2**3)), E) + 5/2
-    prepared: log(v1/((v2*v3**3)))+5/2
+    prepared: log(v1/((v2*v3**3))) + 5/2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -11356,7 +11356,7 @@ expressions:
   eponymous_70_alpha0:
     subset: "eponymous"
     raw: log(x_0*((2*pi*x_2*x_3*x_4)/(x_5**2))**(3/2)/x_1, E) + 5/2
-    prepared: log(v1*((2*3.141592653589793*v3*v4*v5)/(v6**2))**(3/2)/v2)+5/2
+    prepared: log(v1*((2*pi*v3*v4*v5)/(v6**2))**(3/2)/v2) + 5/2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -11432,7 +11432,7 @@ expressions:
   eponymous_70_alpha0.5:
     subset: "eponymous"
     raw: log(x_0*((2*pi*x_2*x_3*x_4)/(x_5**2))**(3/2)/x_1, E) + 5/2
-    prepared: log(v1*((2*3.141592653589793*v3*v4*v5)/(v6**2))**(3/2)/v2)+5/2
+    prepared: log(v1*((2*pi*v3*v4*v5)/(v6**2))**(3/2)/v2) + 5/2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -11508,7 +11508,7 @@ expressions:
   eponymous_70_alpha1:
     subset: "eponymous"
     raw: log(x_0*((2*pi*x_2*x_3*x_4)/(x_5**2))**(3/2)/x_1, E) + 5/2
-    prepared: log(v1*((2*3.141592653589793*v3*v4*v5)/(v6**2))**(3/2)/v2)+5/2
+    prepared: log(v1*((2*pi*v3*v4*v5)/(v6**2))**(3/2)/v2) + 5/2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -11586,7 +11586,7 @@ expressions:
   eponymous_71_alpha0:
     subset: "eponymous"
     raw: x_0/(exp(x_1/((x_2*x_3))) - 1)
-    prepared: v1/(exp(v2/((v3*v4)))-1)
+    prepared: v1/(exp(v2/((v3*v4))) - 1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -11648,7 +11648,7 @@ expressions:
   eponymous_71_alpha0.5:
     subset: "eponymous"
     raw: x_0/(exp(x_1/((x_2*x_3))) - 1)
-    prepared: v1/(exp(v2/((v3*v4)))-1)
+    prepared: v1/(exp(v2/((v3*v4))) - 1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -11710,7 +11710,7 @@ expressions:
   eponymous_71_alpha1:
     subset: "eponymous"
     raw: x_0/(exp(x_1/((x_2*x_3))) - 1)
-    prepared: v1/(exp(v2/((v3*v4)))-1)
+    prepared: v1/(exp(v2/((v3*v4))) - 1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -11772,7 +11772,7 @@ expressions:
   eponymous_72_alpha0:
     subset: "eponymous"
     raw: x_0/(exp(x_1/(x_2*x_3 + x_4)) - 1)
-    prepared: v1/(exp(v2/(v3*v4+v5))-1)
+    prepared: v1/(exp(v2/(v3*v4 + v5)) - 1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -11840,7 +11840,7 @@ expressions:
   eponymous_72_alpha0.5:
     subset: "eponymous"
     raw: x_0/(exp(x_1/(x_2*x_3 + x_4)) - 1)
-    prepared: v1/(exp(v2/(v3*v4+v5))-1)
+    prepared: v1/(exp(v2/(v3*v4 + v5)) - 1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -11910,7 +11910,7 @@ expressions:
   eponymous_72_alpha1:
     subset: "eponymous"
     raw: x_0/(exp(x_1/(x_2*x_3 + x_4)) - 1)
-    prepared: v1/(exp(v2/(v3*v4+v5))-1)
+    prepared: v1/(exp(v2/(v3*v4 + v5)) - 1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -11980,7 +11980,7 @@ expressions:
   eponymous_73_alpha0:
     subset: "eponymous"
     raw: x_0/((x_1*log(x_2/x_3 + 1, E))) - x_4/x_1
-    prepared: v1/((v2*log(v3/v4+1)))-v5/v2
+    prepared: v1/((v2*log(v3/v4 + 1))) - v5/v2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -12050,7 +12050,7 @@ expressions:
   eponymous_73_alpha0.5:
     subset: "eponymous"
     raw: x_0/((x_1*log(x_2/x_3 + 1, E))) - x_4/x_1
-    prepared: v1/((v2*log(v3/v4+1)))-v5/v2
+    prepared: v1/((v2*log(v3/v4 + 1))) - v5/v2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -12120,7 +12120,7 @@ expressions:
   eponymous_73_alpha1:
     subset: "eponymous"
     raw: x_0/((x_1*log(x_2/x_3 + 1, E))) - x_4/x_1
-    prepared: v1/((v2*log(v3/v4+1)))-v5/v2
+    prepared: v1/((v2*log(v3/v4 + 1))) - v5/v2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -12188,7 +12188,7 @@ expressions:
   eponymous_74_alpha0:
     subset: "eponymous"
     raw: (x_0/(exp(x_1/(x_2*x_3 + x_4)) - 1))**2*(x_1*x_2)*exp(x_1/(x_2*x_3 + x_4))/((x_5*(x_2*x_3 + x_4)**2))
-    prepared: (v1/(exp(v2/(v3*v4+v5))-1))**2*(v2*v3)*exp(v2/(v3*v4+v5))/((v6*(v3*v4+v5)**2))
+    prepared: (v1/(exp(v2/(v3*v4 + v5)) - 1))**2*(v2*v3)*exp(v2/(v3*v4 + v5))/((v6*(v3*v4 + v5)**2))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -12264,7 +12264,7 @@ expressions:
   eponymous_74_alpha0.5:
     subset: "eponymous"
     raw: (x_0/(exp(x_1/(x_2*x_3 + x_4)) - 1))**2*(x_1*x_2)*exp(x_1/(x_2*x_3 + x_4))/((x_5*(x_2*x_3 + x_4)**2))
-    prepared: (v1/(exp(v2/(v3*v4+v5))-1))**2*(v2*v3)*exp(v2/(v3*v4+v5))/((v6*(v3*v4+v5)**2))
+    prepared: (v1/(exp(v2/(v3*v4 + v5)) - 1))**2*(v2*v3)*exp(v2/(v3*v4 + v5))/((v6*(v3*v4 + v5)**2))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -12340,7 +12340,7 @@ expressions:
   eponymous_74_alpha1:
     subset: "eponymous"
     raw: (x_0/(exp(x_1/(x_2*x_3 + x_4)) - 1))**2*(x_1*x_2)*exp(x_1/(x_2*x_3 + x_4))/((x_5*(x_2*x_3 + x_4)**2))
-    prepared: (v1/(exp(v2/(v3*v4+v5))-1))**2*(v2*v3)*exp(v2/(v3*v4+v5))/((v6*(v3*v4+v5)**2))
+    prepared: (v1/(exp(v2/(v3*v4 + v5)) - 1))**2*(v2*v3)*exp(v2/(v3*v4 + v5))/((v6*(v3*v4 + v5)**2))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -12416,7 +12416,7 @@ expressions:
   eponymous_75_alpha0:
     subset: "eponymous"
     raw: x_0*(1 - x_1)**(x_2 - 1)
-    prepared: v1*(1-v2)**(v3-1)
+    prepared: v1*(1 - v2)**(v3 - 1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -12470,7 +12470,7 @@ expressions:
   eponymous_75_alpha0.5:
     subset: "eponymous"
     raw: x_0*(1 - x_1)**(x_2 - 1)
-    prepared: v1*(1-v2)**(v3-1)
+    prepared: v1*(1 - v2)**(v3 - 1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -12524,7 +12524,7 @@ expressions:
   eponymous_75_alpha1:
     subset: "eponymous"
     raw: x_0*(1 - x_1)**(x_2 - 1)
-    prepared: v1*(1-v2)**(v3-1)
+    prepared: v1*(1 - v2)**(v3 - 1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -12578,7 +12578,7 @@ expressions:
   eponymous_76_alpha0:
     subset: "eponymous"
     raw: x_0*x_1*(1 - x_2)**(x_3 - 1)
-    prepared: v1*v2*(1-v3)**(v4-1)
+    prepared: v1*v2*(1 - v3)**(v4 - 1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -12640,7 +12640,7 @@ expressions:
   eponymous_76_alpha0.5:
     subset: "eponymous"
     raw: x_0*x_1*(1 - x_2)**(x_3 - 1)
-    prepared: v1*v2*(1-v3)**(v4-1)
+    prepared: v1*v2*(1 - v3)**(v4 - 1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -12702,7 +12702,7 @@ expressions:
   eponymous_76_alpha1:
     subset: "eponymous"
     raw: x_0*x_1*(1 - x_2)**(x_3 - 1)
-    prepared: v1*v2*(1-v3)**(v4-1)
+    prepared: v1*v2*(1 - v3)**(v4 - 1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -12764,7 +12764,7 @@ expressions:
   eponymous_77_alpha0:
     subset: "eponymous"
     raw: x_0 + x_1/x_2
-    prepared: v1+v2/v3
+    prepared: v1 + v2/v3
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -12818,7 +12818,7 @@ expressions:
   eponymous_77_alpha0.5:
     subset: "eponymous"
     raw: x_0 + x_1/x_2
-    prepared: v1+v2/v3
+    prepared: v1 + v2/v3
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -12872,7 +12872,7 @@ expressions:
   eponymous_77_alpha1:
     subset: "eponymous"
     raw: x_0 + x_1/x_2
-    prepared: v1+v2/v3
+    prepared: v1 + v2/v3
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -13076,7 +13076,7 @@ expressions:
   eponymous_79_alpha0:
     subset: "eponymous"
     raw: x_0*(457*x_1/1000 + 1016/125)
-    prepared: v1*(457*v2/1000+1016/125)
+    prepared: v1*(457*v2/1000 + 1016/125)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -13124,7 +13124,7 @@ expressions:
   eponymous_79_alpha0.5:
     subset: "eponymous"
     raw: x_0*(457*x_1/1000 + 1016/125)
-    prepared: v1*(457*v2/1000+1016/125)
+    prepared: v1*(457*v2/1000 + 1016/125)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -13174,7 +13174,7 @@ expressions:
   eponymous_79_alpha1:
     subset: "eponymous"
     raw: x_0*(457*x_1/1000 + 1016/125)
-    prepared: v1*(457*v2/1000+1016/125)
+    prepared: v1*(457*v2/1000 + 1016/125)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -13222,7 +13222,7 @@ expressions:
   eponymous_80_alpha0:
     subset: "eponymous"
     raw: 107*sqrt((x_0 - x_1)/x_1)/1000
-    prepared: 107*sqrt((v1-v2)/v2)/1000
+    prepared: 107*sqrt((v1 - v2)/v2)/1000
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -13270,7 +13270,7 @@ expressions:
   eponymous_80_alpha0.5:
     subset: "eponymous"
     raw: 107*sqrt((x_0 - x_1)/x_1)/1000
-    prepared: 107*sqrt((v1-v2)/v2)/1000
+    prepared: 107*sqrt((v1 - v2)/v2)/1000
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -13320,7 +13320,7 @@ expressions:
   eponymous_80_alpha1:
     subset: "eponymous"
     raw: 107*sqrt((x_0 - x_1)/x_1)/1000
-    prepared: 107*sqrt((v1-v2)/v2)/1000
+    prepared: 107*sqrt((v1 - v2)/v2)/1000
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -13514,7 +13514,7 @@ expressions:
   eponymous_82_alpha0:
     subset: "eponymous"
     raw: sqrt((4*x_0)/pi)
-    prepared: sqrt((4*v1)/3.141592653589793)
+    prepared: sqrt((4*v1)/pi)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -13558,7 +13558,7 @@ expressions:
   eponymous_82_alpha0.5:
     subset: "eponymous"
     raw: sqrt((4*x_0)/pi)
-    prepared: sqrt((4*v1)/3.141592653589793)
+    prepared: sqrt((4*v1)/pi)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -13602,7 +13602,7 @@ expressions:
   eponymous_82_alpha1:
     subset: "eponymous"
     raw: sqrt((4*x_0)/pi)
-    prepared: sqrt((4*v1)/3.141592653589793)
+    prepared: sqrt((4*v1)/pi)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -13644,7 +13644,7 @@ expressions:
   eponymous_83_alpha0:
     subset: "eponymous"
     raw: x_0*x_1*(x_2 - x_3 - x_4*(x_5 - x_6))
-    prepared: v1*v2*(v3-v4-v5*(v6-v7))
+    prepared: v1*v2*(v3 - v4 - v5*(v6 - v7))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -13726,7 +13726,7 @@ expressions:
   eponymous_83_alpha0.5:
     subset: "eponymous"
     raw: x_0*x_1*(x_2 - x_3 - x_4*(x_5 - x_6))
-    prepared: v1*v2*(v3-v4-v5*(v6-v7))
+    prepared: v1*v2*(v3 - v4 - v5*(v6 - v7))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -13806,7 +13806,7 @@ expressions:
   eponymous_83_alpha1:
     subset: "eponymous"
     raw: x_0*x_1*(x_2 - x_3 - x_4*(x_5 - x_6))
-    prepared: v1*v2*(v3-v4-v5*(v6-v7))
+    prepared: v1*v2*(v3 - v4 - v5*(v6 - v7))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -14064,7 +14064,7 @@ expressions:
   eponymous_87_alpha0:
     subset: "eponymous"
     raw: x_1 + 1*log(x_0, E)/8
-    prepared: v2+1*log(v1)/8
+    prepared: v2 + 1*log(v1)/8
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -14114,7 +14114,7 @@ expressions:
   eponymous_87_alpha0.5:
     subset: "eponymous"
     raw: x_1 + 1*log(x_0, E)/8
-    prepared: v2+1*log(v1)/8
+    prepared: v2 + 1*log(v1)/8
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -14162,7 +14162,7 @@ expressions:
   eponymous_87_alpha1:
     subset: "eponymous"
     raw: x_1 + 1*log(x_0, E)/8
-    prepared: v2+1*log(v1)/8
+    prepared: v2 + 1*log(v1)/8
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -14212,7 +14212,7 @@ expressions:
   eponymous_88_alpha0:
     subset: "eponymous"
     raw: x_0 + x_1
-    prepared: v1+v2
+    prepared: v1 + v2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -14262,7 +14262,7 @@ expressions:
   eponymous_88_alpha0.5:
     subset: "eponymous"
     raw: x_0 + x_1
-    prepared: v1+v2
+    prepared: v1 + v2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -14312,7 +14312,7 @@ expressions:
   eponymous_88_alpha1:
     subset: "eponymous"
     raw: x_0 + x_1
-    prepared: v1+v2
+    prepared: v1 + v2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -14360,7 +14360,7 @@ expressions:
   eponymous_89_alpha0:
     subset: "eponymous"
     raw: x_0*x_1 + x_2*x_3
-    prepared: v1*v2+v3*v4
+    prepared: v1*v2 + v3*v4
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -14420,7 +14420,7 @@ expressions:
   eponymous_89_alpha0.5:
     subset: "eponymous"
     raw: x_0*x_1 + x_2*x_3
-    prepared: v1*v2+v3*v4
+    prepared: v1*v2 + v3*v4
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -14480,7 +14480,7 @@ expressions:
   eponymous_89_alpha1:
     subset: "eponymous"
     raw: x_0*x_1 + x_2*x_3
-    prepared: v1*v2+v3*v4
+    prepared: v1*v2 + v3*v4
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -14542,7 +14542,7 @@ expressions:
   eponymous_90_alpha0:
     subset: "eponymous"
     raw: x_0*(x_1 - x_2)**2/2
-    prepared: v1*(v2-v3)**2/2
+    prepared: v1*(v2 - v3)**2/2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -14596,7 +14596,7 @@ expressions:
   eponymous_90_alpha0.5:
     subset: "eponymous"
     raw: x_0*(x_1 - x_2)**2/2
-    prepared: v1*(v2-v3)**2/2
+    prepared: v1*(v2 - v3)**2/2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -14652,7 +14652,7 @@ expressions:
   eponymous_90_alpha1:
     subset: "eponymous"
     raw: x_0*(x_1 - x_2)**2/2
-    prepared: v1*(v2-v3)**2/2
+    prepared: v1*(v2 - v3)**2/2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -14706,7 +14706,7 @@ expressions:
   eponymous_91_alpha0:
     subset: "eponymous"
     raw: 1*(x_1 - x_2)/(62*x_0/25)
-    prepared: 1*(v2-v3)/(62*v1/25)
+    prepared: 1*(v2 - v3)/(62*v1/25)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -14760,7 +14760,7 @@ expressions:
   eponymous_91_alpha0.5:
     subset: "eponymous"
     raw: 1*(x_1 - x_2)/(62*x_0/25)
-    prepared: 1*(v2-v3)/(62*v1/25)
+    prepared: 1*(v2 - v3)/(62*v1/25)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -14816,7 +14816,7 @@ expressions:
   eponymous_91_alpha1:
     subset: "eponymous"
     raw: 1*(x_1 - x_2)/(62*x_0/25)
-    prepared: 1*(v2-v3)/(62*v1/25)
+    prepared: 1*(v2 - v3)/(62*v1/25)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -15176,7 +15176,7 @@ expressions:
   eponymous_95_alpha0:
     subset: "eponymous"
     raw: x_0**2 + 2*x_1*x_2
-    prepared: v1**2+2*v2*v3
+    prepared: v1**2 + 2*v2*v3
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -15232,7 +15232,7 @@ expressions:
   eponymous_95_alpha0.5:
     subset: "eponymous"
     raw: x_0**2 + 2*x_1*x_2
-    prepared: v1**2+2*v2*v3
+    prepared: v1**2 + 2*v2*v3
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -15286,7 +15286,7 @@ expressions:
   eponymous_95_alpha1:
     subset: "eponymous"
     raw: x_0**2 + 2*x_1*x_2
-    prepared: v1**2+2*v2*v3
+    prepared: v1**2 + 2*v2*v3
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -15508,7 +15508,7 @@ expressions:
   eponymous_97_alpha0:
     subset: "eponymous"
     raw: -x_1/x_0 + x_2/x_0
-    prepared: -v2/v1+v3/v1
+    prepared: -v2/v1 + v3/v1
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -15564,7 +15564,7 @@ expressions:
   eponymous_97_alpha0.5:
     subset: "eponymous"
     raw: -x_1/x_0 + x_2/x_0
-    prepared: -v2/v1+v3/v1
+    prepared: -v2/v1 + v3/v1
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -15620,7 +15620,7 @@ expressions:
   eponymous_97_alpha1:
     subset: "eponymous"
     raw: -x_1/x_0 + x_2/x_0
-    prepared: -v2/v1+v3/v1
+    prepared: -v2/v1 + v3/v1
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -15676,7 +15676,7 @@ expressions:
   eponymous_99_alpha0:
     subset: "eponymous"
     raw: x_0 + x_1/x_2 + x_2*(x_3 + x_4)
-    prepared: v1+v2/v3+v3*(v4+v5)
+    prepared: v1 + v2/v3 + v3*(v4 + v5)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -15744,7 +15744,7 @@ expressions:
   eponymous_99_alpha0.5:
     subset: "eponymous"
     raw: x_0 + x_1/x_2 + x_2*(x_3 + x_4)
-    prepared: v1+v2/v3+v3*(v4+v5)
+    prepared: v1 + v2/v3 + v3*(v4 + v5)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -15812,7 +15812,7 @@ expressions:
   eponymous_99_alpha1:
     subset: "eponymous"
     raw: x_0 + x_1/x_2 + x_2*(x_3 + x_4)
-    prepared: v1+v2/v3+v3*(v4+v5)
+    prepared: v1 + v2/v3 + v3*(v4 + v5)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -16026,7 +16026,7 @@ expressions:
   eponymous_101_alpha0:
     subset: "eponymous"
     raw: 1*x_0*(-x_1/x_2 + 1)**2*x_3**2/2
-    prepared: 1*v1*(-v2/v3+1)**2*v4**2/2
+    prepared: 1*v1*(-v2/v3 + 1)**2*v4**2/2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -16086,7 +16086,7 @@ expressions:
   eponymous_101_alpha0.5:
     subset: "eponymous"
     raw: 1*x_0*(-x_1/x_2 + 1)**2*x_3**2/2
-    prepared: 1*v1*(-v2/v3+1)**2*v4**2/2
+    prepared: 1*v1*(-v2/v3 + 1)**2*v4**2/2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -16148,7 +16148,7 @@ expressions:
   eponymous_101_alpha1:
     subset: "eponymous"
     raw: 1*x_0*(-x_1/x_2 + 1)**2*x_3**2/2
-    prepared: 1*v1*(-v2/v3+1)**2*v4**2/2
+    prepared: 1*v1*(-v2/v3 + 1)**2*v4**2/2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -16802,7 +16802,7 @@ expressions:
   eponymous_106_alpha0:
     subset: "eponymous"
     raw: (x_0*x_1)/(x_2 - x_3) - x_4/(x_2**2)
-    prepared: (v1*v2)/(v3-v4)-v5/(v3**2)
+    prepared: (v1*v2)/(v3 - v4) - v5/(v3**2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -16870,7 +16870,7 @@ expressions:
   eponymous_106_alpha0.5:
     subset: "eponymous"
     raw: (x_0*x_1)/(x_2 - x_3) - x_4/(x_2**2)
-    prepared: (v1*v2)/(v3-v4)-v5/(v3**2)
+    prepared: (v1*v2)/(v3 - v4) - v5/(v3**2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -16936,7 +16936,7 @@ expressions:
   eponymous_106_alpha1:
     subset: "eponymous"
     raw: (x_0*x_1)/(x_2 - x_3) - x_4/(x_2**2)
-    prepared: (v1*v2)/(v3-v4)-v5/(v3**2)
+    prepared: (v1*v2)/(v3 - v4) - v5/(v3**2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -17002,7 +17002,7 @@ expressions:
   eponymous_107_alpha0:
     subset: "eponymous"
     raw: x_1/(1 + exp(-x_0*(x_2 - x_3)))
-    prepared: v2/(1+exp(-v1*(v3-v4)))
+    prepared: v2/(1 + exp(-v1*(v3 - v4)))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -17062,7 +17062,7 @@ expressions:
   eponymous_107_alpha0.5:
     subset: "eponymous"
     raw: x_1/(1 + exp(-x_0*(x_2 - x_3)))
-    prepared: v2/(1+exp(-v1*(v3-v4)))
+    prepared: v2/(1 + exp(-v1*(v3 - v4)))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -17122,7 +17122,7 @@ expressions:
   eponymous_107_alpha1:
     subset: "eponymous"
     raw: x_1/(1 + exp(-x_0*(x_2 - x_3)))
-    prepared: v2/(1+exp(-v1*(v3-v4)))
+    prepared: v2/(1 + exp(-v1*(v3 - v4)))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -17182,7 +17182,7 @@ expressions:
   eponymous_108_alpha0:
     subset: "eponymous"
     raw: 1/(1 + exp(-x_0))
-    prepared: 1/(1+exp(-v1))
+    prepared: 1/(1 + exp(-v1))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -17224,7 +17224,7 @@ expressions:
   eponymous_108_alpha0.5:
     subset: "eponymous"
     raw: 1/(1 + exp(-x_0))
-    prepared: 1/(1+exp(-v1))
+    prepared: 1/(1 + exp(-v1))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -17268,7 +17268,7 @@ expressions:
   eponymous_108_alpha1:
     subset: "eponymous"
     raw: 1/(1 + exp(-x_0))
-    prepared: 1/(1+exp(-v1))
+    prepared: 1/(1 + exp(-v1))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -17312,7 +17312,7 @@ expressions:
   eponymous_109_alpha0:
     subset: "eponymous"
     raw: 1*tanh(x_0/2)/2 + 1/2
-    prepared: 1*tanh(v1/2)/2+1/2
+    prepared: 1*tanh(v1/2)/2 + 1/2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -17354,7 +17354,7 @@ expressions:
   eponymous_109_alpha0.5:
     subset: "eponymous"
     raw: 1*tanh(x_0/2)/2 + 1/2
-    prepared: 1*tanh(v1/2)/2+1/2
+    prepared: 1*tanh(v1/2)/2 + 1/2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -17396,7 +17396,7 @@ expressions:
   eponymous_109_alpha1:
     subset: "eponymous"
     raw: 1*tanh(x_0/2)/2 + 1/2
-    prepared: 1*tanh(v1/2)/2+1/2
+    prepared: 1*tanh(v1/2)/2 + 1/2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -17964,7 +17964,7 @@ expressions:
   eponymous_113_alpha0:
     subset: "eponymous"
     raw: 1*x_0*(-1 + 1/x_1)**2*(x_2/x_3)**2*x_4**2/2
-    prepared: 1*v1*(-1+1/v2)**2*(v3/v4)**2*v5**2/2
+    prepared: 1*v1*(-1 + 1/v2)**2*(v3/v4)**2*v5**2/2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -18030,7 +18030,7 @@ expressions:
   eponymous_113_alpha0.5:
     subset: "eponymous"
     raw: 1*x_0*(-1 + 1/x_1)**2*(x_2/x_3)**2*x_4**2/2
-    prepared: 1*v1*(-1+1/v2)**2*(v3/v4)**2*v5**2/2
+    prepared: 1*v1*(-1 + 1/v2)**2*(v3/v4)**2*v5**2/2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -18096,7 +18096,7 @@ expressions:
   eponymous_113_alpha1:
     subset: "eponymous"
     raw: 1*x_0*(-1 + 1/x_1)**2*(x_2/x_3)**2*x_4**2/2
-    prepared: 1*v1*(-1+1/v2)**2*(v3/v4)**2*v5**2/2
+    prepared: 1*v1*(-1 + 1/v2)**2*(v3/v4)**2*v5**2/2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -18162,7 +18162,7 @@ expressions:
   eponymous_114_alpha0:
     subset: "eponymous"
     raw: (x_0*(x_1**4 + 4*x_1**3*x_2))/((8*x_1**2*x_3*x_4))
-    prepared: (v1*(v2**4+4*v2**3*v3))/((8*v2**2*v4*v5))
+    prepared: (v1*(v2**4 + 4*v2**3*v3))/((8*v2**2*v4*v5))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -18230,7 +18230,7 @@ expressions:
   eponymous_114_alpha0.5:
     subset: "eponymous"
     raw: (x_0*(x_1**4 + 4*x_1**3*x_2))/((8*x_1**2*x_3*x_4))
-    prepared: (v1*(v2**4+4*v2**3*v3))/((8*v2**2*v4*v5))
+    prepared: (v1*(v2**4 + 4*v2**3*v3))/((8*v2**2*v4*v5))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -18296,7 +18296,7 @@ expressions:
   eponymous_114_alpha1:
     subset: "eponymous"
     raw: (x_0*(x_1**4 + 4*x_1**3*x_2))/((8*x_1**2*x_3*x_4))
-    prepared: (v1*(v2**4+4*v2**3*v3))/((8*v2**2*v4*v5))
+    prepared: (v1*(v2**4 + 4*v2**3*v3))/((8*v2**2*v4*v5))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -18364,7 +18364,7 @@ expressions:
   eponymous_115_alpha0:
     subset: "eponymous"
     raw: x_0*x_1*x_2 - x_1*x_3*sin(x_4)
-    prepared: v1*v2*v3-v2*v4*sin(v5)
+    prepared: v1*v2*v3 - v2*v4*sin(v5)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -18432,7 +18432,7 @@ expressions:
   eponymous_115_alpha0.5:
     subset: "eponymous"
     raw: x_0*x_1*x_2 - x_1*x_3*sin(x_4)
-    prepared: v1*v2*v3-v2*v4*sin(v5)
+    prepared: v1*v2*v3 - v2*v4*sin(v5)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -18498,7 +18498,7 @@ expressions:
   eponymous_115_alpha1:
     subset: "eponymous"
     raw: x_0*x_1*x_2 - x_1*x_3*sin(x_4)
-    prepared: v1*v2*v3-v2*v4*sin(v5)
+    prepared: v1*v2*v3 - v2*v4*sin(v5)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -18932,7 +18932,7 @@ expressions:
   eponymous_118_alpha0:
     subset: "eponymous"
     raw: x_0**2/(x_0**2 + x_1**2)
-    prepared: v1**2/(v1**2+v2**2)
+    prepared: v1**2/(v1**2 + v2**2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -18980,7 +18980,7 @@ expressions:
   eponymous_118_alpha0.5:
     subset: "eponymous"
     raw: x_0**2/(x_0**2 + x_1**2)
-    prepared: v1**2/(v1**2+v2**2)
+    prepared: v1**2/(v1**2 + v2**2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -19028,7 +19028,7 @@ expressions:
   eponymous_118_alpha1:
     subset: "eponymous"
     raw: x_0**2/(x_0**2 + x_1**2)
-    prepared: v1**2/(v1**2+v2**2)
+    prepared: v1**2/(v1**2 + v2**2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -19078,7 +19078,7 @@ expressions:
   eponymous_119_alpha0:
     subset: "eponymous"
     raw: x_0 + x_1*cos(x_2)
-    prepared: v1+v2*cos(v3)
+    prepared: v1 + v2*cos(v3)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -19132,7 +19132,7 @@ expressions:
   eponymous_119_alpha0.5:
     subset: "eponymous"
     raw: x_0 + x_1*cos(x_2)
-    prepared: v1+v2*cos(v3)
+    prepared: v1 + v2*cos(v3)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -19188,7 +19188,7 @@ expressions:
   eponymous_119_alpha1:
     subset: "eponymous"
     raw: x_0 + x_1*cos(x_2)
-    prepared: v1+v2*cos(v3)
+    prepared: v1 + v2*cos(v3)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -19242,7 +19242,7 @@ expressions:
   eponymous_120_alpha0:
     subset: "eponymous"
     raw: x_0 + x_1*x_2
-    prepared: v1+v2*v3
+    prepared: v1 + v2*v3
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -19296,7 +19296,7 @@ expressions:
   eponymous_120_alpha0.5:
     subset: "eponymous"
     raw: x_0 + x_1*x_2
-    prepared: v1+v2*v3
+    prepared: v1 + v2*v3
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -19350,7 +19350,7 @@ expressions:
   eponymous_120_alpha1:
     subset: "eponymous"
     raw: x_0 + x_1*x_2
-    prepared: v1+v2*v3
+    prepared: v1 + v2*v3
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -19404,7 +19404,7 @@ expressions:
   eponymous_121_alpha0:
     subset: "eponymous"
     raw: -x_0*(1/x_2 + 1/x_1)
-    prepared: -v1*(1/v3+1/v2)
+    prepared: -v1*(1/v3 + 1/v2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -19458,7 +19458,7 @@ expressions:
   eponymous_121_alpha0.5:
     subset: "eponymous"
     raw: -x_0*(1/x_2 + 1/x_1)
-    prepared: -v1*(1/v3+1/v2)
+    prepared: -v1*(1/v3 + 1/v2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -19512,7 +19512,7 @@ expressions:
   eponymous_121_alpha1:
     subset: "eponymous"
     raw: -x_0*(1/x_2 + 1/x_1)
-    prepared: -v1*(1/v3+1/v2)
+    prepared: -v1*(1/v3 + 1/v2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -20010,7 +20010,7 @@ expressions:
   eponymous_125_alpha0:
     subset: "eponymous"
     raw: 1/x_1 + 1/x_0
-    prepared: 1/v2+1/v1
+    prepared: 1/v2 + 1/v1
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -20060,7 +20060,7 @@ expressions:
   eponymous_125_alpha0.5:
     subset: "eponymous"
     raw: 1/x_1 + 1/x_0
-    prepared: 1/v2+1/v1
+    prepared: 1/v2 + 1/v1
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -20110,7 +20110,7 @@ expressions:
   eponymous_125_alpha1:
     subset: "eponymous"
     raw: 1/x_1 + 1/x_0
-    prepared: 1/v2+1/v1
+    prepared: 1/v2 + 1/v1
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -20158,7 +20158,7 @@ expressions:
   eponymous_126_alpha0:
     subset: "eponymous"
     raw: (x_0*x_1 + x_2)/(x_1*x_3 + 1)
-    prepared: (v1*v2+v3)/(v2*v4+1)
+    prepared: (v1*v2 + v3)/(v2*v4 + 1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -20220,7 +20220,7 @@ expressions:
   eponymous_126_alpha0.5:
     subset: "eponymous"
     raw: (x_0*x_1 + x_2)/(x_1*x_3 + 1)
-    prepared: (v1*v2+v3)/(v2*v4+1)
+    prepared: (v1*v2 + v3)/(v2*v4 + 1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -20282,7 +20282,7 @@ expressions:
   eponymous_126_alpha1:
     subset: "eponymous"
     raw: (x_0*x_1 + x_2)/(x_1*x_3 + 1)
-    prepared: (v1*v2+v3)/(v2*v4+1)
+    prepared: (v1*v2 + v3)/(v2*v4 + 1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -20488,7 +20488,7 @@ expressions:
   eponymous_128_alpha0:
     subset: "eponymous"
     raw: 2*x_0*x_1/(x_1**2 + 1)
-    prepared: 2*v1*v2/(v2**2+1)
+    prepared: 2*v1*v2/(v2**2 + 1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -20536,7 +20536,7 @@ expressions:
   eponymous_128_alpha0.5:
     subset: "eponymous"
     raw: 2*x_0*x_1/(x_1**2 + 1)
-    prepared: 2*v1*v2/(v2**2+1)
+    prepared: 2*v1*v2/(v2**2 + 1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -20584,7 +20584,7 @@ expressions:
   eponymous_128_alpha1:
     subset: "eponymous"
     raw: 2*x_0*x_1/(x_1**2 + 1)
-    prepared: 2*v1*v2/(v2**2+1)
+    prepared: 2*v1*v2/(v2**2 + 1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -20634,7 +20634,7 @@ expressions:
   eponymous_129_alpha0:
     subset: "eponymous"
     raw: x_2*(-x_0*x_3 + x_1)
-    prepared: v3*(-v1*v4+v2)
+    prepared: v3*(-v1*v4 + v2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -20696,7 +20696,7 @@ expressions:
   eponymous_129_alpha0.5:
     subset: "eponymous"
     raw: x_2*(-x_0*x_3 + x_1)
-    prepared: v3*(-v1*v4+v2)
+    prepared: v3*(-v1*v4 + v2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -20758,7 +20758,7 @@ expressions:
   eponymous_129_alpha1:
     subset: "eponymous"
     raw: x_2*(-x_0*x_3 + x_1)
-    prepared: v3*(-v1*v4+v2)
+    prepared: v3*(-v1*v4 + v2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -20818,7 +20818,7 @@ expressions:
   eponymous_130_alpha0:
     subset: "eponymous"
     raw: 1/(1 - x_0)
-    prepared: 1/(1-v1)
+    prepared: 1/(1 - v1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -20860,7 +20860,7 @@ expressions:
   eponymous_130_alpha0.5:
     subset: "eponymous"
     raw: 1/(1 - x_0)
-    prepared: 1/(1-v1)
+    prepared: 1/(1 - v1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -20902,7 +20902,7 @@ expressions:
   eponymous_130_alpha1:
     subset: "eponymous"
     raw: 1/(1 - x_0)
-    prepared: 1/(1-v1)
+    prepared: 1/(1 - v1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -20944,7 +20944,7 @@ expressions:
   eponymous_131_alpha0:
     subset: "eponymous"
     raw: (x_0 + 1)/(-1*2*x_0*x_1 + x_0 + 1)
-    prepared: (v1+1)/(-1*2*v1*v2+v1+1)
+    prepared: (v1 + 1)/(-1*2*v1*v2 + v1 + 1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -20992,7 +20992,7 @@ expressions:
   eponymous_131_alpha0.5:
     subset: "eponymous"
     raw: (x_0 + 1)/(-1*2*x_0*x_1 + x_0 + 1)
-    prepared: (v1+1)/(-1*2*v1*v2+v1+1)
+    prepared: (v1 + 1)/(-1*2*v1*v2 + v1 + 1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -21042,7 +21042,7 @@ expressions:
   eponymous_131_alpha1:
     subset: "eponymous"
     raw: (x_0 + 1)/(-1*2*x_0*x_1 + x_0 + 1)
-    prepared: (v1+1)/(-1*2*v1*v2+v1+1)
+    prepared: (v1 + 1)/(-1*2*v1*v2 + v1 + 1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -21092,7 +21092,7 @@ expressions:
   eponymous_132_alpha0:
     subset: "eponymous"
     raw: 2/(-x_0*x_1 + 2)
-    prepared: 2/(-v1*v2+2)
+    prepared: 2/(-v1*v2 + 2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -21140,7 +21140,7 @@ expressions:
   eponymous_132_alpha0.5:
     subset: "eponymous"
     raw: 2/(-x_0*x_1 + 2)
-    prepared: 2/(-v1*v2+2)
+    prepared: 2/(-v1*v2 + 2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -21190,7 +21190,7 @@ expressions:
   eponymous_132_alpha1:
     subset: "eponymous"
     raw: 2/(-x_0*x_1 + 2)
-    prepared: 2/(-v1*v2+2)
+    prepared: 2/(-v1*v2 + 2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -21240,7 +21240,7 @@ expressions:
   eponymous_133_alpha0:
     subset: "eponymous"
     raw: (x_0 + 1)/(1 - x_0)
-    prepared: (v1+1)/(1-v1)
+    prepared: (v1 + 1)/(1 - v1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -21284,7 +21284,7 @@ expressions:
   eponymous_133_alpha0.5:
     subset: "eponymous"
     raw: (x_0 + 1)/(1 - x_0)
-    prepared: (v1+1)/(1-v1)
+    prepared: (v1 + 1)/(1 - v1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -21326,7 +21326,7 @@ expressions:
   eponymous_133_alpha1:
     subset: "eponymous"
     raw: (x_0 + 1)/(1 - x_0)
-    prepared: (v1+1)/(1-v1)
+    prepared: (v1 + 1)/(1 - v1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -21552,7 +21552,7 @@ expressions:
   eponymous_135_alpha0:
     subset: "eponymous"
     raw: x_0*1/(1 - x_1)
-    prepared: v1*1/(1-v2)
+    prepared: v1*1/(1 - v2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -21602,7 +21602,7 @@ expressions:
   eponymous_135_alpha0.5:
     subset: "eponymous"
     raw: x_0*1/(1 - x_1)
-    prepared: v1*1/(1-v2)
+    prepared: v1*1/(1 - v2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -21650,7 +21650,7 @@ expressions:
   eponymous_135_alpha1:
     subset: "eponymous"
     raw: x_0*1/(1 - x_1)
-    prepared: v1*1/(1-v2)
+    prepared: v1*1/(1 - v2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -21700,7 +21700,7 @@ expressions:
   eponymous_136_alpha0:
     subset: "eponymous"
     raw: x_0*(x_1 + 1)/(1 - x_1)
-    prepared: v1*(v2+1)/(1-v2)
+    prepared: v1*(v2 + 1)/(1 - v2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -21748,7 +21748,7 @@ expressions:
   eponymous_136_alpha0.5:
     subset: "eponymous"
     raw: x_0*(x_1 + 1)/(1 - x_1)
-    prepared: v1*(v2+1)/(1-v2)
+    prepared: v1*(v2 + 1)/(1 - v2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -21796,7 +21796,7 @@ expressions:
   eponymous_136_alpha1:
     subset: "eponymous"
     raw: x_0*(x_1 + 1)/(1 - x_1)
-    prepared: v1*(v2+1)/(1-v2)
+    prepared: v1*(v2 + 1)/(1 - v2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -21846,7 +21846,7 @@ expressions:
   eponymous_137_alpha0:
     subset: "eponymous"
     raw: x_0 + 1
-    prepared: v1+1
+    prepared: v1 + 1
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -21888,7 +21888,7 @@ expressions:
   eponymous_137_alpha0.5:
     subset: "eponymous"
     raw: x_0 + 1
-    prepared: v1+1
+    prepared: v1 + 1
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -21932,7 +21932,7 @@ expressions:
   eponymous_137_alpha1:
     subset: "eponymous"
     raw: x_0 + 1
-    prepared: v1+1
+    prepared: v1 + 1
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -21976,7 +21976,7 @@ expressions:
   eponymous_138_alpha0:
     subset: "eponymous"
     raw: x_0 + x_1/(x_2**2)
-    prepared: v1+v2/(v3**2)
+    prepared: v1 + v2/(v3**2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -22032,7 +22032,7 @@ expressions:
   eponymous_138_alpha0.5:
     subset: "eponymous"
     raw: x_0 + x_1/(x_2**2)
-    prepared: v1+v2/(v3**2)
+    prepared: v1 + v2/(v3**2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -22088,7 +22088,7 @@ expressions:
   eponymous_138_alpha1:
     subset: "eponymous"
     raw: x_0 + x_1/(x_2**2)
-    prepared: v1+v2/(v3**2)
+    prepared: v1 + v2/(v3**2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -22144,7 +22144,7 @@ expressions:
   eponymous_139_alpha0:
     subset: "eponymous"
     raw: 1 + ((388/5)/10**6)*(1 + ((188/25)/10**3)/(x_1**2))*(x_2 + 4810*x_3/x_0)/x_0
-    prepared: 1+((388/5)/10**6)*(1+((188/25)/10**3)/(v2**2))*(v3+4810*v4/v1)/v1
+    prepared: 1 + ((388/5)/10**6)*(1 + ((188/25)/10**3)/(v2**2))*(v3 + 4810*v4/v1)/v1
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -22206,7 +22206,7 @@ expressions:
   eponymous_139_alpha0.5:
     subset: "eponymous"
     raw: 1 + ((388/5)/10**6)*(1 + ((188/25)/10**3)/(x_1**2))*(x_2 + 4810*x_3/x_0)/x_0
-    prepared: 1+((388/5)/10**6)*(1+((188/25)/10**3)/(v2**2))*(v3+4810*v4/v1)/v1
+    prepared: 1 + ((388/5)/10**6)*(1 + ((188/25)/10**3)/(v2**2))*(v3 + 4810*v4/v1)/v1
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -22266,7 +22266,7 @@ expressions:
   eponymous_139_alpha1:
     subset: "eponymous"
     raw: 1 + ((388/5)/10**6)*(1 + ((188/25)/10**3)/(x_1**2))*(x_2 + 4810*x_3/x_0)/x_0
-    prepared: 1+((388/5)/10**6)*(1+((188/25)/10**3)/(v2**2))*(v3+4810*v4/v1)/v1
+    prepared: 1 + ((388/5)/10**6)*(1 + ((188/25)/10**3)/(v2**2))*(v3 + 4810*v4/v1)/v1
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -22328,7 +22328,7 @@ expressions:
   eponymous_140_alpha0:
     subset: "eponymous"
     raw: x_0 + x_1
-    prepared: v1+v2
+    prepared: v1 + v2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -22376,7 +22376,7 @@ expressions:
   eponymous_140_alpha0.5:
     subset: "eponymous"
     raw: x_0 + x_1
-    prepared: v1+v2
+    prepared: v1 + v2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -22424,7 +22424,7 @@ expressions:
   eponymous_140_alpha1:
     subset: "eponymous"
     raw: x_0 + x_1
-    prepared: v1+v2
+    prepared: v1 + v2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -22474,7 +22474,7 @@ expressions:
   eponymous_141_alpha0:
     subset: "eponymous"
     raw: x_0**2 - x_1**2
-    prepared: v1**2-v2**2
+    prepared: v1**2 - v2**2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -22522,7 +22522,7 @@ expressions:
   eponymous_141_alpha0.5:
     subset: "eponymous"
     raw: x_0**2 - x_1**2
-    prepared: v1**2-v2**2
+    prepared: v1**2 - v2**2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -22570,7 +22570,7 @@ expressions:
   eponymous_141_alpha1:
     subset: "eponymous"
     raw: x_0**2 - x_1**2
-    prepared: v1**2-v2**2
+    prepared: v1**2 - v2**2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -22766,7 +22766,7 @@ expressions:
   eponymous_143_alpha0:
     subset: "eponymous"
     raw: (x_0*x_1 + x_2)**(-1/x_3)
-    prepared: (v1*v2+v3)**(-1/v4)
+    prepared: (v1*v2 + v3)**(-1/v4)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -22831,7 +22831,7 @@ expressions:
   eponymous_143_alpha0.5:
     subset: "eponymous"
     raw: (x_0*x_1 + x_2)**(-1/x_3)
-    prepared: (v1*v2+v3)**(-1/v4)
+    prepared: (v1*v2 + v3)**(-1/v4)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -22896,7 +22896,7 @@ expressions:
   eponymous_143_alpha1:
     subset: "eponymous"
     raw: (x_0*x_1 + x_2)**(-1/x_3)
-    prepared: (v1*v2+v3)**(-1/v4)
+    prepared: (v1*v2 + v3)**(-1/v4)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -23877,7 +23877,7 @@ expressions:
   eponymous_150_alpha0:
     subset: "eponymous"
     raw: x_0/(x_0**2 + x_1**2)
-    prepared: v1/(v1**2+v2**2)
+    prepared: v1/(v1**2 + v2**2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -23927,7 +23927,7 @@ expressions:
   eponymous_150_alpha0.5:
     subset: "eponymous"
     raw: x_0/(x_0**2 + x_1**2)
-    prepared: v1/(v1**2+v2**2)
+    prepared: v1/(v1**2 + v2**2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -23975,7 +23975,7 @@ expressions:
   eponymous_150_alpha1:
     subset: "eponymous"
     raw: x_0/(x_0**2 + x_1**2)
-    prepared: v1/(v1**2+v2**2)
+    prepared: v1/(v1**2 + v2**2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -24025,7 +24025,7 @@ expressions:
   eponymous_151_alpha0:
     subset: "eponymous"
     raw: x_0*(x_1/((2*pi*x_2*x_3)))**(3/2)*exp(-x_1*(x_4 - x_5)**2/(2*x_2*x_3))
-    prepared: v1*(v2/((2*3.141592653589793*v3*v4)))**(3/2)*exp(-v2*(v5-v6)**2/(2*v3*v4))
+    prepared: v1*(v2/((2*pi*v3*v4)))**(3/2)*exp(-v2*(v5 - v6)**2/(2*v3*v4))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -24097,7 +24097,7 @@ expressions:
   eponymous_151_alpha0.5:
     subset: "eponymous"
     raw: x_0*(x_1/((2*pi*x_2*x_3)))**(3/2)*exp(-x_1*(x_4 - x_5)**2/(2*x_2*x_3))
-    prepared: v1*(v2/((2*3.141592653589793*v3*v4)))**(3/2)*exp(-v2*(v5-v6)**2/(2*v3*v4))
+    prepared: v1*(v2/((2*pi*v3*v4)))**(3/2)*exp(-v2*(v5 - v6)**2/(2*v3*v4))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -24169,7 +24169,7 @@ expressions:
   eponymous_151_alpha1:
     subset: "eponymous"
     raw: x_0*(x_1/((2*pi*x_2*x_3)))**(3/2)*exp(-x_1*(x_4 - x_5)**2/(2*x_2*x_3))
-    prepared: v1*(v2/((2*3.141592653589793*v3*v4)))**(3/2)*exp(-v2*(v5-v6)**2/(2*v3*v4))
+    prepared: v1*(v2/((2*pi*v3*v4)))**(3/2)*exp(-v2*(v5 - v6)**2/(2*v3*v4))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -24243,7 +24243,7 @@ expressions:
   eponymous_152_alpha0:
     subset: "eponymous"
     raw: x_0*(x_1/((2*pi*x_2*x_3)))**(3/2)*exp(-x_1*(x_4 - x_5)**2/(2*x_2*x_3))
-    prepared: v1*(v2/((2*3.141592653589793*v3*v4)))**(3/2)*exp(-v2*(v5-v6)**2/(2*v3*v4))
+    prepared: v1*(v2/((2*pi*v3*v4)))**(3/2)*exp(-v2*(v5 - v6)**2/(2*v3*v4))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -24315,7 +24315,7 @@ expressions:
   eponymous_152_alpha0.5:
     subset: "eponymous"
     raw: x_0*(x_1/((2*pi*x_2*x_3)))**(3/2)*exp(-x_1*(x_4 - x_5)**2/(2*x_2*x_3))
-    prepared: v1*(v2/((2*3.141592653589793*v3*v4)))**(3/2)*exp(-v2*(v5-v6)**2/(2*v3*v4))
+    prepared: v1*(v2/((2*pi*v3*v4)))**(3/2)*exp(-v2*(v5 - v6)**2/(2*v3*v4))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -24389,7 +24389,7 @@ expressions:
   eponymous_152_alpha1:
     subset: "eponymous"
     raw: x_0*(x_1/((2*pi*x_2*x_3)))**(3/2)*exp(-x_1*(x_4 - x_5)**2/(2*x_2*x_3))
-    prepared: v1*(v2/((2*3.141592653589793*v3*v4)))**(3/2)*exp(-v2*(v5-v6)**2/(2*v3*v4))
+    prepared: v1*(v2/((2*pi*v3*v4)))**(3/2)*exp(-v2*(v5 - v6)**2/(2*v3*v4))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -24461,7 +24461,7 @@ expressions:
   eponymous_153_alpha0:
     subset: "eponymous"
     raw: (31*x_0**(1/2)*x_1**(1/3)/50)*((x_0/282000)**(5/8) + 1)**(4/5)/(((2/(5*x_1))**(2/3) + 1)**(1/4)) + 3/10
-    prepared: (31*v1**(1/2)*v2**(1/3)/50)*((v1/282000)**(5/8)+1)**(4/5)/(((2/(5*v2))**(2/3)+1)**(1/4))+3/10
+    prepared: (31*v1**(1/2)*v2**(1/3)/50)*((v1/282000)**(5/8) + 1)**(4/5)/(((2/(5*v2))**(2/3) + 1)**(1/4)) + 3/10
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -24511,7 +24511,7 @@ expressions:
   eponymous_153_alpha0.5:
     subset: "eponymous"
     raw: (31*x_0**(1/2)*x_1**(1/3)/50)*((x_0/282000)**(5/8) + 1)**(4/5)/(((2/(5*x_1))**(2/3) + 1)**(1/4)) + 3/10
-    prepared: (31*v1**(1/2)*v2**(1/3)/50)*((v1/282000)**(5/8)+1)**(4/5)/(((2/(5*v2))**(2/3)+1)**(1/4))+3/10
+    prepared: (31*v1**(1/2)*v2**(1/3)/50)*((v1/282000)**(5/8) + 1)**(4/5)/(((2/(5*v2))**(2/3) + 1)**(1/4)) + 3/10
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -24561,7 +24561,7 @@ expressions:
   eponymous_153_alpha1:
     subset: "eponymous"
     raw: (31*x_0**(1/2)*x_1**(1/3)/50)*((x_0/282000)**(5/8) + 1)**(4/5)/(((2/(5*x_1))**(2/3) + 1)**(1/4)) + 3/10
-    prepared: (31*v1**(1/2)*v2**(1/3)/50)*((v1/282000)**(5/8)+1)**(4/5)/(((2/(5*v2))**(2/3)+1)**(1/4))+3/10
+    prepared: (31*v1**(1/2)*v2**(1/3)/50)*((v1/282000)**(5/8) + 1)**(4/5)/(((2/(5*v2))**(2/3) + 1)**(1/4)) + 3/10
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -24611,7 +24611,7 @@ expressions:
   eponymous_155_alpha0:
     subset: "eponymous"
     raw: (x_0 - x_1)/((x_1*x_2))
-    prepared: (v1-v2)/((v2*v3))
+    prepared: (v1 - v2)/((v2*v3))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -24667,7 +24667,7 @@ expressions:
   eponymous_155_alpha0.5:
     subset: "eponymous"
     raw: (x_0 - x_1)/((x_1*x_2))
-    prepared: (v1-v2)/((v2*v3))
+    prepared: (v1 - v2)/((v2*v3))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -24723,7 +24723,7 @@ expressions:
   eponymous_155_alpha1:
     subset: "eponymous"
     raw: (x_0 - x_1)/((x_1*x_2))
-    prepared: (v1-v2)/((v2*v3))
+    prepared: (v1 - v2)/((v2*v3))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -24779,7 +24779,7 @@ expressions:
   eponymous_156_alpha0:
     subset: "eponymous"
     raw: 1 - exp(-x_0*x_1**x_2)
-    prepared: 1-exp(-v1*v2**v3)
+    prepared: 1 - exp(-v1*v2**v3)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -24835,7 +24835,7 @@ expressions:
   eponymous_156_alpha0.5:
     subset: "eponymous"
     raw: 1 - exp(-x_0*x_1**x_2)
-    prepared: 1-exp(-v1*v2**v3)
+    prepared: 1 - exp(-v1*v2**v3)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -24889,7 +24889,7 @@ expressions:
   eponymous_156_alpha1:
     subset: "eponymous"
     raw: 1 - exp(-x_0*x_1**x_2)
-    prepared: 1-exp(-v1*v2**v3)
+    prepared: 1 - exp(-v1*v2**v3)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -24943,7 +24943,7 @@ expressions:
   eponymous_157_alpha0:
     subset: "eponymous"
     raw: -log(-x_0*x_1*x_2*exp(-x_1**2) + 1, E)
-    prepared: -log(-v1*v2*v3*exp(-v2**2)+1)
+    prepared: -log(-v1*v2*v3*exp(-v2**2) + 1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -24999,7 +24999,7 @@ expressions:
   eponymous_157_alpha0.5:
     subset: "eponymous"
     raw: -log(-x_0*x_1*x_2*exp(-x_1**2) + 1, E)
-    prepared: -log(-v1*v2*v3*exp(-v2**2)+1)
+    prepared: -log(-v1*v2*v3*exp(-v2**2) + 1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -25055,7 +25055,7 @@ expressions:
   eponymous_157_alpha1:
     subset: "eponymous"
     raw: -log(-x_0*x_1*x_2*exp(-x_1**2) + 1, E)
-    prepared: -log(-v1*v2*v3*exp(-v2**2)+1)
+    prepared: -log(-v1*v2*v3*exp(-v2**2) + 1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -25489,7 +25489,7 @@ expressions:
   eponymous_160_alpha0:
     subset: "eponymous"
     raw: 128*(x_0*x_1)/(pi*(x_2**4))
-    prepared: 128*(v1*v2)/(3.141592653589793*(v3**4))
+    prepared: 128*(v1*v2)/(pi*(v3**4))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -25543,7 +25543,7 @@ expressions:
   eponymous_160_alpha0.5:
     subset: "eponymous"
     raw: 128*(x_0*x_1)/(pi*(x_2**4))
-    prepared: 128*(v1*v2)/(3.141592653589793*(v3**4))
+    prepared: 128*(v1*v2)/(pi*(v3**4))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -25597,7 +25597,7 @@ expressions:
   eponymous_160_alpha1:
     subset: "eponymous"
     raw: 128*(x_0*x_1)/(pi*(x_2**4))
-    prepared: 128*(v1*v2)/(3.141592653589793*(v3**4))
+    prepared: 128*(v1*v2)/(pi*(v3**4))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -25835,7 +25835,7 @@ expressions:
   eponymous_162_alpha0:
     subset: "eponymous"
     raw: x_0*8*x_2**2/((pi**2*x_1)*x_3**5)
-    prepared: v1*8*v3**2/((3.141592653589793**2*v2)*v4**5)
+    prepared: v1*8*v3**2/((pi**2*v2)*v4**5)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -25897,7 +25897,7 @@ expressions:
   eponymous_162_alpha0.5:
     subset: "eponymous"
     raw: x_0*8*x_2**2/((pi**2*x_1)*x_3**5)
-    prepared: v1*8*v3**2/((3.141592653589793**2*v2)*v4**5)
+    prepared: v1*8*v3**2/((pi**2*v2)*v4**5)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -25957,7 +25957,7 @@ expressions:
   eponymous_162_alpha1:
     subset: "eponymous"
     raw: x_0*8*x_2**2/((pi**2*x_1)*x_3**5)
-    prepared: v1*8*v3**2/((3.141592653589793**2*v2)*v4**5)
+    prepared: v1*8*v3**2/((pi**2*v2)*v4**5)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -26659,7 +26659,7 @@ expressions:
   eponymous_167_alpha0:
     subset: "eponymous"
     raw: x_1*log(x_2, E) + log(x_0, E)
-    prepared: v2*log(v3)+log(v1)
+    prepared: v2*log(v3) + log(v1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -26715,7 +26715,7 @@ expressions:
   eponymous_167_alpha0.5:
     subset: "eponymous"
     raw: x_1*log(x_2, E) + log(x_0, E)
-    prepared: v2*log(v3)+log(v1)
+    prepared: v2*log(v3) + log(v1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -26771,7 +26771,7 @@ expressions:
   eponymous_167_alpha1:
     subset: "eponymous"
     raw: x_1*log(x_2, E) + log(x_0, E)
-    prepared: v2*log(v3)+log(v1)
+    prepared: v2*log(v3) + log(v1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -26827,7 +26827,7 @@ expressions:
   eponymous_168_alpha0:
     subset: "eponymous"
     raw: (x_0**x_1*x_2**x_3)**(1/(x_1 + x_3))
-    prepared: (v1**v2*v3**v4)**(1/(v2+v4))
+    prepared: (v1**v2*v3**v4)**(1/(v2 + v4))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -26889,7 +26889,7 @@ expressions:
   eponymous_168_alpha0.5:
     subset: "eponymous"
     raw: (x_0**x_1*x_2**x_3)**(1/(x_1 + x_3))
-    prepared: (v1**v2*v3**v4)**(1/(v2+v4))
+    prepared: (v1**v2*v3**v4)**(1/(v2 + v4))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -26949,7 +26949,7 @@ expressions:
   eponymous_168_alpha1:
     subset: "eponymous"
     raw: (x_0**x_1*x_2**x_3)**(1/(x_1 + x_3))
-    prepared: (v1**v2*v3**v4)**(1/(v2+v4))
+    prepared: (v1**v2*v3**v4)**(1/(v2 + v4))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -27442,7 +27442,7 @@ expressions:
   eponymous_172_alpha0:
     subset: "eponymous"
     raw: x_0 + x_1
-    prepared: v1+v2
+    prepared: v1 + v2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -27494,7 +27494,7 @@ expressions:
   eponymous_172_alpha0.5:
     subset: "eponymous"
     raw: x_0 + x_1
-    prepared: v1+v2
+    prepared: v1 + v2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -27546,7 +27546,7 @@ expressions:
   eponymous_172_alpha1:
     subset: "eponymous"
     raw: x_0 + x_1
-    prepared: v1+v2
+    prepared: v1 + v2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -27748,7 +27748,7 @@ expressions:
   eponymous_176_alpha0:
     subset: "eponymous"
     raw: x_0 + x_1*x_2
-    prepared: v1+v2*v3
+    prepared: v1 + v2*v3
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -27804,7 +27804,7 @@ expressions:
   eponymous_176_alpha0.5:
     subset: "eponymous"
     raw: x_0 + x_1*x_2
-    prepared: v1+v2*v3
+    prepared: v1 + v2*v3
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -27860,7 +27860,7 @@ expressions:
   eponymous_176_alpha1:
     subset: "eponymous"
     raw: x_0 + x_1*x_2
-    prepared: v1+v2*v3
+    prepared: v1 + v2*v3
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -27914,7 +27914,7 @@ expressions:
   eponymous_177_alpha0:
     subset: "eponymous"
     raw: x_0 - 1*1*x_1*x_2/2
-    prepared: v1-1*1*v2*v3/2
+    prepared: v1 - 1*1*v2*v3/2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -27968,7 +27968,7 @@ expressions:
   eponymous_177_alpha0.5:
     subset: "eponymous"
     raw: x_0 - 1*1*x_1*x_2/2
-    prepared: v1-1*1*v2*v3/2
+    prepared: v1 - 1*1*v2*v3/2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -28024,7 +28024,7 @@ expressions:
   eponymous_177_alpha1:
     subset: "eponymous"
     raw: x_0 - 1*1*x_1*x_2/2
-    prepared: v1-1*1*v2*v3/2
+    prepared: v1 - 1*1*v2*v3/2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -28226,7 +28226,7 @@ expressions:
   eponymous_179_alpha0:
     subset: "eponymous"
     raw: (8*pi*x_0)/(x_1**4)
-    prepared: (8*3.141592653589793*v1)/(v2**4)
+    prepared: (8*pi*v1)/(v2**4)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -28276,7 +28276,7 @@ expressions:
   eponymous_179_alpha0.5:
     subset: "eponymous"
     raw: (8*pi*x_0)/(x_1**4)
-    prepared: (8*3.141592653589793*v1)/(v2**4)
+    prepared: (8*pi*v1)/(v2**4)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -28326,7 +28326,7 @@ expressions:
   eponymous_179_alpha1:
     subset: "eponymous"
     raw: (8*pi*x_0)/(x_1**4)
-    prepared: (8*3.141592653589793*v1)/(v2**4)
+    prepared: (8*pi*v1)/(v2**4)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -28374,7 +28374,7 @@ expressions:
   eponymous_180_alpha0:
     subset: "eponymous"
     raw: x_0 - 1*1*x_1*x_2/2 + x_2*x_3
-    prepared: v1-1*1*v2*v3/2+v3*v4
+    prepared: v1 - 1*1*v2*v3/2 + v3*v4
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -28434,7 +28434,7 @@ expressions:
   eponymous_180_alpha0.5:
     subset: "eponymous"
     raw: x_0 - 1*1*x_1*x_2/2 + x_2*x_3
-    prepared: v1-1*1*v2*v3/2+v3*v4
+    prepared: v1 - 1*1*v2*v3/2 + v3*v4
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -28494,7 +28494,7 @@ expressions:
   eponymous_180_alpha1:
     subset: "eponymous"
     raw: x_0 - 1*1*x_1*x_2/2 + x_2*x_3
-    prepared: v1-1*1*v2*v3/2+v3*v4
+    prepared: v1 - 1*1*v2*v3/2 + v3*v4
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -28554,7 +28554,7 @@ expressions:
   eponymous_181_alpha0:
     subset: "eponymous"
     raw: x_0 - 1*2*x_2*x_3/(x_1 - 2)
-    prepared: v1-1*2*v3*v4/(v2-2)
+    prepared: v1 - 1*2*v3*v4/(v2 - 2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -28616,7 +28616,7 @@ expressions:
   eponymous_181_alpha0.5:
     subset: "eponymous"
     raw: x_0 - 1*2*x_2*x_3/(x_1 - 2)
-    prepared: v1-1*2*v3*v4/(v2-2)
+    prepared: v1 - 1*2*v3*v4/(v2 - 2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -28676,7 +28676,7 @@ expressions:
   eponymous_181_alpha1:
     subset: "eponymous"
     raw: x_0 - 1*2*x_2*x_3/(x_1 - 2)
-    prepared: v1-1*2*v3*v4/(v2-2)
+    prepared: v1 - 1*2*v3*v4/(v2 - 2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -28738,7 +28738,7 @@ expressions:
   eponymous_182_alpha0:
     subset: "eponymous"
     raw: x_0 - x_1*x_2
-    prepared: v1-v2*v3
+    prepared: v1 - v2*v3
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -28794,7 +28794,7 @@ expressions:
   eponymous_182_alpha0.5:
     subset: "eponymous"
     raw: x_0 - x_1*x_2
-    prepared: v1-v2*v3
+    prepared: v1 - v2*v3
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -28848,7 +28848,7 @@ expressions:
   eponymous_182_alpha1:
     subset: "eponymous"
     raw: x_0 - x_1*x_2
-    prepared: v1-v2*v3
+    prepared: v1 - v2*v3
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -28904,7 +28904,7 @@ expressions:
   eponymous_183_alpha0:
     subset: "eponymous"
     raw: x_0*x_1*x_2 + x_0*x_1
-    prepared: v1*v2*v3+v1*v2
+    prepared: v1*v2*v3 + v1*v2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -28962,7 +28962,7 @@ expressions:
   eponymous_183_alpha0.5:
     subset: "eponymous"
     raw: x_0*x_1*x_2 + x_0*x_1
-    prepared: v1*v2*v3+v1*v2
+    prepared: v1*v2*v3 + v1*v2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -29020,7 +29020,7 @@ expressions:
   eponymous_183_alpha1:
     subset: "eponymous"
     raw: x_0*x_1*x_2 + x_0*x_1
-    prepared: v1*v2*v3+v1*v2
+    prepared: v1*v2*v3 + v1*v2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -29532,7 +29532,7 @@ expressions:
   eponymous_189_alpha0:
     subset: "eponymous"
     raw: x_0*x_1*(-exp(-x_2*x_3) + exp(-x_1*x_3))/(-x_1 + x_2)
-    prepared: v1*v2*(-exp(-v3*v4)+exp(-v2*v4))/(-v2+v3)
+    prepared: v1*v2*(-exp(-v3*v4) + exp(-v2*v4))/(-v2 + v3)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -29594,7 +29594,7 @@ expressions:
   eponymous_189_alpha0.5:
     subset: "eponymous"
     raw: x_0*x_1*(-exp(-x_2*x_3) + exp(-x_1*x_3))/(-x_1 + x_2)
-    prepared: v1*v2*(-exp(-v3*v4)+exp(-v2*v4))/(-v2+v3)
+    prepared: v1*v2*(-exp(-v3*v4) + exp(-v2*v4))/(-v2 + v3)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -29656,7 +29656,7 @@ expressions:
   eponymous_189_alpha1:
     subset: "eponymous"
     raw: x_0*x_1*(-exp(-x_2*x_3) + exp(-x_1*x_3))/(-x_1 + x_2)
-    prepared: v1*v2*(-exp(-v3*v4)+exp(-v2*v4))/(-v2+v3)
+    prepared: v1*v2*(-exp(-v3*v4) + exp(-v2*v4))/(-v2 + v3)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -29902,7 +29902,7 @@ expressions:
   eponymous_191_alpha0:
     subset: "eponymous"
     raw: log(x_0*(1 - x_1)/(x_1*(1 - x_0)), 10)/log(x_2, 10)
-    prepared: (0.4342944819032518*log(v1*(1-v2)/(v2*(1-v1))))/(0.4342944819032518*log(v3))
+    prepared: (log(v1*(1 - v2)/(v2*(1 - v1)))/log(10))/(log(v3)/log(10))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -29960,7 +29960,7 @@ expressions:
   eponymous_191_alpha0.5:
     subset: "eponymous"
     raw: log(x_0*(1 - x_1)/(x_1*(1 - x_0)), 10)/log(x_2, 10)
-    prepared: (0.4342944819032518*log(v1*(1-v2)/(v2*(1-v1))))/(0.4342944819032518*log(v3))
+    prepared: (log(v1*(1 - v2)/(v2*(1 - v1)))/log(10))/(log(v3)/log(10))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -30018,7 +30018,7 @@ expressions:
   eponymous_191_alpha1:
     subset: "eponymous"
     raw: log(x_0*(1 - x_1)/(x_1*(1 - x_0)), 10)/log(x_2, 10)
-    prepared: (0.4342944819032518*log(v1*(1-v2)/(v2*(1-v1))))/(0.4342944819032518*log(v3))
+    prepared: (log(v1*(1 - v2)/(v2*(1 - v1)))/log(10))/(log(v3)/log(10))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -30074,7 +30074,7 @@ expressions:
   eponymous_192_alpha0:
     subset: "eponymous"
     raw: log(x_0*x_2/(x_1*x_3), 10)/log(x_4, 10)
-    prepared: (0.4342944819032518*log(v1*v3/(v2*v4)))/(0.4342944819032518*log(v5))
+    prepared: (log(v1*v3/(v2*v4))/log(10))/(log(v5)/log(10))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -30140,7 +30140,7 @@ expressions:
   eponymous_192_alpha0.5:
     subset: "eponymous"
     raw: log(x_0*x_2/(x_1*x_3), 10)/log(x_4, 10)
-    prepared: (0.4342944819032518*log(v1*v3/(v2*v4)))/(0.4342944819032518*log(v5))
+    prepared: (log(v1*v3/(v2*v4))/log(10))/(log(v5)/log(10))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -30206,7 +30206,7 @@ expressions:
   eponymous_192_alpha1:
     subset: "eponymous"
     raw: log(x_0*x_2/(x_1*x_3), 10)/log(x_4, 10)
-    prepared: (0.4342944819032518*log(v1*v3/(v2*v4)))/(0.4342944819032518*log(v5))
+    prepared: (log(v1*v3/(v2*v4))/log(10))/(log(v5)/log(10))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -30476,7 +30476,7 @@ expressions:
   eponymous_195_alpha0:
     subset: "eponymous"
     raw: Abs((x_0*cos(x_1) - x_2*cos(x_3))/(x_0*cos(x_1) + x_2*cos(x_3)))**2
-    prepared: abs((v1*cos(v2)-v3*cos(v4))/(v1*cos(v2)+v3*cos(v4)))**2
+    prepared: Abs((v1*cos(v2) - v3*cos(v4))/(v1*cos(v2) + v3*cos(v4)))**2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -30538,7 +30538,7 @@ expressions:
   eponymous_195_alpha0.5:
     subset: "eponymous"
     raw: Abs((x_0*cos(x_1) - x_2*cos(x_3))/(x_0*cos(x_1) + x_2*cos(x_3)))**2
-    prepared: abs((v1*cos(v2)-v3*cos(v4))/(v1*cos(v2)+v3*cos(v4)))**2
+    prepared: Abs((v1*cos(v2) - v3*cos(v4))/(v1*cos(v2) + v3*cos(v4)))**2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -30600,7 +30600,7 @@ expressions:
   eponymous_195_alpha1:
     subset: "eponymous"
     raw: Abs((x_0*cos(x_1) - x_2*cos(x_3))/(x_0*cos(x_1) + x_2*cos(x_3)))**2
-    prepared: abs((v1*cos(v2)-v3*cos(v4))/(v1*cos(v2)+v3*cos(v4)))**2
+    prepared: Abs((v1*cos(v2) - v3*cos(v4))/(v1*cos(v2) + v3*cos(v4)))**2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -30662,7 +30662,7 @@ expressions:
   eponymous_196_alpha0:
     subset: "eponymous"
     raw: Abs((x_0*cos(x_3) - x_2*cos(x_1))/(x_0*cos(x_3) + x_2*cos(x_1)))**2
-    prepared: abs((v1*cos(v4)-v3*cos(v2))/(v1*cos(v4)+v3*cos(v2)))**2
+    prepared: Abs((v1*cos(v4) - v3*cos(v2))/(v1*cos(v4) + v3*cos(v2)))**2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -30722,7 +30722,7 @@ expressions:
   eponymous_196_alpha0.5:
     subset: "eponymous"
     raw: Abs((x_0*cos(x_3) - x_2*cos(x_1))/(x_0*cos(x_3) + x_2*cos(x_1)))**2
-    prepared: abs((v1*cos(v4)-v3*cos(v2))/(v1*cos(v4)+v3*cos(v2)))**2
+    prepared: Abs((v1*cos(v4) - v3*cos(v2))/(v1*cos(v4) + v3*cos(v2)))**2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -30784,7 +30784,7 @@ expressions:
   eponymous_196_alpha1:
     subset: "eponymous"
     raw: Abs((x_0*cos(x_3) - x_2*cos(x_1))/(x_0*cos(x_3) + x_2*cos(x_1)))**2
-    prepared: abs((v1*cos(v4)-v3*cos(v2))/(v1*cos(v4)+v3*cos(v2)))**2
+    prepared: Abs((v1*cos(v4) - v3*cos(v2))/(v1*cos(v4) + v3*cos(v2)))**2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -30844,7 +30844,7 @@ expressions:
   eponymous_197_alpha0:
     subset: "eponymous"
     raw: 1 - x_0
-    prepared: 1-v1
+    prepared: 1 - v1
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -30888,7 +30888,7 @@ expressions:
   eponymous_197_alpha0.5:
     subset: "eponymous"
     raw: 1 - x_0
-    prepared: 1-v1
+    prepared: 1 - v1
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -30932,7 +30932,7 @@ expressions:
   eponymous_197_alpha1:
     subset: "eponymous"
     raw: 1 - x_0
-    prepared: 1-v1
+    prepared: 1 - v1
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -30976,7 +30976,7 @@ expressions:
   eponymous_199_alpha0:
     subset: "eponymous"
     raw: (x_0*x_2 - x_1**2)/(x_3*x_5 - x_4**2)
-    prepared: (v1*v3-v2**2)/(v4*v6-v5**2)
+    prepared: (v1*v3 - v2**2)/(v4*v6 - v5**2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -31053,7 +31053,7 @@ expressions:
   eponymous_199_alpha0.5:
     subset: "eponymous"
     raw: (x_0*x_2 - x_1**2)/(x_3*x_5 - x_4**2)
-    prepared: (v1*v3-v2**2)/(v4*v6-v5**2)
+    prepared: (v1*v3 - v2**2)/(v4*v6 - v5**2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -31128,7 +31128,7 @@ expressions:
   eponymous_199_alpha1:
     subset: "eponymous"
     raw: (x_0*x_2 - x_1**2)/(x_3*x_5 - x_4**2)
-    prepared: (v1*v3-v2**2)/(v4*v6-v5**2)
+    prepared: (v1*v3 - v2**2)/(v4*v6 - v5**2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -31205,7 +31205,7 @@ expressions:
   eponymous_200_alpha0:
     subset: "eponymous"
     raw: x_0*x_2*(-exp(-x_2*x_3) + exp(-x_1*x_3))/(-x_1 + x_2)
-    prepared: v1*v3*(-exp(-v3*v4)+exp(-v2*v4))/(-v2+v3)
+    prepared: v1*v3*(-exp(-v3*v4) + exp(-v2*v4))/(-v2 + v3)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -31265,7 +31265,7 @@ expressions:
   eponymous_200_alpha0.5:
     subset: "eponymous"
     raw: x_0*x_2*(-exp(-x_2*x_3) + exp(-x_1*x_3))/(-x_1 + x_2)
-    prepared: v1*v3*(-exp(-v3*v4)+exp(-v2*v4))/(-v2+v3)
+    prepared: v1*v3*(-exp(-v3*v4) + exp(-v2*v4))/(-v2 + v3)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -31327,7 +31327,7 @@ expressions:
   eponymous_200_alpha1:
     subset: "eponymous"
     raw: x_0*x_2*(-exp(-x_2*x_3) + exp(-x_1*x_3))/(-x_1 + x_2)
-    prepared: v1*v3*(-exp(-v3*v4)+exp(-v2*v4))/(-v2+v3)
+    prepared: v1*v3*(-exp(-v3*v4) + exp(-v2*v4))/(-v2 + v3)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -31541,7 +31541,7 @@ expressions:
   eponymous_203_alpha0:
     subset: "eponymous"
     raw: x_2*(-1*1/x_1 + 1/x_0)
-    prepared: v3*(-1*1/v2+1/v1)
+    prepared: v3*(-1*1/v2 + 1/v1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -31597,7 +31597,7 @@ expressions:
   eponymous_203_alpha0.5:
     subset: "eponymous"
     raw: x_2*(-1*1/x_1 + 1/x_0)
-    prepared: v3*(-1*1/v2+1/v1)
+    prepared: v3*(-1*1/v2 + 1/v1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -31651,7 +31651,7 @@ expressions:
   eponymous_203_alpha1:
     subset: "eponymous"
     raw: x_2*(-1*1/x_1 + 1/x_0)
-    prepared: v3*(-1*1/v2+1/v1)
+    prepared: v3*(-1*1/v2 + 1/v1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -31837,7 +31837,7 @@ expressions:
   eponymous_206_alpha0:
     subset: "eponymous"
     raw: 1*log(x_0/x_1, 10)/(211/100)
-    prepared: 1*(0.4342944819032518*log(v1/v2))/(211/100)
+    prepared: 1*(log(v1/v2)/log(10))/(211/100)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -31887,7 +31887,7 @@ expressions:
   eponymous_206_alpha0.5:
     subset: "eponymous"
     raw: 1*log(x_0/x_1, 10)/(211/100)
-    prepared: 1*(0.4342944819032518*log(v1/v2))/(211/100)
+    prepared: 1*(log(v1/v2)/log(10))/(211/100)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -31937,7 +31937,7 @@ expressions:
   eponymous_206_alpha1:
     subset: "eponymous"
     raw: 1*log(x_0/x_1, 10)/(211/100)
-    prepared: 1*(0.4342944819032518*log(v1/v2))/(211/100)
+    prepared: 1*(log(v1/v2)/log(10))/(211/100)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -31985,7 +31985,7 @@ expressions:
   eponymous_207_alpha0:
     subset: "eponymous"
     raw: -1*1*log(x_0/x_1, 10)/227/50
-    prepared: -1*1*(0.4342944819032518*log(v1/v2))/227/50
+    prepared: -1*1*(log(v1/v2)/log(10))/227/50
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -32033,7 +32033,7 @@ expressions:
   eponymous_207_alpha0.5:
     subset: "eponymous"
     raw: -1*1*log(x_0/x_1, 10)/227/50
-    prepared: -1*1*(0.4342944819032518*log(v1/v2))/227/50
+    prepared: -1*1*(log(v1/v2)/log(10))/227/50
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -32081,7 +32081,7 @@ expressions:
   eponymous_207_alpha1:
     subset: "eponymous"
     raw: -1*1*log(x_0/x_1, 10)/227/50
-    prepared: -1*1*(0.4342944819032518*log(v1/v2))/227/50
+    prepared: -1*1*(log(v1/v2)/log(10))/227/50
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark

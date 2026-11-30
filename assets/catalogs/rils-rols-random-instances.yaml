@@ -1,6 +1,6 @@
 metadata:
   name: rils-rols-random-instances
-  version: 1
+  version: 2
   benchmark: "rils-rols-random-instances"
   tags: {"origin": "generated formulas", "tags": []}
   license: "MIT (kartelj/rils-rols; Kartelj & Djukanovic 2023, J. Big Data 10:71)"
@@ -4427,7 +4427,7 @@ expressions:
   random_12_01_0010000_01:
     subset: "rils-rols-random-instances"
     raw: -cos(143205691646535.0*x0) + exp(2)*cosh(pi)
-    prepared: -cos(143205691646535.0*v1) + exp(2)*cosh(3.141592653589793)
+    prepared: -cos(143205691646535.0*v1) + exp(2)*cosh(pi)
     n_variables: 1
     vars:
       v1:
@@ -7374,7 +7374,7 @@ expressions:
   random_15_03_0010000_04:
     subset: "rils-rols-random-instances"
     raw: x0*x1/2 + (cos(x2) - pi**2)**2
-    prepared: v1*v2/2 + (cos(v3) - 3.141592653589793**2)**2
+    prepared: v1*v2/2 + (cos(v3) - pi**2)**2
     n_variables: 3
     vars:
       v1:

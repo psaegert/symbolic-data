@@ -1,6 +1,6 @@
 metadata:
   name: eql-cart-pendulum
-  version: 1
+  version: 2
   benchmark: "eql"
   tags: {"origin": "science formula", "tags": ["extrapolation", "several tests", "dummy inputs"]}
   license: "facts only: equations and input ranges cited from Sahoo, Lampert & Martius 2018 (ICML, arXiv:1806.07259) and their EQL generator; no upstream license"
@@ -408,7 +408,7 @@ expressions:
   eql-cartpendulum-y4:
     subset: "cart-pendulum"
     raw: (-0.2*x4 - 19.62*sin(x2) + x1*cos(x2) + 0.01*x3*cos(x2) - x4**2*sin(x2)*cos(x2))/(sin(x2)**2 + 1)
-    prepared: (v1*cos(v2) + 0.01*v3*cos(v2) - v4**2*sin(v2)*cos(v2) - 0.2*v4 - 19.62*sin(v2))/(sin(v2)**2 + 1)
+    prepared: (-0.2*v4 - 19.62*sin(v2) + v1*cos(v2) + 0.01*v3*cos(v2) - v4**2*sin(v2)*cos(v2))/(sin(v2)**2 + 1)
     n_variables: 4
     vars:
       v1:
@@ -455,7 +455,7 @@ expressions:
   eql-cartpendulum-y4.extrap:
     subset: "cart-pendulum"
     raw: (-0.2*x4 - 19.62*sin(x2) + x1*cos(x2) + 0.01*x3*cos(x2) - x4**2*sin(x2)*cos(x2))/(sin(x2)**2 + 1)
-    prepared: (v1*cos(v2) + 0.01*v3*cos(v2) - v4**2*sin(v2)*cos(v2) - 0.2*v4 - 19.62*sin(v2))/(sin(v2)**2 + 1)
+    prepared: (-0.2*v4 - 19.62*sin(v2) + v1*cos(v2) + 0.01*v3*cos(v2) - v4**2*sin(v2)*cos(v2))/(sin(v2)**2 + 1)
     n_variables: 4
     vars:
       v1:

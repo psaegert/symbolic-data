@@ -1,6 +1,6 @@
 metadata:
   name: phye2e-llm-generated-synthetic-formulas
-  version: 1
+  version: 2
   benchmark: "phye2e"
   tags: {"origin": "generated formulas", "tags": ["generator in-distribution"]}
   license: "Apache-2.0 (figshare 10.6084/m9.figshare.29615831, PhyE2E_datas; Ying et al. 2025, Nat. Mach. Intell. 7:1726)"
@@ -31,7 +31,7 @@ expressions:
   phye2e-000:
     subset: "synthetic"
     raw: 0.375*B*mom/(pi*Ef*d**2)
-    prepared: 0.375*v1*v2/(3.141592653589793*v3*v4**2)
+    prepared: 0.375*v1*v2/(pi*v3*v4**2)
     n_variables: 4
     vars:
       v1:
@@ -149,7 +149,7 @@ expressions:
   phye2e-001:
     subset: "synthetic"
     raw: -Ef*q*v/(2*pi*m*mom)
-    prepared: -v1*v2*v3/(2*3.141592653589793*v4*v5)
+    prepared: -v1*v2*v3/(2*pi*v4*v5)
     n_variables: 5
     vars:
       v1:
@@ -296,7 +296,7 @@ expressions:
   phye2e-002:
     subset: "synthetic"
     raw: 4*pi*q*v/(3*Ef*d)
-    prepared: 4*3.141592653589793*v1*v2/(3*v3*v4)
+    prepared: 4*pi*v1*v2/(3*v3*v4)
     n_variables: 4
     vars:
       v1:
@@ -414,7 +414,7 @@ expressions:
   phye2e-003:
     subset: "synthetic"
     raw: 4*pi*E_n*mom*p*q*t**2/(3*m)
-    prepared: 4*3.141592653589793*v1*v2*v3*v4*v5**2/(3*v6)
+    prepared: 4*pi*v1*v2*v3*v4*v5**2/(3*v6)
     n_variables: 6
     vars:
       v1:
@@ -580,7 +580,7 @@ expressions:
   phye2e-004:
     subset: "synthetic"
     raw: q1*x1/(2*pi*E_n)
-    prepared: v1*v2/(2*3.141592653589793*v3)
+    prepared: v1*v2/(2*pi*v3)
     n_variables: 3
     vars:
       v1:
@@ -677,7 +677,7 @@ expressions:
   phye2e-005:
     subset: "synthetic"
     raw: 4*omega*q**2/(3*pi*F**2*d**2)
-    prepared: 4*v1*v2**2/(3*3.141592653589793*v3**2*v4**2)
+    prepared: 4*v1*v2**2/(3*pi*v3**2*v4**2)
     n_variables: 4
     vars:
       v1:
@@ -795,7 +795,7 @@ expressions:
   phye2e-006:
     subset: "synthetic"
     raw: -m*q*v**2/(2*pi*Ef*d**2*(cos(theta) - 1))
-    prepared: -v1*v2*v3**2/(2*3.141592653589793*v4*v5**2*(cos(v6) - 1))
+    prepared: -v1*v2*v3**2/(2*pi*v4*v5**2*(cos(v6) - 1))
     n_variables: 6
     vars:
       v1:
@@ -961,7 +961,7 @@ expressions:
   phye2e-007:
     subset: "synthetic"
     raw: omega*omega_0*v*sqrt(1 - v**2/c**2)/(2*n)
-    prepared: v1*v2*v3*sqrt(-v3**2/v4**2 + 1)/(2*v5)
+    prepared: v1*v2*v3*sqrt(1 - v3**2/v4**2)/(2*v5)
     n_variables: 5
     vars:
       v1:
@@ -1103,7 +1103,7 @@ expressions:
   phye2e-008:
     subset: "synthetic"
     raw: 0.25*n/(pi*Ef*h*q)
-    prepared: 0.25*v1/(3.141592653589793*v2*v3*v4)
+    prepared: 0.25*v1/(pi*v2*v3*v4)
     n_variables: 4
     vars:
       v1:
@@ -1221,7 +1221,7 @@ expressions:
   phye2e-009:
     subset: "synthetic"
     raw: T*mom*omega/(2*pi*B*n)
-    prepared: v1*v2*v3/(2*3.141592653589793*v4*v5)
+    prepared: v1*v2*v3/(2*pi*v4*v5)
     n_variables: 5
     vars:
       v1:
@@ -1363,7 +1363,7 @@ expressions:
   phye2e-010:
     subset: "synthetic"
     raw: pi*B**2*d**2*f*q*v/(2*h*m)
-    prepared: 3.141592653589793*v1**2*v2**2*v3*v4*v5/(2*v6*v7)
+    prepared: pi*v1**2*v2**2*v3*v4*v5/(2*v6*v7)
     n_variables: 7
     vars:
       v1:
@@ -1560,7 +1560,7 @@ expressions:
   phye2e-011:
     subset: "synthetic"
     raw: 4*pi*B*q**2*sin(theta)/E_n
-    prepared: 4*3.141592653589793*v1*v2**2*sin(v3)/v4
+    prepared: 4*pi*v1*v2**2*sin(v3)/v4
     n_variables: 4
     vars:
       v1:
@@ -1682,7 +1682,7 @@ expressions:
   phye2e-012:
     subset: "synthetic"
     raw: B*m*omega**2*v/(2*pi*epsilon*q)
-    prepared: v1*v2*v3**2*v4/(2*3.141592653589793*v5*v6)
+    prepared: v1*v2*v3**2*v4/(2*pi*v5*v6)
     n_variables: 6
     vars:
       v1:
@@ -1848,7 +1848,7 @@ expressions:
   phye2e-013:
     subset: "synthetic"
     raw: 3*d**2*p_d*q/(4*pi*B**2)
-    prepared: 3*v1**2*v2*v3/(4*3.141592653589793*v4**2)
+    prepared: 3*v1**2*v2*v3/(4*pi*v4**2)
     n_variables: 4
     vars:
       v1:
@@ -1970,7 +1970,7 @@ expressions:
   phye2e-014:
     subset: "synthetic"
     raw: pi*d*k*m*mom*q**2/(2*E_n*h)
-    prepared: 3.141592653589793*v1*v2*v3*v4*v5**2/(2*v6*v7)
+    prepared: pi*v1*v2*v3*v4*v5**2/(2*v6*v7)
     n_variables: 7
     vars:
       v1:
@@ -2285,7 +2285,7 @@ expressions:
   phye2e-016:
     subset: "synthetic"
     raw: epsilon*v/(3*pi*B*m)
-    prepared: v1*v2/(3*3.141592653589793*v3*v4)
+    prepared: v1*v2/(3*pi*v3*v4)
     n_variables: 4
     vars:
       v1:
@@ -2403,7 +2403,7 @@ expressions:
   phye2e-017:
     subset: "synthetic"
     raw: 2*pi*q*t/(U*d*h)
-    prepared: 2*3.141592653589793*v1*v2/(v3*v4*v5)
+    prepared: 2*pi*v1*v2/(v3*v4*v5)
     n_variables: 5
     vars:
       v1:
@@ -2545,7 +2545,7 @@ expressions:
   phye2e-018:
     subset: "synthetic"
     raw: 2*d*v*x/(3*pi*Pwr)
-    prepared: 2*v1*v2*v3/(3*3.141592653589793*v4)
+    prepared: 2*v1*v2*v3/(3*pi*v4)
     n_variables: 4
     vars:
       v1:
@@ -2785,7 +2785,7 @@ expressions:
   phye2e-020:
     subset: "synthetic"
     raw: 4*pi**2*Ef*mom/h
-    prepared: 4*3.141592653589793**2*v1*v2/v3
+    prepared: 4*pi**2*v1*v2/v3
     n_variables: 3
     vars:
       v1:
@@ -2879,7 +2879,7 @@ expressions:
   phye2e-021:
     subset: "synthetic"
     raw: -2*pi*Symbol('I')*U*n*omega/(f*h)
-    prepared: -2*3.141592653589793*v1*v2*v3*v4/(v5*v6)
+    prepared: -2*pi*v1*v2*v3*v4/(v5*v6)
     n_variables: 6
     vars:
       v1:
@@ -3051,7 +3051,7 @@ expressions:
   phye2e-022:
     subset: "synthetic"
     raw: 2*pi*n*q*v/(E_n*d*h)
-    prepared: 2*3.141592653589793*v1*v2*v3/(v4*v5*v6)
+    prepared: 2*pi*v1*v2*v3/(v4*v5*v6)
     n_variables: 6
     vars:
       v1:
@@ -3335,7 +3335,7 @@ expressions:
   phye2e-024:
     subset: "synthetic"
     raw: 2*q1*q2*sin(theta)/(f*sqrt(1 - v**2/c**2))
-    prepared: 2*v1*v2*sin(v3)/(v4*sqrt(-v5**2/v6**2 + 1))
+    prepared: 2*v1*v2*sin(v3)/(v4*sqrt(1 - v5**2/v6**2))
     n_variables: 6
     vars:
       v1:
@@ -3815,7 +3815,7 @@ expressions:
   phye2e-027:
     subset: "synthetic"
     raw: 3*pi*v/(4*n*p*sqrt(1 - v**2/c**2))
-    prepared: 3*3.141592653589793*v1/(4*v2*v3*sqrt(-v1**2/v4**2 + 1))
+    prepared: 3*pi*v1/(4*v2*v3*sqrt(1 - v1**2/v4**2))
     n_variables: 4
     vars:
       v1:
@@ -4149,7 +4149,7 @@ expressions:
   phye2e-030:
     subset: "synthetic"
     raw: 2*pi*d*mom*w*z/(3*E_n)
-    prepared: 2*3.141592653589793*v1*v2*v3*v4/(3*v5)
+    prepared: 2*pi*v1*v2*v3*v4/(3*v5)
     n_variables: 5
     vars:
       v1:
@@ -4438,7 +4438,7 @@ expressions:
   phye2e-032:
     subset: "synthetic"
     raw: f*q**2/(2*pi*B)
-    prepared: v1*v2**2/(2*3.141592653589793*v3)
+    prepared: v1*v2**2/(2*pi*v3)
     n_variables: 3
     vars:
       v1:
@@ -4629,7 +4629,7 @@ expressions:
   phye2e-034:
     subset: "synthetic"
     raw: 2*pi*d*p_d*v/(3*sqrt(1 - u**2/c**2))
-    prepared: 2*3.141592653589793*v1*v2*v3/(3*sqrt(-v4**2/v5**2 + 1))
+    prepared: 2*pi*v1*v2*v3/(3*sqrt(1 - v4**2/v5**2))
     n_variables: 5
     vars:
       v1:
@@ -5040,7 +5040,7 @@ expressions:
   phye2e-037:
     subset: "synthetic"
     raw: m*q**2*v/(2*pi*E_n)
-    prepared: v1*v2**2*v3/(2*3.141592653589793*v4)
+    prepared: v1*v2**2*v3/(2*pi*v4)
     n_variables: 4
     vars:
       v1:
@@ -5334,7 +5334,7 @@ expressions:
   phye2e-039:
     subset: "synthetic"
     raw: -m_0*mom*q**2*v/(2*pi*Ef*h)
-    prepared: -v1*v2*v3**2*v4/(2*3.141592653589793*v5*v6)
+    prepared: -v1*v2*v3**2*v4/(2*pi*v5*v6)
     n_variables: 6
     vars:
       v1:
@@ -5506,7 +5506,7 @@ expressions:
   phye2e-040:
     subset: "synthetic"
     raw: 4*pi**2*D*E_n*q/h
-    prepared: 4*3.141592653589793**2*v1*v2*v3/v4
+    prepared: 4*pi**2*v1*v2*v3/v4
     n_variables: 4
     vars:
       v1:
@@ -5628,7 +5628,7 @@ expressions:
   phye2e-041:
     subset: "synthetic"
     raw: h*cos(theta)/(4*pi*E_n)
-    prepared: v1*cos(v2)/(4*3.141592653589793*v3)
+    prepared: v1*cos(v2)/(4*pi*v3)
     n_variables: 3
     vars:
       v1:
@@ -5725,7 +5725,7 @@ expressions:
   phye2e-042:
     subset: "synthetic"
     raw: k*n*q/(4*pi*q1*q2)
-    prepared: v1*v2*v3/(4*3.141592653589793*v4*v5)
+    prepared: v1*v2*v3/(4*pi*v4*v5)
     n_variables: 5
     vars:
       v1:
@@ -6014,7 +6014,7 @@ expressions:
   phye2e-044:
     subset: "synthetic"
     raw: 3*d*v*x/(2*pi*m*omega**2)
-    prepared: 3*v1*v2*v3/(2*3.141592653589793*v4*v5**2)
+    prepared: 3*v1*v2*v3/(2*pi*v4*v5**2)
     n_variables: 5
     vars:
       v1:
@@ -6156,7 +6156,7 @@ expressions:
   phye2e-045:
     subset: "synthetic"
     raw: 1/(4*pi*epsilon*m*mom*omega*sin(theta)**2)
-    prepared: 1/(4*3.141592653589793*v1*v2*v3*v4*sin(v5)**2)
+    prepared: 1/(4*pi*v1*v2*v3*v4*sin(v5)**2)
     n_variables: 5
     vars:
       v1:
@@ -6450,7 +6450,7 @@ expressions:
   phye2e-047:
     subset: "synthetic"
     raw: f*m*omega/(2*sqrt(1 - v**2/c**2))
-    prepared: v1*v2*v3/(2*sqrt(-v4**2/v5**2 + 1))
+    prepared: v1*v2*v3/(2*sqrt(1 - v4**2/v5**2))
     n_variables: 5
     vars:
       v1:
@@ -6597,7 +6597,7 @@ expressions:
   phye2e-048:
     subset: "synthetic"
     raw: m*n*x/(4*sqrt(1 - u**2/c**2))
-    prepared: v1*v2*v3/(4*sqrt(-v4**2/v5**2 + 1))
+    prepared: v1*v2*v3/(4*sqrt(1 - v4**2/v5**2))
     n_variables: 5
     vars:
       v1:
@@ -6744,7 +6744,7 @@ expressions:
   phye2e-049:
     subset: "synthetic"
     raw: 1/(2*pi*Ef*d*m1*m2*q**2)
-    prepared: 1/(2*3.141592653589793*v1*v2*v3*v4*v5**2)
+    prepared: 1/(2*pi*v1*v2*v3*v4*v5**2)
     n_variables: 5
     vars:
       v1:
@@ -7033,7 +7033,7 @@ expressions:
   phye2e-051:
     subset: "synthetic"
     raw: alpha*d*h*m*cos(theta)/(4*pi*E_n)
-    prepared: v1*v2*v3*v4*cos(v5)/(4*3.141592653589793*v6)
+    prepared: v1*v2*v3*v4*cos(v5)/(4*pi*v6)
     n_variables: 6
     vars:
       v1:
@@ -7199,7 +7199,7 @@ expressions:
   phye2e-052:
     subset: "synthetic"
     raw: q*r**2/(2*pi*Symbol('I')*h*sin(theta)**2)
-    prepared: v1*v2**2/(2*3.141592653589793*v3*v4*sin(v5)**2)
+    prepared: v1*v2**2/(2*pi*v3*v4*sin(v5)**2)
     n_variables: 5
     vars:
       v1:
@@ -7341,7 +7341,7 @@ expressions:
   phye2e-053:
     subset: "synthetic"
     raw: h*v/(2*pi*d**2)
-    prepared: v1*v2/(2*3.141592653589793*v3**2)
+    prepared: v1*v2/(2*pi*v3**2)
     n_variables: 3
     vars:
       v1:
@@ -7577,7 +7577,7 @@ expressions:
   phye2e-055:
     subset: "synthetic"
     raw: 5*pi*epsilon*j*mom*q/(2*h*n)
-    prepared: 5*3.141592653589793*v1*v2*v3*v4/(2*v5*v6)
+    prepared: 5*pi*v1*v2*v3*v4/(2*v5*v6)
     n_variables: 6
     vars:
       v1:
@@ -7749,7 +7749,7 @@ expressions:
   phye2e-056:
     subset: "synthetic"
     raw: h**2/(4*pi*d**2*epsilon**2*f**2)
-    prepared: v1**2/(4*3.141592653589793*v2**2*v3**2*v4**2)
+    prepared: v1**2/(4*pi*v2**2*v3**2*v4**2)
     n_variables: 4
     vars:
       v1:
@@ -7867,7 +7867,7 @@ expressions:
   phye2e-057:
     subset: "synthetic"
     raw: h*v/(2*pi*B*f*m)
-    prepared: v1*v2/(2*3.141592653589793*v3*v4*v5)
+    prepared: v1*v2/(2*pi*v3*v4*v5)
     n_variables: 5
     vars:
       v1:
@@ -8009,7 +8009,7 @@ expressions:
   phye2e-058:
     subset: "synthetic"
     raw: 2*pi*f*mom*q/(3*B*h)
-    prepared: 2*3.141592653589793*v1*v2*v3/(3*v4*v5)
+    prepared: 2*pi*v1*v2*v3/(3*v4*v5)
     n_variables: 5
     vars:
       v1:
@@ -8269,7 +8269,7 @@ expressions:
   phye2e-060:
     subset: "synthetic"
     raw: -n*q/(3*pi*B*Ef*d)
-    prepared: -v1*v2/(3*3.141592653589793*v3*v4*v5)
+    prepared: -v1*v2/(3*pi*v3*v4*v5)
     n_variables: 5
     vars:
       v1:
@@ -8529,7 +8529,7 @@ expressions:
   phye2e-062:
     subset: "synthetic"
     raw: d*m*mom/(3*sqrt(1 - v**2/c**2))
-    prepared: v1*v2*v3/(3*sqrt(-v4**2/v5**2 + 1))
+    prepared: v1*v2*v3/(3*sqrt(1 - v4**2/v5**2))
     n_variables: 5
     vars:
       v1:
@@ -8746,7 +8746,7 @@ expressions:
   phye2e-064:
     subset: "synthetic"
     raw: -2*pi*E_n*rho/(H*t)
-    prepared: -2*3.141592653589793*v1*v2/(v3*v4)
+    prepared: -2*pi*v1*v2/(v3*v4)
     n_variables: 4
     vars:
       v1:
@@ -8864,7 +8864,7 @@ expressions:
   phye2e-065:
     subset: "synthetic"
     raw: 4*pi*Ef*epsilon*q*v/(h*(omega - omega_0))
-    prepared: 4*3.141592653589793*v1*v2*v3*v4/(v5*(v6 - v7))
+    prepared: 4*pi*v1*v2*v3*v4/(v5*(v6 - v7))
     n_variables: 7
     vars:
       v1:
@@ -9054,7 +9054,7 @@ expressions:
   phye2e-066:
     subset: "synthetic"
     raw: -4*pi*Ef*d**2*q/(3*M*(q1 - q2))
-    prepared: -4*3.141592653589793*v1*v2**2*v3/(3*v4*(v5 - v6))
+    prepared: -4*pi*v1*v2**2*v3/(3*v4*(v5 - v6))
     n_variables: 6
     vars:
       v1:
@@ -9220,7 +9220,7 @@ expressions:
   phye2e-067:
     subset: "synthetic"
     raw: -h*n/(2*pi)
-    prepared: -1/(2*3.141592653589793)*v1*v2
+    prepared: -v1*v2/(2*pi)
     n_variables: 2
     vars:
       v1:
@@ -9746,7 +9746,7 @@ expressions:
   phye2e-071:
     subset: "synthetic"
     raw: 3*mom/(2*pi*Ef*d)
-    prepared: 3*v1/(2*3.141592653589793*v2*v3)
+    prepared: 3*v1/(2*pi*v2*v3)
     n_variables: 3
     vars:
       v1:
@@ -9840,7 +9840,7 @@ expressions:
   phye2e-072:
     subset: "synthetic"
     raw: m*q/sqrt(1 - v**2/c**2)
-    prepared: v1*v2/sqrt(-v3**2/v4**2 + 1)
+    prepared: v1*v2/sqrt(1 - v3**2/v4**2)
     n_variables: 4
     vars:
       v1:
@@ -9962,7 +9962,7 @@ expressions:
   phye2e-073:
     subset: "synthetic"
     raw: a*q1/(2*pi*B*E_n)
-    prepared: v1*v2/(2*3.141592653589793*v3*v4)
+    prepared: v1*v2/(2*pi*v3*v4)
     n_variables: 4
     vars:
       v1:
@@ -10084,7 +10084,7 @@ expressions:
   phye2e-074:
     subset: "synthetic"
     raw: B*q**2/(6*pi*E_n)
-    prepared: v1*v2**2/(6*3.141592653589793*v3)
+    prepared: v1*v2**2/(6*pi*v3)
     n_variables: 3
     vars:
       v1:
@@ -10178,7 +10178,7 @@ expressions:
   phye2e-075:
     subset: "synthetic"
     raw: -2*pi*m_0*p*v*x/h
-    prepared: -2*3.141592653589793*v1*v2*v3*v4/v5
+    prepared: -2*pi*v1*v2*v3*v4/v5
     n_variables: 5
     vars:
       v1:
@@ -10320,7 +10320,7 @@ expressions:
   phye2e-076:
     subset: "synthetic"
     raw: 2*pi*d**2*q**2*u/(epsilon*p_d)
-    prepared: 2*3.141592653589793*v1**2*v2**2*v3/(v4*v5)
+    prepared: 2*pi*v1**2*v2**2*v3/(v4*v5)
     n_variables: 5
     vars:
       v1:
@@ -10462,7 +10462,7 @@ expressions:
   phye2e-077:
     subset: "synthetic"
     raw: 1/(2*pi*E_n*d*epsilon*h*m1*q**2)
-    prepared: 1/(2*3.141592653589793*v1*v2*v3*v4*v5*v6**2)
+    prepared: 1/(2*pi*v1*v2*v3*v4*v5*v6**2)
     n_variables: 6
     vars:
       v1:
@@ -10628,7 +10628,7 @@ expressions:
   phye2e-078:
     subset: "synthetic"
     raw: -4*pi*alpha*d*h*cos(theta)/(cos(theta) - 1)
-    prepared: -4*3.141592653589793*v1*v2*v3*cos(v4)/(cos(v4) - 1)
+    prepared: -4*pi*v1*v2*v3*cos(v4)/(cos(v4) - 1)
     n_variables: 4
     vars:
       v1:
@@ -10746,7 +10746,7 @@ expressions:
   phye2e-079:
     subset: "synthetic"
     raw: q**2*r/(6*pi**2*Ef*d**2)
-    prepared: v1**2*v2/(6*3.141592653589793**2*v3*v4**2)
+    prepared: v1**2*v2/(6*pi**2*v3*v4**2)
     n_variables: 4
     vars:
       v1:
@@ -10864,7 +10864,7 @@ expressions:
   phye2e-080:
     subset: "synthetic"
     raw: 2*pi*B*d*q*rho**2/(h*m)
-    prepared: 2*3.141592653589793*v1*v2*v3*v4**2/(v5*v6)
+    prepared: 2*pi*v1*v2*v3*v4**2/(v5*v6)
     n_variables: 6
     vars:
       v1:
@@ -11036,7 +11036,7 @@ expressions:
   phye2e-081:
     subset: "synthetic"
     raw: f*m*q/(2*pi*Pwr*j*(-1 + 2*pi))
-    prepared: v1*v2*v3/(2*3.141592653589793*v4*v5*(-1 + 2*3.141592653589793))
+    prepared: v1*v2*v3/(2*pi*v4*v5*(-1 + 2*pi))
     n_variables: 5
     vars:
       v1:
@@ -11178,7 +11178,7 @@ expressions:
   phye2e-082:
     subset: "synthetic"
     raw: h*q/(8*pi*B*n*sin(theta)**2)
-    prepared: v1*v2/(8*3.141592653589793*v3*v4*sin(v5)**2)
+    prepared: v1*v2/(8*pi*v3*v4*sin(v5)**2)
     n_variables: 5
     vars:
       v1:
@@ -11325,7 +11325,7 @@ expressions:
   phye2e-083:
     subset: "synthetic"
     raw: 2*pi*Ef*q*r*v/(d**2*h)
-    prepared: 2*3.141592653589793*v1*v2*v3*v4/(v5**2*v6)
+    prepared: 2*pi*v1*v2*v3*v4/(v5**2*v6)
     n_variables: 6
     vars:
       v1:
@@ -11491,7 +11491,7 @@ expressions:
   phye2e-084:
     subset: "synthetic"
     raw: d**2*f*q/(6*pi*B*m**2*sqrt(1 - v**2/c**2))
-    prepared: v1**2*v2*v3/(6*3.141592653589793*v4*v5**2*sqrt(-v6**2/v7**2 + 1))
+    prepared: v1**2*v2*v3/(6*pi*v4*v5**2*sqrt(1 - v6**2/v7**2))
     n_variables: 7
     vars:
       v1:
@@ -11688,7 +11688,7 @@ expressions:
   phye2e-085:
     subset: "synthetic"
     raw: d**2*n*q/(4*pi**2*E_n)
-    prepared: v1**2*v2*v3/(4*3.141592653589793**2*v4)
+    prepared: v1**2*v2*v3/(4*pi**2*v4)
     n_variables: 4
     vars:
       v1:
@@ -11928,7 +11928,7 @@ expressions:
   phye2e-087:
     subset: "synthetic"
     raw: E_n*mom/(3*pi*Pwr)
-    prepared: v1*v2/(3*3.141592653589793*v3)
+    prepared: v1*v2/(3*pi*v3)
     n_variables: 3
     vars:
       v1:
@@ -12022,7 +12022,7 @@ expressions:
   phye2e-088:
     subset: "synthetic"
     raw: E_n*omega/(3*pi*f*p_d**2)
-    prepared: v1*v2/(3*3.141592653589793*v3*v4**2)
+    prepared: v1*v2/(3*pi*v3*v4**2)
     n_variables: 4
     vars:
       v1:
@@ -12140,7 +12140,7 @@ expressions:
   phye2e-089:
     subset: "synthetic"
     raw: 4*pi*D*d*p*t/(3*E_n)
-    prepared: 4*3.141592653589793*v1*v2*v3*v4/(3*v5)
+    prepared: 4*pi*v1*v2*v3*v4/(3*v5)
     n_variables: 5
     vars:
       v1:
@@ -12287,7 +12287,7 @@ expressions:
   phye2e-090:
     subset: "synthetic"
     raw: -q*rho/(4*pi*m)
-    prepared: -v1*v2/(4*3.141592653589793*v3)
+    prepared: -v1*v2/(4*pi*v3)
     n_variables: 3
     vars:
       v1:
@@ -12381,7 +12381,7 @@ expressions:
   phye2e-091:
     subset: "synthetic"
     raw: q/(6*pi*E_n)
-    prepared: v1/(6*3.141592653589793*v2)
+    prepared: v1/(6*pi*v2)
     n_variables: 2
     vars:
       v1:
@@ -12451,7 +12451,7 @@ expressions:
   phye2e-092:
     subset: "synthetic"
     raw: 3*d*m*q/(4*pi*Ef*sqrt(1 - v**2/c**2))
-    prepared: 3*v1*v2*v3/(4*3.141592653589793*v4*sqrt(-v5**2/v6**2 + 1))
+    prepared: 3*v1*v2*v3/(4*pi*v4*sqrt(1 - v5**2/v6**2))
     n_variables: 6
     vars:
       v1:
@@ -12892,7 +12892,7 @@ expressions:
   phye2e-095:
     subset: "synthetic"
     raw: 3*pi*D*F*h*q/2
-    prepared: 3*3.141592653589793*v1*v2*v3*v4/2
+    prepared: 3*pi*v1*v2*v3*v4/2
     n_variables: 4
     vars:
       v1:
@@ -13157,7 +13157,7 @@ expressions:
   phye2e-097:
     subset: "synthetic"
     raw: q2/(epsilon*h*n*p*sqrt(1 - v**2/c**2))
-    prepared: v1/(v2*v3*v4*v5*sqrt(-v6**2/v7**2 + 1))
+    prepared: v1/(v2*v3*v4*v5*sqrt(1 - v6**2/v7**2))
     n_variables: 7
     vars:
       v1:
@@ -13347,7 +13347,7 @@ expressions:
   phye2e-098:
     subset: "synthetic"
     raw: pi*alpha*n*q/(d*epsilon)
-    prepared: 3.141592653589793*v1*v2*v3/(v4*v5)
+    prepared: pi*v1*v2*v3/(v4*v5)
     n_variables: 5
     vars:
       v1:
@@ -13931,7 +13931,7 @@ expressions:
   phye2e-102:
     subset: "synthetic"
     raw: -m*omega/(3*pi*Symbol('I')*d**2)
-    prepared: -v1*v2/(3*3.141592653589793*v3*v4**2)
+    prepared: -v1*v2/(3*pi*v3*v4**2)
     n_variables: 4
     vars:
       v1:
@@ -14049,7 +14049,7 @@ expressions:
   phye2e-103:
     subset: "synthetic"
     raw: Ef*alpha*cos(delta)/(2*sqrt(1 - v**2/c**2))
-    prepared: v1*v2*cos(v3)/(2*sqrt(-v4**2/v5**2 + 1))
+    prepared: v1*v2*cos(v3)/(2*sqrt(1 - v4**2/v5**2))
     n_variables: 5
     vars:
       v1:
@@ -14191,7 +14191,7 @@ expressions:
   phye2e-104:
     subset: "synthetic"
     raw: 10*pi*v**2/(E_n*d)
-    prepared: 10*3.141592653589793*v1**2/(v2*v3)
+    prepared: 10*pi*v1**2/(v2*v3)
     n_variables: 3
     vars:
       v1:
@@ -14288,7 +14288,7 @@ expressions:
   phye2e-105:
     subset: "synthetic"
     raw: 2*p*v**2/(3*sqrt(1 - u**2/c**2))
-    prepared: 2*v1*v2**2/(3*sqrt(-v3**2/v4**2 + 1))
+    prepared: 2*v1*v2**2/(3*sqrt(1 - v3**2/v4**2))
     n_variables: 4
     vars:
       v1:
@@ -14406,7 +14406,7 @@ expressions:
   phye2e-106:
     subset: "synthetic"
     raw: -n*omega*q1/(3*pi*f*p)
-    prepared: -v1*v2*v3/(3*3.141592653589793*v4*v5)
+    prepared: -v1*v2*v3/(3*pi*v4*v5)
     n_variables: 5
     vars:
       v1:
@@ -14670,7 +14670,7 @@ expressions:
   phye2e-108:
     subset: "synthetic"
     raw: 4*pi*D*d**2*f*q*x**2/(3*E_n)
-    prepared: 4*3.141592653589793*v1*v2**2*v3*v4*v5**2/(3*v6)
+    prepared: 4*pi*v1*v2**2*v3*v4*v5**2/(3*v6)
     n_variables: 6
     vars:
       v1:
@@ -14842,7 +14842,7 @@ expressions:
   phye2e-109:
     subset: "synthetic"
     raw: 2*pi*Symbol('I')*f*h*q*v/(p*sqrt(1 - v**2/c**2))
-    prepared: 2*3.141592653589793*v1*v2*v3*v4*v5/(v6*sqrt(-v5**2/v7**2 + 1))
+    prepared: 2*pi*v1*v2*v3*v4*v5/(v6*sqrt(1 - v5**2/v7**2))
     n_variables: 7
     vars:
       v1:
@@ -15039,7 +15039,7 @@ expressions:
   phye2e-110:
     subset: "synthetic"
     raw: -2*pi*D*c**2/E_n
-    prepared: -2*3.141592653589793*v1*v2**2/v3
+    prepared: -2*pi*v1*v2**2/v3
     n_variables: 3
     vars:
       v1:
@@ -15136,7 +15136,7 @@ expressions:
   phye2e-111:
     subset: "synthetic"
     raw: B*q/(2*pi*A*d**2)
-    prepared: v1*v2/(2*3.141592653589793*v3*v4**2)
+    prepared: v1*v2/(2*pi*v3*v4**2)
     n_variables: 4
     vars:
       v1:
@@ -15254,7 +15254,7 @@ expressions:
   phye2e-112:
     subset: "synthetic"
     raw: d*epsilon*(1 + 2*pi)
-    prepared: v1*v2*(1 + 2*3.141592653589793)
+    prepared: v1*v2*(1 + 2*pi)
     n_variables: 2
     vars:
       v1:
@@ -15442,7 +15442,7 @@ expressions:
   phye2e-114:
     subset: "synthetic"
     raw: m*omega_0**2*q/(4*pi*epsilon*h*t)
-    prepared: v1*v2**2*v3/(4*3.141592653589793*v4*v5*v6)
+    prepared: v1*v2**2*v3/(4*pi*v4*v5*v6)
     n_variables: 6
     vars:
       v1:
@@ -15756,7 +15756,7 @@ expressions:
   phye2e-116:
     subset: "synthetic"
     raw: -q**2/(2*sqrt(1 - u**2/c**2))
-    prepared: -v1**2/(2*sqrt(-v2**2/v3**2 + 1))
+    prepared: -v1**2/(2*sqrt(1 - v2**2/v3**2))
     n_variables: 3
     vars:
       v1:
@@ -15975,7 +15975,7 @@ expressions:
   phye2e-118:
     subset: "synthetic"
     raw: pi*Ef*d*sqrt(1 - v**2/c**2)/4
-    prepared: 3.141592653589793*v1*v2*sqrt(-v3**2/v4**2 + 1)/4
+    prepared: pi*v1*v2*sqrt(1 - v3**2/v4**2)/4
     n_variables: 4
     vars:
       v1:
@@ -16265,7 +16265,7 @@ expressions:
   phye2e-120:
     subset: "synthetic"
     raw: 2*m*q*v/(pi*h*n)
-    prepared: 2*v1*v2*v3/(3.141592653589793*v4*v5)
+    prepared: 2*v1*v2*v3/(pi*v4*v5)
     n_variables: 5
     vars:
       v1:
@@ -16412,7 +16412,7 @@ expressions:
   phye2e-121:
     subset: "synthetic"
     raw: a*m*q/(3*pi*Pwr)
-    prepared: v1*v2*v3/(3*3.141592653589793*v4)
+    prepared: v1*v2*v3/(3*pi*v4)
     n_variables: 4
     vars:
       v1:
@@ -16530,7 +16530,7 @@ expressions:
   phye2e-122:
     subset: "synthetic"
     raw: q*x/(4*pi*D*p)
-    prepared: v1*v2/(4*3.141592653589793*v3*v4)
+    prepared: v1*v2/(4*pi*v3*v4)
     n_variables: 4
     vars:
       v1:
@@ -16652,7 +16652,7 @@ expressions:
   phye2e-123:
     subset: "synthetic"
     raw: q*v/(3*pi*d**2*p_d)
-    prepared: v1*v2/(3*3.141592653589793*v3**2*v4)
+    prepared: v1*v2/(3*pi*v3**2*v4)
     n_variables: 4
     vars:
       v1:
@@ -16940,7 +16940,7 @@ expressions:
   phye2e-125:
     subset: "synthetic"
     raw: 4*m/(3*pi*d**2*h*q)
-    prepared: 4*v1/(3*3.141592653589793*v2**2*v3*v4)
+    prepared: 4*v1/(3*pi*v2**2*v3*v4)
     n_variables: 4
     vars:
       v1:
@@ -17058,7 +17058,7 @@ expressions:
   phye2e-126:
     subset: "synthetic"
     raw: B*p*q/(2*pi*m*sqrt(1 - v**2/c**2))
-    prepared: v1*v2*v3/(2*3.141592653589793*v4*sqrt(-v5**2/v6**2 + 1))
+    prepared: v1*v2*v3/(2*pi*v4*sqrt(1 - v5**2/v6**2))
     n_variables: 6
     vars:
       v1:
@@ -17230,7 +17230,7 @@ expressions:
   phye2e-127:
     subset: "synthetic"
     raw: h*mom/(2*pi*E_n*m**2*q**2)
-    prepared: v1*v2/(2*3.141592653589793*v3*v4**2*v5**2)
+    prepared: v1*v2/(2*pi*v3*v4**2*v5**2)
     n_variables: 5
     vars:
       v1:
@@ -17372,7 +17372,7 @@ expressions:
   phye2e-128:
     subset: "synthetic"
     raw: q/(4*pi*I_0*r**2)
-    prepared: v1/(4*3.141592653589793*v2*v3**2)
+    prepared: v1/(4*pi*v2*v3**2)
     n_variables: 3
     vars:
       v1:
@@ -17469,7 +17469,7 @@ expressions:
   phye2e-129:
     subset: "synthetic"
     raw: -3*pi*B**2*d*h*q/2
-    prepared: -3*3.141592653589793*v1**2*v2*v3*v4/2
+    prepared: -3*pi*v1**2*v2*v3*v4/2
     n_variables: 4
     vars:
       v1:
@@ -17587,7 +17587,7 @@ expressions:
   phye2e-130:
     subset: "synthetic"
     raw: A*mom/(2*pi*Ef*d*cos(theta))
-    prepared: v1*v2/(2*3.141592653589793*v3*v4*cos(v5))
+    prepared: v1*v2/(2*pi*v3*v4*cos(v5))
     n_variables: 5
     vars:
       v1:
@@ -17729,7 +17729,7 @@ expressions:
   phye2e-131:
     subset: "synthetic"
     raw: -4*pi*q*x**2/(3*d**2)
-    prepared: -4*3.141592653589793*v1*v2**2/(3*v3**2)
+    prepared: -4*pi*v1*v2**2/(3*v3**2)
     n_variables: 3
     vars:
       v1:
@@ -18203,7 +18203,7 @@ expressions:
   phye2e-135:
     subset: "synthetic"
     raw: B*omega/(3*m*sqrt(1 - v**2/c**2))
-    prepared: v1*v2/(3*v3*sqrt(-v4**2/v5**2 + 1))
+    prepared: v1*v2/(3*v3*sqrt(1 - v4**2/v5**2))
     n_variables: 5
     vars:
       v1:
@@ -18811,7 +18811,7 @@ expressions:
   phye2e-139:
     subset: "synthetic"
     raw: 2*pi**2*F**2/(h*m)
-    prepared: 2*3.141592653589793**2*v1**2/(v2*v3)
+    prepared: 2*pi**2*v1**2/(v2*v3)
     n_variables: 3
     vars:
       v1:
@@ -18908,7 +18908,7 @@ expressions:
   phye2e-140:
     subset: "synthetic"
     raw: -m_0*q*sqrt(1 - v**2/c**2)/E_n
-    prepared: -v1*v2*sqrt(-v3**2/v4**2 + 1)/v5
+    prepared: -v1*v2*sqrt(1 - v3**2/v4**2)/v5
     n_variables: 5
     vars:
       v1:
@@ -19050,7 +19050,7 @@ expressions:
   phye2e-141:
     subset: "synthetic"
     raw: d*m/(4*pi*f*p_d**2)
-    prepared: v1*v2/(4*3.141592653589793*v3*v4**2)
+    prepared: v1*v2/(4*pi*v3*v4**2)
     n_variables: 4
     vars:
       v1:
@@ -19310,7 +19310,7 @@ expressions:
   phye2e-143:
     subset: "synthetic"
     raw: 3*d**2*n*omega/(2*pi*B*q**2)
-    prepared: 3*v1**2*v2*v3/(2*3.141592653589793*v4*v5**2)
+    prepared: 3*v1**2*v2*v3/(2*pi*v4*v5**2)
     n_variables: 5
     vars:
       v1:
@@ -19457,7 +19457,7 @@ expressions:
   phye2e-144:
     subset: "synthetic"
     raw: 2*pi*d*q*cos(theta)/h
-    prepared: 2*3.141592653589793*v1*v2*cos(v3)/v4
+    prepared: 2*pi*v1*v2*cos(v3)/v4
     n_variables: 4
     vars:
       v1:
@@ -19579,7 +19579,7 @@ expressions:
   phye2e-145:
     subset: "synthetic"
     raw: 3*d**2*n/(2*pi*Pwr*mom)
-    prepared: 3*v1**2*v2/(2*3.141592653589793*v3*v4)
+    prepared: 3*v1**2*v2/(2*pi*v3*v4)
     n_variables: 4
     vars:
       v1:
@@ -19697,7 +19697,7 @@ expressions:
   phye2e-146:
     subset: "synthetic"
     raw: 2*pi*Bx*m*q/(h*m1*sqrt(1 - v**2/c**2))
-    prepared: 2*3.141592653589793*v1*v2*v3/(v4*v5*sqrt(-v6**2/v7**2 + 1))
+    prepared: 2*pi*v1*v2*v3/(v4*v5*sqrt(1 - v6**2/v7**2))
     n_variables: 7
     vars:
       v1:
@@ -20009,7 +20009,7 @@ expressions:
   phye2e-148:
     subset: "synthetic"
     raw: 2*pi*Symbol('I')*f*q/(h*(omega + omega_0))
-    prepared: 2*3.141592653589793*v1*v2*v3/(v4*(v5 + v6))
+    prepared: 2*pi*v1*v2*v3/(v4*(v5 + v6))
     n_variables: 6
     vars:
       v1:
@@ -20181,7 +20181,7 @@ expressions:
   phye2e-149:
     subset: "synthetic"
     raw: Ef*f*q/(6*pi*B*m**2*omega**2)
-    prepared: v1*v2*v3/(6*3.141592653589793*v4*v5**2*v6**2)
+    prepared: v1*v2*v3/(6*pi*v4*v5**2*v6**2)
     n_variables: 6
     vars:
       v1:
@@ -20513,7 +20513,7 @@ expressions:
   phye2e-151:
     subset: "synthetic"
     raw: -p*q**2/(2*pi*E_n*sqrt(1 - v**2/c**2))
-    prepared: -v1*v2**2/(2*3.141592653589793*v3*sqrt(-v4**2/v5**2 + 1))
+    prepared: -v1*v2**2/(2*pi*v3*sqrt(1 - v4**2/v5**2))
     n_variables: 5
     vars:
       v1:
@@ -20660,7 +20660,7 @@ expressions:
   phye2e-152:
     subset: "synthetic"
     raw: 2*pi*Ef*omega_0*q**2/h
-    prepared: 2*3.141592653589793*v1*v2*v3**2/v4
+    prepared: 2*pi*v1*v2*v3**2/v4
     n_variables: 4
     vars:
       v1:
@@ -20854,7 +20854,7 @@ expressions:
   phye2e-154:
     subset: "synthetic"
     raw: 5*pi*Ef*mom*q*cos(delta)/2
-    prepared: 5*3.141592653589793*v1*v2*v3*cos(v4)/2
+    prepared: 5*pi*v1*v2*v3*cos(v4)/2
     n_variables: 4
     vars:
       v1:
@@ -20972,7 +20972,7 @@ expressions:
   phye2e-155:
     subset: "synthetic"
     raw: 8*pi*Symbol('I')*d**2*k/h
-    prepared: 8*3.141592653589793*v1*v2**2*v3/v4
+    prepared: 8*pi*v1*v2**2*v3/v4
     n_variables: 4
     vars:
       v1:
@@ -21090,7 +21090,7 @@ expressions:
   phye2e-156:
     subset: "synthetic"
     raw: h**2/(8*pi*D)
-    prepared: v1**2/(8*3.141592653589793*v2)
+    prepared: v1**2/(8*pi*v2)
     n_variables: 2
     vars:
       v1:
@@ -21160,7 +21160,7 @@ expressions:
   phye2e-157:
     subset: "synthetic"
     raw: 3*mom*q/(2*pi*Ef*sqrt(1 - v**2/c**2))
-    prepared: 3*v1*v2/(2*3.141592653589793*v3*sqrt(-v4**2/v5**2 + 1))
+    prepared: 3*v1*v2/(2*pi*v3*sqrt(1 - v4**2/v5**2))
     n_variables: 5
     vars:
       v1:
@@ -21449,7 +21449,7 @@ expressions:
   phye2e-159:
     subset: "synthetic"
     raw: -4*pi*E_n*f*m*q**2/h
-    prepared: -4*3.141592653589793*v1*v2*v3*v4**2/v5
+    prepared: -4*pi*v1*v2*v3*v4**2/v5
     n_variables: 5
     vars:
       v1:
@@ -21596,7 +21596,7 @@ expressions:
   phye2e-160:
     subset: "synthetic"
     raw: -q/(4*pi*B*epsilon*m1*cos(theta)**2)
-    prepared: -v1/(4*3.141592653589793*v2*v3*v4*cos(v5)**2)
+    prepared: -v1/(4*pi*v2*v3*v4*cos(v5)**2)
     n_variables: 5
     vars:
       v1:
@@ -21743,7 +21743,7 @@ expressions:
   phye2e-161:
     subset: "synthetic"
     raw: 3*d**2*n*p_d*q**2/(2*sqrt(1 - v**2/c**2))
-    prepared: 3*v1**2*v2*v3*v4**2/(2*sqrt(-v5**2/v6**2 + 1))
+    prepared: 3*v1**2*v2*v3*v4**2/(2*sqrt(1 - v5**2/v6**2))
     n_variables: 6
     vars:
       v1:
@@ -22051,7 +22051,7 @@ expressions:
   phye2e-163:
     subset: "synthetic"
     raw: 1/(4*pi*F*d**2*epsilon*m1*q)
-    prepared: 1/(4*3.141592653589793*v1*v2**2*v3*v4*v5)
+    prepared: 1/(4*pi*v1*v2**2*v3*v4*v5)
     n_variables: 5
     vars:
       v1:
@@ -22198,7 +22198,7 @@ expressions:
   phye2e-164:
     subset: "synthetic"
     raw: Ef**2*m1/(m*sqrt(1 - v**2/c**2))
-    prepared: v1**2*v2/(v3*sqrt(-v4**2/v5**2 + 1))
+    prepared: v1**2*v2/(v3*sqrt(1 - v4**2/v5**2))
     n_variables: 5
     vars:
       v1:
@@ -22345,7 +22345,7 @@ expressions:
   phye2e-165:
     subset: "synthetic"
     raw: m*v/(2*pi*n*p*q**2)
-    prepared: v1*v2/(2*3.141592653589793*v3*v4*v5**2)
+    prepared: v1*v2/(2*pi*v3*v4*v5**2)
     n_variables: 5
     vars:
       v1:
@@ -22492,7 +22492,7 @@ expressions:
   phye2e-166:
     subset: "synthetic"
     raw: pi*D*n*v/(2*F*p**2*q**2)
-    prepared: 3.141592653589793*v1*v2*v3/(2*v4*v5**2*v6**2)
+    prepared: pi*v1*v2*v3/(2*v4*v5**2*v6**2)
     n_variables: 6
     vars:
       v1:
@@ -22786,7 +22786,7 @@ expressions:
   phye2e-168:
     subset: "synthetic"
     raw: 1/(2*pi*Ef*d*p_d*cos(theta))
-    prepared: 1/(2*3.141592653589793*v1*v2*v3*cos(v4))
+    prepared: 1/(2*pi*v1*v2*v3*cos(v4))
     n_variables: 4
     vars:
       v1:
@@ -22904,7 +22904,7 @@ expressions:
   phye2e-169:
     subset: "synthetic"
     raw: a*m1*v/(E_n*sqrt(1 - v**2/c**2))
-    prepared: v1*v2*v3/(v4*sqrt(-v3**2/v5**2 + 1))
+    prepared: v1*v2*v3/(v4*sqrt(1 - v3**2/v5**2))
     n_variables: 5
     vars:
       v1:
@@ -23051,7 +23051,7 @@ expressions:
   phye2e-170:
     subset: "synthetic"
     raw: 4*pi*B*m*sqrt(1 - v**2/c**2)
-    prepared: 4*3.141592653589793*v1*v2*sqrt(-v3**2/v4**2 + 1)
+    prepared: 4*pi*v1*v2*sqrt(1 - v3**2/v4**2)
     n_variables: 4
     vars:
       v1:
@@ -23173,7 +23173,7 @@ expressions:
   phye2e-171:
     subset: "synthetic"
     raw: -p*q**2*r/(3*pi*m)
-    prepared: -v1*v2**2*v3/(3*3.141592653589793*v4)
+    prepared: -v1*v2**2*v3/(3*pi*v4)
     n_variables: 4
     vars:
       v1:
@@ -23417,7 +23417,7 @@ expressions:
   phye2e-173:
     subset: "synthetic"
     raw: 4*pi*Symbol('I')*m*v*x**2/(3*Ef*d**2)
-    prepared: 4*3.141592653589793*v1*v2*v3*v4**2/(3*v5*v6**2)
+    prepared: 4*pi*v1*v2*v3*v4**2/(3*v5*v6**2)
     n_variables: 6
     vars:
       v1:
@@ -23904,7 +23904,7 @@ expressions:
   phye2e-176:
     subset: "synthetic"
     raw: 2/(pi**2*B*d**2*epsilon*h*m1*q)
-    prepared: 2/(3.141592653589793**2*v1*v2**2*v3*v4*v5*v6)
+    prepared: 2/(pi**2*v1*v2**2*v3*v4*v5*v6)
     n_variables: 6
     vars:
       v1:
@@ -24076,7 +24076,7 @@ expressions:
   phye2e-177:
     subset: "synthetic"
     raw: E_n*q/(4*pi*A*m*(q1 - q2))
-    prepared: v1*v2/(4*3.141592653589793*v3*v4*(v5 - v6))
+    prepared: v1*v2/(4*pi*v3*v4*(v5 - v6))
     n_variables: 6
     vars:
       v1:
@@ -24242,7 +24242,7 @@ expressions:
   phye2e-178:
     subset: "synthetic"
     raw: m*omega*q**2/(3*pi*h)
-    prepared: v1*v2*v3**2/(3*3.141592653589793*v4)
+    prepared: v1*v2*v3**2/(3*pi*v4)
     n_variables: 4
     vars:
       v1:
@@ -24364,7 +24364,7 @@ expressions:
   phye2e-179:
     subset: "synthetic"
     raw: Ef**2/(2*pi*m*n)
-    prepared: v1**2/(2*3.141592653589793*v2*v3)
+    prepared: v1**2/(2*pi*v2*v3)
     n_variables: 3
     vars:
       v1:
@@ -24458,7 +24458,7 @@ expressions:
   phye2e-180:
     subset: "synthetic"
     raw: q*x**3/(2*pi*E_n)
-    prepared: v1*v2**3/(2*3.141592653589793*v3)
+    prepared: v1*v2**3/(2*pi*v3)
     n_variables: 3
     vars:
       v1:
@@ -24552,7 +24552,7 @@ expressions:
   phye2e-181:
     subset: "synthetic"
     raw: 4*pi*D*Pwr*mom*u/E_n
-    prepared: 4*3.141592653589793*v1*v2*v3*v4/v5
+    prepared: 4*pi*v1*v2*v3*v4/v5
     n_variables: 5
     vars:
       v1:
@@ -24694,7 +24694,7 @@ expressions:
   phye2e-182:
     subset: "synthetic"
     raw: 2*pi*B*E_n*q/(h*m)
-    prepared: 2*3.141592653589793*v1*v2*v3/(v4*v5)
+    prepared: 2*pi*v1*v2*v3/(v4*v5)
     n_variables: 5
     vars:
       v1:
@@ -24841,7 +24841,7 @@ expressions:
   phye2e-183:
     subset: "synthetic"
     raw: mom*v**2/(3*sqrt(1 - v**2/c**2))
-    prepared: v1*v2**2/(3*sqrt(-v2**2/v3**2 + 1))
+    prepared: v1*v2**2/(3*sqrt(1 - v2**2/v3**2))
     n_variables: 3
     vars:
       v1:
@@ -24938,7 +24938,7 @@ expressions:
   phye2e-184:
     subset: "synthetic"
     raw: v*sin(theta)/(2*pi*E_n*sqrt(1 - v**2/c**2))
-    prepared: v1*sin(v2)/(2*3.141592653589793*v3*sqrt(-v1**2/v4**2 + 1))
+    prepared: v1*sin(v2)/(2*pi*v3*sqrt(1 - v1**2/v4**2))
     n_variables: 4
     vars:
       v1:
@@ -25060,7 +25060,7 @@ expressions:
   phye2e-185:
     subset: "synthetic"
     raw: v/(3*pi*Ef*I_0)
-    prepared: v1/(3*3.141592653589793*v2*v3)
+    prepared: v1/(3*pi*v2*v3)
     n_variables: 3
     vars:
       v1:
@@ -25251,7 +25251,7 @@ expressions:
   phye2e-187:
     subset: "synthetic"
     raw: q*r1/(2*pi*B*sin(theta)**2)
-    prepared: v1*v2/(2*3.141592653589793*v3*sin(v4)**2)
+    prepared: v1*v2/(2*pi*v3*sin(v4)**2)
     n_variables: 4
     vars:
       v1:
@@ -25369,7 +25369,7 @@ expressions:
   phye2e-188:
     subset: "synthetic"
     raw: 3*d**2*n*p*p_d**2/(2*pi*m)
-    prepared: 3*v1**2*v2*v3*v4**2/(2*3.141592653589793*v5)
+    prepared: 3*v1**2*v2*v3*v4**2/(2*pi*v5)
     n_variables: 5
     vars:
       v1:
@@ -25747,7 +25747,7 @@ expressions:
   phye2e-191:
     subset: "synthetic"
     raw: 2*pi*v/(D*Ef*h)
-    prepared: 2*3.141592653589793*v1/(v2*v3*v4)
+    prepared: 2*pi*v1/(v2*v3*v4)
     n_variables: 4
     vars:
       v1:
@@ -25865,7 +25865,7 @@ expressions:
   phye2e-192:
     subset: "synthetic"
     raw: x**2/(4*pi*Ef*d**2)
-    prepared: v1**2/(4*3.141592653589793*v2*v3**2)
+    prepared: v1**2/(4*pi*v2*v3**2)
     n_variables: 3
     vars:
       v1:
@@ -26053,7 +26053,7 @@ expressions:
   phye2e-194:
     subset: "synthetic"
     raw: 4*pi*B*d*q/(3*E_n)
-    prepared: 4*3.141592653589793*v1*v2*v3/(3*v4)
+    prepared: 4*pi*v1*v2*v3/(3*v4)
     n_variables: 4
     vars:
       v1:
@@ -26171,7 +26171,7 @@ expressions:
   phye2e-195:
     subset: "synthetic"
     raw: m_0*q/(3*pi*d**2*epsilon*m)
-    prepared: v1*v2/(3*3.141592653589793*v3**2*v4*v5)
+    prepared: v1*v2/(3*pi*v3**2*v4*v5)
     n_variables: 5
     vars:
       v1:
@@ -26865,7 +26865,7 @@ expressions:
   phye2e-200:
     subset: "synthetic"
     raw: q**2/(6*pi*I_0*f**2*sqrt(1 - v**2/c**2))
-    prepared: v1**2/(6*3.141592653589793*v2*v3**2*sqrt(-v4**2/v5**2 + 1))
+    prepared: v1**2/(6*pi*v2*v3**2*sqrt(1 - v4**2/v5**2))
     n_variables: 5
     vars:
       v1:
@@ -27326,7 +27326,7 @@ expressions:
   phye2e-203:
     subset: "synthetic"
     raw: B*p*q**2/(4*pi*U*d*sqrt(1 - v**2/c**2))
-    prepared: v1*v2*v3**2/(4*3.141592653589793*v4*v5*sqrt(-v6**2/v7**2 + 1))
+    prepared: v1*v2*v3**2/(4*pi*v4*v5*sqrt(1 - v6**2/v7**2))
     n_variables: 7
     vars:
       v1:
@@ -27670,7 +27670,7 @@ expressions:
   phye2e-205:
     subset: "synthetic"
     raw: -d*h*omega*v/(3*pi*B*sqrt(1 - v**2/c**2))
-    prepared: -v1*v2*v3*v4/(3*3.141592653589793*v5*sqrt(-v4**2/v6**2 + 1))
+    prepared: -v1*v2*v3*v4/(3*pi*v5*sqrt(1 - v4**2/v6**2))
     n_variables: 6
     vars:
       v1:
@@ -27958,7 +27958,7 @@ expressions:
   phye2e-207:
     subset: "synthetic"
     raw: (2*m1*x1 + m2*x2)/(d*sqrt(1 - v**2/c**2))
-    prepared: (2*v1*v2 + v3*v4)/(v5*sqrt(-v6**2/v7**2 + 1))
+    prepared: (2*v1*v2 + v3*v4)/(v5*sqrt(1 - v6**2/v7**2))
     n_variables: 7
     vars:
       v1:
@@ -28148,7 +28148,7 @@ expressions:
   phye2e-208:
     subset: "synthetic"
     raw: -m_0*q*v*cos(theta)/(n*sqrt(1 - v**2/c**2))
-    prepared: -v1*v2*v3*cos(v4)/(v5*sqrt(-v3**2/v6**2 + 1))
+    prepared: -v1*v2*v3*cos(v4)/(v5*sqrt(1 - v3**2/v6**2))
     n_variables: 6
     vars:
       v1:
@@ -28653,7 +28653,7 @@ expressions:
   phye2e-212:
     subset: "synthetic"
     raw: m_0*q*sqrt(1 - v**2/c**2)/T
-    prepared: v1*v2*sqrt(-v3**2/v4**2 + 1)/v5
+    prepared: v1*v2*sqrt(1 - v3**2/v4**2)/v5
     n_variables: 5
     vars:
       v1:
@@ -28991,7 +28991,7 @@ expressions:
   phye2e-215:
     subset: "synthetic"
     raw: 0.166666666666667*E_n*f*mom/sqrt(1 - v**2/c**2)
-    prepared: 0.166666666666667*v1*v2*v3/sqrt(-v4**2/v5**2 + 1)
+    prepared: 0.166666666666667*v1*v2*v3/sqrt(1 - v4**2/v5**2)
     n_variables: 5
     vars:
       v1:
@@ -29546,7 +29546,7 @@ expressions:
   phye2e-219:
     subset: "synthetic"
     raw: v**2/(Ef*omega**2*sqrt(1 - v**2/c**2))
-    prepared: v1**2/(v2*v3**2*sqrt(-v1**2/v4**2 + 1))
+    prepared: v1**2/(v2*v3**2*sqrt(1 - v1**2/v4**2))
     n_variables: 4
     vars:
       v1:
@@ -29904,7 +29904,7 @@ expressions:
   phye2e-222:
     subset: "synthetic"
     raw: q/(4*pi*V*d*sqrt(1 - v**2/c**2))
-    prepared: v1/(4*3.141592653589793*v2*v3*sqrt(-v4**2/v5**2 + 1))
+    prepared: v1/(4*pi*v2*v3*sqrt(1 - v4**2/v5**2))
     n_variables: 5
     vars:
       v1:
@@ -30046,7 +30046,7 @@ expressions:
   phye2e-223:
     subset: "synthetic"
     raw: 2*d**2*n/(3*pi*E_n)
-    prepared: 2*v1**2*v2/(3*3.141592653589793*v3)
+    prepared: 2*v1**2*v2/(3*pi*v3)
     n_variables: 3
     vars:
       v1:
@@ -30143,7 +30143,7 @@ expressions:
   phye2e-224:
     subset: "synthetic"
     raw: 2*pi*A*d*cos(omega*t)
-    prepared: 2*3.141592653589793*v1*v2*cos(v3*v4)
+    prepared: 2*pi*v1*v2*cos(v3*v4)
     n_variables: 4
     vars:
       v1:
@@ -30265,7 +30265,7 @@ expressions:
   phye2e-225:
     subset: "synthetic"
     raw: m*n*q/(2*pi*Pwr*T*d**2)
-    prepared: v1*v2*v3/(2*3.141592653589793*v4*v5*v6**2)
+    prepared: v1*v2*v3/(2*pi*v4*v5*v6**2)
     n_variables: 6
     vars:
       v1:
@@ -30431,7 +30431,7 @@ expressions:
   phye2e-226:
     subset: "synthetic"
     raw: Ef**2*q/(2*pi*B*m*sqrt(1 - v**2/c**2))
-    prepared: v1**2*v2/(2*3.141592653589793*v3*v4*sqrt(-v5**2/v6**2 + 1))
+    prepared: v1**2*v2/(2*pi*v3*v4*sqrt(1 - v5**2/v6**2))
     n_variables: 6
     vars:
       v1:
@@ -30597,7 +30597,7 @@ expressions:
   phye2e-227:
     subset: "synthetic"
     raw: 4*pi**2*Ef**2*c*epsilon*r**2/(3*(omega**2 - omega_0**2))
-    prepared: 4*3.141592653589793**2*v1**2*v2*v3*v4**2/(3*v5**2 - 3*v6**2)
+    prepared: 4*pi**2*v1**2*v2*v3*v4**2/(3*(v5**2 - v6**2))
     n_variables: 6
     vars:
       v1:
@@ -30769,7 +30769,7 @@ expressions:
   phye2e-228:
     subset: "synthetic"
     raw: p_d*sin(2*theta)/(8*pi*epsilon*h)
-    prepared: v1*sin(2*v2)/(8*3.141592653589793*v3*v4)
+    prepared: v1*sin(2*v2)/(8*pi*v3*v4)
     n_variables: 4
     vars:
       v1:
@@ -31103,7 +31103,7 @@ expressions:
   phye2e-231:
     subset: "synthetic"
     raw: -m_0*q/(2*pi*B*Ef*(cos(theta) - 2))
-    prepared: -v1*v2/(2*3.141592653589793*v3*v4*(cos(v5) - 2))
+    prepared: -v1*v2/(2*pi*v3*v4*(cos(v5) - 2))
     n_variables: 5
     vars:
       v1:
@@ -31245,7 +31245,7 @@ expressions:
   phye2e-232:
     subset: "synthetic"
     raw: 2*pi*d*n*q*sin(theta)/h
-    prepared: 2*3.141592653589793*v1*v2*v3*sin(v4)/v5
+    prepared: 2*pi*v1*v2*v3*sin(v4)/v5
     n_variables: 5
     vars:
       v1:
@@ -31392,7 +31392,7 @@ expressions:
   phye2e-233:
     subset: "synthetic"
     raw: sqrt(2)*x1/(d*x2*sqrt(1 - v**2/c**2))
-    prepared: sqrt(2)*v1/(v2*v3*sqrt(-v4**2/v5**2 + 1))
+    prepared: sqrt(2)*v1/(v2*v3*sqrt(1 - v4**2/v5**2))
     n_variables: 5
     vars:
       v1:
@@ -31539,7 +31539,7 @@ expressions:
   phye2e-234:
     subset: "synthetic"
     raw: f**2*omega**2/(6*pi*F**2*d**2)
-    prepared: v1**2*v2**2/(6*3.141592653589793*v3**2*v4**2)
+    prepared: v1**2*v2**2/(6*pi*v3**2*v4**2)
     n_variables: 4
     vars:
       v1:
@@ -31661,7 +31661,7 @@ expressions:
   phye2e-235:
     subset: "synthetic"
     raw: 3*m**2*omega**2*(omega - omega_0)**2/(8*pi*Ef*d**2)
-    prepared: 3*v1**2*v2**2*(v2 - v3)**2/(8*3.141592653589793*v4*v5**2)
+    prepared: 3*v1**2*v2**2*(v2 - v3)**2/(8*pi*v4*v5**2)
     n_variables: 5
     vars:
       v1:
@@ -31808,7 +31808,7 @@ expressions:
   phye2e-236:
     subset: "synthetic"
     raw: 2*pi*B*F**2/(f*h**2*q)
-    prepared: 2*3.141592653589793*v1*v2**2/(v3*v4**2*v5)
+    prepared: 2*pi*v1*v2**2/(v3*v4**2*v5)
     n_variables: 5
     vars:
       v1:
@@ -32245,7 +32245,7 @@ expressions:
   phye2e-239:
     subset: "synthetic"
     raw: -4*pi*B*q**2/(h*m)
-    prepared: -4*3.141592653589793*v1*v2**2/(v3*v4)
+    prepared: -4*pi*v1*v2**2/(v3*v4)
     n_variables: 4
     vars:
       v1:
@@ -32363,7 +32363,7 @@ expressions:
   phye2e-240:
     subset: "synthetic"
     raw: 2*pi*B**2*Ef*q**2/(h*m)
-    prepared: 2*3.141592653589793*v1**2*v2*v3**2/(v4*v5)
+    prepared: 2*pi*v1**2*v2*v3**2/(v4*v5)
     n_variables: 5
     vars:
       v1:
@@ -32575,7 +32575,7 @@ expressions:
   phye2e-242:
     subset: "synthetic"
     raw: -n*sin(theta)/(2*pi*m)
-    prepared: -v1*sin(v2)/(2*3.141592653589793*v3)
+    prepared: -v1*sin(v2)/(2*pi*v3)
     n_variables: 3
     vars:
       v1:
@@ -32787,7 +32787,7 @@ expressions:
   phye2e-244:
     subset: "synthetic"
     raw: f**2*m1*q**2/(4*pi*Pwr*mom)
-    prepared: v1**2*v2*v3**2/(4*3.141592653589793*v4*v5)
+    prepared: v1**2*v2*v3**2/(4*pi*v4*v5)
     n_variables: 5
     vars:
       v1:
@@ -32934,7 +32934,7 @@ expressions:
   phye2e-245:
     subset: "synthetic"
     raw: -4*pi*Pwr*U/h
-    prepared: -4*3.141592653589793*v1*v2/v3
+    prepared: -4*pi*v1*v2/v3
     n_variables: 3
     vars:
       v1:
@@ -33028,7 +33028,7 @@ expressions:
   phye2e-246:
     subset: "synthetic"
     raw: 1/(3*pi*d**2*f*h*m1*q)
-    prepared: 1/(3*3.141592653589793*v1**2*v2*v3*v4*v5)
+    prepared: 1/(3*pi*v1**2*v2*v3*v4*v5)
     n_variables: 5
     vars:
       v1:
@@ -33175,7 +33175,7 @@ expressions:
   phye2e-247:
     subset: "synthetic"
     raw: f*m*mom*v/(p**2*sqrt(1 - v**2/c**2))
-    prepared: v1*v2*v3*v4/(v5**2*sqrt(-v4**2/v6**2 + 1))
+    prepared: v1*v2*v3*v4/(v5**2*sqrt(1 - v4**2/v6**2))
     n_variables: 6
     vars:
       v1:
@@ -33347,7 +33347,7 @@ expressions:
   phye2e-248:
     subset: "synthetic"
     raw: 3*pi*mom*p*q**2*cos(theta)/h
-    prepared: 3*3.141592653589793*v1*v2*v3**2*cos(v4)/v5
+    prepared: 3*pi*v1*v2*v3**2*cos(v4)/v5
     n_variables: 5
     vars:
       v1:
@@ -33586,7 +33586,7 @@ expressions:
   phye2e-250:
     subset: "synthetic"
     raw: B*epsilon*q/(3*pi*d**2*f)
-    prepared: v1*v2*v3/(3*3.141592653589793*v4**2*v5)
+    prepared: v1*v2*v3/(3*pi*v4**2*v5)
     n_variables: 5
     vars:
       v1:
@@ -33875,7 +33875,7 @@ expressions:
   phye2e-252:
     subset: "synthetic"
     raw: 4*pi*B**2*rho/(3*Ef*d**3)
-    prepared: 4*3.141592653589793*v1**2*v2/(3*v3*v4**3)
+    prepared: 4*pi*v1**2*v2/(3*v3*v4**3)
     n_variables: 4
     vars:
       v1:
@@ -33997,7 +33997,7 @@ expressions:
   phye2e-253:
     subset: "synthetic"
     raw: 2*pi*E_n*exp(-theta/2)/(d*n_0)
-    prepared: 2*3.141592653589793*v1*exp(-v2/2)/(v3*v4)
+    prepared: 2*pi*v1*exp(-v2/2)/(v3*v4)
     n_variables: 4
     vars:
       v1:
@@ -34115,7 +34115,7 @@ expressions:
   phye2e-254:
     subset: "synthetic"
     raw: Ef*q*sin(theta)/(pi*d**2)
-    prepared: v1*v2*sin(v3)/(3.141592653589793*v4**2)
+    prepared: v1*v2*sin(v3)/(pi*v4**2)
     n_variables: 4
     vars:
       v1:
@@ -34233,7 +34233,7 @@ expressions:
   phye2e-255:
     subset: "synthetic"
     raw: n*q*sin(omega*t)/(2*pi*h*omega)
-    prepared: v1*v2*sin(v3*v4)/(2*3.141592653589793*v3*v5)
+    prepared: v1*v2*sin(v3*v4)/(2*pi*v5*v3)
     n_variables: 5
     vars:
       v1:
@@ -34380,7 +34380,7 @@ expressions:
   phye2e-256:
     subset: "synthetic"
     raw: 8*pi*omega**2*q**2/h
-    prepared: 8*3.141592653589793*v1**2*v2**2/v3
+    prepared: 8*pi*v1**2*v2**2/v3
     n_variables: 3
     vars:
       v1:
@@ -34474,7 +34474,7 @@ expressions:
   phye2e-257:
     subset: "synthetic"
     raw: 2*pi*q/(E_n*t*sin(theta))
-    prepared: 2*3.141592653589793*v1/(v2*v3*sin(v4))
+    prepared: 2*pi*v1/(v2*v3*sin(v4))
     n_variables: 4
     vars:
       v1:
@@ -34592,7 +34592,7 @@ expressions:
   phye2e-258:
     subset: "synthetic"
     raw: d*q*v**2/(2*sqrt(1 - v**2/c**2))
-    prepared: v1*v2*v3**2/(2*sqrt(-v3**2/v4**2 + 1))
+    prepared: v1*v2*v3**2/(2*sqrt(1 - v3**2/v4**2))
     n_variables: 4
     vars:
       v1:
@@ -34714,7 +34714,7 @@ expressions:
   phye2e-259:
     subset: "synthetic"
     raw: m*p*t*v/(4*pi*Ef*d*sqrt(1 - v**2/c**2))
-    prepared: v1*v2*v3*v4/(4*3.141592653589793*v5*v6*sqrt(-v4**2/v7**2 + 1))
+    prepared: v1*v2*v3*v4/(4*pi*v5*v6*sqrt(1 - v4**2/v7**2))
     n_variables: 7
     vars:
       v1:
@@ -34904,7 +34904,7 @@ expressions:
   phye2e-260:
     subset: "synthetic"
     raw: 2*pi*Ef**2*d**2/(h*q)
-    prepared: 2*3.141592653589793*v1**2*v2**2/(v3*v4)
+    prepared: 2*pi*v1**2*v2**2/(v3*v4)
     n_variables: 4
     vars:
       v1:
@@ -35632,7 +35632,7 @@ expressions:
   phye2e-266:
     subset: "synthetic"
     raw: -2*pi*E_n*k_spring*x**2/(h*n)
-    prepared: -2*3.141592653589793*v1*v2*v3**2/(v4*v5)
+    prepared: -2*pi*v1*v2*v3**2/(v4*v5)
     n_variables: 5
     vars:
       v1:
@@ -35779,7 +35779,7 @@ expressions:
   phye2e-267:
     subset: "synthetic"
     raw: 2*omega_0*q/(pi*D*sqrt(1 - v**2/c**2))
-    prepared: 2*v1*v2/(3.141592653589793*v3*sqrt(-v4**2/v5**2 + 1))
+    prepared: 2*v1*v2/(pi*v3*sqrt(1 - v4**2/v5**2))
     n_variables: 5
     vars:
       v1:
@@ -36210,7 +36210,7 @@ expressions:
   phye2e-270:
     subset: "synthetic"
     raw: 2*pi*E_n*h*n*q/(3*Ef*Pwr*d**2)
-    prepared: 2*3.141592653589793*v1*v2*v3*v4/(3*v5*v6*v7**2)
+    prepared: 2*pi*v1*v2*v3*v4/(3*v5*v6*v7**2)
     n_variables: 7
     vars:
       v1:
@@ -37066,7 +37066,7 @@ expressions:
   phye2e-276:
     subset: "synthetic"
     raw: d**2*f*q/(2*pi*A*m*mom*sqrt(1 - v**2/c**2))
-    prepared: v1**2*v2*v3/(2*3.141592653589793*v4*v5*v6*sqrt(-v7**2/v8**2 + 1))
+    prepared: v1**2*v2*v3/(2*pi*v4*v5*v6*sqrt(1 - v7**2/v8**2))
     n_variables: 8
     vars:
       v1:
@@ -37545,7 +37545,7 @@ expressions:
   phye2e-279:
     subset: "synthetic"
     raw: epsilon*q*v*sqrt(1 - v**2/c**2)/(4*pi*M*U)
-    prepared: v1*v2*v3*sqrt(-v3**2/v4**2 + 1)/(4*3.141592653589793*v5*v6)
+    prepared: v1*v2*v3*sqrt(1 - v3**2/v4**2)/(4*pi*v5*v6)
     n_variables: 6
     vars:
       v1:
@@ -37859,7 +37859,7 @@ expressions:
   phye2e-281:
     subset: "synthetic"
     raw: 0.5*v**2/(Ef*c**2*sqrt(1 - v**2/c**2))
-    prepared: 0.5*v1**2/(v2*v3**2*sqrt(-v1**2/v3**2 + 1))
+    prepared: 0.5*v1**2/(v2*v3**2*sqrt(1 - v1**2/v3**2))
     n_variables: 3
     vars:
       v1:
@@ -38095,7 +38095,7 @@ expressions:
   phye2e-283:
     subset: "synthetic"
     raw: -m*theta*x*cos(theta1 - theta2)/(d*sqrt(1 - v**2/c**2))
-    prepared: -v1*v2*v3*cos(v4 - v5)/(v6*sqrt(-v7**2/v8**2 + 1))
+    prepared: -v1*v2*v3*cos(v4 - v5)/(v6*sqrt(1 - v7**2/v8**2))
     n_variables: 8
     vars:
       v1:
@@ -38309,7 +38309,7 @@ expressions:
   phye2e-284:
     subset: "synthetic"
     raw: -1/(2*pi*D*epsilon*m1*m2*t)
-    prepared: -1/(2*3.141592653589793*v1*v2*v3*v4*v5)
+    prepared: -1/(2*pi*v1*v2*v3*v4*v5)
     n_variables: 5
     vars:
       v1:
@@ -38721,7 +38721,7 @@ expressions:
   phye2e-287:
     subset: "synthetic"
     raw: f*q*x/(4*pi*Pwr)
-    prepared: v1*v2*v3/(4*3.141592653589793*v4)
+    prepared: v1*v2*v3/(4*pi*v4)
     n_variables: 4
     vars:
       v1:
@@ -38981,7 +38981,7 @@ expressions:
   phye2e-289:
     subset: "synthetic"
     raw: n*q**2/(d*epsilon**2*h**2*sqrt(1 - v**2/c**2))
-    prepared: v1*v2**2/(v3*v4**2*v5**2*sqrt(-v6**2/v7**2 + 1))
+    prepared: v1*v2**2/(v3*v4**2*v5**2*sqrt(1 - v6**2/v7**2))
     n_variables: 7
     vars:
       v1:
@@ -39300,7 +39300,7 @@ expressions:
   phye2e-291:
     subset: "synthetic"
     raw: -m*omega/(2*pi*B*(m1 - m2))
-    prepared: -v1*v2/(2*3.141592653589793*v3*(v4 - v5))
+    prepared: -v1*v2/(2*pi*v3*(v4 - v5))
     n_variables: 5
     vars:
       v1:
@@ -39589,7 +39589,7 @@ expressions:
   phye2e-293:
     subset: "synthetic"
     raw: 3*Ef*q/(2*pi*Symbol('I'))
-    prepared: 3*v1*v2/(2*3.141592653589793*v3)
+    prepared: 3*v1*v2/(2*pi*v3)
     n_variables: 3
     vars:
       v1:
@@ -39683,7 +39683,7 @@ expressions:
   phye2e-294:
     subset: "synthetic"
     raw: epsilon*q**3/(3*pi*d**2)
-    prepared: v1*v2**3/(3*3.141592653589793*v3**2)
+    prepared: v1*v2**3/(3*pi*v3**2)
     n_variables: 3
     vars:
       v1:
@@ -39777,7 +39777,7 @@ expressions:
   phye2e-295:
     subset: "synthetic"
     raw: -m1*q*v/(E_n*d**2*(2*pi*cos(theta) - 3))
-    prepared: -v1*v2*v3/(v4*v5**2*(2*3.141592653589793*cos(v6) - 3))
+    prepared: -v1*v2*v3/(v4*v5**2*(2*pi*cos(v6) - 3))
     n_variables: 6
     vars:
       v1:
@@ -40046,7 +40046,7 @@ expressions:
   phye2e-297:
     subset: "synthetic"
     raw: (m1*q**2 - m2*q1**2/2)/sqrt(1 - v**2/c**2)
-    prepared: (v1*v2**2 - v3*v4**2/2)/sqrt(-v5**2/v6**2 + 1)
+    prepared: (v1*v2**2 - v3*v4**2/2)/sqrt(1 - v5**2/v6**2)
     n_variables: 6
     vars:
       v1:
@@ -40360,7 +40360,7 @@ expressions:
   phye2e-299:
     subset: "synthetic"
     raw: q*(m1 + m2)/(9*pi**2*Pwr**2)
-    prepared: v1*(v2 + v3)/(9*3.141592653589793**2*v4**2)
+    prepared: v1*(v2 + v3)/(9*pi**2*v4**2)
     n_variables: 4
     vars:
       v1:
@@ -40600,7 +40600,7 @@ expressions:
   phye2e-301:
     subset: "synthetic"
     raw: 3*pi*Ef*d*(cos(theta) + 1)
-    prepared: 3*3.141592653589793*v1*v2*(cos(v3) + 1)
+    prepared: 3*pi*v1*v2*(cos(v3) + 1)
     n_variables: 3
     vars:
       v1:
@@ -40839,7 +40839,7 @@ expressions:
   phye2e-303:
     subset: "synthetic"
     raw: B*omega/(6*pi*F*q*cos(theta))
-    prepared: v1*v2/(6*3.141592653589793*v3*v4*cos(v5))
+    prepared: v1*v2/(6*pi*v3*v4*cos(v5))
     n_variables: 5
     vars:
       v1:
@@ -40986,7 +40986,7 @@ expressions:
   phye2e-304:
     subset: "synthetic"
     raw: -m1*m2/(Ef*sqrt(1 - v**2/c**2))
-    prepared: -v1*v2/(v3*sqrt(-v4**2/v5**2 + 1))
+    prepared: -v1*v2/(v3*sqrt(1 - v4**2/v5**2))
     n_variables: 5
     vars:
       v1:
@@ -41133,7 +41133,7 @@ expressions:
   phye2e-305:
     subset: "synthetic"
     raw: -Ef*q/(4*pi*r**2)
-    prepared: -v1*v2/(4*3.141592653589793*v3**2)
+    prepared: -v1*v2/(4*pi*v3**2)
     n_variables: 3
     vars:
       v1:
@@ -41402,7 +41402,7 @@ expressions:
   phye2e-307:
     subset: "synthetic"
     raw: -2*pi*U*p*sqrt(1 - v**2/c**2)
-    prepared: -2*3.141592653589793*v1*v2*sqrt(-v3**2/v4**2 + 1)
+    prepared: -2*pi*v1*v2*sqrt(1 - v3**2/v4**2)
     n_variables: 4
     vars:
       v1:
@@ -41520,7 +41520,7 @@ expressions:
   phye2e-308:
     subset: "synthetic"
     raw: -(m1*sin(theta1) + m2*sin(theta2))/(m1 + m2)
-    prepared: (-v1*sin(v2) - v3*sin(v4))/(v1 + v3)
+    prepared: -(v1*sin(v2) + v3*sin(v4))/(v1 + v3)
     n_variables: 4
     vars:
       v1:
@@ -41808,7 +41808,7 @@ expressions:
   phye2e-310:
     subset: "synthetic"
     raw: Ef*q/(2*pi*T*m*n*p)
-    prepared: v1*v2/(2*3.141592653589793*v3*v4*v5*v6)
+    prepared: v1*v2/(2*pi*v3*v4*v5*v6)
     n_variables: 6
     vars:
       v1:
@@ -41974,7 +41974,7 @@ expressions:
   phye2e-311:
     subset: "synthetic"
     raw: q*v/(2*pi*q1*q2*(r1 + r2))
-    prepared: v1*v2/(2*3.141592653589793*v3*v4*(v5 + v6))
+    prepared: v1*v2/(2*pi*v3*v4*(v5 + v6))
     n_variables: 6
     vars:
       v1:
@@ -42146,7 +42146,7 @@ expressions:
   phye2e-312:
     subset: "synthetic"
     raw: 5*E_n*n/(3*Ef*sqrt(1 - v**2/c**2))
-    prepared: 5*v1*v2/(3*v3*sqrt(-v4**2/v5**2 + 1))
+    prepared: 5*v1*v2/(3*v3*sqrt(1 - v4**2/v5**2))
     n_variables: 5
     vars:
       v1:
@@ -42490,7 +42490,7 @@ expressions:
   phye2e-314:
     subset: "synthetic"
     raw: m_0*v**2/(p_d**2*sqrt(1 - v**2/c**2))
-    prepared: v1*v2**2/(v3**2*sqrt(-v2**2/v4**2 + 1))
+    prepared: v1*v2**2/(v3**2*sqrt(1 - v2**2/v4**2))
     n_variables: 4
     vars:
       v1:
@@ -42612,7 +42612,7 @@ expressions:
   phye2e-315:
     subset: "synthetic"
     raw: -m1*q/(2*pi*Ef*d*h*(cos(theta) - 2))
-    prepared: -v1*v2/(2*3.141592653589793*v3*v4*v5*(cos(v6) - 2))
+    prepared: -v1*v2/(2*pi*v3*v4*v5*(cos(v6) - 2))
     n_variables: 6
     vars:
       v1:
@@ -42778,7 +42778,7 @@ expressions:
   phye2e-316:
     subset: "synthetic"
     raw: 0.25*mom**2/(pi**2*E_n**2*h**2*q**2)
-    prepared: 0.25*v1**2/(3.141592653589793**2*v2**2*v3**2*v4**2)
+    prepared: 0.25*v1**2/(pi**2*v2**2*v3**2*v4**2)
     n_variables: 4
     vars:
       v1:
@@ -42997,7 +42997,7 @@ expressions:
   phye2e-318:
     subset: "synthetic"
     raw: q*r2*cos(theta)/(d**2*sqrt(1 - v**2/c**2))
-    prepared: v1*v2*cos(v3)/(v4**2*sqrt(-v5**2/v6**2 + 1))
+    prepared: v1*v2*cos(v3)/(v4**2*sqrt(1 - v5**2/v6**2))
     n_variables: 6
     vars:
       v1:
@@ -43169,7 +43169,7 @@ expressions:
   phye2e-319:
     subset: "synthetic"
     raw: sqrt(2)*x1*sin(theta1 - theta2)/(2*pi**2*h**2*x2**2)
-    prepared: sqrt(2)*v1*sin(v2 - v3)/(2*3.141592653589793**2*v4**2*v5**2)
+    prepared: sqrt(2)*v1*sin(v2 - v3)/(2*pi**2*v4**2*v5**2)
     n_variables: 5
     vars:
       v1:
@@ -43311,7 +43311,7 @@ expressions:
   phye2e-320:
     subset: "synthetic"
     raw: 4*pi**2*d**2*n*p**2/h
-    prepared: 4*3.141592653589793**2*v1**2*v2*v3**2/v4
+    prepared: 4*pi**2*v1**2*v2*v3**2/v4
     n_variables: 4
     vars:
       v1:
@@ -43530,7 +43530,7 @@ expressions:
   phye2e-322:
     subset: "synthetic"
     raw: pi*Symbol('I')*sin(theta)**2/v
-    prepared: 3.141592653589793*v1*sin(v2)**2/v3
+    prepared: pi*v1*sin(v2)**2/v3
     n_variables: 3
     vars:
       v1:
@@ -43627,7 +43627,7 @@ expressions:
   phye2e-323:
     subset: "synthetic"
     raw: 4*pi**2*h**2/(E_n*d**2*n_0**2)
-    prepared: 4*3.141592653589793**2*v1**2/(v2*v3**2*v4**2)
+    prepared: 4*pi**2*v1**2/(v2*v3**2*v4**2)
     n_variables: 4
     vars:
       v1:
@@ -43985,7 +43985,7 @@ expressions:
   phye2e-326:
     subset: "synthetic"
     raw: -q/(4*pi*E_n*m*sin(theta)**2)
-    prepared: -v1/(4*3.141592653589793*v2*v3*sin(v4)**2)
+    prepared: -v1/(4*pi*v2*v3*sin(v4)**2)
     n_variables: 4
     vars:
       v1:
@@ -44103,7 +44103,7 @@ expressions:
   phye2e-327:
     subset: "synthetic"
     raw: -E_n*sin(theta)/(n*sqrt(1 - v**2/c**2))
-    prepared: -v1*sin(v2)/(v3*sqrt(-v4**2/v5**2 + 1))
+    prepared: -v1*sin(v2)/(v3*sqrt(1 - v4**2/v5**2))
     n_variables: 5
     vars:
       v1:
@@ -44245,7 +44245,7 @@ expressions:
   phye2e-328:
     subset: "synthetic"
     raw: (m1*q1**2 + m2*q2**2)/(2*sqrt(1 - v**2/c**2))
-    prepared: (v1*v2**2 + v3*v4**2)/(2*sqrt(-v5**2/v6**2 + 1))
+    prepared: (v1*v2**2 + v3*v4**2)/(2*sqrt(1 - v5**2/v6**2))
     n_variables: 6
     vars:
       v1:
@@ -44417,7 +44417,7 @@ expressions:
   phye2e-329:
     subset: "synthetic"
     raw: m_0*q*v**2/(4*pi*epsilon*p*p_d)
-    prepared: v1*v2*v3**2/(4*3.141592653589793*v4*v5*v6)
+    prepared: v1*v2*v3**2/(4*pi*v4*v5*v6)
     n_variables: 6
     vars:
       v1:
@@ -44761,7 +44761,7 @@ expressions:
   phye2e-331:
     subset: "synthetic"
     raw: omega*v/(8*pi*B*epsilon*h*q)
-    prepared: v1*v2/(8*3.141592653589793*v3*v4*v5*v6)
+    prepared: v1*v2/(8*pi*v3*v4*v5*v6)
     n_variables: 6
     vars:
       v1:
@@ -45075,7 +45075,7 @@ expressions:
   phye2e-333:
     subset: "synthetic"
     raw: f*m*v/(U*d*sqrt(1 - v**2/c**2))
-    prepared: v1*v2*v3/(v4*v5*sqrt(-v3**2/v6**2 + 1))
+    prepared: v1*v2*v3/(v4*v5*sqrt(1 - v3**2/v6**2))
     n_variables: 6
     vars:
       v1:
@@ -45241,7 +45241,7 @@ expressions:
   phye2e-334:
     subset: "synthetic"
     raw: -2*pi*d*epsilon*n*omega*r**2/(h*m)
-    prepared: -2*3.141592653589793*v1*v2*v3*v4*v5**2/(v6*v7)
+    prepared: -2*pi*v1*v2*v3*v4*v5**2/(v6*v7)
     n_variables: 7
     vars:
       v1:
@@ -45438,7 +45438,7 @@ expressions:
   phye2e-335:
     subset: "synthetic"
     raw: q/(4*pi**2*E_n*Pwr*h*omega)
-    prepared: v1/(4*3.141592653589793**2*v2*v3*v4*v5)
+    prepared: v1/(4*pi**2*v2*v3*v4*v5)
     n_variables: 5
     vars:
       v1:
@@ -45580,7 +45580,7 @@ expressions:
   phye2e-336:
     subset: "synthetic"
     raw: -2*pi*Pwr*q*v/(E_n*d**2*f)
-    prepared: -2*3.141592653589793*v1*v2*v3/(v4*v5**2*v6)
+    prepared: -2*pi*v1*v2*v3/(v4*v5**2*v6)
     n_variables: 6
     vars:
       v1:
@@ -45752,7 +45752,7 @@ expressions:
   phye2e-337:
     subset: "synthetic"
     raw: pi*epsilon*f*h*p*v/(2*sqrt(1 - v**2/c**2))
-    prepared: 3.141592653589793*v1*v2*v3*v4*v5/(2*sqrt(-v5**2/v6**2 + 1))
+    prepared: pi*v1*v2*v3*v4*v5/(2*sqrt(1 - v5**2/v6**2))
     n_variables: 6
     vars:
       v1:
@@ -46066,7 +46066,7 @@ expressions:
   phye2e-339:
     subset: "synthetic"
     raw: (cos(theta) - 1)/(2*pi*Ef*d**2*sqrt(1 - v**2/c**2))
-    prepared: (cos(v1) - 1)/(2*3.141592653589793*v2*v3**2*sqrt(-v4**2/v5**2 + 1))
+    prepared: (cos(v1) - 1)/(2*pi*v2*v3**2*sqrt(1 - v4**2/v5**2))
     n_variables: 5
     vars:
       v1:
@@ -46335,7 +46335,7 @@ expressions:
   phye2e-341:
     subset: "synthetic"
     raw: 2*(sqrt(1 - v**2/c**2) - 1)/E_n
-    prepared: 2*(sqrt(-v1**2/v2**2 + 1) - 1)/v3
+    prepared: 2*(sqrt(1 - v1**2/v2**2) - 1)/v3
     n_variables: 3
     vars:
       v1:
@@ -46579,7 +46579,7 @@ expressions:
   phye2e-343:
     subset: "synthetic"
     raw: m1*cos(theta2)*cos(theta1 + theta2)/(2*theta1)
-    prepared: v1*cos(v2)*cos(v2 + v3)/(2*v3)
+    prepared: v1*cos(v2)*cos(v3 + v2)/(2*v3)
     n_variables: 3
     vars:
       v1:
@@ -46939,7 +46939,7 @@ expressions:
   phye2e-346:
     subset: "synthetic"
     raw: -2*pi*B*F*q/(epsilon*h*omega)
-    prepared: -2*3.141592653589793*v1*v2*v3/(v4*v5*v6)
+    prepared: -2*pi*v1*v2*v3/(v4*v5*v6)
     n_variables: 6
     vars:
       v1:
@@ -47105,7 +47105,7 @@ expressions:
   phye2e-347:
     subset: "synthetic"
     raw: -q/(4*pi*E_n*d*h*cos(theta))
-    prepared: -v1/(4*3.141592653589793*v2*v3*v4*cos(v5))
+    prepared: -v1/(4*pi*v2*v3*v4*cos(v5))
     n_variables: 5
     vars:
       v1:
@@ -47370,7 +47370,7 @@ expressions:
   phye2e-349:
     subset: "synthetic"
     raw: f**2*q/(2*pi*A*m**2*(omega - omega_0))
-    prepared: v1**2*v2/(2*3.141592653589793*v3*v4**2*(v5 - v6))
+    prepared: v1**2*v2/(2*pi*v3*v4**2*(v5 - v6))
     n_variables: 6
     vars:
       v1:
@@ -48034,7 +48034,7 @@ expressions:
   phye2e-353:
     subset: "synthetic"
     raw: 2*pi*B*q**3*r**2/(h*q1*q2)
-    prepared: 2*3.141592653589793*v1*v2**3*v3**2/(v4*v5*v6)
+    prepared: 2*pi*v1*v2**3*v3**2/(v4*v5*v6)
     n_variables: 6
     vars:
       v1:
@@ -48200,7 +48200,7 @@ expressions:
   phye2e-354:
     subset: "synthetic"
     raw: -3*p*v/(2*pi*m)
-    prepared: -3*v1*v2/(2*3.141592653589793*v3)
+    prepared: -3*v1*v2/(2*pi*v3)
     n_variables: 3
     vars:
       v1:
@@ -48416,7 +48416,7 @@ expressions:
   phye2e-356:
     subset: "synthetic"
     raw: -sqrt(2)*E_n*alpha*d**2*h/(U*sqrt(1 - v**2/c**2))
-    prepared: -sqrt(2)*v1*v2*v3**2*v4/(v5*sqrt(-v6**2/v7**2 + 1))
+    prepared: -sqrt(2)*v1*v2*v3**2*v4/(v5*sqrt(1 - v6**2/v7**2))
     n_variables: 7
     vars:
       v1:
@@ -48606,7 +48606,7 @@ expressions:
   phye2e-357:
     subset: "synthetic"
     raw: B*epsilon*q/(6*pi*F*(q1 - q2))
-    prepared: v1*v2*v3/(6*3.141592653589793*v4*(v5 - v6))
+    prepared: v1*v2*v3/(6*pi*v4*(v5 - v6))
     n_variables: 6
     vars:
       v1:
@@ -48772,7 +48772,7 @@ expressions:
   phye2e-358:
     subset: "synthetic"
     raw: d**2*f*h**2/(2*E_n*sqrt(1 - v**2/c**2))
-    prepared: v1**2*v2*v3**2/(2*v4*sqrt(-v5**2/v6**2 + 1))
+    prepared: v1**2*v2*v3**2/(2*v4*sqrt(1 - v5**2/v6**2))
     n_variables: 6
     vars:
       v1:
@@ -48944,7 +48944,7 @@ expressions:
   phye2e-359:
     subset: "synthetic"
     raw: 4*pi**2*E_n**2*d**2/3
-    prepared: 4*3.141592653589793**2*v1**2*v2**2/3
+    prepared: 4*pi**2*v1**2*v2**2/3
     n_variables: 2
     vars:
       v1:
@@ -49016,7 +49016,7 @@ expressions:
   phye2e-360:
     subset: "synthetic"
     raw: -q**2/(4*pi*Ef*m1*m2*p)
-    prepared: -v1**2/(4*3.141592653589793*v2*v3*v4*v5)
+    prepared: -v1**2/(4*pi*v2*v3*v4*v5)
     n_variables: 5
     vars:
       v1:
@@ -49739,7 +49739,7 @@ expressions:
   phye2e-365:
     subset: "synthetic"
     raw: -3*n*p*exp(-theta**2/2)/(20*pi*Ef*sqrt(1 - v**2/c**2))
-    prepared: -3*v1*v2*exp(-v3**2/2)/(20*3.141592653589793*v4*sqrt(-v5**2/v6**2 + 1))
+    prepared: -3*v1*v2*exp(-v3**2/2)/(20*pi*v4*sqrt(1 - v5**2/v6**2))
     n_variables: 6
     vars:
       v1:
@@ -49911,7 +49911,7 @@ expressions:
   phye2e-366:
     subset: "synthetic"
     raw: m*cos(theta)/(3*Ef*sqrt(1 - v**2/c**2))
-    prepared: v1*cos(v2)/(3*v3*sqrt(-v4**2/v5**2 + 1))
+    prepared: v1*cos(v2)/(3*v3*sqrt(1 - v4**2/v5**2))
     n_variables: 5
     vars:
       v1:
@@ -50322,7 +50322,7 @@ expressions:
   phye2e-369:
     subset: "synthetic"
     raw: E_n*d*h*omega/(4*pi*B*n*q)
-    prepared: v1*v2*v3*v4/(4*3.141592653589793*v5*v6*v7)
+    prepared: v1*v2*v3*v4/(4*pi*v5*v6*v7)
     n_variables: 7
     vars:
       v1:
@@ -50519,7 +50519,7 @@ expressions:
   phye2e-370:
     subset: "synthetic"
     raw: q/(4*pi*Symbol('I')*d*epsilon*r)
-    prepared: v1/(4*3.141592653589793*v2*v3*v4*v5)
+    prepared: v1/(4*pi*v2*v3*v4*v5)
     n_variables: 5
     vars:
       v1:
@@ -50661,7 +50661,7 @@ expressions:
   phye2e-371:
     subset: "synthetic"
     raw: -alpha*c*d*h*cos(theta)/(8*pi*m*mom)
-    prepared: -v1*v2*v3*v4*cos(v5)/(8*3.141592653589793*v6*v7)
+    prepared: -v1*v2*v3*v4*cos(v5)/(8*pi*v6*v7)
     n_variables: 7
     vars:
       v1:
@@ -50858,7 +50858,7 @@ expressions:
   phye2e-372:
     subset: "synthetic"
     raw: 3*q*r*cos(theta)**2/(32*pi*epsilon*f**2)
-    prepared: 3*v1*v2*cos(v3)**2/(32*3.141592653589793*v4*v5**2)
+    prepared: 3*v1*v2*cos(v3)**2/(32*pi*v4*v5**2)
     n_variables: 5
     vars:
       v1:
@@ -51005,7 +51005,7 @@ expressions:
   phye2e-373:
     subset: "synthetic"
     raw: -4*pi*E_n*mom*q/(3*d**2*f*n_0**2)
-    prepared: -4*3.141592653589793*v1*v2*v3/(3*v4**2*v5*v6**2)
+    prepared: -4*pi*v1*v2*v3/(3*v4**2*v5*v6**2)
     n_variables: 6
     vars:
       v1:
@@ -51177,7 +51177,7 @@ expressions:
   phye2e-374:
     subset: "synthetic"
     raw: 3*p*(omega + omega_0)/(2*pi*Pwr)
-    prepared: 3*v1*(v2 + v3)/(2*3.141592653589793*v4)
+    prepared: 3*v1*(v2 + v3)/(2*pi*v4)
     n_variables: 4
     vars:
       v1:
@@ -51295,7 +51295,7 @@ expressions:
   phye2e-375:
     subset: "synthetic"
     raw: -2*pi*c**2*d**3*h*p/(E_n*kb)
-    prepared: -2*3.141592653589793*v1**2*v2**3*v3*v4/(v5*v6)
+    prepared: -2*pi*v1**2*v2**3*v3*v4/(v5*v6)
     n_variables: 6
     vars:
       v1:
@@ -51608,7 +51608,7 @@ expressions:
   phye2e-377:
     subset: "synthetic"
     raw: 6*E_n*d*q*x**2/(pi*A*m*omega**2)
-    prepared: 6*v1*v2*v3*v4**2/(3.141592653589793*v5*v6*v7**2)
+    prepared: 6*v1*v2*v3*v4**2/(pi*v5*v6*v7**2)
     n_variables: 7
     vars:
       v1:
@@ -51805,7 +51805,7 @@ expressions:
   phye2e-378:
     subset: "synthetic"
     raw: 2*pi*B*d**2*h/(E_n*(c**2 - v**2))
-    prepared: 2*3.141592653589793*v1*v2**2*v3/(v4*(v5**2 - v6**2))
+    prepared: 2*pi*v1*v2**2*v3/(v4*(v5**2 - v6**2))
     n_variables: 6
     vars:
       v1:
@@ -52161,7 +52161,7 @@ expressions:
   phye2e-380:
     subset: "synthetic"
     raw: q*v*sin(theta)/(f*sqrt(1 - v**2/c**2))
-    prepared: v1*v2*sin(v3)/(v4*sqrt(-v2**2/v5**2 + 1))
+    prepared: v1*v2*sin(v3)/(v4*sqrt(1 - v2**2/v5**2))
     n_variables: 5
     vars:
       v1:
@@ -52493,7 +52493,7 @@ expressions:
   phye2e-382:
     subset: "synthetic"
     raw: h**2*omega/(3*F*m*(pi*omega - omega_0))
-    prepared: v1**2*v2/(3*v3*v4*(3.141592653589793*v2 - v5))
+    prepared: v1**2*v2/(3*v3*v4*(pi*v2 - v5))
     n_variables: 5
     vars:
       v1:
@@ -52640,7 +52640,7 @@ expressions:
   phye2e-383:
     subset: "synthetic"
     raw: (sqrt(1 - v**2/c**2)*cos(theta) + sin(theta))/theta
-    prepared: (sqrt(-v1**2/v2**2 + 1)*cos(v3) + sin(v3))/v3
+    prepared: (sqrt(1 - v1**2/v2**2)*cos(v3) + sin(v3))/v3
     n_variables: 3
     vars:
       v1:
@@ -52927,7 +52927,7 @@ expressions:
   phye2e-385:
     subset: "synthetic"
     raw: -Ef*cos(theta)/(2*pi*f*omega)
-    prepared: -v1*cos(v2)/(2*3.141592653589793*v3*v4)
+    prepared: -v1*cos(v2)/(2*pi*v3*v4)
     n_variables: 4
     vars:
       v1:
@@ -53167,7 +53167,7 @@ expressions:
   phye2e-387:
     subset: "synthetic"
     raw: -2*pi*D*Symbol('I')*f*q*r/(h*omega)
-    prepared: -2*3.141592653589793*v1*v2*v3*v4*v5/(v6*v7)
+    prepared: -2*pi*v1*v2*v3*v4*v5/(v6*v7)
     n_variables: 7
     vars:
       v1:
@@ -53364,7 +53364,7 @@ expressions:
   phye2e-388:
     subset: "synthetic"
     raw: q*(-m1 + m2)/(2*pi*h*m1*m2*omega)
-    prepared: v1*(-v2 + v3)/(2*3.141592653589793*v2*v3*v4*v5)
+    prepared: v1*(-v2 + v3)/(2*pi*v4*v2*v3*v5)
     n_variables: 5
     vars:
       v1:
@@ -53506,7 +53506,7 @@ expressions:
   phye2e-389:
     subset: "synthetic"
     raw: alpha*theta*exp(-theta**2/2)/(2*pi*E_n*Symbol('I')*m)
-    prepared: v1*v2*exp(-v2**2/2)/(2*3.141592653589793*v3*v4*v5)
+    prepared: v1*v2*exp(-v2**2/2)/(2*pi*v3*v4*v5)
     n_variables: 5
     vars:
       v1:
@@ -53648,7 +53648,7 @@ expressions:
   phye2e-390:
     subset: "synthetic"
     raw: 2*pi*E_n*d**2/(h**2*n_0)
-    prepared: 2*3.141592653589793*v1*v2**2/(v3**2*v4)
+    prepared: 2*pi*v1*v2**2/(v3**2*v4)
     n_variables: 4
     vars:
       v1:
@@ -53766,7 +53766,7 @@ expressions:
   phye2e-391:
     subset: "synthetic"
     raw: h*m*q**2*x1*x2/(4*pi*E_n*I_0)
-    prepared: v1*v2*v3**2*v4*v5/(4*3.141592653589793*v6*v7)
+    prepared: v1*v2*v3**2*v4*v5/(4*pi*v6*v7)
     n_variables: 7
     vars:
       v1:
@@ -53963,7 +53963,7 @@ expressions:
   phye2e-392:
     subset: "synthetic"
     raw: -m_0*v*sin(theta)/(E_n*sqrt(1 - v**2/c**2))
-    prepared: -v1*v2*sin(v3)/(v4*sqrt(-v2**2/v5**2 + 1))
+    prepared: -v1*v2*sin(v3)/(v4*sqrt(1 - v2**2/v5**2))
     n_variables: 5
     vars:
       v1:
@@ -54110,7 +54110,7 @@ expressions:
   phye2e-393:
     subset: "synthetic"
     raw: v/(2*pi*m*n*p*q*sin(theta)**2)
-    prepared: v1/(2*3.141592653589793*v2*v3*v4*v5*sin(v6)**2)
+    prepared: v1/(2*pi*v2*v3*v4*v5*sin(v6)**2)
     n_variables: 6
     vars:
       v1:
@@ -54276,7 +54276,7 @@ expressions:
   phye2e-394:
     subset: "synthetic"
     raw: m1*m2*n/(pi*d*epsilon*kb*t)
-    prepared: v1*v2*v3/(3.141592653589793*v4*v5*v6*v7)
+    prepared: v1*v2*v3/(pi*v4*v5*v6*v7)
     n_variables: 7
     vars:
       v1:
@@ -54608,7 +54608,7 @@ expressions:
   phye2e-396:
     subset: "synthetic"
     raw: 2*pi*f**2*omega**2*p*q/(h*m)
-    prepared: 2*3.141592653589793*v1**2*v2**2*v3*v4/(v5*v6)
+    prepared: 2*pi*v1**2*v2**2*v3*v4/(v5*v6)
     n_variables: 6
     vars:
       v1:
@@ -55045,7 +55045,7 @@ expressions:
   phye2e-399:
     subset: "synthetic"
     raw: -2*pi*E_n*d**2/(h*q)
-    prepared: -2*3.141592653589793*v1*v2**2/(v3*v4)
+    prepared: -2*pi*v1*v2**2/(v3*v4)
     n_variables: 4
     vars:
       v1:
@@ -55167,7 +55167,7 @@ expressions:
   phye2e-400:
     subset: "synthetic"
     raw: v1**3*sin(theta1)/(v**2 + 2*v1**2)
-    prepared: v1**3*sin(v2)/(2*v1**2 + v3**2)
+    prepared: v1**3*sin(v2)/(v3**2 + 2*v1**2)
     n_variables: 3
     vars:
       v1:
@@ -55264,7 +55264,7 @@ expressions:
   phye2e-401:
     subset: "synthetic"
     raw: sqrt(2 - cos(pi*theta/2))
-    prepared: sqrt(2 - cos(3.141592653589793*v1/2))
+    prepared: sqrt(2 - cos(pi*v1/2))
     n_variables: 1
     vars:
       v1:
@@ -55310,7 +55310,7 @@ expressions:
   phye2e-402:
     subset: "synthetic"
     raw: -2*pi*B*f*m*n*q/(E_n*epsilon**2*h**3)
-    prepared: -2*3.141592653589793*v1*v2*v3*v4*v5/(v6*v7**2*v8**3)
+    prepared: -2*pi*v1*v2*v3*v4*v5/(v6*v7**2*v8**3)
     n_variables: 8
     vars:
       v1:
@@ -55629,7 +55629,7 @@ expressions:
   phye2e-404:
     subset: "synthetic"
     raw: -2*pi*Symbol('I')*f*q*r1/(h*omega*sin(theta)**2)
-    prepared: -2*3.141592653589793*v1*v2*v3*v4/(v5*v6*sin(v7)**2)
+    prepared: -2*pi*v1*v2*v3*v4/(v5*v6*sin(v7)**2)
     n_variables: 7
     vars:
       v1:
@@ -56227,7 +56227,7 @@ expressions:
   phye2e-408:
     subset: "synthetic"
     raw: d*m*v*sin(theta1 + theta2)/(E_n*sqrt(1 - v**2/c**2))
-    prepared: v1*v2*v3*sin(v4 + v5)/(v6*sqrt(-v3**2/v7**2 + 1))
+    prepared: v1*v2*v3*sin(v4 + v5)/(v6*sqrt(1 - v3**2/v7**2))
     n_variables: 7
     vars:
       v1:
@@ -56666,7 +56666,7 @@ expressions:
   phye2e-411:
     subset: "synthetic"
     raw: -(cos(delta) + 1)*cos(theta)/2 + cos(delta*n)/2 - 1/2
-    prepared: (-cos(v1) - 1)*cos(v2)/2 + cos(v1*v3)/2 - 1*1/2
+    prepared: -(cos(v1) + 1)*cos(v2)/2 + cos(v1*v3)/2 - 1/2
     n_variables: 3
     vars:
       v1:
@@ -56878,7 +56878,7 @@ expressions:
   phye2e-413:
     subset: "synthetic"
     raw: 1/(2*pi*m*q**2*cos(theta))
-    prepared: 1/(2*3.141592653589793*v1*v2**2*cos(v3))
+    prepared: 1/(2*pi*v1*v2**2*cos(v3))
     n_variables: 3
     vars:
       v1:
@@ -57492,7 +57492,7 @@ expressions:
   phye2e-418:
     subset: "synthetic"
     raw: (9*cos(theta2) - 7)/(6*(cos(theta1) - 1))
-    prepared: (9*cos(v1) - 7)/(6*cos(v2) - 6)
+    prepared: (9*cos(v1) - 7)/(6*(cos(v2) - 1))
     n_variables: 2
     vars:
       v1:
@@ -57704,7 +57704,7 @@ expressions:
   phye2e-420:
     subset: "synthetic"
     raw: 4*pi*Symbol('I')*d**3*f*h*k*q**2/(-2*omega*omega_0 + omega_0**2 + (omega - omega_0)**2)
-    prepared: 4*3.141592653589793*v1*v2**3*v3*v4*v5*v6**2/(-2*v7*v8 + v8**2 + (v7 - v8)**2)
+    prepared: 4*pi*v1*v2**3*v3*v4*v5*v6**2/(-2*v7*v8 + v8**2 + (v7 - v8)**2)
     n_variables: 8
     vars:
       v1:
@@ -57926,7 +57926,7 @@ expressions:
   phye2e-421:
     subset: "synthetic"
     raw: 2*pi*B*Symbol('I')*q*r*v/(E_n*(d1 - d2))
-    prepared: 2*3.141592653589793*v1*v2*v3*v4*v5/(v6*(v7 - v8))
+    prepared: 2*pi*v1*v2*v3*v4*v5/(v6*(v7 - v8))
     n_variables: 8
     vars:
       v1:
@@ -58245,7 +58245,7 @@ expressions:
   phye2e-423:
     subset: "synthetic"
     raw: -m_0*v**2/(2*Ef*Pwr*sqrt(1 - v**2/c**2))
-    prepared: -v1*v2**2/(2*v3*v4*sqrt(-v2**2/v5**2 + 1))
+    prepared: -v1*v2**2/(2*v3*v4*sqrt(1 - v2**2/v5**2))
     n_variables: 5
     vars:
       v1:
@@ -58661,7 +58661,7 @@ expressions:
   phye2e-426:
     subset: "synthetic"
     raw: 4*pi*E_n*omega**2*v**2/(z**2*sqrt(1 - v**2/c**2))
-    prepared: 4*3.141592653589793*v1*v2**2*v3**2/(v4**2*sqrt(-v3**2/v5**2 + 1))
+    prepared: 4*pi*v1*v2**2*v3**2/(v4**2*sqrt(1 - v3**2/v5**2))
     n_variables: 5
     vars:
       v1:
@@ -59145,7 +59145,7 @@ expressions:
   phye2e-430:
     subset: "synthetic"
     raw: pi*E_n*n*omega/(exp(theta) - 1)
-    prepared: 3.141592653589793*v1*v2*v3/(exp(v4) - 1)
+    prepared: pi*v1*v2*v3/(exp(v4) - 1)
     n_variables: 4
     vars:
       v1:
@@ -59726,7 +59726,7 @@ expressions:
   phye2e-434:
     subset: "synthetic"
     raw: 4*pi*d*q*v/(h*m1*m2*p)
-    prepared: 4*3.141592653589793*v1*v2*v3/(v4*v5*v6*v7)
+    prepared: 4*pi*v1*v2*v3/(v4*v5*v6*v7)
     n_variables: 7
     vars:
       v1:
@@ -59923,7 +59923,7 @@ expressions:
   phye2e-435:
     subset: "synthetic"
     raw: Ef*v*sqrt(1 - v**2/c**2)/(pi*T*cos(theta1 - theta2))
-    prepared: v1*v2*sqrt(-v2**2/v3**2 + 1)/(3.141592653589793*v4*cos(v5 - v6))
+    prepared: v1*v2*sqrt(1 - v2**2/v3**2)/(pi*v4*cos(v5 - v6))
     n_variables: 6
     vars:
       v1:
@@ -61001,7 +61001,7 @@ expressions:
   phye2e-444:
     subset: "synthetic"
     raw: E_n + E_n*p*v/(T*kb)
-    prepared: v1*v2*v3/(v4*v5) + v1
+    prepared: v1 + v1*v2*v3/(v4*v5)
     n_variables: 5
     vars:
       v1:
@@ -61143,7 +61143,7 @@ expressions:
   phye2e-445:
     subset: "synthetic"
     raw: q1*x*sin(theta2)/(d**2*(sin(theta1) + sin(theta2))*sin(theta1))
-    prepared: v1*v2*sin(v3)/(v4**2*(sin(v3) + sin(v5))*sin(v5))
+    prepared: v1*v2*sin(v3)/(v4**2*(sin(v5) + sin(v3))*sin(v5))
     n_variables: 5
     vars:
       v1:
@@ -61285,7 +61285,7 @@ expressions:
   phye2e-446:
     subset: "synthetic"
     raw: -m*v**2/(kb*t*sqrt(1 - v**2/c**2))
-    prepared: -v1*v2**2/(v3*v4*sqrt(-v2**2/v5**2 + 1))
+    prepared: -v1*v2**2/(v3*v4*sqrt(1 - v2**2/v5**2))
     n_variables: 5
     vars:
       v1:
@@ -61550,7 +61550,7 @@ expressions:
   phye2e-448:
     subset: "synthetic"
     raw: sqrt(alpha)*x1*exp(theta1 + theta2)/(2*pi*E_n)
-    prepared: sqrt(v1)*v2*exp(v3 + v4)/(2*3.141592653589793*v5)
+    prepared: sqrt(v1)*v2*exp(v3 + v4)/(2*pi*v5)
     n_variables: 5
     vars:
       v1:
@@ -62036,7 +62036,7 @@ expressions:
   phye2e-451:
     subset: "synthetic"
     raw: 4*E_n*f*mom/(3*Pwr*d*h*kb*sqrt(1 - v**2/c**2))
-    prepared: 4*v1*v2*v3/(3*v4*v5*v6*v7*sqrt(-v8**2/v9**2 + 1))
+    prepared: 4*v1*v2*v3/(3*v4*v5*v6*v7*sqrt(1 - v8**2/v9**2))
     n_variables: 9
     vars:
       v1:
@@ -62602,7 +62602,7 @@ expressions:
   phye2e-454:
     subset: "synthetic"
     raw: 2*pi*Symbol('I')*q*(omega - omega_0)
-    prepared: 2*3.141592653589793*v1*v2*(v3 - v4)
+    prepared: 2*pi*v1*v2*(v3 - v4)
     n_variables: 4
     vars:
       v1:
@@ -62724,7 +62724,7 @@ expressions:
   phye2e-455:
     subset: "synthetic"
     raw: 2*pi*B**3*d**2*n/(Ef**2*h)
-    prepared: 2*3.141592653589793*v1**3*v2**2*v3/(v4**2*v5)
+    prepared: 2*pi*v1**3*v2**2*v3/(v4**2*v5)
     n_variables: 5
     vars:
       v1:
@@ -62871,7 +62871,7 @@ expressions:
   phye2e-456:
     subset: "synthetic"
     raw: -d2*q1/(2*d1*q1 + 2*d2*q2)
-    prepared: -v1*v2/(2*v1*v4 + 2*v2*v3)
+    prepared: -v1*v2/(2*v3*v2 + 2*v1*v4)
     n_variables: 4
     vars:
       v1:
@@ -63302,7 +63302,7 @@ expressions:
   phye2e-460:
     subset: "synthetic"
     raw: -2*pi*B*f*h*m1*q*v/(Pwr*d)
-    prepared: -2*3.141592653589793*v1*v2*v3*v4*v5*v6/(v7*v8)
+    prepared: -2*pi*v1*v2*v3*v4*v5*v6/(v7*v8)
     n_variables: 8
     vars:
       v1:
@@ -63516,7 +63516,7 @@ expressions:
   phye2e-461:
     subset: "synthetic"
     raw: q**2/(2*pi*E_n*alpha**2*(cos(theta) + 1))
-    prepared: v1**2/(2*3.141592653589793*v2*v3**2*(cos(v4) + 1))
+    prepared: v1**2/(2*pi*v2*v3**2*(cos(v4) + 1))
     n_variables: 4
     vars:
       v1:
@@ -63634,7 +63634,7 @@ expressions:
   phye2e-462:
     subset: "synthetic"
     raw: 1/(2*pi*d**3*h*n*sin(theta)**2)
-    prepared: 1/(2*3.141592653589793*v1**3*v2*v3*sin(v4)**2)
+    prepared: 1/(2*pi*v1**3*v2*v3*sin(v4)**2)
     n_variables: 4
     vars:
       v1:
@@ -63997,7 +63997,7 @@ expressions:
   phye2e-465:
     subset: "synthetic"
     raw: n*(-n*theta1 - theta2)/(2*pi*E_n)
-    prepared: v1*(-v1*v2 - v3)/(2*3.141592653589793*v4)
+    prepared: v1*(-v1*v2 - v3)/(2*pi*v4)
     n_variables: 4
     vars:
       v1:
@@ -64241,7 +64241,7 @@ expressions:
   phye2e-467:
     subset: "synthetic"
     raw: c**2*m*q**3/(2*(c**2 - v**2))
-    prepared: v1**2*v2*v3**3/(2*v1**2 - 2*v4**2)
+    prepared: v1**2*v2*v3**3/(2*(v1**2 - v4**2))
     n_variables: 4
     vars:
       v1:
@@ -64790,7 +64790,7 @@ expressions:
   phye2e-471:
     subset: "synthetic"
     raw: h*x*cos(theta)**2/(2*pi*m*q)
-    prepared: v1*v2*cos(v3)**2/(2*3.141592653589793*v4*v5)
+    prepared: v1*v2*cos(v3)**2/(2*pi*v4*v5)
     n_variables: 5
     vars:
       v1:
@@ -65298,7 +65298,7 @@ expressions:
   phye2e-475:
     subset: "synthetic"
     raw: -2*pi*Symbol('I')*d*h*p*q*cos(theta)/(omega_0**2 + (omega - omega_0)**2)
-    prepared: -2*3.141592653589793*v1*v2*v3*v4*v5*cos(v6)/(v7**2 + (-v7 + v8)**2)
+    prepared: -2*pi*v1*v2*v3*v4*v5*cos(v6)/(v7**2 + (v8 - v7)**2)
     n_variables: 8
     vars:
       v1:
@@ -65520,7 +65520,7 @@ expressions:
   phye2e-476:
     subset: "synthetic"
     raw: -q/(2*pi*B*d*m1*cos(theta2)*cos(theta1 - theta2))
-    prepared: -v1/(2*3.141592653589793*v2*v3*v4*cos(v5)*cos(v5 - v6))
+    prepared: -v1/(2*pi*v2*v3*v4*cos(v5)*cos(v6 - v5))
     n_variables: 6
     vars:
       v1:
@@ -65889,7 +65889,7 @@ expressions:
   phye2e-478:
     subset: "synthetic"
     raw: pi*m*x**2*(alpha + Symbol('beta'))/(U*h)
-    prepared: 3.141592653589793*v1*v2**2*(v3 + v4)/(v5*v6)
+    prepared: pi*v1*v2**2*(v3 + v4)/(v5*v6)
     n_variables: 6
     vars:
       v1:
@@ -66197,7 +66197,7 @@ expressions:
   phye2e-480:
     subset: "synthetic"
     raw: 100*mom*n/(E_n*sqrt(1 - v**2/c**2))
-    prepared: 100*v1*v2/(v3*sqrt(-v4**2/v5**2 + 1))
+    prepared: 100*v1*v2/(v3*sqrt(1 - v4**2/v5**2))
     n_variables: 5
     vars:
       v1:
@@ -66462,7 +66462,7 @@ expressions:
   phye2e-482:
     subset: "synthetic"
     raw: 1/(2*pi*Ef*d**2*q*sin(theta)**2)
-    prepared: 1/(2*3.141592653589793*v1*v2**2*v3*sin(v4)**2)
+    prepared: 1/(2*pi*v1*v2**2*v3*sin(v4)**2)
     n_variables: 4
     vars:
       v1:
@@ -66903,7 +66903,7 @@ expressions:
   phye2e-485:
     subset: "synthetic"
     raw: exp(-theta)/(4*pi*f**2*q**2)
-    prepared: exp(-v1)/(4*3.141592653589793*v2**2*v3**2)
+    prepared: exp(-v1)/(4*pi*v2**2*v3**2)
     n_variables: 3
     vars:
       v1:
@@ -66997,7 +66997,7 @@ expressions:
   phye2e-486:
     subset: "synthetic"
     raw: sqrt(2)*c**2*n*exp(-theta**2/2)/(2*sqrt(pi)*n_0)
-    prepared: sqrt(2)*v1**2*v2*exp(-v3**2/2)/(2*sqrt(3.141592653589793)*v4)
+    prepared: sqrt(2)*v1**2*v2*exp(-v3**2/2)/(2*sqrt(pi)*v4)
     n_variables: 4
     vars:
       v1:
@@ -67119,7 +67119,7 @@ expressions:
   phye2e-487:
     subset: "synthetic"
     raw: -4*pi*m*q**3/(h*p**2*sqrt(1 - v**2/c**2))
-    prepared: -4*3.141592653589793*v1*v2**3/(v3*v4**2*sqrt(-v5**2/v6**2 + 1))
+    prepared: -4*pi*v1*v2**3/(v3*v4**2*sqrt(1 - v5**2/v6**2))
     n_variables: 6
     vars:
       v1:
@@ -67291,7 +67291,7 @@ expressions:
   phye2e-488:
     subset: "synthetic"
     raw: 2*(omega - omega_0)/(pi*m*n*omega)
-    prepared: 2*(v1 - v2)/(3.141592653589793*v1*v3*v4)
+    prepared: 2*(v1 - v2)/(pi*v3*v4*v1)
     n_variables: 4
     vars:
       v1:
@@ -67987,7 +67987,7 @@ expressions:
   phye2e-494:
     subset: "synthetic"
     raw: -d*m*p*q**2*v/(2*pi*n*omega**2)
-    prepared: -v1*v2*v3*v4**2*v5/(2*3.141592653589793*v6*v7**2)
+    prepared: -v1*v2*v3*v4**2*v5/(2*pi*v6*v7**2)
     n_variables: 7
     vars:
       v1:
@@ -68538,7 +68538,7 @@ expressions:
   phye2e-498:
     subset: "synthetic"
     raw: -2*d**2*sqrt(1 - v**2/c**2)/(3*epsilon*cos(theta1 - theta2))
-    prepared: -2*v1**2*sqrt(-v2**2/v3**2 + 1)/(3*v4*cos(v5 - v6))
+    prepared: -2*v1**2*sqrt(1 - v2**2/v3**2)/(3*v4*cos(v5 - v6))
     n_variables: 6
     vars:
       v1:
@@ -69836,7 +69836,7 @@ expressions:
   phye2e-507:
     subset: "synthetic"
     raw: exp(theta1 + theta2)/(2*pi*h)
-    prepared: exp(v1 + v2)/(2*3.141592653589793*v3)
+    prepared: exp(v1 + v2)/(2*pi*v3)
     n_variables: 3
     vars:
       v1:
@@ -70030,7 +70030,7 @@ expressions:
   phye2e-509:
     subset: "synthetic"
     raw: d*q*x**2/(2*pi)
-    prepared: (1/(2*3.141592653589793))*v1*v2*v3**2
+    prepared: v1*v2*v3**2/(2*pi)
     n_variables: 3
     vars:
       v1:
@@ -70124,7 +70124,7 @@ expressions:
   phye2e-510:
     subset: "synthetic"
     raw: 4*pi*mom**2*sin(theta)
-    prepared: 4*3.141592653589793*v1**2*sin(v2)
+    prepared: 4*pi*v1**2*sin(v2)
     n_variables: 2
     vars:
       v1:
@@ -70196,7 +70196,7 @@ expressions:
   phye2e-511:
     subset: "synthetic"
     raw: -pi*E_n*cos(theta)**2/(omega**2 - omega_0**2)
-    prepared: -3.141592653589793*v1*cos(v2)**2/(v3**2 - v4**2)
+    prepared: -pi*v1*cos(v2)**2/(v3**2 - v4**2)
     n_variables: 4
     vars:
       v1:
@@ -70461,7 +70461,7 @@ expressions:
   phye2e-513:
     subset: "synthetic"
     raw: q*(3*cos(theta) - 1)**2*cos(theta)**2/(3*pi*m*(2*sin(theta) - 1)**2)
-    prepared: v1*(3*cos(v2) - 1)**2*cos(v2)**2/(3*3.141592653589793*v3*(2*sin(v2) - 1)**2)
+    prepared: v1*(3*cos(v2) - 1)**2*cos(v2)**2/(3*pi*v3*(2*sin(v2) - 1)**2)
     n_variables: 3
     vars:
       v1:
@@ -70871,7 +70871,7 @@ expressions:
   phye2e-516:
     subset: "synthetic"
     raw: 2*sin(theta1)*sin(theta2)**2 - sin(theta2)**2*cos(theta1) + sqrt(2)*cos(theta1 + pi/4)
-    prepared: 2*sin(v1)*sin(v2)**2 - sin(v2)**2*cos(v1) + sqrt(2)*cos(v1 + 3.141592653589793/4)
+    prepared: 2*sin(v1)*sin(v2)**2 - sin(v2)**2*cos(v1) + sqrt(2)*cos(v1 + pi/4)
     n_variables: 2
     vars:
       v1:
@@ -70943,7 +70943,7 @@ expressions:
   phye2e-517:
     subset: "synthetic"
     raw: 3*d**2*x**2*(1 - alpha)*sin(theta)/(2*pi*m)
-    prepared: 3*v1**2*v2**2*(1 - v3)*sin(v4)/(2*3.141592653589793*v5)
+    prepared: 3*v1**2*v2**2*(1 - v3)*sin(v4)/(2*pi*v5)
     n_variables: 5
     vars:
       v1:
@@ -71569,7 +71569,7 @@ expressions:
   phye2e-522:
     subset: "synthetic"
     raw: sqrt(theta1*theta2*x1*x2)/(2*(theta1 + theta2))
-    prepared: sqrt(v1*v2*v3*v4)/(2*v1 + 2*v2)
+    prepared: sqrt(v1*v2*v3*v4)/(2*(v1 + v2))
     n_variables: 4
     vars:
       v1:
@@ -71853,7 +71853,7 @@ expressions:
   phye2e-524:
     subset: "synthetic"
     raw: 4*pi**2*E_n**2*h**2/(3*m**3*q**2)
-    prepared: 4*3.141592653589793**2*v1**2*v2**2/(3*v3**3*v4**2)
+    prepared: 4*pi**2*v1**2*v2**2/(3*v3**3*v4**2)
     n_variables: 4
     vars:
       v1:
@@ -72093,7 +72093,7 @@ expressions:
   phye2e-526:
     subset: "synthetic"
     raw: 3*pi*Ef*alpha*d**2*h/(omega - omega_0)
-    prepared: 3*3.141592653589793*v1*v2*v3**2*v4/(v5 - v6)
+    prepared: 3*pi*v1*v2*v3**2*v4/(v5 - v6)
     n_variables: 6
     vars:
       v1:
@@ -72259,7 +72259,7 @@ expressions:
   phye2e-527:
     subset: "synthetic"
     raw: 3*p*cos(theta1 + theta2)/(4*pi*E_n)
-    prepared: 3*v1*cos(v2 + v3)/(4*3.141592653589793*v4)
+    prepared: 3*v1*cos(v2 + v3)/(4*pi*v4)
     n_variables: 4
     vars:
       v1:
@@ -72553,7 +72553,7 @@ expressions:
   phye2e-529:
     subset: "synthetic"
     raw: sqrt(2)*B*omega*sin(theta + pi/4)/2
-    prepared: sqrt(2)*v1*v2*sin(v3 + 3.141592653589793/4)/2
+    prepared: sqrt(2)*v1*v2*sin(v3 + pi/4)/2
     n_variables: 3
     vars:
       v1:
@@ -72647,7 +72647,7 @@ expressions:
   phye2e-530:
     subset: "synthetic"
     raw: -m_0*exp(-omega*t)/(omega*sqrt(1 - v**2/c**2))
-    prepared: -v1*exp(-v2*v3)/(v2*sqrt(-v4**2/v5**2 + 1))
+    prepared: -v1*exp(-v2*v3)/(v2*sqrt(1 - v4**2/v5**2))
     n_variables: 5
     vars:
       v1:
@@ -72789,7 +72789,7 @@ expressions:
   phye2e-531:
     subset: "synthetic"
     raw: 4*pi**2*D*d**3*f*q**2
-    prepared: 4*3.141592653589793**2*v1*v2**3*v3*v4**2
+    prepared: 4*pi**2*v1*v2**3*v3*v4**2
     n_variables: 4
     vars:
       v1:
@@ -72907,7 +72907,7 @@ expressions:
   phye2e-532:
     subset: "synthetic"
     raw: q/(2*pi*h*(m1*q1**2 - m2*q2**2))
-    prepared: v1/(2*3.141592653589793*v2*(v3*v4**2 - v5*v6**2))
+    prepared: v1/(2*pi*v2*(v3*v4**2 - v5*v6**2))
     n_variables: 6
     vars:
       v1:
@@ -73079,7 +73079,7 @@ expressions:
   phye2e-533:
     subset: "synthetic"
     raw: -m*v*sin(n*theta)/(d*sqrt(1 - v**2/c**2))
-    prepared: -v1*v2*sin(v3*v4)/(v5*sqrt(-v2**2/v6**2 + 1))
+    prepared: -v1*v2*sin(v3*v4)/(v5*sqrt(1 - v2**2/v6**2))
     n_variables: 6
     vars:
       v1:
@@ -73251,7 +73251,7 @@ expressions:
   phye2e-534:
     subset: "synthetic"
     raw: -2*pi*D*d*h*cos(n*theta)
-    prepared: -2*3.141592653589793*v1*v2*v3*cos(v4*v5)
+    prepared: -2*pi*v1*v2*v3*cos(v4*v5)
     n_variables: 5
     vars:
       v1:
@@ -73605,7 +73605,7 @@ expressions:
   phye2e-537:
     subset: "synthetic"
     raw: sqrt(2)*x1*exp(theta1 + theta2)/(4*pi*(theta1 + theta2))
-    prepared: sqrt(2)*v1*exp(v2 + v3)/(4*3.141592653589793*(v2 + v3))
+    prepared: sqrt(2)*v1*exp(v2 + v3)/(4*pi*(v2 + v3))
     n_variables: 3
     vars:
       v1:
@@ -74021,7 +74021,7 @@ expressions:
   phye2e-540:
     subset: "synthetic"
     raw: 4*pi*B*Symbol('I')*(x**2 - 2*x*y + y**2)/(h*q)
-    prepared: 4*3.141592653589793*v1*v2*(v3**2 - 2*v3*v4 + v4**2)/(v5*v6)
+    prepared: 4*pi*v1*v2*(v3**2 - 2*v3*v4 + v4**2)/(v5*v6)
     n_variables: 6
     vars:
       v1:
@@ -74691,7 +74691,7 @@ expressions:
   phye2e-545:
     subset: "synthetic"
     raw: 4*pi*d*epsilon*m*q**2*v**2/(n*omega**2)
-    prepared: 4*3.141592653589793*v1*v2*v3*v4**2*v5**2/(v6*v7**2)
+    prepared: 4*pi*v1*v2*v3*v4**2*v5**2/(v6*v7**2)
     n_variables: 7
     vars:
       v1:
@@ -75169,7 +75169,7 @@ expressions:
   phye2e-549:
     subset: "synthetic"
     raw: Ef*n*theta1*theta2*sqrt(1 - v**2/c**2)/E_n
-    prepared: v1*v2*v3*v4*sqrt(-v5**2/v6**2 + 1)/v7
+    prepared: v1*v2*v3*v4*sqrt(1 - v5**2/v6**2)/v7
     n_variables: 7
     vars:
       v1:
@@ -75481,7 +75481,7 @@ expressions:
   phye2e-551:
     subset: "synthetic"
     raw: 2*pi*d**2*h/(c**2 - v**2)
-    prepared: 2*3.141592653589793*v1**2*v2/(v3**2 - v4**2)
+    prepared: 2*pi*v1**2*v2/(v3**2 - v4**2)
     n_variables: 4
     vars:
       v1:
@@ -75919,7 +75919,7 @@ expressions:
   phye2e-555:
     subset: "synthetic"
     raw: (sqrt(1 - v**2/c**2) - 1)/(2*sqrt(1 - u**2/c**2))
-    prepared: (sqrt(-v1**2/v2**2 + 1) - 1)/(2*sqrt(1 - v3**2/v2**2))
+    prepared: (sqrt(1 - v1**2/v2**2) - 1)/(2*sqrt(1 - v3**2/v2**2))
     n_variables: 3
     vars:
       v1:
@@ -76238,7 +76238,7 @@ expressions:
   phye2e-557:
     subset: "synthetic"
     raw: -2*pi*Symbol('I')*v**2/(omega + omega_0)
-    prepared: -2*3.141592653589793*v1*v2**2/(v3 + v4)
+    prepared: -2*pi*v1*v2**2/(v3 + v4)
     n_variables: 4
     vars:
       v1:
@@ -76528,7 +76528,7 @@ expressions:
   phye2e-559:
     subset: "synthetic"
     raw: 2*kb*m*n*v*sqrt(1 - v**2/c**2)/(5*(Symbol('gamma') - 1))
-    prepared: 2*v1*v2*v3*v4*sqrt(-v4**2/v5**2 + 1)/(5*v6 - 5)
+    prepared: 2*v1*v2*v3*v4*sqrt(1 - v4**2/v5**2)/(5*(v6 - 1))
     n_variables: 6
     vars:
       v1:
@@ -77322,7 +77322,7 @@ expressions:
   phye2e-565:
     subset: "synthetic"
     raw: 2*q/(E_n*sqrt(1 - 2*cos(theta2)/cos(theta1)))
-    prepared: 2*v1/(v2*sqrt(-2*cos(v3)/cos(v4) + 1))
+    prepared: 2*v1/(v2*sqrt(1 - 2*cos(v3)/cos(v4)))
     n_variables: 4
     vars:
       v1:
@@ -78076,7 +78076,7 @@ expressions:
   phye2e-570:
     subset: "synthetic"
     raw: Ef*c**2*q1*v/(4*pi*h**2*sqrt(1 - v**2/c**2))
-    prepared: v1*v2**2*v3*v4/(4*3.141592653589793*v5**2*sqrt(1 - v4**2/v2**2))
+    prepared: v1*v2**2*v3*v4/(4*pi*v5**2*sqrt(1 - v4**2/v2**2))
     n_variables: 5
     vars:
       v1:
@@ -78487,7 +78487,7 @@ expressions:
   phye2e-573:
     subset: "synthetic"
     raw: alpha*c**2*h/(4*pi*B*m*q**4*v**2)
-    prepared: v1*v2**2*v3/(4*3.141592653589793*v4*v5*v6**4*v7**2)
+    prepared: v1*v2**2*v3/(4*pi*v4*v5*v6**4*v7**2)
     n_variables: 7
     vars:
       v1:
@@ -79260,7 +79260,7 @@ expressions:
   phye2e-578:
     subset: "synthetic"
     raw: A*q*v*exp(-omega*t + 1)/(2*pi*omega)
-    prepared: v1*v2*v3*exp(-v4*v5 + 1)/(2*3.141592653589793*v4)
+    prepared: v1*v2*v3*exp(-v4*v5 + 1)/(2*pi*v4)
     n_variables: 5
     vars:
       v1:
@@ -79407,7 +79407,7 @@ expressions:
   phye2e-579:
     subset: "synthetic"
     raw: q1*v*exp(-omega*t/2)/(2*pi*omega)
-    prepared: v1*v2*exp(-v3*v4/2)/(2*3.141592653589793*v3)
+    prepared: v1*v2*exp(-v3*v4/2)/(2*pi*v3)
     n_variables: 4
     vars:
       v1:
@@ -80441,7 +80441,7 @@ expressions:
   phye2e-588:
     subset: "synthetic"
     raw: 4*pi*c**2*d*h/(E_n*omega*(c**2 - v**2))
-    prepared: 4*3.141592653589793*v1**2*v2*v3/(v4*v5*(v1**2 - v6**2))
+    prepared: 4*pi*v1**2*v2*v3/(v4*v5*(v1**2 - v6**2))
     n_variables: 6
     vars:
       v1:
@@ -80607,7 +80607,7 @@ expressions:
   phye2e-589:
     subset: "synthetic"
     raw: q*q1*q2/(h*(m1*q2 - m2*q1))
-    prepared: v1*v2*v3/(v4*(-v2*v6 + v3*v5))
+    prepared: v1*v2*v3/(v4*(v5*v3 - v6*v2))
     n_variables: 6
     vars:
       v1:
@@ -81019,7 +81019,7 @@ expressions:
   phye2e-592:
     subset: "synthetic"
     raw: mom*q**3/(2*epsilon*sqrt(1 - v**2/c**2))
-    prepared: v1*v2**3/(2*v3*sqrt(-v4**2/v5**2 + 1))
+    prepared: v1*v2**3/(2*v3*sqrt(1 - v4**2/v5**2))
     n_variables: 5
     vars:
       v1:
@@ -81166,7 +81166,7 @@ expressions:
   phye2e-593:
     subset: "synthetic"
     raw: f*m*mom*q/(2*pi*Ef*sqrt(1 - cos(theta2)/cos(theta1)))
-    prepared: v1*v2*v3*v4/(2*3.141592653589793*v5*sqrt(-cos(v6)/cos(v7) + 1))
+    prepared: v1*v2*v3*v4/(2*pi*v5*sqrt(1 - cos(v6)/cos(v7)))
     n_variables: 7
     vars:
       v1:
@@ -81675,7 +81675,7 @@ expressions:
   phye2e-596:
     subset: "synthetic"
     raw: d*k*q*v/(24*pi**3*f*p)
-    prepared: v1*v2*v3*v4/(24*3.141592653589793**3*v5*v6)
+    prepared: v1*v2*v3*v4/(24*pi**3*v5*v6)
     n_variables: 6
     vars:
       v1:
@@ -81913,7 +81913,7 @@ expressions:
   phye2e-598:
     subset: "synthetic"
     raw: (q*x + q1*x1)/(-q*x1 + q1*x)
-    prepared: (v1*v2 + v3*v4)/(-v1*v4 + v2*v3)
+    prepared: (v1*v2 + v3*v4)/(-v1*v4 + v3*v2)
     n_variables: 4
     vars:
       v1:

@@ -1,6 +1,6 @@
 metadata:
   name: erbench-phybench
-  version: 2
+  version: 3
   benchmark: "erbench"
   tags: {"origin": "science formula", "tags": ["extrapolation", "dummy inputs"]}
   description: ERBench PHYBench family (90 entries after deduplication; headline eval tier); one problem per formula and alpha
@@ -402,7 +402,7 @@ expressions:
   phybench_2_alpha0:
     subset: "phybench"
     raw: sqrt(2)*sqrt(x_0*(1 - sin(x_3))/(x_1*x_2))
-    prepared: sqrt(2)*sqrt(v1*(1-sin(v4))/(v2*v3))
+    prepared: sqrt(2)*sqrt(v1*(1 - sin(v4))/(v2*v3))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -464,7 +464,7 @@ expressions:
   phybench_2_alpha0.5:
     subset: "phybench"
     raw: sqrt(2)*sqrt(x_0*(1 - sin(x_3))/(x_1*x_2))
-    prepared: sqrt(2)*sqrt(v1*(1-sin(v4))/(v2*v3))
+    prepared: sqrt(2)*sqrt(v1*(1 - sin(v4))/(v2*v3))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -524,7 +524,7 @@ expressions:
   phybench_2_alpha1:
     subset: "phybench"
     raw: sqrt(2)*sqrt(x_0*(1 - sin(x_3))/(x_1*x_2))
-    prepared: sqrt(2)*sqrt(v1*(1-sin(v4))/(v2*v3))
+    prepared: sqrt(2)*sqrt(v1*(1 - sin(v4))/(v2*v3))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -586,7 +586,7 @@ expressions:
   phybench_3_alpha0:
     subset: "phybench"
     raw: 5*x_0*cos(sqrt(19)*x_1*x_2)/(247*x_1**2) + 4*x_0*cos(sqrt(6)*x_1*x_2)/(39*x_1**2) - 7*x_0/(57*x_1**2)
-    prepared: 5*v1*cos(sqrt(19)*v2*v3)/(247*v2**2)+4*v1*cos(sqrt(6)*v2*v3)/(39*v2**2)-7*v1/(57*v2**2)
+    prepared: 5*v1*cos(sqrt(19)*v2*v3)/(247*v2**2) + 4*v1*cos(sqrt(6)*v2*v3)/(39*v2**2) - 7*v1/(57*v2**2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -642,7 +642,7 @@ expressions:
   phybench_3_alpha0.5:
     subset: "phybench"
     raw: 5*x_0*cos(sqrt(19)*x_1*x_2)/(247*x_1**2) + 4*x_0*cos(sqrt(6)*x_1*x_2)/(39*x_1**2) - 7*x_0/(57*x_1**2)
-    prepared: 5*v1*cos(sqrt(19)*v2*v3)/(247*v2**2)+4*v1*cos(sqrt(6)*v2*v3)/(39*v2**2)-7*v1/(57*v2**2)
+    prepared: 5*v1*cos(sqrt(19)*v2*v3)/(247*v2**2) + 4*v1*cos(sqrt(6)*v2*v3)/(39*v2**2) - 7*v1/(57*v2**2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -698,7 +698,7 @@ expressions:
   phybench_3_alpha1:
     subset: "phybench"
     raw: 5*x_0*cos(sqrt(19)*x_1*x_2)/(247*x_1**2) + 4*x_0*cos(sqrt(6)*x_1*x_2)/(39*x_1**2) - 7*x_0/(57*x_1**2)
-    prepared: 5*v1*cos(sqrt(19)*v2*v3)/(247*v2**2)+4*v1*cos(sqrt(6)*v2*v3)/(39*v2**2)-7*v1/(57*v2**2)
+    prepared: 5*v1*cos(sqrt(19)*v2*v3)/(247*v2**2) + 4*v1*cos(sqrt(6)*v2*v3)/(39*v2**2) - 7*v1/(57*v2**2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -884,7 +884,7 @@ expressions:
   phybench_5_alpha0:
     subset: "phybench"
     raw: x_0*(x_1 + 1)*(0.240558094779889*x_1*x_2/x_3 + 10*x_1 + 5)/(8*x_1 + 5)
-    prepared: v1*(v2+1)*(0.240558094779889*v2*v3/v4+10*v2+5)/(8*v2+5)
+    prepared: v1*(v2 + 1)*(0.240558094779889*v2*v3/v4 + 10*v2 + 5)/(8*v2 + 5)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -945,7 +945,7 @@ expressions:
   phybench_5_alpha0.5:
     subset: "phybench"
     raw: x_0*(x_1 + 1)*(0.240558094779889*x_1*x_2/x_3 + 10*x_1 + 5)/(8*x_1 + 5)
-    prepared: v1*(v2+1)*(0.240558094779889*v2*v3/v4+10*v2+5)/(8*v2+5)
+    prepared: v1*(v2 + 1)*(0.240558094779889*v2*v3/v4 + 10*v2 + 5)/(8*v2 + 5)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -1008,7 +1008,7 @@ expressions:
   phybench_5_alpha1:
     subset: "phybench"
     raw: x_0*(x_1 + 1)*(0.240558094779889*x_1*x_2/x_3 + 10*x_1 + 5)/(8*x_1 + 5)
-    prepared: v1*(v2+1)*(0.240558094779889*v2*v3/v4+10*v2+5)/(8*v2+5)
+    prepared: v1*(v2 + 1)*(0.240558094779889*v2*v3/v4 + 10*v2 + 5)/(8*v2 + 5)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -1240,7 +1240,7 @@ expressions:
   phybench_7_alpha0:
     subset: "phybench"
     raw: 0.638550856814101*sqrt(x_0*x_1/x_2)*sqrt(x_1*(-2 + pi)**2/x_3 + 2)/pi
-    prepared: 0.638550856814101*sqrt(v1*v2/v3)*sqrt(v2*(-2+3.141592653589793)**2/v4+2)/3.141592653589793
+    prepared: 0.638550856814101*sqrt(v1*v2/v3)*sqrt(v2*(-2 + pi)**2/v4 + 2)/pi
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -1302,7 +1302,7 @@ expressions:
   phybench_7_alpha0.5:
     subset: "phybench"
     raw: 0.638550856814101*sqrt(x_0*x_1/x_2)*sqrt(x_1*(-2 + pi)**2/x_3 + 2)/pi
-    prepared: 0.638550856814101*sqrt(v1*v2/v3)*sqrt(v2*(-2+3.141592653589793)**2/v4+2)/3.141592653589793
+    prepared: 0.638550856814101*sqrt(v1*v2/v3)*sqrt(v2*(-2 + pi)**2/v4 + 2)/pi
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -1362,7 +1362,7 @@ expressions:
   phybench_7_alpha1:
     subset: "phybench"
     raw: 0.638550856814101*sqrt(x_0*x_1/x_2)*sqrt(x_1*(-2 + pi)**2/x_3 + 2)/pi
-    prepared: 0.638550856814101*sqrt(v1*v2/v3)*sqrt(v2*(-2+3.141592653589793)**2/v4+2)/3.141592653589793
+    prepared: 0.638550856814101*sqrt(v1*v2/v3)*sqrt(v2*(-2 + pi)**2/v4 + 2)/pi
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -1424,7 +1424,7 @@ expressions:
   phybench_8_alpha0:
     subset: "phybench"
     raw: 1.77083756256e-11*x_0*x_1/sqrt(x_1**2 - x_2**2)
-    prepared: 1.77083756256e-11*v1*v2/sqrt(v2**2-v3**2)
+    prepared: 1.77083756256e-11*v1*v2/sqrt(v2**2 - v3**2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -1480,7 +1480,7 @@ expressions:
   phybench_8_alpha0.5:
     subset: "phybench"
     raw: 1.77083756256e-11*x_0*x_1/sqrt(x_1**2 - x_2**2)
-    prepared: 1.77083756256e-11*v1*v2/sqrt(v2**2-v3**2)
+    prepared: 1.77083756256e-11*v1*v2/sqrt(v2**2 - v3**2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -1536,7 +1536,7 @@ expressions:
   phybench_8_alpha1:
     subset: "phybench"
     raw: 1.77083756256e-11*x_0*x_1/sqrt(x_1**2 - x_2**2)
-    prepared: 1.77083756256e-11*v1*v2/sqrt(v2**2-v3**2)
+    prepared: 1.77083756256e-11*v1*v2/sqrt(v2**2 - v3**2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -1761,7 +1761,7 @@ expressions:
   phybench_10_alpha0:
     subset: "phybench"
     raw: sqrt((39.24*x_1 + 39.24*x_2 - 39.24*x_1*x_2**2/x_0**2)/((-1 + x_1*x_2/x_0**2)*(x_0**2 + 5*x_2**2)))/(2*pi)
-    prepared: sqrt((39.24*v2+39.24*v3-39.24*v2*v3**2/v1**2)/((-1+v2*v3/v1**2)*(v1**2+5*v3**2)))/(2*3.141592653589793)
+    prepared: sqrt((39.24*v2 + 39.24*v3 - 39.24*v2*v3**2/v1**2)/((-1 + v2*v3/v1**2)*(v1**2 + 5*v3**2)))/(2*pi)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -1820,7 +1820,7 @@ expressions:
   phybench_10_alpha0.5:
     subset: "phybench"
     raw: sqrt((39.24*x_1 + 39.24*x_2 - 39.24*x_1*x_2**2/x_0**2)/((-1 + x_1*x_2/x_0**2)*(x_0**2 + 5*x_2**2)))/(2*pi)
-    prepared: sqrt((39.24*v2+39.24*v3-39.24*v2*v3**2/v1**2)/((-1+v2*v3/v1**2)*(v1**2+5*v3**2)))/(2*3.141592653589793)
+    prepared: sqrt((39.24*v2 + 39.24*v3 - 39.24*v2*v3**2/v1**2)/((-1 + v2*v3/v1**2)*(v1**2 + 5*v3**2)))/(2*pi)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -1877,7 +1877,7 @@ expressions:
   phybench_10_alpha1:
     subset: "phybench"
     raw: sqrt((39.24*x_1 + 39.24*x_2 - 39.24*x_1*x_2**2/x_0**2)/((-1 + x_1*x_2/x_0**2)*(x_0**2 + 5*x_2**2)))/(2*pi)
-    prepared: sqrt((39.24*v2+39.24*v3-39.24*v2*v3**2/v1**2)/((-1+v2*v3/v1**2)*(v1**2+5*v3**2)))/(2*3.141592653589793)
+    prepared: sqrt((39.24*v2 + 39.24*v3 - 39.24*v2*v3**2/v1**2)/((-1 + v2*v3/v1**2)*(v1**2 + 5*v3**2)))/(2*pi)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -1934,7 +1934,7 @@ expressions:
   phybench_11_alpha0:
     subset: "phybench"
     raw: x_0*x_1*x_2*(1 - x_3**2/89875517873681764)**2*exp(-4*x_0/7)/(-x_3*cos(x_4)/299792458 + 1)**3
-    prepared: v1*v2*v3*(1-v4**2/89875517873681764)**2*exp(-4*v1/7)/(-v4*cos(v5)/299792458+1)**3
+    prepared: v1*v2*v3*(1 - v4**2/89875517873681764)**2*exp(-4*v1/7)/(-v4*cos(v5)/299792458 + 1)**3
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -2003,7 +2003,7 @@ expressions:
   phybench_11_alpha0.5:
     subset: "phybench"
     raw: x_0*x_1*x_2*(1 - x_3**2/89875517873681764)**2*exp(-4*x_0/7)/(-x_3*cos(x_4)/299792458 + 1)**3
-    prepared: v1*v2*v3*(1-v4**2/89875517873681764)**2*exp(-4*v1/7)/(-v4*cos(v5)/299792458+1)**3
+    prepared: v1*v2*v3*(1 - v4**2/89875517873681764)**2*exp(-4*v1/7)/(-v4*cos(v5)/299792458 + 1)**3
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -2074,7 +2074,7 @@ expressions:
   phybench_11_alpha1:
     subset: "phybench"
     raw: x_0*x_1*x_2*(1 - x_3**2/89875517873681764)**2*exp(-4*x_0/7)/(-x_3*cos(x_4)/299792458 + 1)**3
-    prepared: v1*v2*v3*(1-v4**2/89875517873681764)**2*exp(-4*v1/7)/(-v4*cos(v5)/299792458+1)**3
+    prepared: v1*v2*v3*(1 - v4**2/89875517873681764)**2*exp(-4*v1/7)/(-v4*cos(v5)/299792458 + 1)**3
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -2145,7 +2145,7 @@ expressions:
   phybench_12_alpha0:
     subset: "phybench"
     raw: 2*pi*sqrt((x_0/x_1 + 1)/(-x_0**2/x_1**2 + x_0/x_1 + 1))
-    prepared: 2*3.141592653589793*sqrt((v1/v2+1)/(-v1**2/v2**2+v1/v2+1))
+    prepared: 2*pi*sqrt((v1/v2 + 1)/(-v1**2/v2**2 + v1/v2 + 1))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -2195,7 +2195,7 @@ expressions:
   phybench_12_alpha0.5:
     subset: "phybench"
     raw: 2*pi*sqrt((x_0/x_1 + 1)/(-x_0**2/x_1**2 + x_0/x_1 + 1))
-    prepared: 2*3.141592653589793*sqrt((v1/v2+1)/(-v1**2/v2**2+v1/v2+1))
+    prepared: 2*pi*sqrt((v1/v2 + 1)/(-v1**2/v2**2 + v1/v2 + 1))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -2247,7 +2247,7 @@ expressions:
   phybench_12_alpha1:
     subset: "phybench"
     raw: 2*pi*sqrt((x_0/x_1 + 1)/(-x_0**2/x_1**2 + x_0/x_1 + 1))
-    prepared: 2*3.141592653589793*sqrt((v1/v2+1)/(-v1**2/v2**2+v1/v2+1))
+    prepared: 2*pi*sqrt((v1/v2 + 1)/(-v1**2/v2**2 + v1/v2 + 1))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -2463,7 +2463,7 @@ expressions:
   phybench_14_alpha0:
     subset: "phybench"
     raw: sqrt(2)*sqrt(x_0*x_1/(x_2*x_3**2*x_4))/sqrt(pi)
-    prepared: sqrt(2)*sqrt(v1*v2/(v3*v4**2*v5))/sqrt(3.141592653589793)
+    prepared: sqrt(2)*sqrt(v1*v2/(v3*v4**2*v5))/sqrt(pi)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -2535,7 +2535,7 @@ expressions:
   phybench_14_alpha0.5:
     subset: "phybench"
     raw: sqrt(2)*sqrt(x_0*x_1/(x_2*x_3**2*x_4))/sqrt(pi)
-    prepared: sqrt(2)*sqrt(v1*v2/(v3*v4**2*v5))/sqrt(3.141592653589793)
+    prepared: sqrt(2)*sqrt(v1*v2/(v3*v4**2*v5))/sqrt(pi)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -2607,7 +2607,7 @@ expressions:
   phybench_14_alpha1:
     subset: "phybench"
     raw: sqrt(2)*sqrt(x_0*x_1/(x_2*x_3**2*x_4))/sqrt(pi)
-    prepared: sqrt(2)*sqrt(v1*v2/(v3*v4**2*v5))/sqrt(3.141592653589793)
+    prepared: sqrt(2)*sqrt(v1*v2/(v3*v4**2*v5))/sqrt(pi)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -2681,7 +2681,7 @@ expressions:
   phybench_15_alpha0:
     subset: "phybench"
     raw: 1.19023949272741e-5*pi**(3/2)*sqrt(x_0*x_1**3*x_2**2/(x_3*x_4*(x_1**2 - x_2**2)))
-    prepared: 1.19023949272741e-5*3.141592653589793**(3/2)*sqrt(v1*v2**3*v3**2/(v4*v5*(v2**2-v3**2)))
+    prepared: 1.19023949272741e-5*pi**(3/2)*sqrt(v1*v2**3*v3**2/(v4*v5*(v2**2 - v3**2)))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -2748,7 +2748,7 @@ expressions:
   phybench_15_alpha0.5:
     subset: "phybench"
     raw: 1.19023949272741e-5*pi**(3/2)*sqrt(x_0*x_1**3*x_2**2/(x_3*x_4*(x_1**2 - x_2**2)))
-    prepared: 1.19023949272741e-5*3.141592653589793**(3/2)*sqrt(v1*v2**3*v3**2/(v4*v5*(v2**2-v3**2)))
+    prepared: 1.19023949272741e-5*pi**(3/2)*sqrt(v1*v2**3*v3**2/(v4*v5*(v2**2 - v3**2)))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -2817,7 +2817,7 @@ expressions:
   phybench_15_alpha1:
     subset: "phybench"
     raw: 1.19023949272741e-5*pi**(3/2)*sqrt(x_0*x_1**3*x_2**2/(x_3*x_4*(x_1**2 - x_2**2)))
-    prepared: 1.19023949272741e-5*3.141592653589793**(3/2)*sqrt(v1*v2**3*v3**2/(v4*v5*(v2**2-v3**2)))
+    prepared: 1.19023949272741e-5*pi**(3/2)*sqrt(v1*v2**3*v3**2/(v4*v5*(v2**2 - v3**2)))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -2886,7 +2886,7 @@ expressions:
   phybench_16_alpha0:
     subset: "phybench"
     raw: x_0*x_1*(x_3/3 + x_4 - 1/3)/(4*x_2)
-    prepared: v1*v2*(v4/3+v5-1/3)/(4*v3)
+    prepared: v1*v2*(v4/3 + v5 - 1/3)/(4*v3)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -2954,7 +2954,7 @@ expressions:
   phybench_16_alpha0.5:
     subset: "phybench"
     raw: x_0*x_1*(x_3/3 + x_4 - 1/3)/(4*x_2)
-    prepared: v1*v2*(v4/3+v5-1/3)/(4*v3)
+    prepared: v1*v2*(v4/3 + v5 - 1/3)/(4*v3)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -3020,7 +3020,7 @@ expressions:
   phybench_16_alpha1:
     subset: "phybench"
     raw: x_0*x_1*(x_3/3 + x_4 - 1/3)/(4*x_2)
-    prepared: v1*v2*(v4/3+v5-1/3)/(4*v3)
+    prepared: v1*v2*(v4/3 + v5 - 1/3)/(4*v3)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -3089,7 +3089,8 @@ expressions:
     subset: "phybench"
     raw: 2*sqrt(2)*sqrt(x_0*(9 - 5*tan(pi/x_1)**2)**2*sin(pi/x_1)/(x_2*x_3*(-(9 - 5*tan(pi/x_1)**2)**2 + (7*tan(pi/x_1)**2
       + 9)**2)*(sin(pi/x_1)**2/3 + cos(pi/x_1)**2 + 2)))
-    prepared: 2*sqrt(2)*sqrt(v1*(9-5*tan(3.141592653589793/v2)**2)**2*sin(3.141592653589793/v2)/(v3*v4*(-(9-5*tan(3.141592653589793/v2)**2)**2+(7*tan(3.141592653589793/v2)**2+9)**2)*(sin(3.141592653589793/v2)**2/3+cos(3.141592653589793/v2)**2+2)))
+    prepared: 2*sqrt(2)*sqrt(v1*(9 - 5*tan(pi/v2)**2)**2*sin(pi/v2)/(v3*v4*(-(9 - 5*tan(pi/v2)**2)**2 + (7*tan(pi/v2)**2 +
+      9)**2)*(sin(pi/v2)**2/3 + cos(pi/v2)**2 + 2)))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -3151,7 +3152,8 @@ expressions:
     subset: "phybench"
     raw: 2*sqrt(2)*sqrt(x_0*(9 - 5*tan(pi/x_1)**2)**2*sin(pi/x_1)/(x_2*x_3*(-(9 - 5*tan(pi/x_1)**2)**2 + (7*tan(pi/x_1)**2
       + 9)**2)*(sin(pi/x_1)**2/3 + cos(pi/x_1)**2 + 2)))
-    prepared: 2*sqrt(2)*sqrt(v1*(9-5*tan(3.141592653589793/v2)**2)**2*sin(3.141592653589793/v2)/(v3*v4*(-(9-5*tan(3.141592653589793/v2)**2)**2+(7*tan(3.141592653589793/v2)**2+9)**2)*(sin(3.141592653589793/v2)**2/3+cos(3.141592653589793/v2)**2+2)))
+    prepared: 2*sqrt(2)*sqrt(v1*(9 - 5*tan(pi/v2)**2)**2*sin(pi/v2)/(v3*v4*(-(9 - 5*tan(pi/v2)**2)**2 + (7*tan(pi/v2)**2 +
+      9)**2)*(sin(pi/v2)**2/3 + cos(pi/v2)**2 + 2)))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -3213,7 +3215,8 @@ expressions:
     subset: "phybench"
     raw: 2*sqrt(2)*sqrt(x_0*(9 - 5*tan(pi/x_1)**2)**2*sin(pi/x_1)/(x_2*x_3*(-(9 - 5*tan(pi/x_1)**2)**2 + (7*tan(pi/x_1)**2
       + 9)**2)*(sin(pi/x_1)**2/3 + cos(pi/x_1)**2 + 2)))
-    prepared: 2*sqrt(2)*sqrt(v1*(9-5*tan(3.141592653589793/v2)**2)**2*sin(3.141592653589793/v2)/(v3*v4*(-(9-5*tan(3.141592653589793/v2)**2)**2+(7*tan(3.141592653589793/v2)**2+9)**2)*(sin(3.141592653589793/v2)**2/3+cos(3.141592653589793/v2)**2+2)))
+    prepared: 2*sqrt(2)*sqrt(v1*(9 - 5*tan(pi/v2)**2)**2*sin(pi/v2)/(v3*v4*(-(9 - 5*tan(pi/v2)**2)**2 + (7*tan(pi/v2)**2 +
+      9)**2)*(sin(pi/v2)**2/3 + cos(pi/v2)**2 + 2)))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -3274,7 +3277,7 @@ expressions:
   phybench_18_alpha0:
     subset: "phybench"
     raw: 18967.7642081542*sqrt((-x_0**2 + sqrt(x_0**4 + 3.71114186014562e-27*pi**2*x_0**2*x_1*x_2**4*x_3**2))/x_1)/sqrt(pi)
-    prepared: 18967.7642081542*sqrt((-v1**2+sqrt(v1**4+3.71114186014562e-27*3.141592653589793**2*v1**2*v2*v3**4*v4**2))/v2)/sqrt(3.141592653589793)
+    prepared: 18967.7642081542*sqrt((-v1**2 + sqrt(v1**4 + 3.71114186014562e-27*pi**2*v1**2*v2*v3**4*v4**2))/v2)/sqrt(pi)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -3334,7 +3337,7 @@ expressions:
   phybench_18_alpha0.5:
     subset: "phybench"
     raw: 18967.7642081542*sqrt((-x_0**2 + sqrt(x_0**4 + 3.71114186014562e-27*pi**2*x_0**2*x_1*x_2**4*x_3**2))/x_1)/sqrt(pi)
-    prepared: 18967.7642081542*sqrt((-v1**2+sqrt(v1**4+3.71114186014562e-27*3.141592653589793**2*v1**2*v2*v3**4*v4**2))/v2)/sqrt(3.141592653589793)
+    prepared: 18967.7642081542*sqrt((-v1**2 + sqrt(v1**4 + 3.71114186014562e-27*pi**2*v1**2*v2*v3**4*v4**2))/v2)/sqrt(pi)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -3394,7 +3397,7 @@ expressions:
   phybench_18_alpha1:
     subset: "phybench"
     raw: 18967.7642081542*sqrt((-x_0**2 + sqrt(x_0**4 + 3.71114186014562e-27*pi**2*x_0**2*x_1*x_2**4*x_3**2))/x_1)/sqrt(pi)
-    prepared: 18967.7642081542*sqrt((-v1**2+sqrt(v1**4+3.71114186014562e-27*3.141592653589793**2*v1**2*v2*v3**4*v4**2))/v2)/sqrt(3.141592653589793)
+    prepared: 18967.7642081542*sqrt((-v1**2 + sqrt(v1**4 + 3.71114186014562e-27*pi**2*v1**2*v2*v3**4*v4**2))/v2)/sqrt(pi)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -3456,7 +3459,7 @@ expressions:
   phybench_19_alpha0:
     subset: "phybench"
     raw: 0.638550856814101*pi*sqrt(x_0*x_1/x_2)
-    prepared: 0.638550856814101*3.141592653589793*sqrt(v1*v2/v3)
+    prepared: 0.638550856814101*pi*sqrt(v1*v2/v3)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -3512,7 +3515,7 @@ expressions:
   phybench_19_alpha0.5:
     subset: "phybench"
     raw: 0.638550856814101*pi*sqrt(x_0*x_1/x_2)
-    prepared: 0.638550856814101*3.141592653589793*sqrt(v1*v2/v3)
+    prepared: 0.638550856814101*pi*sqrt(v1*v2/v3)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -3566,7 +3569,7 @@ expressions:
   phybench_19_alpha1:
     subset: "phybench"
     raw: 0.638550856814101*pi*sqrt(x_0*x_1/x_2)
-    prepared: 0.638550856814101*3.141592653589793*sqrt(v1*v2/v3)
+    prepared: 0.638550856814101*pi*sqrt(v1*v2/v3)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -3620,7 +3623,7 @@ expressions:
   phybench_20_alpha0:
     subset: "phybench"
     raw: 2*pi*sqrt(x_0*(x_0*sin(x_2)**2 + x_1)/(x_3*(x_0 + x_1)))
-    prepared: 2*3.141592653589793*sqrt(v1*(v1*sin(v3)**2+v2)/(v4*(v1+v2)))
+    prepared: 2*pi*sqrt(v1*(v1*sin(v3)**2 + v2)/(v4*(v1 + v2)))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -3680,7 +3683,7 @@ expressions:
   phybench_20_alpha0.5:
     subset: "phybench"
     raw: 2*pi*sqrt(x_0*(x_0*sin(x_2)**2 + x_1)/(x_3*(x_0 + x_1)))
-    prepared: 2*3.141592653589793*sqrt(v1*(v1*sin(v3)**2+v2)/(v4*(v1+v2)))
+    prepared: 2*pi*sqrt(v1*(v1*sin(v3)**2 + v2)/(v4*(v1 + v2)))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -3740,7 +3743,7 @@ expressions:
   phybench_20_alpha1:
     subset: "phybench"
     raw: 2*pi*sqrt(x_0*(x_0*sin(x_2)**2 + x_1)/(x_3*(x_0 + x_1)))
-    prepared: 2*3.141592653589793*sqrt(v1*(v1*sin(v3)**2+v2)/(v4*(v1+v2)))
+    prepared: 2*pi*sqrt(v1*(v1*sin(v3)**2 + v2)/(v4*(v1 + v2)))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -3802,7 +3805,7 @@ expressions:
   phybench_21_alpha0:
     subset: "phybench"
     raw: x_1*x_2**2*(3 - 3*x_0)/(4*pi**2*x_3**3*(x_0 + 2))
-    prepared: v2*v3**2*(3-3*v1)/(4*3.141592653589793**2*v4**3*(v1+2))
+    prepared: v2*v3**2*(3 - 3*v1)/(4*pi**2*v4**3*(v1 + 2))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -3868,7 +3871,7 @@ expressions:
   phybench_21_alpha0.5:
     subset: "phybench"
     raw: x_1*x_2**2*(3 - 3*x_0)/(4*pi**2*x_3**3*(x_0 + 2))
-    prepared: v2*v3**2*(3-3*v1)/(4*3.141592653589793**2*v4**3*(v1+2))
+    prepared: v2*v3**2*(3 - 3*v1)/(4*pi**2*v4**3*(v1 + 2))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -3932,7 +3935,7 @@ expressions:
   phybench_21_alpha1:
     subset: "phybench"
     raw: x_1*x_2**2*(3 - 3*x_0)/(4*pi**2*x_3**3*(x_0 + 2))
-    prepared: v2*v3**2*(3-3*v1)/(4*3.141592653589793**2*v4**3*(v1+2))
+    prepared: v2*v3**2*(3 - 3*v1)/(4*pi**2*v4**3*(v1 + 2))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -4502,7 +4505,7 @@ expressions:
   phybench_25_alpha0:
     subset: "phybench"
     raw: 237635.126546247*sqrt(x_0*x_1*(x_3**2 - 2*x_4**2)/(x_2*(x_3**2 + x_4**2)**(5/2)))/sqrt(pi)
-    prepared: 237635.126546247*sqrt(v1*v2*(v4**2-2*v5**2)/(v3*(v4**2+v5**2)**(5/2)))/sqrt(3.141592653589793)
+    prepared: 237635.126546247*sqrt(v1*v2*(v4**2 - 2*v5**2)/(v3*(v4**2 + v5**2)**(5/2)))/sqrt(pi)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -4571,7 +4574,7 @@ expressions:
   phybench_25_alpha0.5:
     subset: "phybench"
     raw: 237635.126546247*sqrt(x_0*x_1*(x_3**2 - 2*x_4**2)/(x_2*(x_3**2 + x_4**2)**(5/2)))/sqrt(pi)
-    prepared: 237635.126546247*sqrt(v1*v2*(v4**2-2*v5**2)/(v3*(v4**2+v5**2)**(5/2)))/sqrt(3.141592653589793)
+    prepared: 237635.126546247*sqrt(v1*v2*(v4**2 - 2*v5**2)/(v3*(v4**2 + v5**2)**(5/2)))/sqrt(pi)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -4642,7 +4645,7 @@ expressions:
   phybench_25_alpha1:
     subset: "phybench"
     raw: 237635.126546247*sqrt(x_0*x_1*(x_3**2 - 2*x_4**2)/(x_2*(x_3**2 + x_4**2)**(5/2)))/sqrt(pi)
-    prepared: 237635.126546247*sqrt(v1*v2*(v4**2-2*v5**2)/(v3*(v4**2+v5**2)**(5/2)))/sqrt(3.141592653589793)
+    prepared: 237635.126546247*sqrt(v1*v2*(v4**2 - 2*v5**2)/(v3*(v4**2 + v5**2)**(5/2)))/sqrt(pi)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -4878,7 +4881,7 @@ expressions:
   phybench_27_alpha0:
     subset: "phybench"
     raw: x_0*(-x_2**2*x_3**2*x_4**2/(4*Abs(x_5)**2) + 1)/x_1
-    prepared: v1*(-v3**2*v4**2*v5**2/(4*abs(v6)**2)+1)/v2
+    prepared: v1*(-v3**2*v4**2*v5**2/(4*Abs(v6)**2) + 1)/v2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -4956,7 +4959,7 @@ expressions:
   phybench_27_alpha0.5:
     subset: "phybench"
     raw: x_0*(-x_2**2*x_3**2*x_4**2/(4*Abs(x_5)**2) + 1)/x_1
-    prepared: v1*(-v3**2*v4**2*v5**2/(4*abs(v6)**2)+1)/v2
+    prepared: v1*(-v3**2*v4**2*v5**2/(4*Abs(v6)**2) + 1)/v2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -5034,7 +5037,7 @@ expressions:
   phybench_27_alpha1:
     subset: "phybench"
     raw: x_0*(-x_2**2*x_3**2*x_4**2/(4*Abs(x_5)**2) + 1)/x_1
-    prepared: v1*(-v3**2*v4**2*v5**2/(4*abs(v6)**2)+1)/v2
+    prepared: v1*(-v3**2*v4**2*v5**2/(4*Abs(v6)**2) + 1)/v2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -5112,7 +5115,7 @@ expressions:
   phybench_28_alpha0:
     subset: "phybench"
     raw: 2*x_0**2*x_1**2*(1 - x_2**2/89875517873681764)**(3/2)/(-x_0**2*x_2**2/89875517873681764 + 1)
-    prepared: 2*v1**2*v2**2*(1-v3**2/89875517873681764)**(3/2)/(-v1**2*v3**2/89875517873681764+1)
+    prepared: 2*v1**2*v2**2*(1 - v3**2/89875517873681764)**(3/2)/(-v1**2*v3**2/89875517873681764 + 1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -5169,7 +5172,7 @@ expressions:
   phybench_28_alpha0.5:
     subset: "phybench"
     raw: 2*x_0**2*x_1**2*(1 - x_2**2/89875517873681764)**(3/2)/(-x_0**2*x_2**2/89875517873681764 + 1)
-    prepared: 2*v1**2*v2**2*(1-v3**2/89875517873681764)**(3/2)/(-v1**2*v3**2/89875517873681764+1)
+    prepared: 2*v1**2*v2**2*(1 - v3**2/89875517873681764)**(3/2)/(-v1**2*v3**2/89875517873681764 + 1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -5224,7 +5227,7 @@ expressions:
   phybench_28_alpha1:
     subset: "phybench"
     raw: 2*x_0**2*x_1**2*(1 - x_2**2/89875517873681764)**(3/2)/(-x_0**2*x_2**2/89875517873681764 + 1)
-    prepared: 2*v1**2*v2**2*(1-v3**2/89875517873681764)**(3/2)/(-v1**2*v3**2/89875517873681764+1)
+    prepared: 2*v1**2*v2**2*(1 - v3**2/89875517873681764)**(3/2)/(-v1**2*v3**2/89875517873681764 + 1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -5279,7 +5282,7 @@ expressions:
   phybench_29_alpha0:
     subset: "phybench"
     raw: 9.81*x_1*(cos(x_0)**2 + 5)*sin(x_0)/(cos(x_0)**2 + 1)**2
-    prepared: 9.81*v2*(cos(v1)**2+5)*sin(v1)/(cos(v1)**2+1)**2
+    prepared: 9.81*v2*(cos(v1)**2 + 5)*sin(v1)/(cos(v1)**2 + 1)**2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -5327,7 +5330,7 @@ expressions:
   phybench_29_alpha0.5:
     subset: "phybench"
     raw: 9.81*x_1*(cos(x_0)**2 + 5)*sin(x_0)/(cos(x_0)**2 + 1)**2
-    prepared: 9.81*v2*(cos(v1)**2+5)*sin(v1)/(cos(v1)**2+1)**2
+    prepared: 9.81*v2*(cos(v1)**2 + 5)*sin(v1)/(cos(v1)**2 + 1)**2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -5377,7 +5380,7 @@ expressions:
   phybench_29_alpha1:
     subset: "phybench"
     raw: 9.81*x_1*(cos(x_0)**2 + 5)*sin(x_0)/(cos(x_0)**2 + 1)**2
-    prepared: 9.81*v2*(cos(v1)**2+5)*sin(v1)/(cos(v1)**2+1)**2
+    prepared: 9.81*v2*(cos(v1)**2 + 5)*sin(v1)/(cos(v1)**2 + 1)**2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -5637,7 +5640,7 @@ expressions:
   phybench_31_alpha0:
     subset: "phybench"
     raw: x_0*(3 - sqrt(3))
-    prepared: v1*(3-sqrt(3))
+    prepared: v1*(3 - sqrt(3))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -5679,7 +5682,7 @@ expressions:
   phybench_31_alpha0.5:
     subset: "phybench"
     raw: x_0*(3 - sqrt(3))
-    prepared: v1*(3-sqrt(3))
+    prepared: v1*(3 - sqrt(3))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -5721,7 +5724,7 @@ expressions:
   phybench_31_alpha1:
     subset: "phybench"
     raw: x_0*(3 - sqrt(3))
-    prepared: v1*(3-sqrt(3))
+    prepared: v1*(3 - sqrt(3))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -5766,7 +5769,7 @@ expressions:
     subset: "phybench"
     raw: ((x_1/(149896229*x_2) + sqrt((x_0 + 1)/(1 - x_0)))**2 - 1)/((x_1/(149896229*x_2) + sqrt((x_0 + 1)/(1 - x_0)))**2
       + 1)
-    prepared: ((v2/(149896229*v3)+sqrt((v1+1)/(1-v1)))**2-1)/((v2/(149896229*v3)+sqrt((v1+1)/(1-v1)))**2+1)
+    prepared: ((v2/(149896229*v3) + sqrt((v1 + 1)/(1 - v1)))**2 - 1)/((v2/(149896229*v3) + sqrt((v1 + 1)/(1 - v1)))**2 + 1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -5825,7 +5828,7 @@ expressions:
     subset: "phybench"
     raw: ((x_1/(149896229*x_2) + sqrt((x_0 + 1)/(1 - x_0)))**2 - 1)/((x_1/(149896229*x_2) + sqrt((x_0 + 1)/(1 - x_0)))**2
       + 1)
-    prepared: ((v2/(149896229*v3)+sqrt((v1+1)/(1-v1)))**2-1)/((v2/(149896229*v3)+sqrt((v1+1)/(1-v1)))**2+1)
+    prepared: ((v2/(149896229*v3) + sqrt((v1 + 1)/(1 - v1)))**2 - 1)/((v2/(149896229*v3) + sqrt((v1 + 1)/(1 - v1)))**2 + 1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -5882,7 +5885,7 @@ expressions:
     subset: "phybench"
     raw: ((x_1/(149896229*x_2) + sqrt((x_0 + 1)/(1 - x_0)))**2 - 1)/((x_1/(149896229*x_2) + sqrt((x_0 + 1)/(1 - x_0)))**2
       + 1)
-    prepared: ((v2/(149896229*v3)+sqrt((v1+1)/(1-v1)))**2-1)/((v2/(149896229*v3)+sqrt((v1+1)/(1-v1)))**2+1)
+    prepared: ((v2/(149896229*v3) + sqrt((v1 + 1)/(1 - v1)))**2 - 1)/((v2/(149896229*v3) + sqrt((v1 + 1)/(1 - v1)))**2 + 1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -6234,7 +6237,7 @@ expressions:
   phybench_35_alpha0:
     subset: "phybench"
     raw: 5.31251268768e-11*pi*x_0**3*x_1**2/(x_2 + 2)
-    prepared: 5.31251268768e-11*3.141592653589793*v1**3*v2**2/(v3+2)
+    prepared: 5.31251268768e-11*pi*v1**3*v2**2/(v3 + 2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -6288,7 +6291,7 @@ expressions:
   phybench_35_alpha0.5:
     subset: "phybench"
     raw: 5.31251268768e-11*pi*x_0**3*x_1**2/(x_2 + 2)
-    prepared: 5.31251268768e-11*3.141592653589793*v1**3*v2**2/(v3+2)
+    prepared: 5.31251268768e-11*pi*v1**3*v2**2/(v3 + 2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -6344,7 +6347,7 @@ expressions:
   phybench_35_alpha1:
     subset: "phybench"
     raw: 5.31251268768e-11*pi*x_0**3*x_1**2/(x_2 + 2)
-    prepared: 5.31251268768e-11*3.141592653589793*v1**3*v2**2/(v3+2)
+    prepared: 5.31251268768e-11*pi*v1**3*v2**2/(v3 + 2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -6400,7 +6403,7 @@ expressions:
   phybench_36_alpha0:
     subset: "phybench"
     raw: sqrt(x_0**4*(x_2**2 - x_3**2)*(-x_2**2 + x_3**2 + x_1**2/x_0**4)/x_1**2)
-    prepared: sqrt(v1**4*(v3**2-v4**2)*(-v3**2+v4**2+v2**2/v1**4)/v2**2)
+    prepared: sqrt(v1**4*(v3**2 - v4**2)*(-v3**2 + v4**2 + v2**2/v1**4)/v2**2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -6465,7 +6468,7 @@ expressions:
   phybench_36_alpha0.5:
     subset: "phybench"
     raw: sqrt(x_0**4*(x_2**2 - x_3**2)*(-x_2**2 + x_3**2 + x_1**2/x_0**4)/x_1**2)
-    prepared: sqrt(v1**4*(v3**2-v4**2)*(-v3**2+v4**2+v2**2/v1**4)/v2**2)
+    prepared: sqrt(v1**4*(v3**2 - v4**2)*(-v3**2 + v4**2 + v2**2/v1**4)/v2**2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -6530,7 +6533,7 @@ expressions:
   phybench_36_alpha1:
     subset: "phybench"
     raw: sqrt(x_0**4*(x_2**2 - x_3**2)*(-x_2**2 + x_3**2 + x_1**2/x_0**4)/x_1**2)
-    prepared: sqrt(v1**4*(v3**2-v4**2)*(-v3**2+v4**2+v2**2/v1**4)/v2**2)
+    prepared: sqrt(v1**4*(v3**2 - v4**2)*(-v3**2 + v4**2 + v2**2/v1**4)/v2**2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -6595,7 +6598,7 @@ expressions:
   phybench_37_alpha0:
     subset: "phybench"
     raw: x_1*x_2*x_3*(tan(x_0)**2 + 1)/sin(x_0)
-    prepared: v2*v3*v4*(tan(v1)**2+1)/sin(v1)
+    prepared: v2*v3*v4*(tan(v1)**2 + 1)/sin(v1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -6657,7 +6660,7 @@ expressions:
   phybench_37_alpha0.5:
     subset: "phybench"
     raw: x_1*x_2*x_3*(tan(x_0)**2 + 1)/sin(x_0)
-    prepared: v2*v3*v4*(tan(v1)**2+1)/sin(v1)
+    prepared: v2*v3*v4*(tan(v1)**2 + 1)/sin(v1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -6721,7 +6724,7 @@ expressions:
   phybench_37_alpha1:
     subset: "phybench"
     raw: x_1*x_2*x_3*(tan(x_0)**2 + 1)/sin(x_0)
-    prepared: v2*v3*v4*(tan(v1)**2+1)/sin(v1)
+    prepared: v2*v3*v4*(tan(v1)**2 + 1)/sin(v1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -6783,7 +6786,7 @@ expressions:
   phybench_38_alpha0:
     subset: "phybench"
     raw: 2*pi*x_1/(x_2*x_3*sqrt(x_0 + 1))
-    prepared: 2*3.141592653589793*v2/(v3*v4*sqrt(v1+1))
+    prepared: 2*pi*v2/(v3*v4*sqrt(v1 + 1))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -6846,7 +6849,7 @@ expressions:
   phybench_38_alpha0.5:
     subset: "phybench"
     raw: 2*pi*x_1/(x_2*x_3*sqrt(x_0 + 1))
-    prepared: 2*3.141592653589793*v2/(v3*v4*sqrt(v1+1))
+    prepared: 2*pi*v2/(v3*v4*sqrt(v1 + 1))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -6909,7 +6912,7 @@ expressions:
   phybench_38_alpha1:
     subset: "phybench"
     raw: 2*pi*x_1/(x_2*x_3*sqrt(x_0 + 1))
-    prepared: 2*3.141592653589793*v2/(v3*v4*sqrt(v1+1))
+    prepared: 2*pi*v2/(v3*v4*sqrt(v1 + 1))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -6972,7 +6975,7 @@ expressions:
   phybench_39_alpha0:
     subset: "phybench"
     raw: -22301.8259841014*pi**(3/2)*x_0**2*sqrt(x_1**3*x_2/(x_3*x_4))/x_1**2
-    prepared: -22301.8259841014*3.141592653589793**(3/2)*v1**2*sqrt(v2**3*v3/(v4*v5))/v2**2
+    prepared: -22301.8259841014*pi**(3/2)*v1**2*sqrt(v2**3*v3/(v4*v5))/v2**2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -7043,7 +7046,7 @@ expressions:
   phybench_39_alpha0.5:
     subset: "phybench"
     raw: -22301.8259841014*pi**(3/2)*x_0**2*sqrt(x_1**3*x_2/(x_3*x_4))/x_1**2
-    prepared: -22301.8259841014*3.141592653589793**(3/2)*v1**2*sqrt(v2**3*v3/(v4*v5))/v2**2
+    prepared: -22301.8259841014*pi**(3/2)*v1**2*sqrt(v2**3*v3/(v4*v5))/v2**2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -7116,7 +7119,7 @@ expressions:
   phybench_39_alpha1:
     subset: "phybench"
     raw: -22301.8259841014*pi**(3/2)*x_0**2*sqrt(x_1**3*x_2/(x_3*x_4))/x_1**2
-    prepared: -22301.8259841014*3.141592653589793**(3/2)*v1**2*sqrt(v2**3*v3/(v4*v5))/v2**2
+    prepared: -22301.8259841014*pi**(3/2)*v1**2*sqrt(v2**3*v3/(v4*v5))/v2**2
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -7360,7 +7363,7 @@ expressions:
   phybench_41_alpha0:
     subset: "phybench"
     raw: 3*(2*x_2*x_3**2 + x_4*x_5**2*cos(x_0 - x_1) + 19.62*cos(x_0))*sin(x_0 - x_1)/(x_4*(3*sin(x_0 - x_1)**2 + 1))
-    prepared: 3*(2*v3*v4**2+v5*v6**2*cos(v1-v2)+19.62*cos(v1))*sin(v1-v2)/(v5*(3*sin(v1-v2)**2+1))
+    prepared: 3*(2*v3*v4**2 + v5*v6**2*cos(v1 - v2) + 19.62*cos(v1))*sin(v1 - v2)/(v5*(3*sin(v1 - v2)**2 + 1))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -7435,7 +7438,7 @@ expressions:
   phybench_41_alpha0.5:
     subset: "phybench"
     raw: 3*(2*x_2*x_3**2 + x_4*x_5**2*cos(x_0 - x_1) + 19.62*cos(x_0))*sin(x_0 - x_1)/(x_4*(3*sin(x_0 - x_1)**2 + 1))
-    prepared: 3*(2*v3*v4**2+v5*v6**2*cos(v1-v2)+19.62*cos(v1))*sin(v1-v2)/(v5*(3*sin(v1-v2)**2+1))
+    prepared: 3*(2*v3*v4**2 + v5*v6**2*cos(v1 - v2) + 19.62*cos(v1))*sin(v1 - v2)/(v5*(3*sin(v1 - v2)**2 + 1))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -7510,7 +7513,7 @@ expressions:
   phybench_41_alpha1:
     subset: "phybench"
     raw: 3*(2*x_2*x_3**2 + x_4*x_5**2*cos(x_0 - x_1) + 19.62*cos(x_0))*sin(x_0 - x_1)/(x_4*(3*sin(x_0 - x_1)**2 + 1))
-    prepared: 3*(2*v3*v4**2+v5*v6**2*cos(v1-v2)+19.62*cos(v1))*sin(v1-v2)/(v5*(3*sin(v1-v2)**2+1))
+    prepared: 3*(2*v3*v4**2 + v5*v6**2*cos(v1 - v2) + 19.62*cos(v1))*sin(v1 - v2)/(v5*(3*sin(v1 - v2)**2 + 1))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -7586,7 +7589,7 @@ expressions:
     subset: "phybench"
     raw: 39.2266*x_0*sqrt(x_0**2 - x_1**2)*(2*x_0**4 - x_0**3*x_1 + 2*x_0**3*sqrt(x_0**2 - x_1**2) + x_1**4)/(x_1*(2*x_0**3
       + x_1**3)**2)
-    prepared: 39.2266*v1*sqrt(v1**2-v2**2)*(2*v1**4-v1**3*v2+2*v1**3*sqrt(v1**2-v2**2)+v2**4)/(v2*(2*v1**3+v2**3)**2)
+    prepared: 39.2266*v1*sqrt(v1**2 - v2**2)*(2*v1**4 - v1**3*v2 + 2*v1**3*sqrt(v1**2 - v2**2) + v2**4)/(v2*(2*v1**3 + v2**3)**2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -7639,7 +7642,7 @@ expressions:
     subset: "phybench"
     raw: 39.2266*x_0*sqrt(x_0**2 - x_1**2)*(2*x_0**4 - x_0**3*x_1 + 2*x_0**3*sqrt(x_0**2 - x_1**2) + x_1**4)/(x_1*(2*x_0**3
       + x_1**3)**2)
-    prepared: 39.2266*v1*sqrt(v1**2-v2**2)*(2*v1**4-v1**3*v2+2*v1**3*sqrt(v1**2-v2**2)+v2**4)/(v2*(2*v1**3+v2**3)**2)
+    prepared: 39.2266*v1*sqrt(v1**2 - v2**2)*(2*v1**4 - v1**3*v2 + 2*v1**3*sqrt(v1**2 - v2**2) + v2**4)/(v2*(2*v1**3 + v2**3)**2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -7690,7 +7693,7 @@ expressions:
     subset: "phybench"
     raw: 39.2266*x_0*sqrt(x_0**2 - x_1**2)*(2*x_0**4 - x_0**3*x_1 + 2*x_0**3*sqrt(x_0**2 - x_1**2) + x_1**4)/(x_1*(2*x_0**3
       + x_1**3)**2)
-    prepared: 39.2266*v1*sqrt(v1**2-v2**2)*(2*v1**4-v1**3*v2+2*v1**3*sqrt(v1**2-v2**2)+v2**4)/(v2*(2*v1**3+v2**3)**2)
+    prepared: 39.2266*v1*sqrt(v1**2 - v2**2)*(2*v1**4 - v1**3*v2 + 2*v1**3*sqrt(v1**2 - v2**2) + v2**4)/(v2*(2*v1**3 + v2**3)**2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -7740,7 +7743,7 @@ expressions:
   phybench_43_alpha0:
     subset: "phybench"
     raw: 149896229*sqrt(2)*x_3*x_4*sqrt(x_0/(x_1*x_2))/(pi*x_5)
-    prepared: 149896229*sqrt(2)*v4*v5*sqrt(v1/(v2*v3))/(3.141592653589793*v6)
+    prepared: 149896229*sqrt(2)*v4*v5*sqrt(v1/(v2*v3))/(pi*v6)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -7821,7 +7824,7 @@ expressions:
   phybench_43_alpha0.5:
     subset: "phybench"
     raw: 149896229*sqrt(2)*x_3*x_4*sqrt(x_0/(x_1*x_2))/(pi*x_5)
-    prepared: 149896229*sqrt(2)*v4*v5*sqrt(v1/(v2*v3))/(3.141592653589793*v6)
+    prepared: 149896229*sqrt(2)*v4*v5*sqrt(v1/(v2*v3))/(pi*v6)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -7902,7 +7905,7 @@ expressions:
   phybench_43_alpha1:
     subset: "phybench"
     raw: 149896229*sqrt(2)*x_3*x_4*sqrt(x_0/(x_1*x_2))/(pi*x_5)
-    prepared: 149896229*sqrt(2)*v4*v5*sqrt(v1/(v2*v3))/(3.141592653589793*v6)
+    prepared: 149896229*sqrt(2)*v4*v5*sqrt(v1/(v2*v3))/(pi*v6)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -7983,7 +7986,7 @@ expressions:
   phybench_44_alpha0:
     subset: "phybench"
     raw: 1680334094289.75*sqrt(x_1*(x_0**2 - 2*x_2**2)*sqrt(x_0**2 + x_2**2)/(x_3*x_4))/(sqrt(pi)*x_0**2)
-    prepared: 1680334094289.75*sqrt(v2*(v1**2-2*v3**2)*sqrt(v1**2+v3**2)/(v4*v5))/(sqrt(3.141592653589793)*v1**2)
+    prepared: 1680334094289.75*sqrt(v2*(v1**2 - 2*v3**2)*sqrt(v1**2 + v3**2)/(v4*v5))/(sqrt(pi)*v1**2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -8054,7 +8057,7 @@ expressions:
   phybench_44_alpha0.5:
     subset: "phybench"
     raw: 1680334094289.75*sqrt(x_1*(x_0**2 - 2*x_2**2)*sqrt(x_0**2 + x_2**2)/(x_3*x_4))/(sqrt(pi)*x_0**2)
-    prepared: 1680334094289.75*sqrt(v2*(v1**2-2*v3**2)*sqrt(v1**2+v3**2)/(v4*v5))/(sqrt(3.141592653589793)*v1**2)
+    prepared: 1680334094289.75*sqrt(v2*(v1**2 - 2*v3**2)*sqrt(v1**2 + v3**2)/(v4*v5))/(sqrt(pi)*v1**2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -8123,7 +8126,7 @@ expressions:
   phybench_44_alpha1:
     subset: "phybench"
     raw: 1680334094289.75*sqrt(x_1*(x_0**2 - 2*x_2**2)*sqrt(x_0**2 + x_2**2)/(x_3*x_4))/(sqrt(pi)*x_0**2)
-    prepared: 1680334094289.75*sqrt(v2*(v1**2-2*v3**2)*sqrt(v1**2+v3**2)/(v4*v5))/(sqrt(3.141592653589793)*v1**2)
+    prepared: 1680334094289.75*sqrt(v2*(v1**2 - 2*v3**2)*sqrt(v1**2 + v3**2)/(v4*v5))/(sqrt(pi)*v1**2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -8194,7 +8197,7 @@ expressions:
   phybench_45_alpha0:
     subset: "phybench"
     raw: 4*x_0*x_1**2/x_2 + 19.62*x_0
-    prepared: 4*v1*v2**2/v3+19.62*v1
+    prepared: 4*v1*v2**2/v3 + 19.62*v1
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -8250,7 +8253,7 @@ expressions:
   phybench_45_alpha0.5:
     subset: "phybench"
     raw: 4*x_0*x_1**2/x_2 + 19.62*x_0
-    prepared: 4*v1*v2**2/v3+19.62*v1
+    prepared: 4*v1*v2**2/v3 + 19.62*v1
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -8304,7 +8307,7 @@ expressions:
   phybench_45_alpha1:
     subset: "phybench"
     raw: 4*x_0*x_1**2/x_2 + 19.62*x_0
-    prepared: 4*v1*v2**2/v3+19.62*v1
+    prepared: 4*v1*v2**2/v3 + 19.62*v1
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -8358,7 +8361,7 @@ expressions:
   phybench_46_alpha0:
     subset: "phybench"
     raw: 2*pi*x_0/(x_1*x_2*sqrt(x_3 + 1))
-    prepared: 2*3.141592653589793*v1/(v2*v3*sqrt(v4+1))
+    prepared: 2*pi*v1/(v2*v3*sqrt(v4 + 1))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -8424,7 +8427,7 @@ expressions:
   phybench_46_alpha0.5:
     subset: "phybench"
     raw: 2*pi*x_0/(x_1*x_2*sqrt(x_3 + 1))
-    prepared: 2*3.141592653589793*v1/(v2*v3*sqrt(v4+1))
+    prepared: 2*pi*v1/(v2*v3*sqrt(v4 + 1))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -8490,7 +8493,7 @@ expressions:
   phybench_46_alpha1:
     subset: "phybench"
     raw: 2*pi*x_0/(x_1*x_2*sqrt(x_3 + 1))
-    prepared: 2*3.141592653589793*v1/(v2*v3*sqrt(v4+1))
+    prepared: 2*pi*v1/(v2*v3*sqrt(v4 + 1))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -8686,7 +8689,7 @@ expressions:
   phybench_48_alpha0:
     subset: "phybench"
     raw: -pi*x_0**2*x_1*x_2*x_3*x_4**2*x_5*cos(x_4*x_6)*cos(2*pi*x_7*x_8)
-    prepared: -3.141592653589793*v1**2*v2*v3*v4*v5**2*v6*cos(v5*v7)*cos(2*3.141592653589793*v8*v9)
+    prepared: -pi*v1**2*v2*v3*v4*v5**2*v6*cos(v5*v7)*cos(2*pi*v8*v9)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -8777,7 +8780,7 @@ expressions:
   phybench_48_alpha0.5:
     subset: "phybench"
     raw: -pi*x_0**2*x_1*x_2*x_3*x_4**2*x_5*cos(x_4*x_6)*cos(2*pi*x_7*x_8)
-    prepared: -3.141592653589793*v1**2*v2*v3*v4*v5**2*v6*cos(v5*v7)*cos(2*3.141592653589793*v8*v9)
+    prepared: -pi*v1**2*v2*v3*v4*v5**2*v6*cos(v5*v7)*cos(2*pi*v8*v9)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -8870,7 +8873,7 @@ expressions:
   phybench_48_alpha1:
     subset: "phybench"
     raw: -pi*x_0**2*x_1*x_2*x_3*x_4**2*x_5*cos(x_4*x_6)*cos(2*pi*x_7*x_8)
-    prepared: -3.141592653589793*v1**2*v2*v3*v4*v5**2*v6*cos(v5*v7)*cos(2*3.141592653589793*v8*v9)
+    prepared: -pi*v1**2*v2*v3*v4*v5**2*v6*cos(v5*v7)*cos(2*pi*v8*v9)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -8961,7 +8964,7 @@ expressions:
   phybench_49_alpha0:
     subset: "phybench"
     raw: x_0*(x_0*x_3 + 2*x_1*x_2)
-    prepared: v1*(v1*v4+2*v2*v3)
+    prepared: v1*(v1*v4 + 2*v2*v3)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -9022,7 +9025,7 @@ expressions:
   phybench_49_alpha0.5:
     subset: "phybench"
     raw: x_0*(x_0*x_3 + 2*x_1*x_2)
-    prepared: v1*(v1*v4+2*v2*v3)
+    prepared: v1*(v1*v4 + 2*v2*v3)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -9083,7 +9086,7 @@ expressions:
   phybench_49_alpha1:
     subset: "phybench"
     raw: x_0*(x_0*x_3 + 2*x_1*x_2)
-    prepared: v1*(v1*v4+2*v2*v3)
+    prepared: v1*(v1*v4 + 2*v2*v3)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -9146,7 +9149,7 @@ expressions:
   phybench_50_alpha0:
     subset: "phybench"
     raw: sqrt(x_2/x_3)*(4*x_0/x_1 + 2*pi)
-    prepared: sqrt(v3/v4)*(4*v1/v2+2*3.141592653589793)
+    prepared: sqrt(v3/v4)*(4*v1/v2 + 2*pi)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -9208,7 +9211,7 @@ expressions:
   phybench_50_alpha0.5:
     subset: "phybench"
     raw: sqrt(x_2/x_3)*(4*x_0/x_1 + 2*pi)
-    prepared: sqrt(v3/v4)*(4*v1/v2+2*3.141592653589793)
+    prepared: sqrt(v3/v4)*(4*v1/v2 + 2*pi)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -9268,7 +9271,7 @@ expressions:
   phybench_50_alpha1:
     subset: "phybench"
     raw: sqrt(x_2/x_3)*(4*x_0/x_1 + 2*pi)
-    prepared: sqrt(v3/v4)*(4*v1/v2+2*3.141592653589793)
+    prepared: sqrt(v3/v4)*(4*v1/v2 + 2*pi)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -9330,7 +9333,7 @@ expressions:
   phybench_51_alpha0:
     subset: "phybench"
     raw: 2*x_0**2*x_1/((1 - x_0**2)*(1 - x_2))
-    prepared: 2*v1**2*v2/((1-v1**2)*(1-v3))
+    prepared: 2*v1**2*v2/((1 - v1**2)*(1 - v3))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -9386,7 +9389,7 @@ expressions:
   phybench_51_alpha0.5:
     subset: "phybench"
     raw: 2*x_0**2*x_1/((1 - x_0**2)*(1 - x_2))
-    prepared: 2*v1**2*v2/((1-v1**2)*(1-v3))
+    prepared: 2*v1**2*v2/((1 - v1**2)*(1 - v3))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -9442,7 +9445,7 @@ expressions:
   phybench_51_alpha1:
     subset: "phybench"
     raw: 2*x_0**2*x_1/((1 - x_0**2)*(1 - x_2))
-    prepared: 2*v1**2*v2/((1-v1**2)*(1-v3))
+    prepared: 2*v1**2*v2/((1 - v1**2)*(1 - v3))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -9498,7 +9501,7 @@ expressions:
   phybench_52_alpha0:
     subset: "phybench"
     raw: x_0*sqrt((x_1 + x_2)/(x_1*x_2))
-    prepared: v1*sqrt((v2+v3)/(v2*v3))
+    prepared: v1*sqrt((v2 + v3)/(v2*v3))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -9555,7 +9558,7 @@ expressions:
   phybench_52_alpha0.5:
     subset: "phybench"
     raw: x_0*sqrt((x_1 + x_2)/(x_1*x_2))
-    prepared: v1*sqrt((v2+v3)/(v2*v3))
+    prepared: v1*sqrt((v2 + v3)/(v2*v3))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -9612,7 +9615,7 @@ expressions:
   phybench_52_alpha1:
     subset: "phybench"
     raw: x_0*sqrt((x_1 + x_2)/(x_1*x_2))
-    prepared: v1*sqrt((v2+v3)/(v2*v3))
+    prepared: v1*sqrt((v2 + v3)/(v2*v3))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -9670,7 +9673,8 @@ expressions:
     subset: "phybench"
     raw: 1.11265005605362e-17*x_0*x_1**2*x_2**2/(-1.11265005605362e-17*x_1**2*x_2**2 + 1) + log(-1.11265005605362e-17*x_1**2*x_2**2
       + 1)
-    prepared: 1.11265005605362e-17*v1*v2**2*v3**2/(-1.11265005605362e-17*v2**2*v3**2+1)+log(-1.11265005605362e-17*v2**2*v3**2+1)
+    prepared: 1.11265005605362e-17*v1*v2**2*v3**2/(-1.11265005605362e-17*v2**2*v3**2 + 1) + log(-1.11265005605362e-17*v2**2*v3**2
+      + 1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -9725,7 +9729,8 @@ expressions:
     subset: "phybench"
     raw: 1.11265005605362e-17*x_0*x_1**2*x_2**2/(-1.11265005605362e-17*x_1**2*x_2**2 + 1) + log(-1.11265005605362e-17*x_1**2*x_2**2
       + 1)
-    prepared: 1.11265005605362e-17*v1*v2**2*v3**2/(-1.11265005605362e-17*v2**2*v3**2+1)+log(-1.11265005605362e-17*v2**2*v3**2+1)
+    prepared: 1.11265005605362e-17*v1*v2**2*v3**2/(-1.11265005605362e-17*v2**2*v3**2 + 1) + log(-1.11265005605362e-17*v2**2*v3**2
+      + 1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -9780,7 +9785,8 @@ expressions:
     subset: "phybench"
     raw: 1.11265005605362e-17*x_0*x_1**2*x_2**2/(-1.11265005605362e-17*x_1**2*x_2**2 + 1) + log(-1.11265005605362e-17*x_1**2*x_2**2
       + 1)
-    prepared: 1.11265005605362e-17*v1*v2**2*v3**2/(-1.11265005605362e-17*v2**2*v3**2+1)+log(-1.11265005605362e-17*v2**2*v3**2+1)
+    prepared: 1.11265005605362e-17*v1*v2**2*v3**2/(-1.11265005605362e-17*v2**2*v3**2 + 1) + log(-1.11265005605362e-17*v2**2*v3**2
+      + 1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -9834,7 +9840,7 @@ expressions:
   phybench_54_alpha0:
     subset: "phybench"
     raw: 4472.13595499958*pi*sqrt(x_0*(x_1**2 + x_2**2)**(7/2)/(x_3*x_4*(2*x_1**4 - 11*x_1**2*x_2**2 + 2*x_2**4)))
-    prepared: 4472.13595499958*3.141592653589793*sqrt(v1*(v2**2+v3**2)**(7/2)/(v4*v5*(2*v2**4-11*v2**2*v3**2+2*v3**4)))
+    prepared: 4472.13595499958*pi*sqrt(v1*(v2**2 + v3**2)**(7/2)/(v4*v5*(2*v2**4 - 11*v2**2*v3**2 + 2*v3**4)))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -9903,7 +9909,7 @@ expressions:
   phybench_54_alpha0.5:
     subset: "phybench"
     raw: 4472.13595499958*pi*sqrt(x_0*(x_1**2 + x_2**2)**(7/2)/(x_3*x_4*(2*x_1**4 - 11*x_1**2*x_2**2 + 2*x_2**4)))
-    prepared: 4472.13595499958*3.141592653589793*sqrt(v1*(v2**2+v3**2)**(7/2)/(v4*v5*(2*v2**4-11*v2**2*v3**2+2*v3**4)))
+    prepared: 4472.13595499958*pi*sqrt(v1*(v2**2 + v3**2)**(7/2)/(v4*v5*(2*v2**4 - 11*v2**2*v3**2 + 2*v3**4)))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -9974,7 +9980,7 @@ expressions:
   phybench_54_alpha1:
     subset: "phybench"
     raw: 4472.13595499958*pi*sqrt(x_0*(x_1**2 + x_2**2)**(7/2)/(x_3*x_4*(2*x_1**4 - 11*x_1**2*x_2**2 + 2*x_2**4)))
-    prepared: 4472.13595499958*3.141592653589793*sqrt(v1*(v2**2+v3**2)**(7/2)/(v4*v5*(2*v2**4-11*v2**2*v3**2+2*v3**4)))
+    prepared: 4472.13595499958*pi*sqrt(v1*(v2**2 + v3**2)**(7/2)/(v4*v5*(2*v2**4 - 11*v2**2*v3**2 + 2*v3**4)))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -10247,7 +10253,7 @@ expressions:
     subset: "phybench"
     raw: 56470453368.651*x_0*x_1*((x_1**2 + (x_2 + x_3)**2 + (x_4 - x_5)**2)**(-3/2) - 1/(x_1**2 + (-x_2 + x_3)**2 + (x_4
       - x_5)**2)**(3/2))/pi
-    prepared: 56470453368.651*v1*v2*((v2**2+(v3+v4)**2+(v5-v6)**2)**(-3/2)-1/(v2**2+(-v3+v4)**2+(v5-v6)**2)**(3/2))/3.141592653589793
+    prepared: 56470453368.651*v1*v2*((v2**2 + (v3 + v4)**2 + (v5 - v6)**2)**(-3/2) - 1/(v2**2 + (-v3 + v4)**2 + (v5 - v6)**2)**(3/2))/pi
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -10323,7 +10329,7 @@ expressions:
     subset: "phybench"
     raw: 56470453368.651*x_0*x_1*((x_1**2 + (x_2 + x_3)**2 + (x_4 - x_5)**2)**(-3/2) - 1/(x_1**2 + (-x_2 + x_3)**2 + (x_4
       - x_5)**2)**(3/2))/pi
-    prepared: 56470453368.651*v1*v2*((v2**2+(v3+v4)**2+(v5-v6)**2)**(-3/2)-1/(v2**2+(-v3+v4)**2+(v5-v6)**2)**(3/2))/3.141592653589793
+    prepared: 56470453368.651*v1*v2*((v2**2 + (v3 + v4)**2 + (v5 - v6)**2)**(-3/2) - 1/(v2**2 + (-v3 + v4)**2 + (v5 - v6)**2)**(3/2))/pi
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -10399,7 +10405,7 @@ expressions:
     subset: "phybench"
     raw: 56470453368.651*x_0*x_1*((x_1**2 + (x_2 + x_3)**2 + (x_4 - x_5)**2)**(-3/2) - 1/(x_1**2 + (-x_2 + x_3)**2 + (x_4
       - x_5)**2)**(3/2))/pi
-    prepared: 56470453368.651*v1*v2*((v2**2+(v3+v4)**2+(v5-v6)**2)**(-3/2)-1/(v2**2+(-v3+v4)**2+(v5-v6)**2)**(3/2))/3.141592653589793
+    prepared: 56470453368.651*v1*v2*((v2**2 + (v3 + v4)**2 + (v5 - v6)**2)**(-3/2) - 1/(v2**2 + (-v3 + v4)**2 + (v5 - v6)**2)**(3/2))/pi
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -10474,7 +10480,7 @@ expressions:
   phybench_57_alpha0:
     subset: "phybench"
     raw: x_0*exp(-5*pi*x_1*x_2**2*x_5/(14*x_3*x_4))
-    prepared: v1*exp(-5*3.141592653589793*v2*v3**2*v6/(14*v4*v5))
+    prepared: v1*exp(-5*pi*v2*v3**2*v6/(14*v4*v5))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -10551,7 +10557,7 @@ expressions:
   phybench_57_alpha0.5:
     subset: "phybench"
     raw: x_0*exp(-5*pi*x_1*x_2**2*x_5/(14*x_3*x_4))
-    prepared: v1*exp(-5*3.141592653589793*v2*v3**2*v6/(14*v4*v5))
+    prepared: v1*exp(-5*pi*v2*v3**2*v6/(14*v4*v5))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -10628,7 +10634,7 @@ expressions:
   phybench_57_alpha1:
     subset: "phybench"
     raw: x_0*exp(-5*pi*x_1*x_2**2*x_5/(14*x_3*x_4))
-    prepared: v1*exp(-5*3.141592653589793*v2*v3**2*v6/(14*v4*v5))
+    prepared: v1*exp(-5*pi*v2*v3**2*v6/(14*v4*v5))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -10870,7 +10876,7 @@ expressions:
   phybench_59_alpha0:
     subset: "phybench"
     raw: -2*x_1/(x_0**2 + 1)
-    prepared: -2*v2/(v1**2+1)
+    prepared: -2*v2/(v1**2 + 1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -10920,7 +10926,7 @@ expressions:
   phybench_59_alpha0.5:
     subset: "phybench"
     raw: -2*x_1/(x_0**2 + 1)
-    prepared: -2*v2/(v1**2+1)
+    prepared: -2*v2/(v1**2 + 1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -10970,7 +10976,7 @@ expressions:
   phybench_59_alpha1:
     subset: "phybench"
     raw: -2*x_1/(x_0**2 + 1)
-    prepared: -2*v2/(v1**2+1)
+    prepared: -2*v2/(v1**2 + 1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -11020,7 +11026,7 @@ expressions:
   phybench_60_alpha0:
     subset: "phybench"
     raw: 3*x_0*x_1*((x_3*x_4**2/(x_0*x_1**2))**(1/3) - 1)/x_2
-    prepared: 3*v1*v2*((v4*v5**2/(v1*v2**2))**(1/3)-1)/v3
+    prepared: 3*v1*v2*((v4*v5**2/(v1*v2**2))**(1/3) - 1)/v3
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -11088,7 +11094,7 @@ expressions:
   phybench_60_alpha0.5:
     subset: "phybench"
     raw: 3*x_0*x_1*((x_3*x_4**2/(x_0*x_1**2))**(1/3) - 1)/x_2
-    prepared: 3*v1*v2*((v4*v5**2/(v1*v2**2))**(1/3)-1)/v3
+    prepared: 3*v1*v2*((v4*v5**2/(v1*v2**2))**(1/3) - 1)/v3
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -11156,7 +11162,7 @@ expressions:
   phybench_60_alpha1:
     subset: "phybench"
     raw: 3*x_0*x_1*((x_3*x_4**2/(x_0*x_1**2))**(1/3) - 1)/x_2
-    prepared: 3*v1*v2*((v4*v5**2/(v1*v2**2))**(1/3)-1)/v3
+    prepared: 3*v1*v2*((v4*v5**2/(v1*v2**2))**(1/3) - 1)/v3
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -11224,7 +11230,7 @@ expressions:
   phybench_61_alpha0:
     subset: "phybench"
     raw: 9456.338748443015*sqrt((x_0**2 + x_1)/(x_2))
-    prepared: 9456.338748443015*sqrt((v1**2+v2)/(v3))
+    prepared: 9456.338748443015*sqrt((v1**2 + v2)/(v3))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -11280,7 +11286,7 @@ expressions:
   phybench_61_alpha0.5:
     subset: "phybench"
     raw: 9456.338748443015*sqrt((x_0**2 + x_1)/(x_2))
-    prepared: 9456.338748443015*sqrt((v1**2+v2)/(v3))
+    prepared: 9456.338748443015*sqrt((v1**2 + v2)/(v3))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -11336,7 +11342,7 @@ expressions:
   phybench_61_alpha1:
     subset: "phybench"
     raw: 9456.338748443015*sqrt((x_0**2 + x_1)/(x_2))
-    prepared: 9456.338748443015*sqrt((v1**2+v2)/(v3))
+    prepared: 9456.338748443015*sqrt((v1**2 + v2)/(v3))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -11395,7 +11401,8 @@ expressions:
     subset: "phybench"
     raw: 2*x_0/(x_1*x_2**2 + 50.26548245743669*x_3**2*x_4*((x_2**3/(2*x_5) - 3*x_2**2/(4*x_5**2) + 3*x_2/(4*x_5**3) - 3/(8*x_5**4))*exp(2*x_2*x_5)
       + 3/(8*x_5**4)))
-    prepared: 2*v1/(v2*v3**2+50.26548245743669*v4**2*v5*((v3**3/(2*v6)-3*v3**2/(4*v6**2)+3*v3/(4*v6**3)-3/(8*v6**4))*exp(2*v3*v6)+3/(8*v6**4)))
+    prepared: 2*v1/(v2*v3**2 + 50.26548245743669*v4**2*v5*((v3**3/(2*v6) - 3*v3**2/(4*v6**2) + 3*v3/(4*v6**3) - 3/(8*v6**4))*exp(2*v3*v6)
+      + 3/(8*v6**4)))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -11470,7 +11477,8 @@ expressions:
     subset: "phybench"
     raw: 2*x_0/(x_1*x_2**2 + 50.26548245743669*x_3**2*x_4*((x_2**3/(2*x_5) - 3*x_2**2/(4*x_5**2) + 3*x_2/(4*x_5**3) - 3/(8*x_5**4))*exp(2*x_2*x_5)
       + 3/(8*x_5**4)))
-    prepared: 2*v1/(v2*v3**2+50.26548245743669*v4**2*v5*((v3**3/(2*v6)-3*v3**2/(4*v6**2)+3*v3/(4*v6**3)-3/(8*v6**4))*exp(2*v3*v6)+3/(8*v6**4)))
+    prepared: 2*v1/(v2*v3**2 + 50.26548245743669*v4**2*v5*((v3**3/(2*v6) - 3*v3**2/(4*v6**2) + 3*v3/(4*v6**3) - 3/(8*v6**4))*exp(2*v3*v6)
+      + 3/(8*v6**4)))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -11545,7 +11553,8 @@ expressions:
     subset: "phybench"
     raw: 2*x_0/(x_1*x_2**2 + 50.26548245743669*x_3**2*x_4*((x_2**3/(2*x_5) - 3*x_2**2/(4*x_5**2) + 3*x_2/(4*x_5**3) - 3/(8*x_5**4))*exp(2*x_2*x_5)
       + 3/(8*x_5**4)))
-    prepared: 2*v1/(v2*v3**2+50.26548245743669*v4**2*v5*((v3**3/(2*v6)-3*v3**2/(4*v6**2)+3*v3/(4*v6**3)-3/(8*v6**4))*exp(2*v3*v6)+3/(8*v6**4)))
+    prepared: 2*v1/(v2*v3**2 + 50.26548245743669*v4**2*v5*((v3**3/(2*v6) - 3*v3**2/(4*v6**2) + 3*v3/(4*v6**3) - 3/(8*v6**4))*exp(2*v3*v6)
+      + 3/(8*v6**4)))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -11620,7 +11629,8 @@ expressions:
     subset: "phybench"
     raw: 300*x_0*((x_1*x_2*x_3 + 5100000.0*x_4*x_6)/(x_1*x_2*x_3 + 5100000.0*x_5*x_6))**0.285714285714286*(1.96e-7*x_1*x_2*x_3/(x_4*x_6)
       + 1)**(1457142.85714286*x_4*x_6/(x_1*x_2*x_3))/(1.96e-7*x_1*x_2*x_3/(x_5*x_6) + 1)**(1457142.85714286*x_5*x_6/(x_1*x_2*x_3))
-    prepared: 300*v1*((v2*v3*v4+5100000.0*v5*v7)/(v2*v3*v4+5100000.0*v6*v7))**0.285714285714286*(1.96e-7*v2*v3*v4/(v5*v7)+1)**(1457142.85714286*v5*v7/(v2*v3*v4))/(1.96e-7*v2*v3*v4/(v6*v7)+1)**(1457142.85714286*v6*v7/(v2*v3*v4))
+    prepared: 300*v1*((v2*v3*v4 + 5100000.0*v5*v7)/(v2*v3*v4 + 5100000.0*v6*v7))**0.285714285714286*(1.96e-7*v2*v3*v4/(v5*v7)
+      + 1)**(1457142.85714286*v5*v7/(v2*v3*v4))/(1.96e-7*v2*v3*v4/(v6*v7) + 1)**(1457142.85714286*v6*v7/(v2*v3*v4))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -11703,7 +11713,8 @@ expressions:
     subset: "phybench"
     raw: 300*x_0*((x_1*x_2*x_3 + 5100000.0*x_4*x_6)/(x_1*x_2*x_3 + 5100000.0*x_5*x_6))**0.285714285714286*(1.96e-7*x_1*x_2*x_3/(x_4*x_6)
       + 1)**(1457142.85714286*x_4*x_6/(x_1*x_2*x_3))/(1.96e-7*x_1*x_2*x_3/(x_5*x_6) + 1)**(1457142.85714286*x_5*x_6/(x_1*x_2*x_3))
-    prepared: 300*v1*((v2*v3*v4+5100000.0*v5*v7)/(v2*v3*v4+5100000.0*v6*v7))**0.285714285714286*(1.96e-7*v2*v3*v4/(v5*v7)+1)**(1457142.85714286*v5*v7/(v2*v3*v4))/(1.96e-7*v2*v3*v4/(v6*v7)+1)**(1457142.85714286*v6*v7/(v2*v3*v4))
+    prepared: 300*v1*((v2*v3*v4 + 5100000.0*v5*v7)/(v2*v3*v4 + 5100000.0*v6*v7))**0.285714285714286*(1.96e-7*v2*v3*v4/(v5*v7)
+      + 1)**(1457142.85714286*v5*v7/(v2*v3*v4))/(1.96e-7*v2*v3*v4/(v6*v7) + 1)**(1457142.85714286*v6*v7/(v2*v3*v4))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -11788,7 +11799,8 @@ expressions:
     subset: "phybench"
     raw: 300*x_0*((x_1*x_2*x_3 + 5100000.0*x_4*x_6)/(x_1*x_2*x_3 + 5100000.0*x_5*x_6))**0.285714285714286*(1.96e-7*x_1*x_2*x_3/(x_4*x_6)
       + 1)**(1457142.85714286*x_4*x_6/(x_1*x_2*x_3))/(1.96e-7*x_1*x_2*x_3/(x_5*x_6) + 1)**(1457142.85714286*x_5*x_6/(x_1*x_2*x_3))
-    prepared: 300*v1*((v2*v3*v4+5100000.0*v5*v7)/(v2*v3*v4+5100000.0*v6*v7))**0.285714285714286*(1.96e-7*v2*v3*v4/(v5*v7)+1)**(1457142.85714286*v5*v7/(v2*v3*v4))/(1.96e-7*v2*v3*v4/(v6*v7)+1)**(1457142.85714286*v6*v7/(v2*v3*v4))
+    prepared: 300*v1*((v2*v3*v4 + 5100000.0*v5*v7)/(v2*v3*v4 + 5100000.0*v6*v7))**0.285714285714286*(1.96e-7*v2*v3*v4/(v5*v7)
+      + 1)**(1457142.85714286*v5*v7/(v2*v3*v4))/(1.96e-7*v2*v3*v4/(v6*v7) + 1)**(1457142.85714286*v6*v7/(v2*v3*v4))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -11872,7 +11884,9 @@ expressions:
     raw: sqrt(2)*sqrt(x_3**4*x_4*(x_2*x_3**2/(89875517873681764*x_4) + sqrt(x_2**2*x_3**4/(8077608713062490229263800746151696*x_4**2)
       + 4))/x_2)*(x_2*(-1/x_5 + 1/x_3)/89875517873681764 + x_3**4*x_4*(x_5**(-7) - 1/x_3**7)*(x_2*x_3**2/(157282156278943087*x_4)
       + 4*sqrt(x_2**2*x_3**4/(8077608713062490229263800746151696*x_4**2) + 4)/7)/2)/(2*x_0*x_1)
-    prepared: sqrt(2)*sqrt(v4**4*v5*(v3*v4**2/(89875517873681764*v5)+sqrt(v3**2*v4**4/(8077608713062490229263800746151696*v5**2)+4))/v3)*(v3*(-1/v6+1/v4)/89875517873681764+v4**4*v5*(v6**(-7)-1/v4**7)*(v3*v4**2/(157282156278943087*v5)+4*sqrt(v3**2*v4**4/(8077608713062490229263800746151696*v5**2)+4)/7)/2)/(2*v1*v2)
+    prepared: sqrt(2)*sqrt(v4**4*v5*(v3*v4**2/(89875517873681764*v5) + sqrt(v3**2*v4**4/(8077608713062490229263800746151696*v5**2)
+      + 4))/v3)*(v3*(-1/v6 + 1/v4)/89875517873681764 + v4**4*v5*(v6**(-7) - 1/v4**7)*(v3*v4**2/(157282156278943087*v5) + 4*sqrt(v3**2*v4**4/(8077608713062490229263800746151696*v5**2)
+      + 4)/7)/2)/(2*v1*v2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -11951,7 +11965,9 @@ expressions:
     raw: sqrt(2)*sqrt(x_3**4*x_4*(x_2*x_3**2/(89875517873681764*x_4) + sqrt(x_2**2*x_3**4/(8077608713062490229263800746151696*x_4**2)
       + 4))/x_2)*(x_2*(-1/x_5 + 1/x_3)/89875517873681764 + x_3**4*x_4*(x_5**(-7) - 1/x_3**7)*(x_2*x_3**2/(157282156278943087*x_4)
       + 4*sqrt(x_2**2*x_3**4/(8077608713062490229263800746151696*x_4**2) + 4)/7)/2)/(2*x_0*x_1)
-    prepared: sqrt(2)*sqrt(v4**4*v5*(v3*v4**2/(89875517873681764*v5)+sqrt(v3**2*v4**4/(8077608713062490229263800746151696*v5**2)+4))/v3)*(v3*(-1/v6+1/v4)/89875517873681764+v4**4*v5*(v6**(-7)-1/v4**7)*(v3*v4**2/(157282156278943087*v5)+4*sqrt(v3**2*v4**4/(8077608713062490229263800746151696*v5**2)+4)/7)/2)/(2*v1*v2)
+    prepared: sqrt(2)*sqrt(v4**4*v5*(v3*v4**2/(89875517873681764*v5) + sqrt(v3**2*v4**4/(8077608713062490229263800746151696*v5**2)
+      + 4))/v3)*(v3*(-1/v6 + 1/v4)/89875517873681764 + v4**4*v5*(v6**(-7) - 1/v4**7)*(v3*v4**2/(157282156278943087*v5) + 4*sqrt(v3**2*v4**4/(8077608713062490229263800746151696*v5**2)
+      + 4)/7)/2)/(2*v1*v2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -12030,7 +12046,9 @@ expressions:
     raw: sqrt(2)*sqrt(x_3**4*x_4*(x_2*x_3**2/(89875517873681764*x_4) + sqrt(x_2**2*x_3**4/(8077608713062490229263800746151696*x_4**2)
       + 4))/x_2)*(x_2*(-1/x_5 + 1/x_3)/89875517873681764 + x_3**4*x_4*(x_5**(-7) - 1/x_3**7)*(x_2*x_3**2/(157282156278943087*x_4)
       + 4*sqrt(x_2**2*x_3**4/(8077608713062490229263800746151696*x_4**2) + 4)/7)/2)/(2*x_0*x_1)
-    prepared: sqrt(2)*sqrt(v4**4*v5*(v3*v4**2/(89875517873681764*v5)+sqrt(v3**2*v4**4/(8077608713062490229263800746151696*v5**2)+4))/v3)*(v3*(-1/v6+1/v4)/89875517873681764+v4**4*v5*(v6**(-7)-1/v4**7)*(v3*v4**2/(157282156278943087*v5)+4*sqrt(v3**2*v4**4/(8077608713062490229263800746151696*v5**2)+4)/7)/2)/(2*v1*v2)
+    prepared: sqrt(2)*sqrt(v4**4*v5*(v3*v4**2/(89875517873681764*v5) + sqrt(v3**2*v4**4/(8077608713062490229263800746151696*v5**2)
+      + 4))/v3)*(v3*(-1/v6 + 1/v4)/89875517873681764 + v4**4*v5*(v6**(-7) - 1/v4**7)*(v3*v4**2/(157282156278943087*v5) + 4*sqrt(v3**2*v4**4/(8077608713062490229263800746151696*v5**2)
+      + 4)/7)/2)/(2*v1*v2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -12107,7 +12125,7 @@ expressions:
   phybench_65_alpha0:
     subset: "phybench"
     raw: (x_0 - 1)/(2*sqrt(x_0*x_1*x_2/x_3) - 1)
-    prepared: (v1-1)/(2*sqrt(v1*v2*v3/v4)-1)
+    prepared: (v1 - 1)/(2*sqrt(v1*v2*v3/v4) - 1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -12167,7 +12185,7 @@ expressions:
   phybench_65_alpha0.5:
     subset: "phybench"
     raw: (x_0 - 1)/(2*sqrt(x_0*x_1*x_2/x_3) - 1)
-    prepared: (v1-1)/(2*sqrt(v1*v2*v3/v4)-1)
+    prepared: (v1 - 1)/(2*sqrt(v1*v2*v3/v4) - 1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -12227,7 +12245,7 @@ expressions:
   phybench_65_alpha1:
     subset: "phybench"
     raw: (x_0 - 1)/(2*sqrt(x_0*x_1*x_2/x_3) - 1)
-    prepared: (v1-1)/(2*sqrt(v1*v2*v3/v4)-1)
+    prepared: (v1 - 1)/(2*sqrt(v1*v2*v3/v4) - 1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -12290,7 +12308,8 @@ expressions:
     subset: "phybench"
     raw: 89875517873681764*Abs(sqrt(89875517873681764 - x_0**2) - sqrt(89875517873681764 - x_1**2))/sqrt(-2*x_0**2*x_1**2
       + 89875517873681764*x_0**2 - 2*x_0*x_1*sqrt((89875517873681764 - x_0**2)*(89875517873681764 - x_1**2))*cos(x_2) + 89875517873681764*x_1**2)
-    prepared: 89875517873681764*abs(sqrt(89875517873681764-v1**2)-sqrt(89875517873681764-v2**2))/sqrt(-2*v1**2*v2**2+89875517873681764*v1**2-2*v1*v2*sqrt((89875517873681764-v1**2)*(89875517873681764-v2**2))*cos(v3)+89875517873681764*v2**2)
+    prepared: 89875517873681764*Abs(sqrt(89875517873681764 - v1**2) - sqrt(89875517873681764 - v2**2))/sqrt(-2*v1**2*v2**2
+      + 89875517873681764*v1**2 - 2*v1*v2*sqrt((89875517873681764 - v1**2)*(89875517873681764 - v2**2))*cos(v3) + 89875517873681764*v2**2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -12347,7 +12366,8 @@ expressions:
     subset: "phybench"
     raw: 89875517873681764*Abs(sqrt(89875517873681764 - x_0**2) - sqrt(89875517873681764 - x_1**2))/sqrt(-2*x_0**2*x_1**2
       + 89875517873681764*x_0**2 - 2*x_0*x_1*sqrt((89875517873681764 - x_0**2)*(89875517873681764 - x_1**2))*cos(x_2) + 89875517873681764*x_1**2)
-    prepared: 89875517873681764*abs(sqrt(89875517873681764-v1**2)-sqrt(89875517873681764-v2**2))/sqrt(-2*v1**2*v2**2+89875517873681764*v1**2-2*v1*v2*sqrt((89875517873681764-v1**2)*(89875517873681764-v2**2))*cos(v3)+89875517873681764*v2**2)
+    prepared: 89875517873681764*Abs(sqrt(89875517873681764 - v1**2) - sqrt(89875517873681764 - v2**2))/sqrt(-2*v1**2*v2**2
+      + 89875517873681764*v1**2 - 2*v1*v2*sqrt((89875517873681764 - v1**2)*(89875517873681764 - v2**2))*cos(v3) + 89875517873681764*v2**2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -12402,7 +12422,8 @@ expressions:
     subset: "phybench"
     raw: 89875517873681764*Abs(sqrt(89875517873681764 - x_0**2) - sqrt(89875517873681764 - x_1**2))/sqrt(-2*x_0**2*x_1**2
       + 89875517873681764*x_0**2 - 2*x_0*x_1*sqrt((89875517873681764 - x_0**2)*(89875517873681764 - x_1**2))*cos(x_2) + 89875517873681764*x_1**2)
-    prepared: 89875517873681764*abs(sqrt(89875517873681764-v1**2)-sqrt(89875517873681764-v2**2))/sqrt(-2*v1**2*v2**2+89875517873681764*v1**2-2*v1*v2*sqrt((89875517873681764-v1**2)*(89875517873681764-v2**2))*cos(v3)+89875517873681764*v2**2)
+    prepared: 89875517873681764*Abs(sqrt(89875517873681764 - v1**2) - sqrt(89875517873681764 - v2**2))/sqrt(-2*v1**2*v2**2
+      + 89875517873681764*v1**2 - 2*v1*v2*sqrt((89875517873681764 - v1**2)*(89875517873681764 - v2**2))*cos(v3) + 89875517873681764*v2**2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -12458,7 +12479,7 @@ expressions:
   phybench_67_alpha0:
     subset: "phybench"
     raw: x_2*(5.670374419e-8*x_0**4 - 5.670374419e-8*x_1**4)*(x_3 - x_4*cos(x_5))/(x_3**2 - 2*x_3*x_4*cos(x_5) + x_4**2)
-    prepared: v3*(5.670374419e-8*v1**4-5.670374419e-8*v2**4)*(v4-v5*cos(v6))/(v4**2-2*v4*v5*cos(v6)+v5**2)
+    prepared: v3*(5.670374419e-8*v1**4 - 5.670374419e-8*v2**4)*(v4 - v5*cos(v6))/(v4**2 - 2*v4*v5*cos(v6) + v5**2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -12534,7 +12555,7 @@ expressions:
   phybench_67_alpha0.5:
     subset: "phybench"
     raw: x_2*(5.670374419e-8*x_0**4 - 5.670374419e-8*x_1**4)*(x_3 - x_4*cos(x_5))/(x_3**2 - 2*x_3*x_4*cos(x_5) + x_4**2)
-    prepared: v3*(5.670374419e-8*v1**4-5.670374419e-8*v2**4)*(v4-v5*cos(v6))/(v4**2-2*v4*v5*cos(v6)+v5**2)
+    prepared: v3*(5.670374419e-8*v1**4 - 5.670374419e-8*v2**4)*(v4 - v5*cos(v6))/(v4**2 - 2*v4*v5*cos(v6) + v5**2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -12608,7 +12629,7 @@ expressions:
   phybench_67_alpha1:
     subset: "phybench"
     raw: x_2*(5.670374419e-8*x_0**4 - 5.670374419e-8*x_1**4)*(x_3 - x_4*cos(x_5))/(x_3**2 - 2*x_3*x_4*cos(x_5) + x_4**2)
-    prepared: v3*(5.670374419e-8*v1**4-5.670374419e-8*v2**4)*(v4-v5*cos(v6))/(v4**2-2*v4*v5*cos(v6)+v5**2)
+    prepared: v3*(5.670374419e-8*v1**4 - 5.670374419e-8*v2**4)*(v4 - v5*cos(v6))/(v4**2 - 2*v4*v5*cos(v6) + v5**2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -12684,7 +12705,7 @@ expressions:
   phybench_68_alpha0:
     subset: "phybench"
     raw: sqrt(2)*sqrt(x_0*x_1*x_2*(1 - cos(pi/x_5))/(x_3*x_4*(2*cos(pi/x_5) - 1)))
-    prepared: sqrt(2)*sqrt(v1*v2*v3*(1-cos(3.141592653589793/v6))/(v4*v5*(2*cos(3.141592653589793/v6)-1)))
+    prepared: sqrt(2)*sqrt(v1*v2*v3*(1 - cos(pi/v6))/(v4*v5*(2*cos(pi/v6) - 1)))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -12759,7 +12780,7 @@ expressions:
   phybench_68_alpha0.5:
     subset: "phybench"
     raw: sqrt(2)*sqrt(x_0*x_1*x_2*(1 - cos(pi/x_5))/(x_3*x_4*(2*cos(pi/x_5) - 1)))
-    prepared: sqrt(2)*sqrt(v1*v2*v3*(1-cos(3.141592653589793/v6))/(v4*v5*(2*cos(3.141592653589793/v6)-1)))
+    prepared: sqrt(2)*sqrt(v1*v2*v3*(1 - cos(pi/v6))/(v4*v5*(2*cos(pi/v6) - 1)))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -12832,7 +12853,7 @@ expressions:
   phybench_68_alpha1:
     subset: "phybench"
     raw: sqrt(2)*sqrt(x_0*x_1*x_2*(1 - cos(pi/x_5))/(x_3*x_4*(2*cos(pi/x_5) - 1)))
-    prepared: sqrt(2)*sqrt(v1*v2*v3*(1-cos(3.141592653589793/v6))/(v4*v5*(2*cos(3.141592653589793/v6)-1)))
+    prepared: sqrt(2)*sqrt(v1*v2*v3*(1 - cos(pi/v6))/(v4*v5*(2*cos(pi/v6) - 1)))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -13053,7 +13074,7 @@ expressions:
   phybench_70_alpha0:
     subset: "phybench"
     raw: 1 + -0.10007*x_0/(x_1**2)
-    prepared: 1+-0.10007*v1/(v2**2)
+    prepared: 1 + -0.10007*v1/(v2**2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -13104,7 +13125,7 @@ expressions:
   phybench_70_alpha0.5:
     subset: "phybench"
     raw: 1 + -0.10007*x_0/(x_1**2)
-    prepared: 1+-0.10007*v1/(v2**2)
+    prepared: 1 + -0.10007*v1/(v2**2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -13155,7 +13176,7 @@ expressions:
   phybench_70_alpha1:
     subset: "phybench"
     raw: 1 + -0.10007*x_0/(x_1**2)
-    prepared: 1+-0.10007*v1/(v2**2)
+    prepared: 1 + -0.10007*v1/(v2**2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -13206,7 +13227,7 @@ expressions:
   phybench_71_alpha0:
     subset: "phybench"
     raw: 2.7440000000000003e-08*10**(2.25*x_0 - 2.5*x_1)
-    prepared: 2.7440000000000003e-08*10**(2.25*v1-2.5*v2)
+    prepared: 2.7440000000000003e-08*10**(2.25*v1 - 2.5*v2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -13256,7 +13277,7 @@ expressions:
   phybench_71_alpha0.5:
     subset: "phybench"
     raw: 2.7440000000000003e-08*10**(2.25*x_0 - 2.5*x_1)
-    prepared: 2.7440000000000003e-08*10**(2.25*v1-2.5*v2)
+    prepared: 2.7440000000000003e-08*10**(2.25*v1 - 2.5*v2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -13304,7 +13325,7 @@ expressions:
   phybench_71_alpha1:
     subset: "phybench"
     raw: 2.7440000000000003e-08*10**(2.25*x_0 - 2.5*x_1)
-    prepared: 2.7440000000000003e-08*10**(2.25*v1-2.5*v2)
+    prepared: 2.7440000000000003e-08*10**(2.25*v1 - 2.5*v2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -13484,7 +13505,7 @@ expressions:
   phybench_73_alpha0:
     subset: "phybench"
     raw: sqrt(19.62*x_0 + pi**2*x_1**2*x_2**4/(x_3*x_4))
-    prepared: sqrt(19.62*v1+3.141592653589793**2*v2**2*v3**4/(v4*v5))
+    prepared: sqrt(19.62*v1 + pi**2*v2**2*v3**4/(v4*v5))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -13556,7 +13577,7 @@ expressions:
   phybench_73_alpha0.5:
     subset: "phybench"
     raw: sqrt(19.62*x_0 + pi**2*x_1**2*x_2**4/(x_3*x_4))
-    prepared: sqrt(19.62*v1+3.141592653589793**2*v2**2*v3**4/(v4*v5))
+    prepared: sqrt(19.62*v1 + pi**2*v2**2*v3**4/(v4*v5))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -13626,7 +13647,7 @@ expressions:
   phybench_73_alpha1:
     subset: "phybench"
     raw: sqrt(19.62*x_0 + pi**2*x_1**2*x_2**4/(x_3*x_4))
-    prepared: sqrt(19.62*v1+3.141592653589793**2*v2**2*v3**4/(v4*v5))
+    prepared: sqrt(19.62*v1 + pi**2*v2**2*v3**4/(v4*v5))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -13696,7 +13717,7 @@ expressions:
   phybench_74_alpha0:
     subset: "phybench"
     raw: 42648777000000.0*x_0/(x_1*(x_2 + 3389.5))
-    prepared: 42648777000000.0*v1/(v2*(v3+3389.5))
+    prepared: 42648777000000.0*v1/(v2*(v3 + 3389.5))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -13751,7 +13772,7 @@ expressions:
   phybench_74_alpha0.5:
     subset: "phybench"
     raw: 42648777000000.0*x_0/(x_1*(x_2 + 3389.5))
-    prepared: 42648777000000.0*v1/(v2*(v3+3389.5))
+    prepared: 42648777000000.0*v1/(v2*(v3 + 3389.5))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -13806,7 +13827,7 @@ expressions:
   phybench_74_alpha1:
     subset: "phybench"
     raw: 42648777000000.0*x_0/(x_1*(x_2 + 3389.5))
-    prepared: 42648777000000.0*v1/(v2*(v3+3389.5))
+    prepared: 42648777000000.0*v1/(v2*(v3 + 3389.5))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -13863,7 +13884,7 @@ expressions:
   phybench_75_alpha0:
     subset: "phybench"
     raw: x_0/(x_0*x_1/89875517873681764 + 1)
-    prepared: v1/(v1*v2/89875517873681764+1)
+    prepared: v1/(v1*v2/89875517873681764 + 1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -13911,7 +13932,7 @@ expressions:
   phybench_75_alpha0.5:
     subset: "phybench"
     raw: x_0/(x_0*x_1/89875517873681764 + 1)
-    prepared: v1/(v1*v2/89875517873681764+1)
+    prepared: v1/(v1*v2/89875517873681764 + 1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -13959,7 +13980,7 @@ expressions:
   phybench_75_alpha1:
     subset: "phybench"
     raw: x_0/(x_0*x_1/89875517873681764 + 1)
-    prepared: v1/(v1*v2/89875517873681764+1)
+    prepared: v1/(v1*v2/89875517873681764 + 1)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -14153,7 +14174,7 @@ expressions:
   phybench_77_alpha0:
     subset: "phybench"
     raw: x_0*(-x_0/x_1 + 2)
-    prepared: v1*(-v1/v2+2)
+    prepared: v1*(-v1/v2 + 2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -14201,7 +14222,7 @@ expressions:
   phybench_77_alpha0.5:
     subset: "phybench"
     raw: x_0*(-x_0/x_1 + 2)
-    prepared: v1*(-v1/v2+2)
+    prepared: v1*(-v1/v2 + 2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -14251,7 +14272,7 @@ expressions:
   phybench_77_alpha1:
     subset: "phybench"
     raw: x_0*(-x_0/x_1 + 2)
-    prepared: v1*(-v1/v2+2)
+    prepared: v1*(-v1/v2 + 2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -14299,7 +14320,7 @@ expressions:
   phybench_78_alpha0:
     subset: "phybench"
     raw: -6371000.0 + 6371000.0/sqrt(x_0*(x_1 + 1) - x_1)
-    prepared: -6371000.0+6371000.0/sqrt(v1*(v2+1)-v2)
+    prepared: -6371000.0 + 6371000.0/sqrt(v1*(v2 + 1) - v2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -14347,7 +14368,7 @@ expressions:
   phybench_78_alpha0.5:
     subset: "phybench"
     raw: -6371000.0 + 6371000.0/sqrt(x_0*(x_1 + 1) - x_1)
-    prepared: -6371000.0+6371000.0/sqrt(v1*(v2+1)-v2)
+    prepared: -6371000.0 + 6371000.0/sqrt(v1*(v2 + 1) - v2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -14395,7 +14416,7 @@ expressions:
   phybench_78_alpha1:
     subset: "phybench"
     raw: -6371000.0 + 6371000.0/sqrt(x_0*(x_1 + 1) - x_1)
-    prepared: -6371000.0+6371000.0/sqrt(v1*(v2+1)-v2)
+    prepared: -6371000.0 + 6371000.0/sqrt(v1*(v2 + 1) - v2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -14446,7 +14467,8 @@ expressions:
     subset: "phybench"
     raw: 2*pi*sqrt((2.0e-7*pi*x_2*x_3*x_4**2*(-x_0/sqrt(x_0**2 + x_1**2) + 1)/x_5 - x_6)/((x_0**2 + x_1**2)**(3/2)*(9.81*x_0*(6.0e-7*pi*x_2*x_3*x_4**2/x_5
       - 3*x_6)/(x_0**2 + x_1**2)**(5/2) - 1.962e-6*pi*x_2*x_3*x_4**2*(3*x_0**2 - x_1**2)/(x_5*(x_0**2 + x_1**2)**3))))
-    prepared: 2*3.141592653589793*sqrt((2.0e-7*3.141592653589793*v3*v4*v5**2*(-v1/sqrt(v1**2+v2**2)+1)/v6-v7)/((v1**2+v2**2)**(3/2)*(9.81*v1*(6.0e-7*3.141592653589793*v3*v4*v5**2/v6-3*v7)/(v1**2+v2**2)**(5/2)-1.962e-6*3.141592653589793*v3*v4*v5**2*(3*v1**2-v2**2)/(v6*(v1**2+v2**2)**3))))
+    prepared: 2*pi*sqrt((2.0e-7*pi*v3*v4*v5**2*(-v1/sqrt(v1**2 + v2**2) + 1)/v6 - v7)/((v1**2 + v2**2)**(3/2)*(9.81*v1*(6.0e-7*pi*v3*v4*v5**2/v6
+      - 3*v7)/(v1**2 + v2**2)**(5/2) - 1.962e-6*pi*v3*v4*v5**2*(3*v1**2 - v2**2)/(v6*(v1**2 + v2**2)**3))))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -14529,7 +14551,8 @@ expressions:
     subset: "phybench"
     raw: 2*pi*sqrt((2.0e-7*pi*x_2*x_3*x_4**2*(-x_0/sqrt(x_0**2 + x_1**2) + 1)/x_5 - x_6)/((x_0**2 + x_1**2)**(3/2)*(9.81*x_0*(6.0e-7*pi*x_2*x_3*x_4**2/x_5
       - 3*x_6)/(x_0**2 + x_1**2)**(5/2) - 1.962e-6*pi*x_2*x_3*x_4**2*(3*x_0**2 - x_1**2)/(x_5*(x_0**2 + x_1**2)**3))))
-    prepared: 2*3.141592653589793*sqrt((2.0e-7*3.141592653589793*v3*v4*v5**2*(-v1/sqrt(v1**2+v2**2)+1)/v6-v7)/((v1**2+v2**2)**(3/2)*(9.81*v1*(6.0e-7*3.141592653589793*v3*v4*v5**2/v6-3*v7)/(v1**2+v2**2)**(5/2)-1.962e-6*3.141592653589793*v3*v4*v5**2*(3*v1**2-v2**2)/(v6*(v1**2+v2**2)**3))))
+    prepared: 2*pi*sqrt((2.0e-7*pi*v3*v4*v5**2*(-v1/sqrt(v1**2 + v2**2) + 1)/v6 - v7)/((v1**2 + v2**2)**(3/2)*(9.81*v1*(6.0e-7*pi*v3*v4*v5**2/v6
+      - 3*v7)/(v1**2 + v2**2)**(5/2) - 1.962e-6*pi*v3*v4*v5**2*(3*v1**2 - v2**2)/(v6*(v1**2 + v2**2)**3))))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -14610,7 +14633,8 @@ expressions:
     subset: "phybench"
     raw: 2*pi*sqrt((2.0e-7*pi*x_2*x_3*x_4**2*(-x_0/sqrt(x_0**2 + x_1**2) + 1)/x_5 - x_6)/((x_0**2 + x_1**2)**(3/2)*(9.81*x_0*(6.0e-7*pi*x_2*x_3*x_4**2/x_5
       - 3*x_6)/(x_0**2 + x_1**2)**(5/2) - 1.962e-6*pi*x_2*x_3*x_4**2*(3*x_0**2 - x_1**2)/(x_5*(x_0**2 + x_1**2)**3))))
-    prepared: 2*3.141592653589793*sqrt((2.0e-7*3.141592653589793*v3*v4*v5**2*(-v1/sqrt(v1**2+v2**2)+1)/v6-v7)/((v1**2+v2**2)**(3/2)*(9.81*v1*(6.0e-7*3.141592653589793*v3*v4*v5**2/v6-3*v7)/(v1**2+v2**2)**(5/2)-1.962e-6*3.141592653589793*v3*v4*v5**2*(3*v1**2-v2**2)/(v6*(v1**2+v2**2)**3))))
+    prepared: 2*pi*sqrt((2.0e-7*pi*v3*v4*v5**2*(-v1/sqrt(v1**2 + v2**2) + 1)/v6 - v7)/((v1**2 + v2**2)**(3/2)*(9.81*v1*(6.0e-7*pi*v3*v4*v5**2/v6
+      - 3*v7)/(v1**2 + v2**2)**(5/2) - 1.962e-6*pi*v3*v4*v5**2*(3*v1**2 - v2**2)/(v6*(v1**2 + v2**2)**3))))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -14693,7 +14717,8 @@ expressions:
     subset: "phybench"
     raw: x_0*x_1*(x_2*x_3/(x_2*x_4 + x_3*x_5) + (-x_2*x_3/(x_2*x_4 + x_3*x_5) - x_6*x_7*(x_2*x_4 + x_3*x_5)/(x_4*x_6 + x_5*x_7)**2
       + (x_2*x_7 + x_3*x_6)/(x_4*x_6 + x_5*x_7))*exp(x_8*(-x_2*x_4 - x_3*x_5)/(x_4*x_6 + x_5*x_7)))
-    prepared: v1*v2*(v3*v4/(v3*v5+v4*v6)+(-v3*v4/(v3*v5+v4*v6)-v7*v8*(v3*v5+v4*v6)/(v5*v7+v6*v8)**2+(v3*v8+v4*v7)/(v5*v7+v6*v8))*exp(v9*(-v3*v5-v4*v6)/(v5*v7+v6*v8)))
+    prepared: v1*v2*(v3*v4/(v3*v5 + v4*v6) + (-v3*v4/(v3*v5 + v4*v6) - v7*v8*(v3*v5 + v4*v6)/(v5*v7 + v6*v8)**2 + (v3*v8 +
+      v4*v7)/(v5*v7 + v6*v8))*exp(v9*(-v3*v5 - v4*v6)/(v5*v7 + v6*v8)))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -14790,7 +14815,8 @@ expressions:
     subset: "phybench"
     raw: x_0*x_1*(x_2*x_3/(x_2*x_4 + x_3*x_5) + (-x_2*x_3/(x_2*x_4 + x_3*x_5) - x_6*x_7*(x_2*x_4 + x_3*x_5)/(x_4*x_6 + x_5*x_7)**2
       + (x_2*x_7 + x_3*x_6)/(x_4*x_6 + x_5*x_7))*exp(x_8*(-x_2*x_4 - x_3*x_5)/(x_4*x_6 + x_5*x_7)))
-    prepared: v1*v2*(v3*v4/(v3*v5+v4*v6)+(-v3*v4/(v3*v5+v4*v6)-v7*v8*(v3*v5+v4*v6)/(v5*v7+v6*v8)**2+(v3*v8+v4*v7)/(v5*v7+v6*v8))*exp(v9*(-v3*v5-v4*v6)/(v5*v7+v6*v8)))
+    prepared: v1*v2*(v3*v4/(v3*v5 + v4*v6) + (-v3*v4/(v3*v5 + v4*v6) - v7*v8*(v3*v5 + v4*v6)/(v5*v7 + v6*v8)**2 + (v3*v8 +
+      v4*v7)/(v5*v7 + v6*v8))*exp(v9*(-v3*v5 - v4*v6)/(v5*v7 + v6*v8)))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -14885,7 +14911,8 @@ expressions:
     subset: "phybench"
     raw: x_0*x_1*(x_2*x_3/(x_2*x_4 + x_3*x_5) + (-x_2*x_3/(x_2*x_4 + x_3*x_5) - x_6*x_7*(x_2*x_4 + x_3*x_5)/(x_4*x_6 + x_5*x_7)**2
       + (x_2*x_7 + x_3*x_6)/(x_4*x_6 + x_5*x_7))*exp(x_8*(-x_2*x_4 - x_3*x_5)/(x_4*x_6 + x_5*x_7)))
-    prepared: v1*v2*(v3*v4/(v3*v5+v4*v6)+(-v3*v4/(v3*v5+v4*v6)-v7*v8*(v3*v5+v4*v6)/(v5*v7+v6*v8)**2+(v3*v8+v4*v7)/(v5*v7+v6*v8))*exp(v9*(-v3*v5-v4*v6)/(v5*v7+v6*v8)))
+    prepared: v1*v2*(v3*v4/(v3*v5 + v4*v6) + (-v3*v4/(v3*v5 + v4*v6) - v7*v8*(v3*v5 + v4*v6)/(v5*v7 + v6*v8)**2 + (v3*v8 +
+      v4*v7)/(v5*v7 + v6*v8))*exp(v9*(-v3*v5 - v4*v6)/(v5*v7 + v6*v8)))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -15162,7 +15189,7 @@ expressions:
   phybench_82_alpha0:
     subset: "phybench"
     raw: x_0*x_1*sqrt(x_2**2/x_3**4 - (x_2**2 - 1)/x_3**2)
-    prepared: v1*v2*sqrt(v3**2/v4**4-(v3**2-1)/v4**2)
+    prepared: v1*v2*sqrt(v3**2/v4**4 - (v3**2 - 1)/v4**2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -15223,7 +15250,7 @@ expressions:
   phybench_82_alpha0.5:
     subset: "phybench"
     raw: x_0*x_1*sqrt(x_2**2/x_3**4 - (x_2**2 - 1)/x_3**2)
-    prepared: v1*v2*sqrt(v3**2/v4**4-(v3**2-1)/v4**2)
+    prepared: v1*v2*sqrt(v3**2/v4**4 - (v3**2 - 1)/v4**2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -15286,7 +15313,7 @@ expressions:
   phybench_82_alpha1:
     subset: "phybench"
     raw: x_0*x_1*sqrt(x_2**2/x_3**4 - (x_2**2 - 1)/x_3**2)
-    prepared: v1*v2*sqrt(v3**2/v4**4-(v3**2-1)/v4**2)
+    prepared: v1*v2*sqrt(v3**2/v4**4 - (v3**2 - 1)/v4**2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -15349,7 +15376,7 @@ expressions:
   phybench_83_alpha0:
     subset: "phybench"
     raw: sqrt(2*x_0*(x_2 + x_1**2/x_0**2)/(x_0*x_1 - x_1**2) - 2*x_1/x_0**2)
-    prepared: sqrt(2*v1*(v3+v2**2/v1**2)/(v1*v2-v2**2)-2*v2/v1**2)
+    prepared: sqrt(2*v1*(v3 + v2**2/v1**2)/(v1*v2 - v2**2) - 2*v2/v1**2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -15407,7 +15434,7 @@ expressions:
   phybench_83_alpha0.5:
     subset: "phybench"
     raw: sqrt(2*x_0*(x_2 + x_1**2/x_0**2)/(x_0*x_1 - x_1**2) - 2*x_1/x_0**2)
-    prepared: sqrt(2*v1*(v3+v2**2/v1**2)/(v1*v2-v2**2)-2*v2/v1**2)
+    prepared: sqrt(2*v1*(v3 + v2**2/v1**2)/(v1*v2 - v2**2) - 2*v2/v1**2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -15463,7 +15490,7 @@ expressions:
   phybench_83_alpha1:
     subset: "phybench"
     raw: sqrt(2*x_0*(x_2 + x_1**2/x_0**2)/(x_0*x_1 - x_1**2) - 2*x_1/x_0**2)
-    prepared: sqrt(2*v1*(v3+v2**2/v1**2)/(v1*v2-v2**2)-2*v2/v1**2)
+    prepared: sqrt(2*v1*(v3 + v2**2/v1**2)/(v1*v2 - v2**2) - 2*v2/v1**2)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -15719,7 +15746,7 @@ expressions:
   phybench_85_alpha0:
     subset: "phybench"
     raw: 105.70819324641045*log((x_0*x_1*x_2*(x_3-x_4)**2)/(x_5*(1 - x_3**2)*sqrt(1 - x_4**2)))
-    prepared: 105.70819324641045*log((v1*v2*v3*(v4-v5)**2)/(v6*(1-v4**2)*sqrt(1-v5**2)))
+    prepared: 105.70819324641045*log((v1*v2*v3*(v4-v5)**2)/(v6*(1 - v4**2)*sqrt(1 - v5**2)))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -15796,7 +15823,7 @@ expressions:
   phybench_85_alpha0.5:
     subset: "phybench"
     raw: 105.70819324641045*log((x_0*x_1*x_2*(x_3-x_4)**2)/(x_5*(1 - x_3**2)*sqrt(1 - x_4**2)))
-    prepared: 105.70819324641045*log((v1*v2*v3*(v4-v5)**2)/(v6*(1-v4**2)*sqrt(1-v5**2)))
+    prepared: 105.70819324641045*log((v1*v2*v3*(v4-v5)**2)/(v6*(1 - v4**2)*sqrt(1 - v5**2)))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -15873,7 +15900,7 @@ expressions:
   phybench_85_alpha1:
     subset: "phybench"
     raw: 105.70819324641045*log((x_0*x_1*x_2*(x_3-x_4)**2)/(x_5*(1 - x_3**2)*sqrt(1 - x_4**2)))
-    prepared: 105.70819324641045*log((v1*v2*v3*(v4-v5)**2)/(v6*(1-v4**2)*sqrt(1-v5**2)))
+    prepared: 105.70819324641045*log((v1*v2*v3*(v4-v5)**2)/(v6*(1 - v4**2)*sqrt(1 - v5**2)))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -16098,7 +16125,7 @@ expressions:
   phybench_87_alpha0:
     subset: "phybench"
     raw: x_0*(1 - cos(x_1))
-    prepared: v1*(1-cos(v2))
+    prepared: v1*(1 - cos(v2))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -16148,7 +16175,7 @@ expressions:
   phybench_87_alpha0.5:
     subset: "phybench"
     raw: x_0*(1 - cos(x_1))
-    prepared: v1*(1-cos(v2))
+    prepared: v1*(1 - cos(v2))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -16196,7 +16223,7 @@ expressions:
   phybench_87_alpha1:
     subset: "phybench"
     raw: x_0*(1 - cos(x_1))
-    prepared: v1*(1-cos(v2))
+    prepared: v1*(1 - cos(v2))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -16447,7 +16474,7 @@ expressions:
   phybench_89_alpha0:
     subset: "phybench"
     raw: 3.3261899999999997e-06*(x_0*x_1**4)/(x_2*(1e-10*x_1**2*x_4**2 + (x_3**2-x_1**2)**2))
-    prepared: 3.3261899999999997e-06*(v1*v2**4)/(v3*(1e-10*v2**2*v5**2+(v4**2-v2**2)**2))
+    prepared: 3.3261899999999997e-06*(v1*v2**4)/(v3*(1e-10*v2**2*v5**2 + (v4**2-v2**2)**2))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -16516,7 +16543,7 @@ expressions:
   phybench_89_alpha0.5:
     subset: "phybench"
     raw: 3.3261899999999997e-06*(x_0*x_1**4)/(x_2*(1e-10*x_1**2*x_4**2 + (x_3**2-x_1**2)**2))
-    prepared: 3.3261899999999997e-06*(v1*v2**4)/(v3*(1e-10*v2**2*v5**2+(v4**2-v2**2)**2))
+    prepared: 3.3261899999999997e-06*(v1*v2**4)/(v3*(1e-10*v2**2*v5**2 + (v4**2-v2**2)**2))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -16585,7 +16612,7 @@ expressions:
   phybench_89_alpha1:
     subset: "phybench"
     raw: 3.3261899999999997e-06*(x_0*x_1**4)/(x_2*(1e-10*x_1**2*x_4**2 + (x_3**2-x_1**2)**2))
-    prepared: 3.3261899999999997e-06*(v1*v2**4)/(v3*(1e-10*v2**2*v5**2+(v4**2-v2**2)**2))
+    prepared: 3.3261899999999997e-06*(v1*v2**4)/(v3*(1e-10*v2**2*v5**2 + (v4**2-v2**2)**2))
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark

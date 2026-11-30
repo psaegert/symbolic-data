@@ -1,6 +1,6 @@
 metadata:
   name: gfn-sr-noisy-near-twin-set
-  version: 1
+  version: 2
   benchmark: "gfn-sr-noisy-near-twin-set"
   tags: {"origin": "classic benchmark", "tags": []}
   license: "CC BY 4.0 (Li, Marinescu & Musslick 2023, GFN-SR, arXiv:2312.00396)"
@@ -49,7 +49,7 @@ expressions:
   g1:
     subset: "gfn-sr-noisy-near-twin-set"
     raw: sin(x)*(sqrt(x) + exp(x))
-    prepared: (sqrt(v1) + exp(v1))*sin(v1)
+    prepared: sin(v1)*(sqrt(v1) + exp(v1))
     n_variables: 1
     vars:
       v1:
@@ -129,7 +129,7 @@ expressions:
   g3:
     subset: "gfn-sr-noisy-near-twin-set"
     raw: 4*(1 - sqrt(x))
-    prepared: 4 - 4*sqrt(v1)
+    prepared: 4*(1 - sqrt(v1))
     n_variables: 1
     vars:
       v1:

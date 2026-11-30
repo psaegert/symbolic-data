@@ -1,6 +1,6 @@
 metadata:
   name: errless-synthetic-posterior-set
-  version: 1
+  version: 2
   benchmark: "errless-synthetic-posterior-set"
   tags: {"origin": "classic benchmark", "tags": ["extrapolation"]}
   license: "CC BY 4.0 (ERRLESS, arXiv:2608.09617, Table 4)"
@@ -63,7 +63,7 @@ expressions:
   synthetic_2:
     subset: "errless-synthetic-posterior-set"
     raw: 4.567*exp(x) + y
-    prepared: v2 + 4.567*exp(v1)
+    prepared: 4.567*exp(v1) + v2
     n_variables: 2
     vars:
       v1:
@@ -110,7 +110,7 @@ expressions:
   synthetic_3:
     subset: "errless-synthetic-posterior-set"
     raw: sin(y + 2.5*x)
-    prepared: sin(2.5*v1 + v2)
+    prepared: sin(v2 + 2.5*v1)
     n_variables: 2
     vars:
       v1:

@@ -1,7 +1,7 @@
 metadata:
   name: symtree-benchmark-functions
   display_name: "symtree-benchmark-functions*"
-  version: 1
+  version: 2
   benchmark: "symtree-benchmark-functions"
   tags: {"origin": "classic benchmark", "tags": ["srbf-modified"]}
   license: "facts only: functions and ranges cited from de Franca 2018 (Inf. Sci. 442:18, arXiv:1801.01807) and the original Kattan et al. papers; no upstream license"
@@ -128,7 +128,7 @@ expressions:
   F6:
     subset: "symtree-benchmark-functions"
     raw: sin(x) + sin(x + x**2)
-    prepared: sin(v1) + sin(v1**2 + v1)
+    prepared: sin(v1) + sin(v1 + v1**2)
     n_variables: 1
     vars:
       v1:
@@ -148,7 +148,7 @@ expressions:
   F8:
     subset: "symtree-benchmark-functions"
     raw: 5*sqrt(Abs(x))
-    prepared: 5*sqrt(abs(v1))
+    prepared: 5*sqrt(Abs(v1))
     n_variables: 1
     vars:
       v1:
@@ -226,7 +226,7 @@ expressions:
   F11:
     subset: "symtree-benchmark-functions"
     raw: 2 - 2.1*cos(9.8*x)*sin(1.3*w)
-    prepared: -2.1*sin(1.3*v2)*cos(9.8*v1) + 2
+    prepared: 2 - 2.1*cos(9.8*v1)*sin(1.3*v2)
     n_variables: 2
     vars:
       v1:
@@ -255,7 +255,7 @@ expressions:
   F12:
     subset: "symtree-benchmark-functions"
     raw: exp(-(x - 1)**2)/(1.2 + (y - 2.5)**2)
-    prepared: exp(-(v1 - 1)**2)/((v2 - 2.5)**2 + 1.2)
+    prepared: exp(-(v1 - 1)**2)/(1.2 + (v2 - 2.5)**2)
     n_variables: 2
     vars:
       v1:
@@ -284,7 +284,7 @@ expressions:
   F13:
     subset: "symtree-benchmark-functions"
     raw: 10/(5 + (x1 - 3)**2 + (x2 - 3)**2 + (x3 - 3)**2 + (x4 - 3)**2 + (x5 - 3)**2)
-    prepared: 10/((v1 - 3)**2 + (v2 - 3)**2 + (v3 - 3)**2 + (v4 - 3)**2 + (v5 - 3)**2 + 5)
+    prepared: 10/(5 + (v1 - 3)**2 + (v2 - 3)**2 + (v3 - 3)**2 + (v4 - 3)**2 + (v5 - 3)**2)
     n_variables: 5
     vars:
       v1:
@@ -436,7 +436,7 @@ expressions:
   F17:
     subset: "symtree-benchmark-functions"
     raw: 100 + log(x**2) + 5*sqrt(Abs(x))
-    prepared: log(v1**2) + 5*sqrt(abs(v1)) + 100
+    prepared: 100 + log(v1**2) + 5*sqrt(Abs(v1))
     n_variables: 1
     vars:
       v1:

@@ -146,7 +146,7 @@ expressions:
   Keijzer-4@[0,1]:
     subset: "keijzer"
     raw: (30.0*x1*x2*x3)/((x1 - 10.0)*x2**2)
-    prepared: 30.0*v1*v3/(v2*(v1 - 10.0))
+    prepared: (30.0*v1*v2*v3)/((v1 - 10.0)*v2**2)
     n_variables: 3
     vars:
       v1:
@@ -184,7 +184,7 @@ expressions:
   Keijzer-4@[-1,1]:
     subset: "keijzer"
     raw: (30.0*x1*x2*x3)/((x1 - 10.0)*x2**2)
-    prepared: 30.0*v1*v3/(v2*(v1 - 10.0))
+    prepared: (30.0*v1*v2*v3)/((v1 - 10.0)*v2**2)
     n_variables: 3
     vars:
       v1:
@@ -222,7 +222,7 @@ expressions:
   Keijzer-4@[0,10]:
     subset: "keijzer"
     raw: (30.0*x1*x2*x3)/((x1 - 10.0)*x2**2)
-    prepared: 30.0*v1*v3/(v2*(v1 - 10.0))
+    prepared: (30.0*v1*v2*v3)/((v1 - 10.0)*v2**2)
     n_variables: 3
     vars:
       v1:
@@ -260,7 +260,7 @@ expressions:
   Keijzer-4@[-10,10]:
     subset: "keijzer"
     raw: (30.0*x1*x2*x3)/((x1 - 10.0)*x2**2)
-    prepared: 30.0*v1*v3/(v2*(v1 - 10.0))
+    prepared: (30.0*v1*v2*v3)/((v1 - 10.0)*v2**2)
     n_variables: 3
     vars:
       v1:
@@ -298,7 +298,7 @@ expressions:
   Keijzer-4@[0,50]:
     subset: "keijzer"
     raw: (30.0*x1*x2*x3)/((x1 - 10.0)*x2**2)
-    prepared: 30.0*v1*v3/(v2*(v1 - 10.0))
+    prepared: (30.0*v1*v2*v3)/((v1 - 10.0)*v2**2)
     n_variables: 3
     vars:
       v1:
@@ -336,7 +336,7 @@ expressions:
   Keijzer-4@[-50,50]:
     subset: "keijzer"
     raw: (30.0*x1*x2*x3)/((x1 - 10.0)*x2**2)
-    prepared: 30.0*v1*v3/(v2*(v1 - 10.0))
+    prepared: (30.0*v1*v2*v3)/((v1 - 10.0)*v2**2)
     n_variables: 3
     vars:
       v1:
@@ -374,7 +374,7 @@ expressions:
   Keijzer-14@[0,1]:
     subset: "keijzer"
     raw: 8.0/(2.0 + x1**2 + x2**2)
-    prepared: 8.0/(v1**2 + v2**2 + 2.0)
+    prepared: 8.0/(2.0 + v1**2 + v2**2)
     n_variables: 2
     vars:
       v1:
@@ -403,7 +403,7 @@ expressions:
   Keijzer-14@[-1,1]:
     subset: "keijzer"
     raw: 8.0/(2.0 + x1**2 + x2**2)
-    prepared: 8.0/(v1**2 + v2**2 + 2.0)
+    prepared: 8.0/(2.0 + v1**2 + v2**2)
     n_variables: 2
     vars:
       v1:
@@ -432,7 +432,7 @@ expressions:
   Keijzer-14@[0,10]:
     subset: "keijzer"
     raw: 8.0/(2.0 + x1**2 + x2**2)
-    prepared: 8.0/(v1**2 + v2**2 + 2.0)
+    prepared: 8.0/(2.0 + v1**2 + v2**2)
     n_variables: 2
     vars:
       v1:
@@ -461,7 +461,7 @@ expressions:
   Keijzer-14@[-10,10]:
     subset: "keijzer"
     raw: 8.0/(2.0 + x1**2 + x2**2)
-    prepared: 8.0/(v1**2 + v2**2 + 2.0)
+    prepared: 8.0/(2.0 + v1**2 + v2**2)
     n_variables: 2
     vars:
       v1:
@@ -490,7 +490,7 @@ expressions:
   Keijzer-14@[0,50]:
     subset: "keijzer"
     raw: 8.0/(2.0 + x1**2 + x2**2)
-    prepared: 8.0/(v1**2 + v2**2 + 2.0)
+    prepared: 8.0/(2.0 + v1**2 + v2**2)
     n_variables: 2
     vars:
       v1:
@@ -519,7 +519,7 @@ expressions:
   Keijzer-14@[-50,50]:
     subset: "keijzer"
     raw: 8.0/(2.0 + x1**2 + x2**2)
-    prepared: 8.0/(v1**2 + v2**2 + 2.0)
+    prepared: 8.0/(2.0 + v1**2 + v2**2)
     n_variables: 2
     vars:
       v1:
@@ -548,7 +548,7 @@ expressions:
   Keijzer-15@[0,1]:
     subset: "keijzer"
     raw: x1**0.6 + x2**1.5 - x2 - x1
-    prepared: v1**0.6 - v1 - v2 + v2**1.5
+    prepared: v1**0.6 + v2**1.5 - v2 - v1
     n_variables: 2
     vars:
       v1:
@@ -577,7 +577,7 @@ expressions:
   Keijzer-15@[0,10]:
     subset: "keijzer"
     raw: x1**0.6 + x2**1.5 - x2 - x1
-    prepared: v1**0.6 - v1 - v2 + v2**1.5
+    prepared: v1**0.6 + v2**1.5 - v2 - v1
     n_variables: 2
     vars:
       v1:
@@ -606,7 +606,7 @@ expressions:
   Keijzer-15@[0,50]:
     subset: "keijzer"
     raw: x1**0.6 + x2**1.5 - x2 - x1
-    prepared: v1**0.6 - v1 - v2 + v2**1.5
+    prepared: v1**0.6 + v2**1.5 - v2 - v1
     n_variables: 2
     vars:
       v1:
@@ -1035,7 +1035,7 @@ expressions:
   Nguyen-8c@[0,1]:
     subset: "nguyen-c"
     raw: sqrt(1.23*x1)
-    prepared: 1.10905365064094*sqrt(v1)
+    prepared: sqrt(1.23*v1)
     n_variables: 1
     vars:
       v1:
@@ -1055,7 +1055,7 @@ expressions:
   Nguyen-8c@[0,10]:
     subset: "nguyen-c"
     raw: sqrt(1.23*x1)
-    prepared: 1.10905365064094*sqrt(v1)
+    prepared: sqrt(1.23*v1)
     n_variables: 1
     vars:
       v1:
@@ -1075,7 +1075,7 @@ expressions:
   Nguyen-8c@[0,50]:
     subset: "nguyen-c"
     raw: sqrt(1.23*x1)
-    prepared: 1.10905365064094*sqrt(v1)
+    prepared: sqrt(1.23*v1)
     n_variables: 1
     vars:
       v1:

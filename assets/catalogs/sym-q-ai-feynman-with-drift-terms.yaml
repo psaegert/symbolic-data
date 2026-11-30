@@ -1,7 +1,7 @@
 metadata:
   name: sym-q-ai-feynman-with-drift-terms
   display_name: "sym-q-ai-feynman-with-drift-terms*"
-  version: 1
+  version: 2
   benchmark: "sym-q-ai-feynman-with-drift-terms"
   tags: {"origin": "science formula", "tags": ["srbf-modified"]}
   license: "MIT (EPFL-IMOS/Sym-Q) + CC0 1.0 (Tian et al., arXiv:2402.05306)"
@@ -41,7 +41,7 @@ expressions:
   Feynman-1:
     subset: "sym-q-ai-feynman-with-drift-terms"
     raw: exp(-x**2/2)/sqrt(2*pi)
-    prepared: 0.3989422804014327*exp(-v1**2/2)
+    prepared: exp(-v1**2/2)/sqrt(2*pi)
     n_variables: 1
     vars:
       v1:
@@ -61,7 +61,7 @@ expressions:
   Feynman-2:
     subset: "sym-q-ai-feynman-with-drift-terms"
     raw: exp(-(x*y**(-1))**2/2)/(sqrt(2*pi)*y)
-    prepared: 0.3989422804014327*exp(-v1**2/(2*v2**2))/v2
+    prepared: exp(-(v1*v2**(-1))**2/2)/(sqrt(2*pi)*v2)
     n_variables: 2
     vars:
       v1:
@@ -148,7 +148,7 @@ expressions:
   Feynman-5:
     subset: "sym-q-ai-feynman-with-drift-terms"
     raw: 1/2*x*y**2
-    prepared: v1*v2**2/2
+    prepared: 1/2*v1*v2**2
     n_variables: 2
     vars:
       v1:
@@ -264,7 +264,7 @@ expressions:
   Feynman-9:
     subset: "sym-q-ai-feynman-with-drift-terms"
     raw: x*y/(2*pi)
-    prepared: 0.1591549430918953*v1*v2
+    prepared: v1*v2/(2*pi)
     n_variables: 2
     vars:
       v1:
@@ -322,7 +322,7 @@ expressions:
   Feynman-11:
     subset: "sym-q-ai-feynman-with-drift-terms"
     raw: x/(4*pi*y**2)
-    prepared: v1/(4*3.141592653589793*v2**2)
+    prepared: v1/(4*pi*v2**2)
     n_variables: 2
     vars:
       v1:
@@ -409,7 +409,7 @@ expressions:
   Feynman-14:
     subset: "sym-q-ai-feynman-with-drift-terms"
     raw: x/(2*(1+y))
-    prepared: v1/(2*v2 + 2)
+    prepared: v1/(2*(1+v2))
     n_variables: 2
     vars:
       v1:
@@ -438,7 +438,7 @@ expressions:
   Feynman-15:
     subset: "sym-q-ai-feynman-with-drift-terms"
     raw: x*y/(2*pi)
-    prepared: (1/(2*3.141592653589793))*v1*v2
+    prepared: v1*v2/(2*pi)
     n_variables: 2
     vars:
       v1:

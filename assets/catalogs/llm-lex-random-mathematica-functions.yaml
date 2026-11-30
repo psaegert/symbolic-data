@@ -1,7 +1,7 @@
 metadata:
   name: llm-lex-random-mathematica-functions
   display_name: "llm-lex-random-mathematica-functions*"
-  version: 1
+  version: 2
   benchmark: "llm-lex-random-mathematica-functions"
   tags: {"origin": "classic benchmark", "tags": ["srbf-modified"]}
   license: "CC BY 4.0 (Harvey et al. 2025, arXiv:2505.07956; Mach. Learn.: Sci. Technol. 7:045040)"
@@ -34,7 +34,7 @@ expressions:
   kanlex-ex1:
     subset: "llm-lex-random-mathematica-functions"
     raw: exp(sin(pi*x) + y**2)
-    prepared: exp(v2**2 + sin(3.141592653589793*v1))
+    prepared: exp(sin(pi*v1) + v2**2)
     n_variables: 2
     vars:
       v1:

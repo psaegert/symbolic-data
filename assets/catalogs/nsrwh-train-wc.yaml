@@ -1,7 +1,7 @@
 metadata:
   name: nsrwh-train-wc
   display_name: "nsrwh-train-wc*"
-  version: 1
+  version: 2
   benchmark: "nsrwh"
   tags: {"origin": "generated formulas", "tags": ["extrapolation", "generator in-distribution", "srbf-modified"]}
   license: "MIT (SymposiumOrganization/ControllableNeuralSymbolicRegression)"
@@ -6087,7 +6087,7 @@ expressions:
   train_wc-117:
     subset: "train-wc"
     raw: 0.566512251162871*x_1**(1/4) - 0.322624*x_1
-    prepared: -0.322624*v1 + 0.566512251162871*v1**(1/4)
+    prepared: 0.566512251162871*v1**(1/4) - 0.322624*v1
     n_variables: 1
     vars:
       v1:
@@ -13736,7 +13736,7 @@ expressions:
   train_wc-275:
     subset: "train-wc"
     raw: exp(-(x_1 - 9.599)*(-x_2 + x_3 + x_4 - 1.748)/x_2)
-    prepared: exp((9.599 - v1)*(-v2 + v3 + v4 - 1.748)/v2)
+    prepared: exp(-(v1 - 9.599)*(-v2 + v3 + v4 - 1.748)/v2)
     n_variables: 4
     vars:
       v1:

@@ -1,6 +1,6 @@
 metadata:
   name: eql-pendulum-vector-field
-  version: 1
+  version: 2
   benchmark: "eql"
   tags: {"origin": "science formula", "tags": ["extrapolation", "several tests", "dummy inputs"]}
   license: "facts only: formulas and ranges cited from Martius & Lampert 2016 (arXiv:1610.02995); no upstream license"
@@ -30,7 +30,7 @@ expressions:
   eql-pendulum-y1:
     subset: "pendulum-vector-field"
     raw: x2/9.81
-    prepared: 0.101936799184506*v2
+    prepared: v2/9.81
     n_variables: 2
     vars:
       v1:
@@ -59,7 +59,7 @@ expressions:
   eql-pendulum-y1.extrap-near:
     subset: "pendulum-vector-field"
     raw: x2/9.81
-    prepared: 0.101936799184506*v2
+    prepared: v2/9.81
     n_variables: 2
     vars:
       v1:
@@ -108,7 +108,7 @@ expressions:
   eql-pendulum-y1.extrap-far:
     subset: "pendulum-vector-field"
     raw: x2/9.81
-    prepared: 0.101936799184506*v2
+    prepared: v2/9.81
     n_variables: 2
     vars:
       v1:

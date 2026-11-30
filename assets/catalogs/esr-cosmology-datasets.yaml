@@ -1,7 +1,7 @@
 metadata:
   name: esr-cosmology-datasets
   display_name: "esr-cosmology-datasets*"
-  version: 1
+  version: 2
   benchmark: "esr-cosmology"
   tags: {"origin": "science formula", "tags": ["srbf-modified"]}
   license: "MIT (DeaglanBartlett/ESR; Bartlett, Desmond & Ferreira 2024, IEEE TEVC 28:950, arXiv:2211.11461)"
@@ -34,7 +34,7 @@ expressions:
   lcdm-mock-cc:
     subset: "mock"
     raw: 67.4*sqrt(0.315*x**3 + 1 - 0.315)
-    prepared: 1430.9694*v1**3 + 3111.7906
+    prepared: 4542.76*(0.315*v1**3 + 1 - 0.315)
     n_variables: 1
     vars:
       v1:

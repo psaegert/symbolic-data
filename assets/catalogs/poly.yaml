@@ -1,6 +1,6 @@
 metadata:
   name: poly
-  version: 2
+  version: 3
   benchmark: "poly"
   tags: {"origin": "classic benchmark", "tags": []}
   srbf_notes: ["Follows the defining publication: Poly-10 samples its inputs on [-1, 1] as Poli (2003) defines it; later copies use [0, 1]."]
@@ -29,7 +29,7 @@ expressions:
   Poly-10:
     subset: "poly"
     raw: x1*x2 + x3*x4 + x5*x6 + x1*x7*x9 + x3*x6*x10
-    prepared: v1*v2 + v1*v7*v9 + v10*v3*v6 + v3*v4 + v5*v6
+    prepared: v1*v2 + v3*v4 + v5*v6 + v1*v7*v9 + v3*v6*v10
     n_variables: 10
     sources:
     - Poli 2003 lineage (via DSO aggregation)
@@ -367,7 +367,7 @@ expressions:
   Poly-5:
     subset: "poly"
     raw: sin(pow(x1,3)-x1-pi/6)
-    prepared: sin(((v1)**(3))-v1-3.141592653589793/6)
+    prepared: sin(pow(v1,3)-v1-pi/6)
     n_variables: 1
     sources:
     - Poli 2003 lineage (via DSO aggregation)
