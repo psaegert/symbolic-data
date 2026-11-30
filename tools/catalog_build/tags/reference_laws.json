@@ -140,5 +140,56 @@
   ],
   "fvu_bound": 0.04,
   "reason": "the organizers add Gaussian noise (noise_ratio 0.02) to the training target of the Vincent function; the law is the noise-free function (measured FVU 0.021)"
+ },
+ {
+  "catalog": "gecco-2022-extrapolation",
+  "ids": [
+   "2082_extrapolation_easy_data",
+   "3946_extrapolation_easy_data",
+   "5847_extrapolation_easy_data",
+   "6087_extrapolation_easy_data",
+   "6589_extrapolation_easy_data",
+   "7102_extrapolation_easy_data",
+   "7884_extrapolation_easy_data",
+   "8674_extrapolation_easy_data",
+   "9023_extrapolation_easy_data",
+   "9900_extrapolation_easy_data"
+  ],
+  "fvu_bound": 0.05,
+  "reason": "the authors add Gaussian noise to the training and test targets, noise variance 0.025 of the noisy target's (create_data.py add_noise, paper Eq. 3; the paper's text prints twice these ratios, the released files use these); the law is the noise-free erf(0.22 x) + 0.17 sin(5.5 x); bound twice that ratio"
+ },
+ {
+  "catalog": "gecco-2022-extrapolation",
+  "ids": [
+   "2082_extrapolation_medium_data",
+   "3946_extrapolation_medium_data",
+   "5847_extrapolation_medium_data",
+   "6087_extrapolation_medium_data",
+   "6589_extrapolation_medium_data",
+   "7102_extrapolation_medium_data",
+   "7884_extrapolation_medium_data",
+   "8674_extrapolation_medium_data",
+   "9023_extrapolation_medium_data",
+   "9900_extrapolation_medium_data"
+  ],
+  "fvu_bound": 0.1,
+  "reason": "the authors add Gaussian noise to the training and test targets, noise variance 0.05 of the noisy target's (create_data.py add_noise, paper Eq. 3; the paper's text prints twice these ratios, the released files use these); the law is the noise-free erf(0.22 x) + 0.17 sin(5.5 x); bound twice that ratio"
+ },
+ {
+  "catalog": "gecco-2022-extrapolation",
+  "ids": [
+   "2082_extrapolation_hard_data",
+   "3946_extrapolation_hard_data",
+   "5847_extrapolation_hard_data",
+   "6087_extrapolation_hard_data",
+   "6589_extrapolation_hard_data",
+   "7102_extrapolation_hard_data",
+   "7884_extrapolation_hard_data",
+   "8674_extrapolation_hard_data",
+   "9023_extrapolation_hard_data",
+   "9900_extrapolation_hard_data"
+  ],
+  "fvu_bound": 0.2,
+  "reason": "the authors add Gaussian noise to the training and test targets, noise variance 0.1 of the noisy target's (create_data.py add_noise, paper Eq. 3; the paper's text prints twice these ratios, the released files use these); the law is the noise-free erf(0.22 x) + 0.17 sin(5.5 x); bound twice that ratio"
  }
 ]
