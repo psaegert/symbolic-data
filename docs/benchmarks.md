@@ -123,6 +123,68 @@ nguyen = load_catalog("nguyen")
 nguyen["Nguyen-5"].raw                    # 'sin(x1 ** 2) * cos(x1) - 1' on U[-1, 1]
 ```
 
+## Benchmark, subset, problem: the averaging levels
+
+srbf averages a method's scores with nested random effects: **benchmark > subset > problem**. The structure is fixed in
+advance from the benchmarks' own splits (or other obvious ones), never from measured variance. Every release catalog
+says where it sits:
+
+- **benchmark**: the catalog's metadata field `benchmark` (read it without loading the problems with
+  `symbolic_data.catalog_metadata(ref)`). Catalogs their authors present under one benchmark name share one slug: the
+  parts of ERBench, SOOSE's NC/WC/FC, NSRwH's four sets, the EQL experiments, the SRBench 2022 competition's tracks,
+  LLM-SR's problems, SRBench 2.0's and SRBench 2021's tracks, and so on; so do the license parts (`-restricted`,
+  `-share-alike`), the pinned points (`-points`) and the formula/data halves of one benchmark. The map is
+  `tools/catalog_build/tags/benchmarks.json`.
+- **subset**: every problem's `subset` (a yaml entry's `subset`, a frozen problem's `meta["subset"]`). It is
+  1. the catalog's part of the benchmark where the benchmark joins sibling catalogs (`parts` in benchmarks.json:
+     ERBench's `syneq`, `oeis`, ...; SOOSE's `nc`, `wc`, `fc`; LLM-SR's `bactgrow`, `stress-strain`, `oscillators`);
+  2. else the authors' own subset (FastSRB's and SRSD's difficulty tiers, GECCO's levels, LLM-SRBench's domains and
+     in- and out-of-domain tests, a compilation's own groups);
+  3. else the catalog's own name, one subset.
+
+  Where a part replaces an authors' finer subset (SOOSE's `iid`/`ood`, PhyE2E's difficulty levels), the finer one stays
+  as `subset_detail`.
+- **problem**: one problem of the catalog.
+
+`tools/catalog_build/catalog_tags.py apply` writes the benchmark and every problem's subset; `count_release.py` counts
+benchmarks, subsets, catalogs and problems.
+
+## Formulas as written
+
+A curated catalog's `prepared` formula is its authors' formula (`raw`) with 1:1 renames only:
+
+- the inputs become `v1..vN`; a value the authors draw anew for every run keeps a name of its own (the entry's
+  `per_run` block), and `prepared` holds one reference draw of it;
+- a named constant becomes its number (FastSRB's and SRSD's `c`, `G`, `g` and `alpha`, AI Hilbert's natural units,
+  the values PhySO's astrophysics mocks name, HEP LLM-SR's `alpha`, `s` and `(hbar c)^2`); the catalog's
+  `srbf_changes` says so and its display name carries the star;
+- `pi` and `e` stay names; sympy's `E` is written `e`, and `Symbol('I')` is the input `I`;
+- a function SimpliPy has no head for is written by its definition: a two-argument `log(u, b)` as
+  `(log(u)/log(b))` (`log(u, E)` as `log(u)`), the harmonic sum `Sum(1/i, (i, 1, n))` as `harmonic(n)`. Pending: once
+  SimpliPy has a binary logarithm, ERBench's formulas take the authors' `log(u, b)` again; that changes how they are
+  priced, not their values or data.
+
+Nothing is reordered, simplified, expanded or folded: `(a + b)/5` stays `(a + b)/5`, Korns' `11*sqrt(7.23*x0*x3*x4)`
+keeps both numbers, and E2E's generated trees keep their structure. SimpliPy 0.15 reads the authors' function names
+as they write them (aliases such as `Abs`, `ln`, `arcsin`, `pow`, `div`; the defined functions `sqrt`, `cot`, `acot`,
+`sec`, `csc`), so a ground truth is priced as written. Where the authors fit a transform of the published law (PySR's
+EmpiricalBench fits `ln y`, ESR's mock data `H^2`), `prepared` is that target as written and the entry's `target` says
+so.
+
+The original formula is used. A formula that renames cannot write (a `Piecewise`, a finite sum, the hypergeometric
+function) is never rewritten into something else, and a problem whose formula, as written, yields no usable data
+under srbf's sampling and its freezing rule is dropped (three SymbolicGPT formulas take the square root of a negative
+argument). A small set that needs an operator SimpliPy lacks is dropped whole (AutoRA's models and McDermott's
+simulated DyFor series, each with one piecewise formula); a large one loses only the problems that need it. Every
+drop is listed with its reason in `tools/catalog_build/tags/dropped.json`, and every problem-level change of the
+as-written rebuild (a problem removed or returned, a ground truth that now exists, rows that changed) in
+`tools/catalog_build/tags/problem_changes.json`, one row per problem; count_release.py and the release list carry both.
+
+The catalog builders check numerically that every prepared formula, read and evaluated by SimpliPy, computes the raw
+formula as sympy reads it on points of the entry's input ranges, and that every pinned-points truth computes its
+rows (`tools/catalog_build/formula_gate.py`); a difference stops the build unless
+`tools/catalog_build/tags/raw_vs_prepared_allowed.json` lists it with its reason.
+
 ## Provenance
 
 A loaded `ProblemCatalog` carries its `name`, `version`, and `source` (`"local"` or `"huggingface"`)

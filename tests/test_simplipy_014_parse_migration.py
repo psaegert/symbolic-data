@@ -67,7 +67,7 @@ SYMPY_OUTPUTS_WHERE_TO_PREFIX_DIVERGED = [
 
 @pytest.fixture(scope='module')
 def engine() -> SimpliPyEngine:
-    return SimpliPyEngine.load('acj2-4-llm', install=True)
+    return SimpliPyEngine.load('acj-4-llm_0.15', install=True)
 
 
 def _entries(filename: str) -> dict[str, Any]:
@@ -176,9 +176,10 @@ def test_generative_site_prefix_is_unchanged_on_real_sympy_output(engine: Simpli
 
 def test_to_prefix_refuses_undeclared_vocabulary(engine: SimpliPyEngine) -> None:
     """Why ``to_prefix`` was never the replacement, half one: it parses into the
-    canonical state, which only knows declared operators."""
+    canonical state, which only knows declared operators. (SimpliPy 0.15's configs declare
+    ``sqrt`` as a defined function, so the undeclared head here is ``gamma``.)"""
     with pytest.raises(ValueError):
-        engine.to_prefix('sqrt(v1 * v2 / v3)')
+        engine.to_prefix('gamma(v1 * v2 / v3)')
 
 
 def test_to_prefix_no_longer_moves_the_spelling_either(engine: SimpliPyEngine) -> None:

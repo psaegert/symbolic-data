@@ -17,9 +17,9 @@ def _local(name: str) -> ProblemCatalog:
     return load_catalog(str(ASSETS / f"{name}.yaml"))
 
 
-CURATED_VERSIONS = {"keijzer": 2, "korns": 2, "nguyen": 2, "poly": 2, "vladislavleva": 2, "fastsrb.v2": 3, "neat": 2,
+CURATED_VERSIONS = {"keijzer": 3, "korns": 3, "nguyen": 2, "poly": 3, "vladislavleva": 2, "fastsrb.v2": 4, "neat": 2,
                     "jin": 2, "soose-nc": 2, "soose-wc": 2, "soose-fc": 2, "constant": 2,
-                    "feynman": 2}   # feynman: its metadata gained srbf's catalog tags (2026-11)
+                    "feynman": 3}   # feynman: catalog tags (2026-11); keijzer, korns, poly, fastsrb, feynman: formulas as written
 
 
 @pytest.mark.parametrize("name,count", CURATED_COUNTS.items())
@@ -99,7 +99,7 @@ def test_declarative_realize_covers_the_evaluation_path():
     from simplipy import SimpliPyEngine
     from symbolic_data.errors import NoValidSampleFoundError
 
-    engine = SimpliPyEngine.load("acj2-4-llm", install=True)
+    engine = SimpliPyEngine.load("acj-4-llm_0.15", install=True)
     cat = _local("nguyen")
     rng = np.random.default_rng(0)
     realized_any = False
@@ -122,7 +122,7 @@ def test_declarative_realize_surfaces_concrete_ground_truth():
     from simplipy import SimpliPyEngine
     from symbolic_data.errors import NoValidSampleFoundError
 
-    engine = SimpliPyEngine.load("acj2-4-llm", install=True)
+    engine = SimpliPyEngine.load("acj-4-llm_0.15", install=True)
     cat = _local("feynman")   # Feynman formulas carry concrete constants (e.g. 2, pi)
     rng = np.random.default_rng(0)
     found = False

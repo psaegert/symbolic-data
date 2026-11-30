@@ -4,6 +4,11 @@
   "problems": 71,
   "built": 71,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 71,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
   "needs_simplipy_015": []
@@ -11,8 +16,13 @@
  "critic-1": {
   "catalog": "scrbenchmark",
   "problems": 15,
-  "built": 15,
+  "built": 120,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 15,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
   "needs_simplipy_015": []
@@ -21,7 +31,13 @@
   "catalog": "autora-synthetic-behavioural-science-models",
   "problems": 7,
   "built": 0,
-  "pinned_points": 7,
+  "pinned_points": 0,
+  "pinned_points_dropped": "srbf poses every formula as its authors wrote it, in SimpliPy, its expression engine. One of the set's 7 formulas (prospect theory) is piecewise, which SimpliPy cannot read, and a small set that needs an operator SimpliPy lacks is left out whole.",
+  "raw_vs_prepared": {
+   "checked": 0,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
   "needs_simplipy_015": []
@@ -31,6 +47,11 @@
   "problems": 211,
   "built": 0,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 0,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {
    "eponymous_0": "needs a joint sampler: ERBench diverse mixture clipped to the support [0, 95.05825033339732] (paper App",
    "eponymous_1": "needs a joint sampler: ERBench diverse mixture clipped to the support [9.239684573003615e-10, 100] (pap",
@@ -252,6 +273,11 @@
   "problems": 1024,
   "built": 0,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 0,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {
    "oeis_0": "needs a joint sampler: integer in [0, 13] (authors' support box; sampled by ERBench's diverse integer m",
    "oeis_7": "needs a joint sampler: integer in [0, 500] (authors' support box; sampled by ERBench's diverse integer ",
@@ -1286,78 +1312,245 @@
   "problems": 1,
   "built": 1,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 1,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "table4-eq12"
+  ],
+  "n_changed": 1
  },
  "fresh-102": {
   "catalog": "phye2e-llm-generated-synthetic-formulas",
   "problems": 600,
   "built": 600,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 600,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "phye2e-000",
+   "phye2e-001",
+   "phye2e-002",
+   "phye2e-003",
+   "phye2e-004",
+   "phye2e-005",
+   "phye2e-006",
+   "phye2e-007",
+   "phye2e-008",
+   "phye2e-009",
+   "phye2e-010",
+   "phye2e-011",
+   "phye2e-012",
+   "phye2e-013",
+   "phye2e-014",
+   "phye2e-016",
+   "phye2e-017",
+   "phye2e-018",
+   "phye2e-020",
+   "phye2e-021"
+  ],
+  "n_changed": 337
  },
  "fresh-104": {
   "catalog": "decomposable-nsr-synthetic-e1-e13",
   "problems": 12,
   "built": 24,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 12,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "E1",
+   "E1.extrap",
+   "E10",
+   "E10.extrap",
+   "E11",
+   "E11.extrap",
+   "E12",
+   "E12.extrap",
+   "E13",
+   "E13.extrap",
+   "E2",
+   "E2.extrap",
+   "E3",
+   "E3.extrap",
+   "E4",
+   "E4.extrap",
+   "E5",
+   "E5.extrap",
+   "E6",
+   "E6.extrap"
+  ],
+  "n_changed": 24
  },
  "fresh-105": {
   "catalog": "ddrsr-simple-test-and-complex-test",
   "problems": 20,
   "built": 20,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 20,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "complex-test1",
+   "complex-test2",
+   "complex-test3",
+   "complex-test4",
+   "complex-test5",
+   "complex-test6",
+   "complex-test7",
+   "complex-test8",
+   "complex-test9",
+   "simple_test-1",
+   "simple_test-10",
+   "simple_test-11",
+   "simple_test-2",
+   "simple_test-3",
+   "simple_test-4",
+   "simple_test-5",
+   "simple_test-6",
+   "simple_test-8"
+  ],
+  "n_changed": 18
  },
  "fresh-106": {
   "catalog": "pse-high-dimensional-distractor-set",
   "problems": 20,
   "built": 20,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 20,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "Problem-1",
+   "Problem-10",
+   "Problem-11",
+   "Problem-12",
+   "Problem-13",
+   "Problem-14",
+   "Problem-15",
+   "Problem-16",
+   "Problem-17",
+   "Problem-18",
+   "Problem-19",
+   "Problem-2",
+   "Problem-20",
+   "Problem-3",
+   "Problem-4",
+   "Problem-5",
+   "Problem-6",
+   "Problem-7",
+   "Problem-8",
+   "Problem-9"
+  ],
+  "n_changed": 20
  },
  "fresh-107": {
   "catalog": "rils-rols-random-instances",
   "problems": 235,
   "built": 235,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 235,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "random_12_01_0010000_01",
+   "random_15_03_0010000_04"
+  ],
+  "n_changed": 2
  },
  "fresh-109": {
   "catalog": "gsr-symset",
   "problems": 17,
   "built": 17,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 17,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "SymSet-1",
+   "SymSet-10",
+   "SymSet-11",
+   "SymSet-12",
+   "SymSet-16",
+   "SymSet-2",
+   "SymSet-4"
+  ],
+  "n_changed": 7
  },
  "fresh-110": {
   "catalog": "gfn-sr-noisy-near-twin-set",
   "problems": 6,
   "built": 6,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 6,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "g1",
+   "g3"
+  ],
+  "n_changed": 2
  },
  "fresh-111": {
   "catalog": "rsrm-gaussian-cdf-extrapolation-test",
   "problems": 3,
   "built": 0,
   "pinned_points": 3,
+  "raw_vs_prepared": {
+   "checked": 0,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
   "needs_simplipy_015": []
@@ -1367,33 +1560,74 @@
   "problems": 10,
   "built": 10,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 10,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "Synthetic_1",
+   "Synthetic_3",
+   "Synthetic_6"
+  ],
+  "n_changed": 3
  },
  "fresh-114": {
   "catalog": "torchsisso-synthetic-expressions",
   "problems": 9,
   "built": 9,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 9,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "1",
+   "10",
+   "2",
+   "4",
+   "8"
+  ],
+  "n_changed": 5
  },
  "fresh-123": {
   "catalog": "hierbosss-single-atom-catalysis-and-synthetic-polynomial",
   "problems": 1,
   "built": 1,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 1,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "hierbosss-v1-sim-eq5.2"
+  ],
+  "n_changed": 1
  },
  "fresh-127": {
   "catalog": "hep-llm-sr-angular-distribution-problems",
   "problems": 2,
   "built": 2,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 2,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
   "needs_simplipy_015": []
@@ -1403,24 +1637,51 @@
   "problems": 23,
   "built": 3,
   "pinned_points": 20,
+  "raw_vs_prepared": {
+   "checked": 3,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "kanlex-ex1"
+  ],
+  "n_changed": 1
  },
  "fresh-133": {
   "catalog": "knowledge-integration-newtonian-cases",
   "problems": 3,
   "built": 3,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 3,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "ball_drop",
+   "shm",
+   "wave"
+  ],
+  "n_changed": 3
  },
  "fresh-136": {
   "catalog": "evomo-sr-random-expression-datasets-p1-p4",
   "problems": 4,
   "built": 8,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 4,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
   "needs_simplipy_015": []
@@ -1430,15 +1691,31 @@
   "problems": 7,
   "built": 7,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 7,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "synthetic_2",
+   "synthetic_3"
+  ],
+  "n_changed": 2
  },
  "fresh-139": {
   "catalog": "gpu-lm-inner-constant-recovery-problems",
   "problems": 18,
   "built": 18,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 18,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
   "needs_simplipy_015": []
@@ -1448,6 +1725,11 @@
   "problems": 1,
   "built": 1,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 1,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
   "needs_simplipy_015": []
@@ -1457,15 +1739,35 @@
   "problems": 16,
   "built": 16,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 16,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "F11",
+   "F12",
+   "F13",
+   "F17",
+   "F6",
+   "F8"
+  ],
+  "n_changed": 6
  },
  "fresh-145": {
   "catalog": "coevolved-fitness-predictors-test-problems",
   "problems": 8,
   "built": 0,
   "pinned_points": 8,
+  "raw_vs_prepared": {
+   "checked": 0,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
   "needs_simplipy_015": []
@@ -1475,6 +1777,11 @@
   "problems": 1,
   "built": 1,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 1,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
   "needs_simplipy_015": []
@@ -1484,6 +1791,11 @@
   "problems": 1,
   "built": 1,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 1,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
   "needs_simplipy_015": []
@@ -1493,65 +1805,168 @@
   "problems": 2,
   "built": 6,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 2,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "eql-pendulum-y1",
+   "eql-pendulum-y1.extrap-far",
+   "eql-pendulum-y1.extrap-near"
+  ],
+  "n_changed": 3
  },
  "fresh-153": {
   "catalog": "eql-robotic-arm-forward-kinematics",
   "problems": 14,
   "built": 28,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 14,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "kin-3-end_x",
+   "kin-3-end_x.extrap",
+   "kin-3-end_y",
+   "kin-3-end_y.extrap",
+   "kin-4-end_x",
+   "kin-4-end_x.extrap",
+   "kin-4-end_y",
+   "kin-4-end_y.extrap",
+   "kin-5-all_seg1_x",
+   "kin-5-all_seg1_x.extrap",
+   "kin-5-all_seg1_y",
+   "kin-5-all_seg1_y.extrap",
+   "kin-5-all_seg2_x",
+   "kin-5-all_seg2_x.extrap",
+   "kin-5-all_seg2_y",
+   "kin-5-all_seg2_y.extrap",
+   "kin-5-all_seg3_x",
+   "kin-5-all_seg3_x.extrap",
+   "kin-5-all_seg3_y",
+   "kin-5-all_seg3_y.extrap"
+  ],
+  "n_changed": 28
  },
  "fresh-154": {
   "catalog": "eql-formulas-f-1-f-4-and-division-formula",
   "problems": 5,
   "built": 13,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 5,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "F-1",
+   "F-1.extrap",
+   "F-1.extrap-near",
+   "F-2",
+   "F-2.extrap",
+   "F-2.extrap-near",
+   "F-3",
+   "F-3.extrap",
+   "F-3.extrap-near",
+   "F-4",
+   "F-4.extrap",
+   "div",
+   "div.extrap"
+  ],
+  "n_changed": 13
  },
  "fresh-157": {
   "catalog": "eql-cart-pendulum",
   "problems": 4,
   "built": 8,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 4,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "eql-cartpendulum-y4",
+   "eql-cartpendulum-y4.extrap"
+  ],
+  "n_changed": 2
  },
  "fresh-158": {
   "catalog": "kim-et-al-eql-benchmark-functions",
   "problems": 12,
   "built": 12,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 12,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "Kim-12",
+   "Kim-4",
+   "Kim-9"
+  ],
+  "n_changed": 3
  },
  "fresh-159": {
   "catalog": "scimed-settling-sphere-configurations",
   "problems": 5,
   "built": 4,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 4,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {
    "D": "no formula"
   },
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "B",
+   "C",
+   "E"
+  ],
+  "n_changed": 3
  },
  "fresh-167": {
   "catalog": "syren-matter-power-spectrum-emulators",
   "problems": 2,
   "built": 0,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 0,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {
-   "wider-2f1-comoving": "the formula needs the hypergeometric function, which SimpliPy does not have",
-   "wider-2f1-growth": "the formula needs the hypergeometric function, which SimpliPy does not have"
+   "wider-2f1-comoving": "SimpliPy has no head 'hyper' ('hyper((2/3, 1), (7/6,), x)')",
+   "wider-2f1-growth": "SimpliPy has no head 'hyper' ('hyper((1/3, 1), (11/6,), x)')"
   },
   "check_failed": {},
   "needs_simplipy_015": []
@@ -1561,15 +1976,33 @@
   "problems": 5,
   "built": 5,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 5,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "ideal_gas",
+   "planck",
+   "rydberg",
+   "schechter"
+  ],
+  "n_changed": 4
  },
  "fresh-29": {
   "catalog": "rsrm-constant-optimization-benchmark",
   "problems": 93,
-  "built": 93,
+  "built": 97,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 93,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
   "needs_simplipy_015": []
@@ -1579,6 +2012,11 @@
   "problems": 5,
   "built": 4,
   "pinned_points": 1,
+  "raw_vs_prepared": {
+   "checked": 4,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
   "needs_simplipy_015": []
@@ -1588,6 +2026,11 @@
   "problems": 14,
   "built": 11,
   "pinned_points": 3,
+  "raw_vs_prepared": {
+   "checked": 11,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
   "needs_simplipy_015": []
@@ -1597,6 +2040,11 @@
   "problems": 1,
   "built": 0,
   "pinned_points": 1,
+  "raw_vs_prepared": {
+   "checked": 0,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
   "needs_simplipy_015": []
@@ -1606,6 +2054,11 @@
   "problems": 9,
   "built": 9,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 9,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
   "needs_simplipy_015": []
@@ -1613,28 +2066,39 @@
  "fresh-41": {
   "catalog": "breiman-i",
   "problems": 1,
-  "built": 1,
-  "pinned_points": 0,
-  "skipped": {},
-  "check_failed": {},
-  "needs_simplipy_015": [
-   "breiman-i"
-  ]
+  "built": 0,
+  "dropped": "srbf poses every formula as its authors wrote it, in SimpliPy, its expression engine. Its formula is piecewise (a Piecewise over an indicator input), which SimpliPy cannot read, so the benchmark is left out."
  },
  "fresh-42": {
   "catalog": "friedman-functions",
   "problems": 4,
   "built": 4,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 4,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "friedman-additive",
+   "friedman1"
+  ],
+  "n_changed": 2
  },
  "fresh-43": {
   "catalog": "friedman-random-function-generator-instances",
   "problems": 12,
   "built": 12,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 12,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
   "needs_simplipy_015": []
@@ -1644,15 +2108,38 @@
   "problems": 13,
   "built": 13,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 13,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "Case-10",
+   "Case-11",
+   "Case-13",
+   "Case-2",
+   "Case-3",
+   "Case-6",
+   "Case-7",
+   "Case-8",
+   "Case-9"
+  ],
+  "n_changed": 9
  },
  "fresh-45": {
   "catalog": "heuristiclab-physics-instances",
   "problems": 5,
   "built": 5,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 5,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
   "needs_simplipy_015": []
@@ -1660,9 +2147,15 @@
  "fresh-46": {
   "catalog": "heuristiclab-regression-instance-providers",
   "problems": 103,
-  "built": 14,
+  "built": 13,
   "pinned_points": 1,
+  "raw_vs_prepared": {
+   "checked": 13,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {
+   "Breiman-I": "dropped by rule (tags/dropped.json)",
    "FriedmanRandomFunction-1% (10 dim)": "no formula",
    "FriedmanRandomFunction-5% (10 dim)": "no formula",
    "FriedmanRandomFunction-10% (10 dim)": "no formula",
@@ -1753,15 +2246,19 @@
    "FeatSel-200-50%-20%": "no formula"
   },
   "check_failed": {},
-  "needs_simplipy_015": [
-   "Breiman-I"
-  ]
+  "needs_simplipy_015": []
  },
  "fresh-48": {
   "catalog": "mcdermott-table-1-predictive-modelling-sets",
   "problems": 1,
   "built": 0,
-  "pinned_points": 1,
+  "pinned_points": 0,
+  "pinned_points_dropped": "srbf poses every formula as its authors wrote it, in SimpliPy, its expression engine. Its one problem, the simulated DyFor series, is piecewise, which SimpliPy cannot read, and a small set that needs an operator SimpliPy lacks is left out whole; the benchmark's two other catalogs (the published McDermott et al. data) stay.",
+  "raw_vs_prepared": {
+   "checked": 0,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
   "needs_simplipy_015": []
@@ -1769,8 +2266,13 @@
  "fresh-49": {
   "catalog": "shape-constrained-sr-synthetic",
   "problems": 7,
-  "built": 7,
+  "built": 19,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 7,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
   "needs_simplipy_015": []
@@ -1780,6 +2282,11 @@
   "problems": 2,
   "built": 0,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 0,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {
    "rar-if-mock": "needs a joint sampler: empirical: the 2696 SPARC g_bar values of the observed selection (no parametric ",
    "simple-if-efe-mock": "needs a joint sampler: empirical: the 2696 SPARC g_bar values of the observed selection (no parametric "
@@ -1792,15 +2299,30 @@
   "problems": 1,
   "built": 1,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 1,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "lcdm-mock-cc"
+  ],
+  "n_changed": 1
  },
  "fresh-55": {
   "catalog": "cp3-bench-standard-tuning-datasets",
   "problems": 4,
   "built": 0,
   "pinned_points": 4,
+  "raw_vs_prepared": {
+   "checked": 0,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
   "needs_simplipy_015": []
@@ -1808,17 +2330,19 @@
  "fresh-56": {
   "catalog": "physo-class",
   "problems": 8,
-  "built": 8,
-  "pinned_points": 0,
-  "skipped": {},
-  "check_failed": {},
-  "needs_simplipy_015": []
+  "built": 0,
+  "dropped": "srbf scores a method on y = f(x) fitted to ONE data set of points (published derivative tables included). This benchmark's task is not of that kind: class symbolic regression: one law with shared constants fitted jointly to several data sets drawn with different free constants. Tasks of this kind are not in this release; they may come in a future version."
  },
  "fresh-57": {
   "catalog": "physo-astrophysical-case-studies",
   "problems": 9,
   "built": 9,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 9,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
   "needs_simplipy_015": []
@@ -1826,61 +2350,67 @@
  "fresh-59": {
   "catalog": "multi-view-sr-synthetic-benchmarks",
   "problems": 16,
-  "built": 8,
-  "pinned_points": 8,
-  "skipped": {},
-  "check_failed": {},
-  "needs_simplipy_015": []
+  "built": 0,
+  "dropped": "srbf scores a method on y = f(x) fitted to ONE data set of points (published derivative tables included). This benchmark's task is not of that kind: multi-view symbolic regression: one parametric form fitted jointly to several views of a law, the error taken as the maximum over the views. Tasks of this kind are not in this release; they may come in a future version."
  },
  "fresh-64": {
   "catalog": "bms-synthetic-prior-expression-and-bessel-functions",
   "problems": 3,
   "built": 2,
   "pinned_points": 1,
+  "raw_vs_prepared": {
+   "checked": 2,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": [
-   "bessel-J0-4-xmax4"
-  ]
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "bessel-J0-4-xmax4",
+   "bms-prior-expression"
+  ],
+  "n_changed": 2
  },
  "fresh-66": {
   "catalog": "kan-toy-functions",
   "problems": 5,
   "built": 5,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 5,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": [
-   "kan-1"
-  ]
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "kan-1",
+   "kan-2",
+   "kan-4",
+   "kan-5"
+  ],
+  "n_changed": 4
  },
  "fresh-68": {
   "catalog": "occamnet-analytic-and-non-analytic-suites",
   "problems": 23,
-  "built": 22,
-  "pinned_points": 0,
-  "skipped": {},
-  "check_failed": {
-   "OccamNet-P7": "ValueError: the judge's parser refuses it: prefix expression too long (6762 tokens > 4096); refusing to risk a deep-recursion stack overflow"
-  },
-  "needs_simplipy_015": [
-   "OccamNet-P1",
-   "OccamNet-P2",
-   "OccamNet-P3",
-   "OccamNet-P4-max",
-   "OccamNet-P4-median",
-   "OccamNet-P4-min",
-   "OccamNet-P5-y0",
-   "OccamNet-P6-y0",
-   "OccamNet-P6-y1",
-   "OccamNet-P8"
-  ]
+  "built": 0,
+  "dropped": "srbf poses every formula as its authors wrote it, in SimpliPy, its expression engine. 6 of its 22 formulas are piecewise, which SimpliPy cannot read, so the benchmark is left out."
  },
  "fresh-7": {
   "catalog": "nguyen-c",
   "problems": 2,
   "built": 0,
   "pinned_points": 2,
+  "raw_vs_prepared": {
+   "checked": 0,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
   "needs_simplipy_015": []
@@ -1890,46 +2420,103 @@
   "problems": 301,
   "built": 301,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 301,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "train_nc-108",
+   "train_nc-117"
+  ],
+  "n_changed": 2
  },
  "fresh-76": {
   "catalog": "nsrwh-train-wc",
   "problems": 301,
   "built": 299,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 299,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {
    "train_wc-128": "NoValidSampleFoundError: non-finite support/target for 'train_wc-128': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
    "train_wc-233": "NoValidSampleFoundError: non-finite support/target for 'train_wc-233': only 0/64 valid points within 12800 draws (valid-domain fraction too low)"
   },
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "train_wc-117",
+   "train_wc-275"
+  ],
+  "n_changed": 2
  },
  "fresh-77": {
   "catalog": "nsrwh-only-five-variables-nc",
   "problems": 301,
   "built": 301,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 301,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "only_five_variables_nc-021",
+   "only_five_variables_nc-191",
+   "only_five_variables_nc-206"
+  ],
+  "n_changed": 3
  },
  "fresh-78": {
   "catalog": "nsrwh-only-five-variables-wc",
   "problems": 301,
   "built": 301,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 301,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "only_five_variables_wc-021",
+   "only_five_variables_wc-129",
+   "only_five_variables_wc-191",
+   "only_five_variables_wc-206",
+   "only_five_variables_wc-238"
+  ],
+  "n_changed": 5
  },
  "fresh-79": {
   "catalog": "symbolicgpt-test-sets",
   "problems": 1024,
-  "built": 988,
+  "built": 985,
   "pinned_points": 0,
-  "skipped": {},
+  "raw_vs_prepared": {
+   "checked": 985,
+   "allowed": {},
+   "unchecked": {}
+  },
+  "skipped": {
+   "sgpt-gen-d4-026": "dropped by rule (tags/dropped.json)",
+   "sgpt-gen-d4-157": "dropped by rule (tags/dropped.json)",
+   "sgpt-gen-d4-172": "dropped by rule (tags/dropped.json)"
+  },
   "check_failed": {
    "sgpt-1v-350": "NoValidSampleFoundError: non-finite support/target for 'sgpt-1v-350': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
    "sgpt-1v-426": "NoValidSampleFoundError: non-finite support/target for 'sgpt-1v-426': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
@@ -1947,25 +2534,25 @@
    "sgpt-3v-403": "NoValidSampleFoundError: non-finite support/target for 'sgpt-3v-403': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
    "sgpt-3v-630": "NoValidSampleFoundError: non-finite support/target for 'sgpt-3v-630': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
    "sgpt-gen-d1-038": "NoValidSampleFoundError: non-finite support/target for 'sgpt-gen-d1-038': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
-   "sgpt-gen-d1-053": "no real value: the formula is complex everywhere on the authors' input range",
-   "sgpt-gen-d1-073": "no real value: the formula is complex everywhere on the authors' input range",
-   "sgpt-gen-d1-109": "no real value: the formula is complex everywhere on the authors' input range",
+   "sgpt-gen-d1-053": "NoValidSampleFoundError: non-finite support/target for 'sgpt-gen-d1-053': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
+   "sgpt-gen-d1-073": "NoValidSampleFoundError: non-finite support/target for 'sgpt-gen-d1-073': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
+   "sgpt-gen-d1-109": "NoValidSampleFoundError: non-finite support/target for 'sgpt-gen-d1-109': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
    "sgpt-gen-d1-125": "NoValidSampleFoundError: non-finite support/target for 'sgpt-gen-d1-125': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
    "sgpt-gen-d1-142": "NoValidSampleFoundError: non-finite support/target for 'sgpt-gen-d1-142': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
-   "sgpt-gen-d2-020": "no real value: the formula is complex everywhere on the authors' input range",
+   "sgpt-gen-d2-020": "NoValidSampleFoundError: non-finite support/target for 'sgpt-gen-d2-020': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
    "sgpt-gen-d2-117": "NoValidSampleFoundError: non-finite support/target for 'sgpt-gen-d2-117': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
-   "sgpt-gen-d2-169": "no real value: the formula is complex everywhere on the authors' input range",
-   "sgpt-gen-d2-185": "no real value: the formula is complex everywhere on the authors' input range",
-   "sgpt-gen-d3-065": "no real value: the formula is complex everywhere on the authors' input range",
-   "sgpt-gen-d3-141": "no real value: the formula is complex everywhere on the authors' input range",
-   "sgpt-gen-d3-162": "no real value: the formula is complex everywhere on the authors' input range",
-   "sgpt-gen-d4-000": "no real value: the formula is complex everywhere on the authors' input range",
-   "sgpt-gen-d4-020": "no real value: the formula is complex everywhere on the authors' input range",
-   "sgpt-gen-d4-043": "no real value: the formula is complex everywhere on the authors' input range",
+   "sgpt-gen-d2-169": "NoValidSampleFoundError: non-finite support/target for 'sgpt-gen-d2-169': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
+   "sgpt-gen-d2-185": "NoValidSampleFoundError: non-finite support/target for 'sgpt-gen-d2-185': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
+   "sgpt-gen-d3-065": "NoValidSampleFoundError: non-finite support/target for 'sgpt-gen-d3-065': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
+   "sgpt-gen-d3-141": "NoValidSampleFoundError: non-finite support/target for 'sgpt-gen-d3-141': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
+   "sgpt-gen-d3-162": "NoValidSampleFoundError: non-finite support/target for 'sgpt-gen-d3-162': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
+   "sgpt-gen-d4-000": "NoValidSampleFoundError: non-finite support/target for 'sgpt-gen-d4-000': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
+   "sgpt-gen-d4-020": "NoValidSampleFoundError: non-finite support/target for 'sgpt-gen-d4-020': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
+   "sgpt-gen-d4-043": "NoValidSampleFoundError: non-finite support/target for 'sgpt-gen-d4-043': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
    "sgpt-gen-d4-054": "NoValidSampleFoundError: non-finite support/target for 'sgpt-gen-d4-054': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
-   "sgpt-gen-d4-068": "no real value: the formula is complex everywhere on the authors' input range",
-   "sgpt-gen-d4-079": "no real value: the formula is complex everywhere on the authors' input range",
-   "sgpt-gen-d4-152": "no real value: the formula is complex everywhere on the authors' input range",
+   "sgpt-gen-d4-068": "NoValidSampleFoundError: non-finite support/target for 'sgpt-gen-d4-068': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
+   "sgpt-gen-d4-079": "NoValidSampleFoundError: non-finite support/target for 'sgpt-gen-d4-079': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
+   "sgpt-gen-d4-152": "NoValidSampleFoundError: non-finite support/target for 'sgpt-gen-d4-152': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
    "sgpt-gen-d5-076": "NoValidSampleFoundError: non-finite support/target for 'sgpt-gen-d5-076': only 0/64 valid points within 12800 draws (valid-domain fraction too low)"
   },
   "needs_simplipy_015": []
@@ -1973,55 +2560,206 @@
  "fresh-80": {
   "catalog": "symbolicgpt-bivariate-set",
   "problems": 1024,
-  "built": 1023,
+  "built": 1024,
   "pinned_points": 0,
-  "skipped": {},
-  "check_failed": {
-   "symdiff-valv9-0361": "no real value: the formula is complex everywhere on the authors' input range"
+  "raw_vs_prepared": {
+   "checked": 1000,
+   "allowed": {},
+   "unchecked": {
+    "symdiff-valv9-0028": "no point where both formulas are finite",
+    "symdiff-valv9-0251": "no point where both formulas are finite",
+    "symdiff-valv9-0274": "no point where both formulas are finite",
+    "symdiff-valv9-0282": "no point where both formulas are finite",
+    "symdiff-valv9-0293": "no point where both formulas are finite",
+    "symdiff-valv9-0328": "no point where both formulas are finite",
+    "symdiff-valv9-0361": "no point where both formulas are finite",
+    "symdiff-valv9-0374": "no point where both formulas are finite",
+    "symdiff-valv9-0482": "no point where both formulas are finite",
+    "symdiff-valv9-0520": "no point where both formulas are finite",
+    "symdiff-valv9-0539": "no point where both formulas are finite",
+    "symdiff-valv9-0595": "no point where both formulas are finite",
+    "symdiff-valv9-0605": "no point where both formulas are finite",
+    "symdiff-valv9-0656": "no point where both formulas are finite",
+    "symdiff-valv9-0673": "no point where both formulas are finite",
+    "symdiff-valv9-0727": "no point where both formulas are finite",
+    "symdiff-valv9-0735": "no point where both formulas are finite",
+    "symdiff-valv9-0741": "no point where both formulas are finite",
+    "symdiff-valv9-0763": "no point where both formulas are finite",
+    "symdiff-valv9-0806": "no point where both formulas are finite",
+    "symdiff-valv9-0813": "no point where both formulas are finite",
+    "symdiff-valv9-0876": "no point where both formulas are finite",
+    "symdiff-valv9-0914": "no point where both formulas are finite",
+    "symdiff-valv9-1011": "no point where both formulas are finite"
+   }
   },
-  "needs_simplipy_015": []
+  "skipped": {},
+  "check_failed": {},
+  "needs_simplipy_015": [],
+  "per_run_skeleton_differs": {
+   "symdiff-valv9-0115": "1 of 5 runs",
+   "symdiff-valv9-0361": "1 of 1 runs",
+   "symdiff-valv9-0847": "1 of 5 runs"
+  },
+  "needs_version_above": 1,
+  "changed": [
+   "symdiff-valv9-0001",
+   "symdiff-valv9-0002",
+   "symdiff-valv9-0003",
+   "symdiff-valv9-0004",
+   "symdiff-valv9-0005",
+   "symdiff-valv9-0006",
+   "symdiff-valv9-0007",
+   "symdiff-valv9-0008",
+   "symdiff-valv9-0009",
+   "symdiff-valv9-0010",
+   "symdiff-valv9-0011",
+   "symdiff-valv9-0012",
+   "symdiff-valv9-0013",
+   "symdiff-valv9-0014",
+   "symdiff-valv9-0015",
+   "symdiff-valv9-0016",
+   "symdiff-valv9-0017",
+   "symdiff-valv9-0018",
+   "symdiff-valv9-0019",
+   "symdiff-valv9-0021"
+  ],
+  "n_changed": 930
  },
  "fresh-81": {
   "catalog": "e2e-in-domain-synthetic-validation-set",
   "problems": 1024,
   "built": 1024,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 1024,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "e2e-indomain-00012",
+   "e2e-indomain-00039",
+   "e2e-indomain-00040",
+   "e2e-indomain-00058",
+   "e2e-indomain-00060",
+   "e2e-indomain-00062",
+   "e2e-indomain-00075",
+   "e2e-indomain-00077",
+   "e2e-indomain-00079",
+   "e2e-indomain-00087",
+   "e2e-indomain-00088",
+   "e2e-indomain-00112",
+   "e2e-indomain-00138",
+   "e2e-indomain-00154",
+   "e2e-indomain-00164",
+   "e2e-indomain-00165",
+   "e2e-indomain-00180",
+   "e2e-indomain-00195",
+   "e2e-indomain-00200",
+   "e2e-indomain-00202"
+  ],
+  "n_changed": 1024
  },
  "fresh-84": {
   "catalog": "symformer-in-domain-synthetic-evaluation",
   "problems": 1024,
   "built": 1024,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 1024,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "symformer-biv-p000-d02",
+   "symformer-biv-p006-d52",
+   "symformer-biv-p006-d58",
+   "symformer-biv-p011-d52",
+   "symformer-biv-p014-d69",
+   "symformer-biv-p018-d30",
+   "symformer-biv-p020-d57",
+   "symformer-biv-p020-d67",
+   "symformer-biv-p021-d08",
+   "symformer-biv-p024-d71",
+   "symformer-biv-p026-d18",
+   "symformer-biv-p034-d26",
+   "symformer-biv-p034-d66",
+   "symformer-biv-p039-d41",
+   "symformer-biv-p039-d45",
+   "symformer-biv-p039-d67",
+   "symformer-biv-p044-d75",
+   "symformer-biv-p045-d37",
+   "symformer-biv-p045-d45",
+   "symformer-biv-p046-d22"
+  ],
+  "n_changed": 73
  },
  "fresh-86": {
   "catalog": "dgsr-synthetic-d-12",
   "problems": 7,
   "built": 7,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 7,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "l_cd_12_1",
+   "l_cd_12_11",
+   "l_cd_12_13",
+   "l_cd_12_2",
+   "l_cd_12_4",
+   "l_cd_12_45",
+   "l_cd_12_67"
+  ],
+  "n_changed": 7
  },
  "fresh-87": {
   "catalog": "reproduction-bias-not-included-test-sets",
   "problems": 300,
   "built": 300,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 297,
+   "allowed": {},
+   "unchecked": {
+    "not_included-056": "no point where both formulas are finite",
+    "not_included-078": "no point where both formulas are finite",
+    "not_included-138": "no point where both formulas are finite"
+   }
+  },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "not_included-038",
+   "not_included-040"
+  ],
+  "n_changed": 2
  },
  "fresh-88": {
   "catalog": "pre-trained-sr-generalization-regimes",
   "problems": 16,
   "built": 0,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 0,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {
    "strogatz_bacres1": "needs a joint sampler: regime-dependent; every variable shares one hypercube [lo,hi]^d (d = number of f",
    "strogatz_bacres2": "needs a joint sampler: regime-dependent; every variable shares one hypercube [lo,hi]^d (d = number of f",
@@ -2048,91 +2786,99 @@
   "problems": 1024,
   "built": 1024,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 1024,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "inv_nv10_nt1016_prog_39",
+   "inv_nv10_nt1016_prog_46",
+   "inv_nv10_nt1016_prog_49",
+   "inv_nv10_nt1020_prog_18",
+   "inv_nv10_nt1020_prog_25",
+   "inv_nv10_nt1020_prog_37",
+   "inv_nv2_nt11_prog_31",
+   "inv_nv2_nt11_prog_40",
+   "inv_nv2_nt11_prog_49",
+   "inv_nv3_nt22_prog_24",
+   "inv_nv3_nt22_prog_32",
+   "inv_nv3_nt22_prog_43",
+   "inv_nv4_nt46_prog_27",
+   "inv_nv4_nt46_prog_41",
+   "inv_nv5_nt55_prog_0_totalvars_20_rand_1",
+   "inv_nv5_nt55_prog_0_totalvars_20_rand_6",
+   "inv_nv5_nt55_prog_0_totalvars_30_rand_9",
+   "inv_nv5_nt55_prog_10_totalvars_20_rand_3",
+   "inv_nv5_nt55_prog_10_totalvars_20_rand_6",
+   "inv_nv5_nt55_prog_11_totalvars_10_rand_3"
+  ],
+  "n_changed": 1024
  },
  "fresh-92": {
   "catalog": "lasr-synthetic-equations",
   "problems": 41,
   "built": 41,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 41,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "eq0",
+   "eq1",
+   "eq10",
+   "eq11",
+   "eq12",
+   "eq13",
+   "eq14",
+   "eq15",
+   "eq16",
+   "eq17",
+   "eq18",
+   "eq19",
+   "eq2",
+   "eq20",
+   "eq21",
+   "eq22",
+   "eq23",
+   "eq24",
+   "eq25",
+   "eq26"
+  ],
+  "n_changed": 41
  },
  "fresh-97": {
   "catalog": "newtonbench",
   "problems": 108,
-  "built": 108,
-  "pinned_points": 0,
-  "skipped": {},
-  "check_failed": {},
-  "needs_simplipy_015": []
+  "built": 0,
+  "dropped": "srbf scores a method on y = f(x) fitted to ONE data set of points (published derivative tables included). This benchmark's task is not of that kind: interactive discovery: the method chooses where to query each law. Tasks of this kind are not in this release; they may come in a future version."
  },
  "fresh-99": {
   "catalog": "surfacebench-explicit-surfaces",
   "problems": 128,
-  "built": 256,
-  "pinned_points": 0,
-  "skipped": {},
-  "check_failed": {},
-  "needs_simplipy_015": [
-   "CMRS1",
-   "CMRS1.ood",
-   "CMRS2",
-   "CMRS2.ood",
-   "CMRS3",
-   "CMRS3.ood",
-   "CMRS4",
-   "CMRS4.ood",
-   "CMRS6",
-   "CMRS6.ood",
-   "CMRS7",
-   "CMRS7.ood",
-   "CMRS8",
-   "CMRS8.ood",
-   "CMRS9",
-   "CMRS9.ood",
-   "DIGS10",
-   "DIGS10.ood",
-   "DIGS3",
-   "DIGS3.ood",
-   "DIGS4",
-   "DIGS4.ood",
-   "DIGS7",
-   "DIGS7.ood",
-   "DIGS9",
-   "DIGS9.ood",
-   "MOCS7",
-   "MOCS7.ood",
-   "NACS3",
-   "NACS3.ood",
-   "PDS1",
-   "PDS1.ood",
-   "PDS10",
-   "PDS10.ood",
-   "PDS2",
-   "PDS2.ood",
-   "PDS3",
-   "PDS3.ood",
-   "PDS4",
-   "PDS4.ood",
-   "PDS5",
-   "PDS5.ood",
-   "PDS6",
-   "PDS6.ood",
-   "PDS8",
-   "PDS8.ood",
-   "PDS9",
-   "PDS9.ood"
-  ]
+  "built": 0,
+  "dropped": "srbf poses every formula as its authors wrote it, in SimpliPy, its expression engine. 36 of its 256 formulas are piecewise and 2 are finite sums, which SimpliPy cannot read, so the benchmark is left out."
  },
  "interrupted-1": {
   "catalog": "erbench-public-legacy-formulas",
   "problems": 5,
   "built": 5,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 5,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
   "needs_simplipy_015": []
@@ -2142,15 +2888,48 @@
   "problems": 74,
   "built": 74,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 74,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": []
+  "needs_simplipy_015": [],
+  "needs_version_above": 1,
+  "changed": [
+   "I.12.2",
+   "I.32.17",
+   "I.41.16",
+   "I.6.2",
+   "I.6.2a",
+   "I.6.2b",
+   "II.21.32",
+   "II.24.17",
+   "II.34.29b",
+   "II.6.11",
+   "II.6.15a",
+   "II.6.15b",
+   "III.12.43",
+   "III.13.18",
+   "III.15.27",
+   "III.4.32",
+   "III.4.33",
+   "III.8.54",
+   "III.9.52"
+  ],
+  "n_changed": 19
  },
  "interrupted-4": {
   "catalog": "dgsr-feynman-d-2-d-5-subsets",
   "problems": 2,
-  "built": 2,
+  "built": 15,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 2,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
   "needs_simplipy_015": []
@@ -2158,17 +2937,27 @@
  "interrupted-5": {
   "catalog": "dgsr-additional-feynman",
   "problems": 8,
-  "built": 8,
+  "built": 32,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 8,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
   "needs_simplipy_015": []
  },
  "interrupted-6": {
   "catalog": "kan-feynman-no-units-subset",
-  "problems": 1,
-  "built": 1,
+  "problems": 21,
+  "built": 27,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 21,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
   "needs_simplipy_015": []
@@ -2178,6 +2967,11 @@
   "problems": 100,
   "built": 100,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 100,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
   "needs_simplipy_015": []
@@ -2187,6 +2981,11 @@
   "problems": 15,
   "built": 15,
   "pinned_points": 0,
+  "raw_vs_prepared": {
+   "checked": 15,
+   "allowed": {},
+   "unchecked": {}
+  },
   "skipped": {},
   "check_failed": {},
   "needs_simplipy_015": []
