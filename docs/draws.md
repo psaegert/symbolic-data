@@ -60,7 +60,7 @@ attempts before it failed:
 ```json
 {"format": "symbolic-data/draw-attempts", "format_version": 1,
  "settings": {"n_support": 512, "n_validation": 512, "layout": "random", "max_trials": 100,
-              "seed_root": "symbolic-data/frozen-draws/1", "simplipy_engine": "acj-5-4-llm"},
+              "seed_root": "symbolic-data/frozen-draws/1", "simplipy_engine": "acj-4-llm_0.15"},
  "repeats": [1], "rule": "...",
  "catalogs": {"feynman": {"source_sha256": "...",
                           "attempts": {"1": {"I.6.2a": {"attempt": 2, "formula_inherent": false, "failures": ["symbolic"]}}}}}}
@@ -122,7 +122,7 @@ symbolic-data verify-draws ./draws ./assets/catalogs/nguyen.yaml ./assets/catalo
 ```
 
 `render-draws` takes any catalog reference (a local `.yaml` or `.npz`, a `name[@version]`), renders with 512
-fitting and 512 held-out points by default, compiles the ground truth with `acj-5-4-llm` (`--simplipy-engine`), takes
+fitting and 512 held-out points by default, compiles the ground truth with `acj-4-llm_0.15` (`--simplipy-engine`), takes
 each problem's attempt from `--attempts`, and refuses a root that already holds draws unless `--update` adds catalogs
 with the same settings and attempts. `--ids CATALOG=FILE`
 renders a frozen subset (a JSON list of ids, or a mapping with an `ids` list). `verify-draws` checks every file

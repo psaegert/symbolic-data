@@ -21,7 +21,9 @@ All notable changes to `symbolic-data` are documented here. The format follows
 
 - **Requires SimpliPy 0.15** (`simplipy>=0.15,<0.16`). SimpliPy 0.15 refuses every pre-0.15 rule file, so the
   engine names move with it: the default engine (`load_engine`, `ProblemSource`), the test fixtures and the builders
-  use `acj2-4-llm`, the length-4 analog of `acj-4`; training catalogs name their own (T8.3: `acj2-5-4-llm`).
+  use `acj-4-llm_0.15`, SimpliPy 0.15's default rule set (the length-4 analog of `acj-4`; the working names
+  `acj2-4-llm` / `acj2-5-4-llm` are retired); training catalogs name their own (T8.3: `acj-5-4-llm_0.15`). The
+  frozen draws compile their ground truth with `acj-4-llm_0.15` as well (`draws.DEFAULT_ENGINE`, was `acj-5-4-llm`).
 - **lample-charton-v24 and lample-charton-v24-bench are @2**: SimpliPy 0.15's engine, and the content changed on
   main after @1 was published (publishing is forward-only).
 - **The holdout fold runs at SimpliPy 0.15's default effort** (`HOLDOUT_EFFORT = None`: the search runs until a round
