@@ -9,9 +9,9 @@ Per catalog, over the problems the release runs (count_release.py's rules):
   distributions and number of inputs (formula problems), or the same fitting and test rows (data problems);
 * ``identical_within``: problems identical to another problem of the same catalog (copies inside one benchmark).
 
-A law is fingerprinted numerically: the formula evaluated on a fixed set of points, over every assignment of the
-points' coordinates to its inputs (up to 5 inputs; more in their order of first use), the values rounded to 9
-significant digits. A data problem's law is its stored ground truth (exact or reference); one without a formula has
+A law is fingerprinted numerically: the formula, as SimpliPy reads and evaluates it, on a fixed set of points, over
+every assignment of the points' coordinates to its inputs (up to 5 inputs; more in their order of first use), the
+values rounded to 9 significant digits. A data problem's law is its stored ground truth (exact or reference); one without a formula has
 none. Written to tags/overlap.json, for the site.
 
     overlap.py [--catalogs build/data-catalogs] [--out tools/catalog_build/tags/overlap.json]
@@ -42,11 +42,10 @@ _POINTS = np.random.default_rng(20261128).uniform(0.15, 0.85, (K_POINTS, 2048)) 
 
 
 def _lambdified(prepared: str, used: list[str]):
-    import sympy
-    from sympy.parsing.sympy_parser import parse_expr
-    local = {v: sympy.Symbol(v) for v in used}
-    e = parse_expr(prepared.replace("^", "**"), local_dict={**local, "abs": sympy.Abs})
-    return sympy.lambdify([local[v] for v in used], e, modules=["numpy", "scipy"])
+    """The formula as SimpliPy reads and evaluates it (formula_gate.simplipy_function): the catalogs' formulas are
+    written in SimpliPy's infix (pi, e, its aliases and defined functions), the spelling every truth is evaluated in."""
+    import formula_gate
+    return formula_gate.simplipy_function(prepared, used)
 
 
 def law_key(prepared: str) -> str | None:
@@ -103,8 +102,8 @@ def npz_problems(path: Path, engine) -> list[dict[str, Any]]:
     for i, p in enumerate(meta["problems"]):
         prepared = None
         if p.get("expression") and p.get("gt_kind") in ("exact", "reference"):
-            try:
-                prepared = engine.prefix_to_infix(list(p["expression"]), power="**", realization=True)
+            try:                                      # SimpliPy's own infix, which _lambdified reads back
+                prepared = engine.prefix_to_infix(list(p["expression"]), realization=False)
             except Exception:
                 prepared = None
             if prepared:

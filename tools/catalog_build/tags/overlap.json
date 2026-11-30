@@ -1,11 +1,11 @@
 {
  "rule": "Per catalog, over the problems the release runs (count_release.py's rules):",
  "totals": {
-  "catalogs": 181,
-  "problems": 14271,
-  "same_law_elsewhere": 1569,
-  "identical_elsewhere": 507,
-  "identical_within": 724
+  "catalogs": 179,
+  "problems": 14261,
+  "same_law_elsewhere": 1689,
+  "identical_elsewhere": 527,
+  "identical_within": 834
  },
  "catalogs": [
   {
@@ -35,7 +35,7 @@
    "benchmark": "ai-feynman-database-100-main-equations",
    "problems": 74,
    "with_law": 74,
-   "same_law_elsewhere": 40,
+   "same_law_elsewhere": 41,
    "identical_elsewhere": 18,
    "identical_within": 11,
    "shares_laws_with": {
@@ -43,28 +43,31 @@
     "symformer-in-domain-synthetic-evaluation": 16,
     "erbench": 15,
     "nsrwh": 12,
+    "srsd-dummy": 9,
+    "scrbenchmark": 9,
+    "fastsrb": 9,
     "lasr": 8,
     "feynman": 8,
-    "symbolicgpt-bivariate-set": 8,
-    "soose": 8,
     "symbolicgpt-test-sets": 8,
     "livermore2": 8,
-    "fastsrb": 6,
-    "srsd-dummy": 6,
-    "scrbenchmark": 6,
+    "soose": 8,
+    "symbolicgpt-bivariate-set": 8,
+    "coevolved-fitness-predictors-test-problems": 8,
     "reproduction-bias-not-included-test-sets": 4,
+    "eql": 4,
     "dgsr": 4,
     "sym-q-ai-feynman-with-drift-terms": 3,
     "rils-rols-random-instances": 3,
     "shape-constrained-sr": 2,
+    "llm-lex-random-mathematica-functions": 2,
     "sr-dynamical-systems": 2,
     "kim-et-al-eql-benchmark-functions": 2,
-    "coevolved-fitness-predictors-test-problems": 2,
-    "eql": 2,
-    "llm-lex-random-mathematica-functions": 2,
     "physo": 2,
+    "sine": 2,
+    "keijzer": 1,
     "nguyen": 1,
-    "gfn-sr-noisy-near-twin-set": 1
+    "gfn-sr-noisy-near-twin-set": 1,
+    "llm-srbench": 1
    }
   },
   {
@@ -86,16 +89,6 @@
    "with_law": 0,
    "same_law_elsewhere": 0,
    "identical_elsewhere": 2,
-   "identical_within": 0,
-   "shares_laws_with": {}
-  },
-  {
-   "catalog": "autora-synthetic-behavioural-science-models-points",
-   "benchmark": "autora-synthetic-behavioural-science-models",
-   "problems": 7,
-   "with_law": 0,
-   "same_law_elsewhere": 0,
-   "identical_elsewhere": 0,
    "identical_within": 0,
    "shares_laws_with": {}
   },
@@ -143,7 +136,7 @@
    "catalog": "bms-synthetic-prior-expression-and-bessel-functions-points",
    "benchmark": "bms",
    "problems": 1,
-   "with_law": 0,
+   "with_law": 1,
    "same_law_elsewhere": 0,
    "identical_elsewhere": 0,
    "identical_within": 0,
@@ -165,21 +158,25 @@
    "catalog": "coevolved-fitness-predictors-test-problems-points",
    "benchmark": "coevolved-fitness-predictors-test-problems",
    "problems": 8,
-   "with_law": 1,
-   "same_law_elsewhere": 1,
+   "with_law": 8,
+   "same_law_elsewhere": 3,
    "identical_elsewhere": 0,
    "identical_within": 0,
    "shares_laws_with": {
-    "ai-feynman-database-100-main-equations": 1,
-    "sr-dynamical-systems": 1,
-    "reproduction-bias-not-included-test-sets": 1,
-    "kim-et-al-eql-benchmark-functions": 1,
-    "eql": 1,
-    "symformer-in-domain-synthetic-evaluation": 1,
-    "nsrwh": 1,
-    "erbench": 1,
+    "symformer-in-domain-synthetic-evaluation": 3,
+    "ai-feynman-database-100-main-equations": 2,
+    "nsrwh": 2,
+    "erbench": 2,
     "llm-lex-random-mathematica-functions": 1,
-    "rils-rols-random-instances": 1
+    "reproduction-bias-not-included-test-sets": 1,
+    "rils-rols-random-instances": 1,
+    "eql": 1,
+    "sr-dynamical-systems": 1,
+    "kim-et-al-eql-benchmark-functions": 1,
+    "symbolicgpt-test-sets": 1,
+    "livermore2": 1,
+    "soose": 1,
+    "symbolicgpt-bivariate-set": 1
    }
   },
   {
@@ -198,7 +195,7 @@
    "catalog": "cp3-bench",
    "benchmark": "cp3-bench",
    "problems": 28,
-   "with_law": 1,
+   "with_law": 17,
    "same_law_elsewhere": 0,
    "identical_elsewhere": 0,
    "identical_within": 0,
@@ -208,11 +205,15 @@
    "catalog": "cp3-bench-standard-tuning-datasets-points",
    "benchmark": "cp3-bench",
    "problems": 4,
-   "with_law": 0,
-   "same_law_elsewhere": 0,
+   "with_law": 4,
+   "same_law_elsewhere": 3,
    "identical_elsewhere": 0,
    "identical_within": 0,
-   "shares_laws_with": {}
+   "shares_laws_with": {
+    "koza": 1,
+    "keijzer": 1,
+    "korns": 1
+   }
   },
   {
    "catalog": "cvgp-trigonometric-control-variable-datasets",
@@ -221,7 +222,7 @@
    "with_law": 1024,
    "same_law_elsewhere": 0,
    "identical_elsewhere": 0,
-   "identical_within": 168,
+   "identical_within": 277,
    "shares_laws_with": {}
   },
   {
@@ -253,19 +254,20 @@
    "identical_elsewhere": 24,
    "identical_within": 5,
    "shares_laws_with": {
+    "lasr": 28,
     "feynman": 28,
-    "lasr": 27,
-    "scrbenchmark": 18,
-    "srsd-dummy": 17,
-    "fastsrb": 17,
+    "srsd-dummy": 19,
+    "scrbenchmark": 19,
+    "fastsrb": 19,
     "erbench": 4,
     "feynman-bonus": 4,
     "rils-rols-random-instances": 4,
     "geobench": 3,
+    "llm-srbench": 2,
     "shape-constrained-sr": 1,
     "nsrwh": 1,
-    "ai-feynman-database-100-main-equations": 1,
-    "kan": 1
+    "kan": 1,
+    "ai-feynman-database-100-main-equations": 1
    }
   },
   {
@@ -277,8 +279,8 @@
    "identical_elsewhere": 13,
    "identical_within": 0,
    "shares_laws_with": {
-    "feynman": 15,
     "lasr": 15,
+    "feynman": 15,
     "srsd-dummy": 9,
     "scrbenchmark": 9,
     "fastsrb": 9,
@@ -286,11 +288,12 @@
     "symformer-in-domain-synthetic-evaluation": 3,
     "nsrwh": 3,
     "erbench": 3,
-    "geobench": 2,
     "kan": 2,
+    "geobench": 2,
     "ai-feynman-database-100-main-equations": 2,
-    "kim-et-al-eql-benchmark-functions": 1,
+    "llm-srbench": 1,
     "llm-lex-random-mathematica-functions": 1,
+    "kim-et-al-eql-benchmark-functions": 1,
     "shape-constrained-sr": 1
    }
   },
@@ -367,20 +370,26 @@
     "korns": 3,
     "gp-benchmarks-sr-table": 3,
     "heuristiclab": 2,
-    "nguyen": 1,
+    "symantic-synthetic-set": 1,
     "keijzer": 1,
-    "symantic-synthetic-set": 1
+    "nguyen": 1
    }
   },
   {
    "catalog": "dso-benchmark-registry-points",
    "benchmark": "dso-benchmark-registry",
    "problems": 1,
-   "with_law": 0,
-   "same_law_elsewhere": 0,
+   "with_law": 1,
+   "same_law_elsewhere": 1,
    "identical_elsewhere": 1,
    "identical_within": 0,
-   "shares_laws_with": {}
+   "shares_laws_with": {
+    "neat": 1,
+    "white-2013-proposed": 1,
+    "keijzer": 1,
+    "heuristiclab": 1,
+    "gp-benchmarks-sr-table": 1
+   }
   },
   {
    "catalog": "e2e-in-domain-synthetic-validation-set",
@@ -401,27 +410,32 @@
    "identical_elsewhere": 0,
    "identical_within": 4,
    "shares_laws_with": {
+    "llm-lex-random-mathematica-functions": 4,
+    "symformer-in-domain-synthetic-evaluation": 4,
+    "reproduction-bias-not-included-test-sets": 4,
+    "rils-rols-random-instances": 4,
     "ai-feynman-database-100-main-equations": 4,
     "sr-dynamical-systems": 4,
-    "reproduction-bias-not-included-test-sets": 4,
-    "kim-et-al-eql-benchmark-functions": 4,
     "coevolved-fitness-predictors-test-problems": 4,
-    "symformer-in-domain-synthetic-evaluation": 4,
+    "kim-et-al-eql-benchmark-functions": 4,
     "nsrwh": 4,
-    "erbench": 4,
-    "llm-lex-random-mathematica-functions": 4,
-    "rils-rols-random-instances": 4
+    "erbench": 4
    }
   },
   {
    "catalog": "eql-double-pendulum",
    "benchmark": "eql",
    "problems": 4,
-   "with_law": 0,
-   "same_law_elsewhere": 0,
+   "with_law": 4,
+   "same_law_elsewhere": 2,
    "identical_elsewhere": 0,
    "identical_within": 0,
-   "shares_laws_with": {}
+   "shares_laws_with": {
+    "symformer-in-domain-synthetic-evaluation": 2,
+    "sine": 1,
+    "reproduction-bias-not-included-test-sets": 1,
+    "ai-feynman-database-100-main-equations": 1
+   }
   },
   {
    "catalog": "eql-formulas-f-1-f-4-and-division-formula",
@@ -462,10 +476,13 @@
    "identical_elsewhere": 0,
    "identical_within": 0,
    "shares_laws_with": {
-    "ai-feynman-database-100-main-equations": 3,
     "lasr": 3,
+    "srsd-dummy": 3,
+    "feynman": 3,
+    "scrbenchmark": 3,
     "sym-q-ai-feynman-with-drift-terms": 3,
-    "feynman": 3
+    "fastsrb": 3,
+    "ai-feynman-database-100-main-equations": 3
    }
   },
   {
@@ -473,32 +490,33 @@
    "benchmark": "erbench",
    "problems": 585,
    "with_law": 585,
-   "same_law_elsewhere": 138,
+   "same_law_elsewhere": 141,
    "identical_elsewhere": 0,
    "identical_within": 10,
    "shares_laws_with": {
     "symformer-in-domain-synthetic-evaluation": 78,
     "srsd-dummy": 72,
     "scrbenchmark": 72,
-    "nsrwh": 72,
     "fastsrb": 72,
-    "dgsr": 66,
-    "feynman": 66,
+    "nsrwh": 72,
     "lasr": 66,
+    "feynman": 66,
+    "dgsr": 66,
     "kan": 57,
     "sym-q-ai-feynman-with-drift-terms": 54,
     "ai-feynman-database-100-main-equations": 36,
     "llm-lex-random-mathematica-functions": 33,
-    "kim-et-al-eql-benchmark-functions": 24,
     "rils-rols-random-instances": 24,
+    "kim-et-al-eql-benchmark-functions": 24,
     "geobench": 21,
     "reproduction-bias-not-included-test-sets": 12,
     "scimed-settling-sphere-configurations": 9,
     "phye2e": 6,
+    "eql": 3,
     "sr-dynamical-systems": 3,
     "coevolved-fitness-predictors-test-problems": 3,
-    "eql": 3,
-    "livermore2": 3
+    "livermore2": 3,
+    "llm-srbench": 3
    }
   },
   {
@@ -513,10 +531,11 @@
     "symformer-in-domain-synthetic-evaluation": 54,
     "ai-feynman-database-100-main-equations": 51,
     "nsrwh": 50,
-    "symbolicgpt-bivariate-set": 49,
-    "soose": 49,
     "symbolicgpt-test-sets": 49,
     "livermore2": 49,
+    "soose": 49,
+    "symbolicgpt-bivariate-set": 49,
+    "coevolved-fitness-predictors-test-problems": 49,
     "gfn-sr-noisy-near-twin-set": 1,
     "rils-rols-random-instances": 1
    }
@@ -551,8 +570,8 @@
     "korns": 3,
     "heuristiclab": 2,
     "ai-feynman-2-0-modular-equations": 1,
-    "nguyen": 1,
-    "symtree-benchmark-functions": 1
+    "symtree-benchmark-functions": 1,
+    "nguyen": 1
    }
   },
   {
@@ -565,18 +584,19 @@
    "identical_within": 16,
    "shares_laws_with": {
     "nsrwh": 75,
-    "soose": 74,
     "symbolicgpt-test-sets": 74,
     "livermore2": 74,
+    "soose": 74,
     "symformer-in-domain-synthetic-evaluation": 65,
     "ai-feynman-database-100-main-equations": 63,
     "symbolicgpt-bivariate-set": 63,
-    "fastsrb": 35,
+    "coevolved-fitness-predictors-test-problems": 39,
     "srsd-dummy": 35,
     "scrbenchmark": 35,
+    "fastsrb": 35,
     "physo": 24,
-    "feynman": 11,
-    "lasr": 11
+    "lasr": 11,
+    "feynman": 11
    }
   },
   {
@@ -589,8 +609,8 @@
    "identical_within": 0,
    "shares_laws_with": {
     "torchsisso": 1,
-    "geobench": 1,
     "symantic-synthetic-set": 1,
+    "geobench": 1,
     "rils-rols-random-instances": 1
    }
   },
@@ -648,35 +668,36 @@
    "catalog": "fastsrb",
    "benchmark": "fastsrb",
    "problems": 120,
-   "with_law": 109,
-   "same_law_elsewhere": 109,
-   "identical_elsewhere": 98,
+   "with_law": 120,
+   "same_law_elsewhere": 120,
+   "identical_elsewhere": 108,
    "identical_within": 0,
    "shares_laws_with": {
-    "srsd-dummy": 109,
-    "scrbenchmark": 107,
-    "feynman": 38,
-    "lasr": 38,
-    "dgsr": 29,
-    "erbench": 16,
-    "sym-q-ai-feynman-with-drift-terms": 10,
+    "srsd-dummy": 120,
+    "scrbenchmark": 118,
+    "lasr": 44,
+    "feynman": 44,
+    "dgsr": 32,
+    "erbench": 17,
+    "sym-q-ai-feynman-with-drift-terms": 12,
+    "kan": 8,
     "nsrwh": 8,
-    "geobench": 7,
+    "feynman-bonus": 8,
     "symformer-in-domain-synthetic-evaluation": 7,
-    "feynman-bonus": 7,
-    "kan": 6,
-    "kim-et-al-eql-benchmark-functions": 4,
+    "geobench": 7,
+    "ai-feynman-database-100-main-equations": 7,
     "llm-lex-random-mathematica-functions": 4,
-    "ai-feynman-database-100-main-equations": 4,
+    "kim-et-al-eql-benchmark-functions": 4,
+    "shape-constrained-sr": 4,
     "rils-rols-random-instances": 3,
+    "llm-srbench": 3,
     "livermore2": 3,
-    "shape-constrained-sr": 3,
     "phye2e": 2,
-    "soose": 2,
     "symbolicgpt-test-sets": 2,
+    "soose": 2,
     "reproduction-bias-not-included-test-sets": 1,
-    "symbolicgpt-bivariate-set": 1,
-    "physo": 1
+    "physo": 1,
+    "symbolicgpt-bivariate-set": 1
    }
   },
   {
@@ -684,30 +705,31 @@
    "benchmark": "feynman",
    "problems": 100,
    "with_law": 100,
-   "same_law_elsewhere": 99,
+   "same_law_elsewhere": 100,
    "identical_elsewhere": 52,
    "identical_within": 18,
    "shares_laws_with": {
-    "lasr": 97,
+    "lasr": 100,
     "dgsr": 48,
-    "scrbenchmark": 40,
-    "srsd-dummy": 39,
-    "fastsrb": 39,
+    "srsd-dummy": 45,
+    "scrbenchmark": 45,
+    "fastsrb": 45,
     "sym-q-ai-feynman-with-drift-terms": 14,
     "erbench": 12,
     "shape-constrained-sr": 12,
     "ai-feynman-database-100-main-equations": 8,
     "kan": 8,
     "geobench": 8,
+    "llm-srbench": 8,
     "nsrwh": 7,
     "symformer-in-domain-synthetic-evaluation": 5,
     "rils-rols-random-instances": 5,
     "phye2e": 3,
-    "kim-et-al-eql-benchmark-functions": 2,
     "llm-lex-random-mathematica-functions": 2,
-    "soose": 1,
+    "kim-et-al-eql-benchmark-functions": 2,
     "symbolicgpt-test-sets": 1,
-    "livermore2": 1
+    "livermore2": 1,
+    "soose": 1
    }
   },
   {
@@ -715,13 +737,13 @@
    "benchmark": "feynman-bonus",
    "problems": 20,
    "with_law": 20,
-   "same_law_elsewhere": 10,
+   "same_law_elsewhere": 11,
    "identical_elsewhere": 3,
    "identical_within": 0,
    "shares_laws_with": {
-    "srsd-dummy": 7,
-    "fastsrb": 7,
-    "scrbenchmark": 6,
+    "srsd-dummy": 8,
+    "fastsrb": 8,
+    "scrbenchmark": 7,
     "dgsr": 4,
     "shape-constrained-sr": 2
    }
@@ -812,7 +834,7 @@
    "catalog": "gecco-2022-exact-rediscovery",
    "benchmark": "srbench-competition-2022",
    "problems": 40,
-   "with_law": 10,
+   "with_law": 40,
    "same_law_elsewhere": 0,
    "identical_elsewhere": 0,
    "identical_within": 0,
@@ -822,7 +844,7 @@
    "catalog": "gecco-2022-extrapolation",
    "benchmark": "srbench-competition-2022",
    "problems": 30,
-   "with_law": 0,
+   "with_law": 30,
    "same_law_elsewhere": 0,
    "identical_elsewhere": 0,
    "identical_within": 0,
@@ -832,7 +854,7 @@
    "catalog": "gecco-2022-feature-selection",
    "benchmark": "srbench-competition-2022",
    "problems": 30,
-   "with_law": 0,
+   "with_law": 30,
    "same_law_elsewhere": 0,
    "identical_elsewhere": 0,
    "identical_within": 0,
@@ -842,7 +864,7 @@
    "catalog": "gecco-2022-local-optima",
    "benchmark": "srbench-competition-2022",
    "problems": 30,
-   "with_law": 0,
+   "with_law": 30,
    "same_law_elsewhere": 0,
    "identical_elsewhere": 0,
    "identical_within": 0,
@@ -852,7 +874,7 @@
    "catalog": "gecco-2022-noise",
    "benchmark": "srbench-competition-2022",
    "problems": 40,
-   "with_law": 0,
+   "with_law": 40,
    "same_law_elsewhere": 0,
    "identical_elsewhere": 0,
    "identical_within": 0,
@@ -862,7 +884,7 @@
    "catalog": "gecco-2023-performance",
    "benchmark": "gecco-2023-performance",
    "problems": 3,
-   "with_law": 0,
+   "with_law": 2,
    "same_law_elsewhere": 0,
    "identical_elsewhere": 0,
    "identical_within": 0,
@@ -877,23 +899,23 @@
    "identical_elsewhere": 4,
    "identical_within": 4,
    "shares_laws_with": {
-    "feynman": 5,
     "lasr": 5,
+    "feynman": 5,
     "srsd-dummy": 4,
-    "dgsr": 4,
     "scrbenchmark": 4,
     "fastsrb": 4,
-    "kim-et-al-eql-benchmark-functions": 3,
+    "dgsr": 4,
     "symformer-in-domain-synthetic-evaluation": 3,
+    "kim-et-al-eql-benchmark-functions": 3,
     "sym-q-ai-feynman-with-drift-terms": 2,
     "reproduction-bias-not-included-test-sets": 2,
+    "llm-lex-random-mathematica-functions": 2,
     "nsrwh": 2,
     "erbench": 2,
-    "errless-synthetic-posterior-set": 1,
     "torchsisso": 1,
     "symantic-synthetic-set": 1,
-    "kan": 1,
-    "llm-lex-random-mathematica-functions": 1
+    "errless-synthetic-posterior-set": 1,
+    "kan": 1
    }
   },
   {
@@ -901,14 +923,15 @@
    "benchmark": "gfn-sr-noisy-near-twin-set",
    "problems": 6,
    "with_law": 6,
-   "same_law_elsewhere": 2,
+   "same_law_elsewhere": 3,
    "identical_elsewhere": 0,
    "identical_within": 0,
    "shares_laws_with": {
-    "nguyen": 1,
     "symantic-synthetic-set": 1,
-    "ai-feynman-database-100-main-equations": 1,
-    "erbench": 1
+    "nguyen": 1,
+    "llm-lex-random-mathematica-functions": 1,
+    "erbench": 1,
+    "ai-feynman-database-100-main-equations": 1
    }
   },
   {
@@ -924,8 +947,8 @@
     "heuristiclab": 5,
     "erbench": 4,
     "dso-benchmark-registry": 3,
-    "nguyen": 1,
     "symtree-benchmark-functions": 1,
+    "nguyen": 1,
     "keijzer": 1,
     "symbolicregression-com-toy-test-suite-1": 1,
     "vladislavleva": 1
@@ -935,11 +958,18 @@
    "catalog": "gp-benchmarks-sr-table-points",
    "benchmark": "gp-benchmarks-sr-table",
    "problems": 3,
-   "with_law": 0,
-   "same_law_elsewhere": 0,
+   "with_law": 3,
+   "same_law_elsewhere": 2,
    "identical_elsewhere": 2,
    "identical_within": 0,
-   "shares_laws_with": {}
+   "shares_laws_with": {
+    "neat": 1,
+    "white-2013-proposed": 1,
+    "keijzer": 1,
+    "dso-benchmark-registry": 1,
+    "heuristiclab": 1,
+    "vladislavleva": 1
+   }
   },
   {
    "catalog": "gp-gomea-real-world",
@@ -995,11 +1025,13 @@
    "catalog": "grammarvae-points",
    "benchmark": "grammarvae",
    "problems": 1,
-   "with_law": 0,
-   "same_law_elsewhere": 0,
+   "with_law": 1,
+   "same_law_elsewhere": 1,
    "identical_elsewhere": 0,
    "identical_within": 0,
-   "shares_laws_with": {}
+   "shares_laws_with": {
+    "livermore": 1
+   }
   },
   {
    "catalog": "gsgp-real-world",
@@ -1064,8 +1096,8 @@
    "shares_laws_with": {
     "gp-benchmarks-sr-table": 5,
     "korns": 3,
-    "erbench": 2,
     "dso-benchmark-registry": 2,
+    "erbench": 2,
     "friedman-functions": 2,
     "chen-luo-jiang-block-building-test-cases": 2,
     "keijzer": 1,
@@ -1079,11 +1111,17 @@
    "catalog": "heuristiclab-regression-instance-providers-points",
    "benchmark": "heuristiclab",
    "problems": 1,
-   "with_law": 0,
-   "same_law_elsewhere": 0,
+   "with_law": 1,
+   "same_law_elsewhere": 1,
    "identical_elsewhere": 1,
    "identical_within": 0,
-   "shares_laws_with": {}
+   "shares_laws_with": {
+    "neat": 1,
+    "white-2013-proposed": 1,
+    "keijzer": 1,
+    "dso-benchmark-registry": 1,
+    "gp-benchmarks-sr-table": 1
+   }
   },
   {
    "catalog": "hierbosss-single-atom",
@@ -1124,9 +1162,9 @@
    "identical_elsewhere": 0,
    "identical_within": 0,
    "shares_laws_with": {
-    "keijzer": 3,
-    "livermore": 3,
     "symtree-benchmark-functions": 3,
+    "livermore": 3,
+    "keijzer": 3,
     "vladislavleva": 3
    }
   },
@@ -1140,13 +1178,13 @@
    "identical_within": 2,
    "shares_laws_with": {
     "ai-feynman-database-100-main-equations": 19,
-    "feynman": 6,
     "lasr": 6,
+    "feynman": 6,
+    "srsd-dummy": 5,
+    "scrbenchmark": 5,
+    "fastsrb": 5,
     "erbench": 3,
-    "srsd-dummy": 3,
     "dgsr": 3,
-    "scrbenchmark": 3,
-    "fastsrb": 3,
     "sym-q-ai-feynman-with-drift-terms": 2,
     "scimed-settling-sphere-configurations": 1,
     "shape-constrained-sr": 1,
@@ -1164,18 +1202,18 @@
    "identical_within": 0,
    "shares_laws_with": {
     "llm-lex-random-mathematica-functions": 2,
-    "srsd-dummy": 1,
-    "geobench": 1,
-    "dgsr": 1,
-    "kim-et-al-eql-benchmark-functions": 1,
-    "scrbenchmark": 1,
-    "feynman": 1,
-    "symformer-in-domain-synthetic-evaluation": 1,
-    "nsrwh": 1,
     "lasr": 1,
+    "symformer-in-domain-synthetic-evaluation": 1,
+    "srsd-dummy": 1,
+    "feynman": 1,
+    "scrbenchmark": 1,
     "sym-q-ai-feynman-with-drift-terms": 1,
-    "erbench": 1,
-    "fastsrb": 1
+    "fastsrb": 1,
+    "dgsr": 1,
+    "geobench": 1,
+    "kim-et-al-eql-benchmark-functions": 1,
+    "nsrwh": 1,
+    "erbench": 1
    }
   },
   {
@@ -1192,9 +1230,9 @@
     "gp-benchmarks-sr-table": 1,
     "dso-benchmark-registry": 1,
     "symantic-synthetic-set": 1,
-    "livermore": 1,
-    "jin": 1,
     "symtree-benchmark-functions": 1,
+    "jin": 1,
+    "livermore": 1,
     "vladislavleva": 1,
     "rsrm": 1
    }
@@ -1203,11 +1241,22 @@
    "catalog": "keijzer-points",
    "benchmark": "keijzer",
    "problems": 8,
-   "with_law": 0,
-   "same_law_elsewhere": 0,
+   "with_law": 8,
+   "same_law_elsewhere": 7,
    "identical_elsewhere": 1,
    "identical_within": 0,
-   "shares_laws_with": {}
+   "shares_laws_with": {
+    "cp3-bench": 3,
+    "symformer-in-domain-synthetic-evaluation": 2,
+    "neat": 1,
+    "white-2013-proposed": 1,
+    "dso-benchmark-registry": 1,
+    "heuristiclab": 1,
+    "gp-benchmarks-sr-table": 1,
+    "vladislavleva": 1,
+    "nguyen": 1,
+    "ai-feynman-database-100-main-equations": 1
+   }
   },
   {
    "catalog": "kim-et-al-eql-benchmark-functions",
@@ -1219,24 +1268,24 @@
    "identical_within": 0,
    "shares_laws_with": {
     "symformer-in-domain-synthetic-evaluation": 5,
+    "llm-lex-random-mathematica-functions": 3,
     "nsrwh": 3,
     "erbench": 3,
     "geobench": 3,
-    "llm-lex-random-mathematica-functions": 2,
+    "reproduction-bias-not-included-test-sets": 1,
+    "rils-rols-random-instances": 1,
+    "eql": 1,
     "ai-feynman-database-100-main-equations": 1,
     "sr-dynamical-systems": 1,
-    "reproduction-bias-not-included-test-sets": 1,
     "coevolved-fitness-predictors-test-problems": 1,
-    "eql": 1,
-    "rils-rols-random-instances": 1,
-    "srsd-dummy": 1,
-    "dgsr": 1,
-    "kan": 1,
-    "scrbenchmark": 1,
-    "feynman": 1,
     "lasr": 1,
+    "kan": 1,
+    "srsd-dummy": 1,
+    "feynman": 1,
+    "scrbenchmark": 1,
     "sym-q-ai-feynman-with-drift-terms": 1,
-    "fastsrb": 1
+    "fastsrb": 1,
+    "dgsr": 1
    }
   },
   {
@@ -1254,16 +1303,17 @@
    "benchmark": "korns",
    "problems": 15,
    "with_law": 15,
-   "same_law_elsewhere": 9,
+   "same_law_elsewhere": 10,
    "identical_elsewhere": 8,
    "identical_within": 0,
    "shares_laws_with": {
     "gp-benchmarks-sr-table": 8,
     "heuristiclab": 3,
-    "erbench": 3,
     "dso-benchmark-registry": 3,
-    "neat": 1,
-    "symtree-benchmark-functions": 1
+    "erbench": 3,
+    "cp3-bench": 1,
+    "symtree-benchmark-functions": 1,
+    "neat": 1
    }
   },
   {
@@ -1271,10 +1321,12 @@
    "benchmark": "koza",
    "problems": 2,
    "with_law": 2,
-   "same_law_elsewhere": 0,
+   "same_law_elsewhere": 1,
    "identical_elsewhere": 0,
    "identical_within": 0,
-   "shares_laws_with": {}
+   "shares_laws_with": {
+    "cp3-bench": 1
+   }
   },
   {
    "catalog": "langlaw-perovskites",
@@ -1311,30 +1363,31 @@
    "benchmark": "lasr",
    "problems": 100,
    "with_law": 100,
-   "same_law_elsewhere": 97,
+   "same_law_elsewhere": 100,
    "identical_elsewhere": 0,
    "identical_within": 18,
    "shares_laws_with": {
-    "feynman": 97,
-    "dgsr": 47,
-    "scrbenchmark": 40,
-    "srsd-dummy": 39,
-    "fastsrb": 39,
+    "feynman": 100,
+    "dgsr": 48,
+    "srsd-dummy": 45,
+    "scrbenchmark": 45,
+    "fastsrb": 45,
     "sym-q-ai-feynman-with-drift-terms": 14,
     "erbench": 12,
-    "shape-constrained-sr": 11,
+    "shape-constrained-sr": 12,
     "ai-feynman-database-100-main-equations": 8,
     "kan": 8,
     "geobench": 8,
+    "llm-srbench": 8,
     "nsrwh": 7,
     "symformer-in-domain-synthetic-evaluation": 5,
     "rils-rols-random-instances": 5,
     "phye2e": 3,
-    "kim-et-al-eql-benchmark-functions": 2,
     "llm-lex-random-mathematica-functions": 2,
-    "soose": 1,
+    "kim-et-al-eql-benchmark-functions": 2,
     "symbolicgpt-test-sets": 1,
-    "livermore2": 1
+    "livermore2": 1,
+    "soose": 1
    }
   },
   {
@@ -1352,15 +1405,17 @@
    "benchmark": "livermore",
    "problems": 25,
    "with_law": 25,
-   "same_law_elsewhere": 5,
+   "same_law_elsewhere": 7,
    "identical_elsewhere": 3,
    "identical_within": 4,
    "shares_laws_with": {
     "meier": 2,
+    "grammarvae": 1,
     "symantic-synthetic-set": 1,
-    "keijzer": 1,
-    "jin": 1,
+    "nonic": 1,
     "symtree-benchmark-functions": 1,
+    "jin": 1,
+    "keijzer": 1,
     "vladislavleva": 1,
     "poly": 1
    }
@@ -1376,18 +1431,20 @@
    "shares_laws_with": {
     "nsrwh": 13,
     "erbench": 12,
-    "soose": 11,
     "symbolicgpt-test-sets": 11,
+    "soose": 11,
+    "symformer-in-domain-synthetic-evaluation": 8,
     "ai-feynman-database-100-main-equations": 8,
     "symbolicgpt-bivariate-set": 8,
-    "symformer-in-domain-synthetic-evaluation": 8,
-    "fastsrb": 5,
+    "coevolved-fitness-predictors-test-problems": 7,
     "srsd-dummy": 5,
     "scrbenchmark": 5,
-    "feynman": 3,
+    "fastsrb": 5,
     "lasr": 3,
+    "feynman": 3,
     "physo": 1,
-    "phye2e": 1
+    "phye2e": 1,
+    "llm-srbench": 1
    }
   },
   {
@@ -1401,38 +1458,40 @@
    "shares_laws_with": {
     "kan": 2,
     "erbench": 2,
-    "srsd-dummy": 1,
-    "geobench": 1,
-    "dgsr": 1,
-    "kim-et-al-eql-benchmark-functions": 1,
-    "scrbenchmark": 1,
-    "feynman": 1,
-    "symformer-in-domain-synthetic-evaluation": 1,
-    "nsrwh": 1,
     "lasr": 1,
+    "symformer-in-domain-synthetic-evaluation": 1,
+    "srsd-dummy": 1,
+    "feynman": 1,
+    "scrbenchmark": 1,
     "sym-q-ai-feynman-with-drift-terms": 1,
-    "fastsrb": 1
+    "fastsrb": 1,
+    "dgsr": 1,
+    "geobench": 1,
+    "kim-et-al-eql-benchmark-functions": 1,
+    "nsrwh": 1
    }
   },
   {
    "catalog": "llm-lex-random-mathematica-functions-points",
    "benchmark": "llm-lex-random-mathematica-functions",
    "problems": 20,
-   "with_law": 2,
-   "same_law_elsewhere": 1,
+   "with_law": 20,
+   "same_law_elsewhere": 4,
    "identical_elsewhere": 0,
    "identical_within": 0,
    "shares_laws_with": {
+    "kim-et-al-eql-benchmark-functions": 2,
+    "symformer-in-domain-synthetic-evaluation": 2,
+    "nsrwh": 2,
+    "geobench": 1,
+    "reproduction-bias-not-included-test-sets": 1,
+    "rils-rols-random-instances": 1,
+    "eql": 1,
     "ai-feynman-database-100-main-equations": 1,
     "sr-dynamical-systems": 1,
-    "reproduction-bias-not-included-test-sets": 1,
-    "kim-et-al-eql-benchmark-functions": 1,
     "coevolved-fitness-predictors-test-problems": 1,
-    "eql": 1,
-    "symformer-in-domain-synthetic-evaluation": 1,
-    "nsrwh": 1,
     "erbench": 1,
-    "rils-rols-random-instances": 1
+    "gfn-sr-noisy-near-twin-set": 1
    }
   },
   {
@@ -1449,7 +1508,7 @@
    "catalog": "llm-sr-bactgrow",
    "benchmark": "llm-sr",
    "problems": 2,
-   "with_law": 0,
+   "with_law": 2,
    "same_law_elsewhere": 0,
    "identical_elsewhere": 0,
    "identical_within": 0,
@@ -1459,7 +1518,7 @@
    "catalog": "llm-sr-oscillators",
    "benchmark": "llm-sr",
    "problems": 4,
-   "with_law": 0,
+   "with_law": 4,
    "same_law_elsewhere": 0,
    "identical_elsewhere": 0,
    "identical_within": 0,
@@ -1479,11 +1538,23 @@
    "catalog": "llm-srbench",
    "benchmark": "llm-srbench",
    "problems": 369,
-   "with_law": 0,
-   "same_law_elsewhere": 0,
+   "with_law": 369,
+   "same_law_elsewhere": 18,
    "identical_elsewhere": 0,
    "identical_within": 30,
-   "shares_laws_with": {}
+   "shares_laws_with": {
+    "lasr": 10,
+    "feynman": 10,
+    "phye2e": 5,
+    "dgsr": 4,
+    "srsd-dummy": 4,
+    "scrbenchmark": 4,
+    "fastsrb": 4,
+    "nsrwh": 2,
+    "livermore2": 2,
+    "ai-feynman-database-100-main-equations": 1,
+    "erbench": 1
+   }
   },
   {
    "catalog": "materials-laws-multi-agent",
@@ -1516,16 +1587,6 @@
    "shares_laws_with": {}
   },
   {
-   "catalog": "mcdermott-table-1-predictive-modelling-sets-points",
-   "benchmark": "mcdermott-predictive-modelling",
-   "problems": 1,
-   "with_law": 0,
-   "same_law_elsewhere": 0,
-   "identical_elsewhere": 0,
-   "identical_within": 0,
-   "shares_laws_with": {}
-  },
-  {
    "catalog": "meier",
    "benchmark": "meier",
    "problems": 2,
@@ -1542,25 +1603,32 @@
    "benchmark": "neat",
    "problems": 8,
    "with_law": 8,
-   "same_law_elsewhere": 7,
+   "same_law_elsewhere": 8,
    "identical_elsewhere": 6,
    "identical_within": 0,
    "shares_laws_with": {
-    "nguyen": 5,
     "symtree-benchmark-functions": 5,
+    "nguyen": 5,
     "korns": 1,
-    "vladislavleva": 1
+    "vladislavleva": 1,
+    "pagie": 1
    }
   },
   {
    "catalog": "neat-points",
    "benchmark": "neat",
    "problems": 1,
-   "with_law": 0,
-   "same_law_elsewhere": 0,
+   "with_law": 1,
+   "same_law_elsewhere": 1,
    "identical_elsewhere": 1,
    "identical_within": 0,
-   "shares_laws_with": {}
+   "shares_laws_with": {
+    "white-2013-proposed": 1,
+    "keijzer": 1,
+    "dso-benchmark-registry": 1,
+    "heuristiclab": 1,
+    "gp-benchmarks-sr-table": 1
+   }
   },
   {
    "catalog": "nguyen",
@@ -1573,11 +1641,11 @@
    "shares_laws_with": {
     "symtree-benchmark-functions": 6,
     "neat": 5,
+    "keijzer": 3,
     "symantic-synthetic-set": 2,
-    "keijzer": 2,
     "gfn-sr-noisy-near-twin-set": 1,
-    "ai-feynman-database-100-main-equations": 1,
     "symformer-in-domain-synthetic-evaluation": 1,
+    "ai-feynman-database-100-main-equations": 1,
     "erbench": 1,
     "gp-benchmarks-sr-table": 1,
     "dso-benchmark-registry": 1
@@ -1587,11 +1655,13 @@
    "catalog": "nguyen-c-points",
    "benchmark": "nguyen",
    "problems": 2,
-   "with_law": 0,
-   "same_law_elsewhere": 0,
+   "with_law": 2,
+   "same_law_elsewhere": 2,
    "identical_elsewhere": 0,
    "identical_within": 0,
-   "shares_laws_with": {}
+   "shares_laws_with": {
+    "rsrm": 2
+   }
   },
   {
    "catalog": "nikuradse",
@@ -1607,11 +1677,13 @@
    "catalog": "nonic-points",
    "benchmark": "nonic",
    "problems": 1,
-   "with_law": 0,
-   "same_law_elsewhere": 0,
+   "with_law": 1,
+   "same_law_elsewhere": 1,
    "identical_elsewhere": 0,
    "identical_within": 0,
-   "shares_laws_with": {}
+   "shares_laws_with": {
+    "livermore": 1
+   }
   },
   {
    "catalog": "nsrwh-only-five-variables-nc",
@@ -1634,7 +1706,8 @@
    "identical_elsewhere": 8,
    "identical_within": 8,
    "shares_laws_with": {
-    "livermore2": 8
+    "livermore2": 8,
+    "llm-srbench": 8
    }
   },
   {
@@ -1642,34 +1715,34 @@
    "benchmark": "nsrwh",
    "problems": 301,
    "with_law": 301,
-   "same_law_elsewhere": 24,
+   "same_law_elsewhere": 25,
    "identical_elsewhere": 0,
    "identical_within": 14,
    "shares_laws_with": {
     "erbench": 18,
     "symformer-in-domain-synthetic-evaluation": 16,
-    "feynman": 8,
     "lasr": 8,
+    "feynman": 8,
     "dgsr": 7,
+    "llm-lex-random-mathematica-functions": 7,
     "kim-et-al-eql-benchmark-functions": 7,
     "sym-q-ai-feynman-with-drift-terms": 6,
     "ai-feynman-database-100-main-equations": 6,
-    "llm-lex-random-mathematica-functions": 6,
-    "fastsrb": 6,
     "srsd-dummy": 6,
     "scrbenchmark": 6,
+    "fastsrb": 6,
     "rils-rols-random-instances": 5,
-    "geobench": 4,
     "kan": 4,
-    "sr-dynamical-systems": 3,
+    "geobench": 4,
     "reproduction-bias-not-included-test-sets": 3,
-    "coevolved-fitness-predictors-test-problems": 3,
     "eql": 3,
-    "soose": 2,
+    "sr-dynamical-systems": 3,
+    "coevolved-fitness-predictors-test-problems": 3,
     "symbolicgpt-test-sets": 2,
     "livermore2": 2,
-    "symbolicgpt-bivariate-set": 1,
-    "physo": 1
+    "soose": 2,
+    "physo": 1,
+    "symbolicgpt-bivariate-set": 1
    }
   },
   {
@@ -1683,18 +1756,19 @@
    "shares_laws_with": {
     "livermore2": 11,
     "erbench": 11,
-    "soose": 10,
     "symbolicgpt-test-sets": 10,
+    "soose": 10,
+    "symformer-in-domain-synthetic-evaluation": 9,
     "ai-feynman-database-100-main-equations": 9,
     "symbolicgpt-bivariate-set": 9,
-    "symformer-in-domain-synthetic-evaluation": 9,
+    "coevolved-fitness-predictors-test-problems": 6,
     "srsd-dummy": 5,
     "scrbenchmark": 5,
     "fastsrb": 5,
     "physo": 3,
     "phye2e": 1,
-    "feynman": 1,
-    "lasr": 1
+    "lasr": 1,
+    "feynman": 1
    }
   },
   {
@@ -1731,27 +1805,30 @@
    "catalog": "pagie-points",
    "benchmark": "pagie",
    "problems": 1,
-   "with_law": 0,
-   "same_law_elsewhere": 0,
+   "with_law": 1,
+   "same_law_elsewhere": 1,
    "identical_elsewhere": 0,
    "identical_within": 0,
-   "shares_laws_with": {}
+   "shares_laws_with": {
+    "neat": 1
+   }
   },
   {
    "catalog": "phye2e-llm-generated-synthetic-formulas",
    "benchmark": "phye2e",
    "problems": 600,
    "with_law": 600,
-   "same_law_elsewhere": 8,
+   "same_law_elsewhere": 9,
    "identical_elsewhere": 0,
    "identical_within": 2,
    "shares_laws_with": {
-    "feynman": 3,
     "lasr": 3,
+    "feynman": 3,
     "erbench": 3,
     "srsd-dummy": 2,
     "scrbenchmark": 2,
     "fastsrb": 2,
+    "llm-srbench": 2,
     "nsrwh": 2,
     "ai-hilbert": 1,
     "rils-rols-random-instances": 1,
@@ -1797,17 +1874,17 @@
    "identical_elsewhere": 0,
    "identical_within": 0,
    "shares_laws_with": {
-    "ai-feynman-database-100-main-equations": 1,
-    "fastsrb": 1,
-    "srsd-dummy": 1,
-    "symbolicgpt-bivariate-set": 1,
-    "soose": 1,
-    "scrbenchmark": 1,
-    "symbolicgpt-test-sets": 1,
     "symformer-in-domain-synthetic-evaluation": 1,
+    "srsd-dummy": 1,
+    "symbolicgpt-test-sets": 1,
+    "scrbenchmark": 1,
+    "fastsrb": 1,
+    "livermore2": 1,
+    "soose": 1,
+    "ai-feynman-database-100-main-equations": 1,
+    "symbolicgpt-bivariate-set": 1,
     "nsrwh": 1,
-    "erbench": 1,
-    "livermore2": 1
+    "erbench": 1
    }
   },
   {
@@ -1857,7 +1934,7 @@
    "catalog": "r-rationals-points",
    "benchmark": "r-rationals",
    "problems": 6,
-   "with_law": 0,
+   "with_law": 6,
    "same_law_elsewhere": 0,
    "identical_elsewhere": 0,
    "identical_within": 0,
@@ -1873,15 +1950,16 @@
    "identical_within": 0,
    "shares_laws_with": {
     "symformer-in-domain-synthetic-evaluation": 4,
+    "eql": 3,
     "ai-feynman-database-100-main-equations": 3,
     "erbench": 3,
-    "sr-dynamical-systems": 2,
-    "kim-et-al-eql-benchmark-functions": 2,
-    "coevolved-fitness-predictors-test-problems": 2,
-    "eql": 2,
-    "nsrwh": 2,
     "llm-lex-random-mathematica-functions": 2,
     "rils-rols-random-instances": 2,
+    "sr-dynamical-systems": 2,
+    "coevolved-fitness-predictors-test-problems": 2,
+    "kim-et-al-eql-benchmark-functions": 2,
+    "nsrwh": 2,
+    "sine": 1,
     "srsd-dummy": 1,
     "scrbenchmark": 1,
     "fastsrb": 1,
@@ -1900,19 +1978,19 @@
     "erbench": 7,
     "symformer-in-domain-synthetic-evaluation": 3,
     "nsrwh": 3,
-    "dgsr": 3,
     "lasr": 3,
     "feynman": 3,
+    "dgsr": 3,
     "ai-feynman-database-100-main-equations": 2,
     "srsd-dummy": 2,
     "scrbenchmark": 2,
     "fastsrb": 2,
-    "sr-dynamical-systems": 1,
-    "reproduction-bias-not-included-test-sets": 1,
-    "kim-et-al-eql-benchmark-functions": 1,
-    "coevolved-fitness-predictors-test-problems": 1,
-    "eql": 1,
     "llm-lex-random-mathematica-functions": 1,
+    "reproduction-bias-not-included-test-sets": 1,
+    "eql": 1,
+    "sr-dynamical-systems": 1,
+    "coevolved-fitness-predictors-test-problems": 1,
+    "kim-et-al-eql-benchmark-functions": 1,
     "errless-synthetic-posterior-set": 1,
     "phye2e": 1
    }
@@ -1922,11 +2000,12 @@
    "benchmark": "rsrm",
    "problems": 97,
    "with_law": 97,
-   "same_law_elsewhere": 34,
+   "same_law_elsewhere": 46,
    "identical_elsewhere": 4,
    "identical_within": 0,
    "shares_laws_with": {
     "constant": 28,
+    "nguyen": 12,
     "keijzer": 6
    }
   },
@@ -1934,7 +2013,7 @@
    "catalog": "rsrm-gaussian-cdf-extrapolation-test-points",
    "benchmark": "rsrm",
    "problems": 3,
-   "with_law": 0,
+   "with_law": 3,
    "same_law_elsewhere": 0,
    "identical_elsewhere": 0,
    "identical_within": 0,
@@ -1987,35 +2066,36 @@
    "catalog": "scrbenchmark",
    "benchmark": "scrbenchmark",
    "problems": 120,
-   "with_law": 110,
-   "same_law_elsewhere": 108,
-   "identical_elsewhere": 97,
+   "with_law": 120,
+   "same_law_elsewhere": 118,
+   "identical_elsewhere": 107,
    "identical_within": 0,
    "shares_laws_with": {
-    "srsd-dummy": 107,
-    "fastsrb": 107,
-    "feynman": 39,
-    "lasr": 39,
-    "dgsr": 30,
-    "erbench": 16,
-    "sym-q-ai-feynman-with-drift-terms": 10,
+    "srsd-dummy": 118,
+    "fastsrb": 118,
+    "lasr": 44,
+    "feynman": 44,
+    "dgsr": 32,
+    "erbench": 17,
+    "sym-q-ai-feynman-with-drift-terms": 12,
     "nsrwh": 8,
-    "geobench": 7,
+    "kan": 8,
+    "ai-feynman-database-100-main-equations": 7,
     "symformer-in-domain-synthetic-evaluation": 7,
-    "kan": 6,
-    "feynman-bonus": 6,
-    "ai-feynman-database-100-main-equations": 4,
-    "kim-et-al-eql-benchmark-functions": 4,
+    "geobench": 7,
+    "feynman-bonus": 7,
+    "shape-constrained-sr": 4,
     "llm-lex-random-mathematica-functions": 4,
+    "kim-et-al-eql-benchmark-functions": 4,
+    "llm-srbench": 3,
     "livermore2": 3,
-    "shape-constrained-sr": 3,
     "rils-rols-random-instances": 3,
-    "soose": 2,
     "symbolicgpt-test-sets": 2,
+    "soose": 2,
     "phye2e": 2,
     "reproduction-bias-not-included-test-sets": 1,
-    "symbolicgpt-bivariate-set": 1,
-    "physo": 1
+    "physo": 1,
+    "symbolicgpt-bivariate-set": 1
    }
   },
   {
@@ -2057,12 +2137,12 @@
    "identical_elsewhere": 15,
    "identical_within": 0,
    "shares_laws_with": {
+    "lasr": 12,
     "feynman": 12,
-    "lasr": 11,
+    "srsd-dummy": 4,
+    "scrbenchmark": 4,
+    "fastsrb": 4,
     "heuristiclab": 3,
-    "srsd-dummy": 3,
-    "scrbenchmark": 3,
-    "fastsrb": 3,
     "feynman-bonus": 2,
     "ai-feynman-database-100-main-equations": 2,
     "dgsr": 2,
@@ -2074,11 +2154,16 @@
    "catalog": "sine-points",
    "benchmark": "sine",
    "problems": 1,
-   "with_law": 0,
-   "same_law_elsewhere": 0,
+   "with_law": 1,
+   "same_law_elsewhere": 1,
    "identical_elsewhere": 0,
    "identical_within": 0,
-   "shares_laws_with": {}
+   "shares_laws_with": {
+    "reproduction-bias-not-included-test-sets": 1,
+    "eql": 1,
+    "symformer-in-domain-synthetic-evaluation": 1,
+    "ai-feynman-database-100-main-equations": 1
+   }
   },
   {
    "catalog": "sisso-octet-binaries",
@@ -2100,18 +2185,19 @@
    "identical_within": 10,
    "shares_laws_with": {
     "symbolicgpt-test-sets": 14,
+    "livermore2": 14,
     "nsrwh": 14,
     "erbench": 14,
-    "livermore2": 14,
-    "fastsrb": 12,
     "srsd-dummy": 12,
     "scrbenchmark": 12,
+    "fastsrb": 12,
+    "symformer-in-domain-synthetic-evaluation": 12,
     "ai-feynman-database-100-main-equations": 12,
     "symbolicgpt-bivariate-set": 12,
-    "symformer-in-domain-synthetic-evaluation": 12,
     "physo": 10,
+    "lasr": 2,
     "feynman": 2,
-    "lasr": 2
+    "coevolved-fitness-predictors-test-problems": 2
    }
   },
   {
@@ -2124,18 +2210,19 @@
    "identical_within": 8,
    "shares_laws_with": {
     "symbolicgpt-test-sets": 12,
+    "livermore2": 12,
     "nsrwh": 12,
     "erbench": 12,
-    "livermore2": 12,
-    "fastsrb": 10,
     "srsd-dummy": 10,
     "scrbenchmark": 10,
+    "fastsrb": 10,
+    "symformer-in-domain-synthetic-evaluation": 10,
     "ai-feynman-database-100-main-equations": 10,
     "symbolicgpt-bivariate-set": 10,
-    "symformer-in-domain-synthetic-evaluation": 10,
     "physo": 8,
+    "lasr": 2,
     "feynman": 2,
-    "lasr": 2
+    "coevolved-fitness-predictors-test-problems": 2
    }
   },
   {
@@ -2147,19 +2234,19 @@
    "identical_elsewhere": 6,
    "identical_within": 12,
    "shares_laws_with": {
-    "fastsrb": 12,
     "srsd-dummy": 12,
-    "scrbenchmark": 12,
     "symbolicgpt-test-sets": 12,
+    "scrbenchmark": 12,
+    "fastsrb": 12,
+    "livermore2": 12,
     "nsrwh": 12,
     "erbench": 12,
-    "livermore2": 12,
-    "ai-feynman-database-100-main-equations": 8,
-    "symbolicgpt-bivariate-set": 8,
     "symformer-in-domain-synthetic-evaluation": 8,
     "physo": 8,
-    "feynman": 4,
-    "lasr": 4
+    "ai-feynman-database-100-main-equations": 8,
+    "symbolicgpt-bivariate-set": 8,
+    "lasr": 4,
+    "feynman": 4
    }
   },
   {
@@ -2186,21 +2273,21 @@
    "catalog": "sr-dynamical-systems",
    "benchmark": "sr-dynamical-systems",
    "problems": 28,
-   "with_law": 26,
+   "with_law": 28,
    "same_law_elsewhere": 1,
    "identical_elsewhere": 0,
    "identical_within": 2,
    "shares_laws_with": {
-    "ai-feynman-database-100-main-equations": 1,
-    "reproduction-bias-not-included-test-sets": 1,
-    "kim-et-al-eql-benchmark-functions": 1,
-    "coevolved-fitness-predictors-test-problems": 1,
-    "eql": 1,
-    "symformer-in-domain-synthetic-evaluation": 1,
-    "nsrwh": 1,
-    "erbench": 1,
     "llm-lex-random-mathematica-functions": 1,
-    "rils-rols-random-instances": 1
+    "symformer-in-domain-synthetic-evaluation": 1,
+    "reproduction-bias-not-included-test-sets": 1,
+    "rils-rols-random-instances": 1,
+    "eql": 1,
+    "ai-feynman-database-100-main-equations": 1,
+    "coevolved-fitness-predictors-test-problems": 1,
+    "kim-et-al-eql-benchmark-functions": 1,
+    "nsrwh": 1,
+    "erbench": 1
    }
   },
   {
@@ -2267,7 +2354,7 @@
    "catalog": "srbench-2021-strogatz",
    "benchmark": "srbench-2021",
    "problems": 14,
-   "with_law": 0,
+   "with_law": 14,
    "same_law_elsewhere": 0,
    "identical_elsewhere": 0,
    "identical_within": 0,
@@ -2277,35 +2364,36 @@
    "catalog": "srsd-dummy",
    "benchmark": "srsd-dummy",
    "problems": 120,
-   "with_law": 109,
-   "same_law_elsewhere": 109,
+   "with_law": 120,
+   "same_law_elsewhere": 120,
    "identical_elsewhere": 0,
    "identical_within": 0,
    "shares_laws_with": {
-    "fastsrb": 109,
-    "scrbenchmark": 107,
-    "feynman": 38,
-    "lasr": 38,
-    "dgsr": 29,
-    "erbench": 16,
-    "sym-q-ai-feynman-with-drift-terms": 10,
+    "fastsrb": 120,
+    "scrbenchmark": 118,
+    "lasr": 44,
+    "feynman": 44,
+    "dgsr": 32,
+    "erbench": 17,
+    "sym-q-ai-feynman-with-drift-terms": 12,
+    "kan": 8,
     "nsrwh": 8,
-    "geobench": 7,
+    "feynman-bonus": 8,
     "symformer-in-domain-synthetic-evaluation": 7,
-    "feynman-bonus": 7,
-    "kan": 6,
-    "kim-et-al-eql-benchmark-functions": 4,
+    "geobench": 7,
+    "ai-feynman-database-100-main-equations": 7,
     "llm-lex-random-mathematica-functions": 4,
-    "ai-feynman-database-100-main-equations": 4,
+    "kim-et-al-eql-benchmark-functions": 4,
+    "shape-constrained-sr": 4,
     "rils-rols-random-instances": 3,
+    "llm-srbench": 3,
     "livermore2": 3,
-    "shape-constrained-sr": 3,
     "phye2e": 2,
-    "soose": 2,
     "symbolicgpt-test-sets": 2,
+    "soose": 2,
     "reproduction-bias-not-included-test-sets": 1,
-    "symbolicgpt-bivariate-set": 1,
-    "physo": 1
+    "physo": 1,
+    "symbolicgpt-bivariate-set": 1
    }
   },
   {
@@ -2329,9 +2417,9 @@
    "shares_laws_with": {
     "lasr": 14,
     "feynman": 14,
-    "srsd-dummy": 10,
-    "scrbenchmark": 10,
-    "fastsrb": 10,
+    "srsd-dummy": 12,
+    "scrbenchmark": 12,
+    "fastsrb": 12,
     "dgsr": 9,
     "erbench": 6,
     "kan": 5,
@@ -2339,8 +2427,8 @@
     "nsrwh": 5,
     "ai-feynman-database-100-main-equations": 4,
     "geobench": 4,
-    "kim-et-al-eql-benchmark-functions": 2,
     "llm-lex-random-mathematica-functions": 2,
+    "kim-et-al-eql-benchmark-functions": 2,
     "shape-constrained-sr": 1
    }
   },
@@ -2355,8 +2443,8 @@
    "shares_laws_with": {
     "torchsisso": 2,
     "nguyen": 2,
-    "errless-synthetic-posterior-set": 1,
     "geobench": 1,
+    "errless-synthetic-posterior-set": 1,
     "gfn-sr-noisy-near-twin-set": 1,
     "dso-benchmark-registry": 1,
     "keijzer": 1,
@@ -2376,47 +2464,49 @@
   {
    "catalog": "symbolicgpt-bivariate-set",
    "benchmark": "symbolicgpt-bivariate-set",
-   "problems": 1023,
-   "with_law": 997,
-   "same_law_elsewhere": 139,
+   "problems": 1024,
+   "with_law": 999,
+   "same_law_elsewhere": 140,
    "identical_elsewhere": 0,
-   "identical_within": 139,
+   "identical_within": 140,
    "shares_laws_with": {
-    "ai-feynman-database-100-main-equations": 139,
-    "soose": 139,
-    "symbolicgpt-test-sets": 139,
-    "symformer-in-domain-synthetic-evaluation": 139,
-    "nsrwh": 139,
-    "erbench": 139,
-    "livermore2": 139,
-    "fastsrb": 40,
+    "symformer-in-domain-synthetic-evaluation": 140,
+    "symbolicgpt-test-sets": 140,
+    "livermore2": 140,
+    "soose": 140,
+    "ai-feynman-database-100-main-equations": 140,
+    "nsrwh": 140,
+    "erbench": 140,
+    "coevolved-fitness-predictors-test-problems": 100,
     "srsd-dummy": 40,
     "scrbenchmark": 40,
+    "fastsrb": 40,
     "physo": 40
    }
   },
   {
    "catalog": "symbolicgpt-test-sets",
    "benchmark": "symbolicgpt-test-sets",
-   "problems": 988,
-   "with_law": 958,
+   "problems": 985,
+   "with_law": 955,
    "same_law_elsewhere": 67,
    "identical_elsewhere": 0,
    "identical_within": 64,
    "shares_laws_with": {
+    "livermore2": 67,
     "soose": 67,
     "nsrwh": 67,
     "erbench": 67,
-    "livermore2": 67,
-    "ai-feynman-database-100-main-equations": 63,
-    "symbolicgpt-bivariate-set": 63,
     "symformer-in-domain-synthetic-evaluation": 63,
-    "fastsrb": 20,
+    "symbolicgpt-bivariate-set": 63,
+    "ai-feynman-database-100-main-equations": 63,
+    "coevolved-fitness-predictors-test-problems": 47,
     "srsd-dummy": 20,
     "scrbenchmark": 20,
+    "fastsrb": 20,
     "physo": 16,
-    "feynman": 4,
-    "lasr": 4
+    "lasr": 4,
+    "feynman": 4
    }
   },
   {
@@ -2438,35 +2528,37 @@
    "benchmark": "symformer-in-domain-synthetic-evaluation",
    "problems": 1024,
    "with_law": 1024,
-   "same_law_elsewhere": 102,
+   "same_law_elsewhere": 111,
    "identical_elsewhere": 0,
    "identical_within": 109,
    "shares_laws_with": {
     "erbench": 81,
     "nsrwh": 71,
     "ai-feynman-database-100-main-equations": 40,
-    "symbolicgpt-bivariate-set": 29,
-    "soose": 29,
     "symbolicgpt-test-sets": 29,
     "livermore2": 29,
+    "soose": 29,
+    "symbolicgpt-bivariate-set": 29,
+    "coevolved-fitness-predictors-test-problems": 27,
     "kim-et-al-eql-benchmark-functions": 23,
     "geobench": 21,
     "srsd-dummy": 15,
     "scrbenchmark": 15,
     "fastsrb": 15,
-    "dgsr": 8,
-    "feynman": 8,
+    "keijzer": 10,
+    "llm-lex-random-mathematica-functions": 9,
     "lasr": 8,
+    "feynman": 8,
     "sym-q-ai-feynman-with-drift-terms": 8,
+    "dgsr": 8,
     "rils-rols-random-instances": 7,
     "nguyen": 6,
     "reproduction-bias-not-included-test-sets": 6,
-    "llm-lex-random-mathematica-functions": 6,
     "physo": 6,
     "kan": 6,
-    "sr-dynamical-systems": 1,
-    "coevolved-fitness-predictors-test-problems": 1,
-    "eql": 1
+    "eql": 5,
+    "sine": 2,
+    "sr-dynamical-systems": 1
    }
   },
   {
@@ -2483,8 +2575,8 @@
     "vladislavleva": 3,
     "erbench": 1,
     "gp-benchmarks-sr-table": 1,
-    "livermore": 1,
     "jin": 1,
+    "livermore": 1,
     "keijzer": 1,
     "korns": 1
    }
@@ -2519,8 +2611,8 @@
    "identical_within": 0,
    "shares_laws_with": {
     "symantic-synthetic-set": 2,
-    "errless-synthetic-posterior-set": 1,
-    "geobench": 1
+    "geobench": 1,
+    "errless-synthetic-posterior-set": 1
    }
   },
   {
@@ -2534,23 +2626,26 @@
    "shares_laws_with": {
     "symtree-benchmark-functions": 3,
     "neat": 1,
-    "keijzer": 1,
-    "livermore": 1,
     "jin": 1,
+    "livermore": 1,
+    "keijzer": 1,
     "heuristiclab": 1,
-    "gp-benchmarks-sr-table": 1,
-    "symbolicregression-com-toy-test-suite-1": 1
+    "symbolicregression-com-toy-test-suite-1": 1,
+    "gp-benchmarks-sr-table": 1
    }
   },
   {
    "catalog": "vladislavleva-points",
    "benchmark": "vladislavleva",
    "problems": 2,
-   "with_law": 0,
-   "same_law_elsewhere": 0,
+   "with_law": 2,
+   "same_law_elsewhere": 2,
    "identical_elsewhere": 1,
    "identical_within": 0,
-   "shares_laws_with": {}
+   "shares_laws_with": {
+    "keijzer": 1,
+    "gp-benchmarks-sr-table": 1
+   }
   },
   {
    "catalog": "white-2013-proposed",
@@ -2566,11 +2661,17 @@
    "catalog": "white-et-al-2013-proposed-sr-set-points",
    "benchmark": "white-2013-proposed",
    "problems": 1,
-   "with_law": 0,
-   "same_law_elsewhere": 0,
+   "with_law": 1,
+   "same_law_elsewhere": 1,
    "identical_elsewhere": 1,
    "identical_within": 0,
-   "shares_laws_with": {}
+   "shares_laws_with": {
+    "neat": 1,
+    "keijzer": 1,
+    "dso-benchmark-registry": 1,
+    "heuristiclab": 1,
+    "gp-benchmarks-sr-table": 1
+   }
   }
  ]
 }
