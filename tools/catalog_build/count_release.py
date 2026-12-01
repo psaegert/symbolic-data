@@ -83,8 +83,10 @@ def _citation(name: str) -> dict[str, Any] | None:
 
 
 def described(md: dict[str, Any]) -> dict[str, Any]:
-    """What a list of the benchmarks shows next to a catalog: its benchmark, tags, description, sources and license."""
-    return {"benchmark": md.get("benchmark"), "tags": md.get("tags"), "description": md.get("description"),
+    """What a list of the benchmarks shows next to a catalog: its benchmark, tags, problem types, description, sources
+    and license."""
+    return {"benchmark": md.get("benchmark"), "tags": md.get("tags"), "problem_types": md.get("problem_types"),
+            "description": md.get("description"),
             "sources": md.get("sources") or [], "license": md.get("license"), "citation": md.get("citation"),
             "srbf_changes": md.get("srbf_changes"), "srbf_notes": md.get("srbf_notes"),
             "restricted": bool(md.get("restricted")), "share_alike": bool(md.get("share_alike")),

@@ -149,6 +149,53 @@ says where it sits:
 `tools/catalog_build/catalog_tags.py apply` writes the benchmark and every problem's subset; `count_release.py` counts
 benchmarks, subsets, catalogs and problems.
 
+## Problem types
+
+srbf's headline averages four problem types equally (ruled 2026-12-01). Every problem of the release has one:
+
+- **synthetic**: formulas produced by a procedure, e.g. sampled from a generator or grammar, enumerated, or written or
+  varied by a language model;
+- **scientific**: known laws and formulas from science, engineering or mathematics, including integer sequences,
+  densities and special functions used as a known object;
+- **handcrafted**: functions designed by hand to test symbolic regression, genetic programming or learning methods;
+- **measured**: data without a known closed-form target, whether real measurements or simulator output.
+
+The decision rule:
+
+1. The benchmark authors' own statement decides where one exists (quoted with its location; for a compilation, the
+   original creator's statement beats the compiler's label). "Synthetic data" said of a single hand-designed function
+   is handcrafted.
+2. Otherwise the target decides (two independent evidence-based labelings): if the target is one closed-form
+   expression of the inputs, the type follows that formula's origin; only targets without one are measured.
+3. Benchmark names and labels such as "real-world" or "black-box" never decide.
+
+Borderline cases, ruled: RSRM's Gaussian CDF is scientific; PHYBench is scientific; BMS's Bessel problem is
+handcrafted (the authors test recovery on a function outside the operator set, not a law); GECCO's CPU data set is
+measured; the EQL double pendulum is scientific (its targets are the forward-kinematics formula of measured angles, and
+the catalog holds the exact truths).
+
+| type | problems | benchmarks |
+|---|---|---|
+| synthetic | 10,164 | 21 |
+| scientific | 3,087 | 32 |
+| handcrafted | 696 | 50 |
+| measured | 314 | 46 |
+| all | 14,261 | 112 |
+
+28 benchmarks (12 catalogs) hold problems of more than one type; a benchmark counts in each type by its problems
+there. The authors' own statement decides 14,075 problems; 186 have none and take the evidence-based type.
+
+The list is `tools/catalog_build/tags/problem_types.json` (versioned): one row per unit (a benchmark, or a catalog,
+subset or problem of it where the type is not uniform over the benchmark) with its type, its basis (`authors` or
+`evidence (no author statement)`), the authors' verbatim statement and its source, a one-line rationale and its
+problem count. A problem takes its most specific unit: its problem row, else its subset's, else its catalog's, else its
+benchmark's. `tools/catalog_build/tags/problem_types_release.json` lists every release problem with its type. Every
+catalog carries the types: each problem's `problem_type` (a yaml entry's field next to its `subset`, a frozen
+problem's `meta["problem_type"]`, so a drawn `Problem` has it in `problem.meta`), and each catalog's `problem_types`
+counts in its metadata (`symbolic_data.catalog_metadata(ref)`). The problem types replace the earlier per-catalog
+origin tag (generated formulas, science formula, classic benchmark, synthetic data, measured data), which is gone from
+the catalogs' `tags` and the tag files.
+
 ## Formulas as written
 
 A curated catalog's `prepared` formula is its authors' formula (`raw`) with 1:1 renames only:

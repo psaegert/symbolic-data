@@ -18,7 +18,10 @@ own generator, and the release catalogs' corrections. Run them from the reposito
    Feynman, FastSRB, SRSD, SOOSE and PhySO transcriptions) with each prepared formula written as the authors wrote it
    (below); it changes only `prepared` lines, gates each one and is idempotent.
 5. `python tools/catalog_build/catalog_tags.py flags ...`, `facts ...`, `merge ...`, `apply ...` — the catalog tags
-   (origin and what the catalog tests) and the catalog-level metadata srbf reads into every catalog: its `benchmark`
+   (what the catalog tests and what its data hold) and the catalog-level metadata srbf reads into every catalog: its
+   problem types (`problem_types.py`, `tags/problem_types.json`: synthetic, scientific, handcrafted or measured, ruled
+   2026-12-01; each problem's `problem_type` beside its `subset`, the catalog's `problem_types` counts; they replace
+   the earlier origin tag), its `benchmark`
    (`tags/benchmarks.json`: srbf averages by benchmark; the -restricted, -share-alike, -points parts and the formula/data
    halves of one benchmark share one slug), its `license`, `citation`, `srbf_changes` (`tags/deviations.json`; every
    deviation, running part of a benchmark included, earns the '*' and the srbf-modified tag), its

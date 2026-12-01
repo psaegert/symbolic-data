@@ -83,6 +83,17 @@ All notable changes to `symbolic-data` are documented here. The format follows
 
 ### Added
 
+- **Problem types** (ruled 2026-12-01; docs/benchmarks.md "Problem types"). srbf's headline averages four types
+  equally: synthetic, scientific, handcrafted, measured. `tools/catalog_build/tags/problem_types.json` (version 1)
+  gives every release problem its type, one row per unit (benchmark, catalog, subset or problem) with its basis (the
+  authors' own statement, quoted with its source, for 14,075 problems; the evidence-based type for the 186 without
+  one), a rationale and its problem count; `tags/problem_types_release.json` lists every release problem with its type
+  (synthetic 10,164, scientific 3,087, handcrafted 696, measured 314). `catalog_tags.py apply` writes each problem's
+  `problem_type` (next to its `subset`, so a drawn problem has it in `problem.meta`) and each catalog's
+  `problem_types` counts (readable with `catalog_metadata`); count_release.py and the release list carry the counts.
+  **The type list replaces the earlier origin tags**: `origin`, `origin_source` and `origin_proposal` are gone from
+  tags.json, judged.json and every catalog's `tags` (now `{"tags": [...]}`). The catalogs' bytes change (a line per
+  problem and two metadata lines); their versions do not (metadata, like the other tags).
 - **`catalog_metadata(ref)`**: a catalog's metadata without its problems (a yaml's `metadata` block read up to its
   expressions, a frozen npz's catalog record from its `_meta` member alone): milliseconds where loading a large
   catalog takes seconds. Every release catalog's metadata now carries `benchmark`, the slug srbf averages by.

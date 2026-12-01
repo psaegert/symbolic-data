@@ -15,7 +15,7 @@ BENCHMARKS = json.loads((REPO / "tools/catalog_build/tags/benchmarks.json").read
 
 
 def test_a_yaml_catalogs_metadata_is_read_without_its_expressions(tmp_path):
-    doc = {"metadata": {"name": "toy", "version": 3, "benchmark": "toy-bench", "tags": {"origin": "x", "tags": []}},
+    doc = {"metadata": {"name": "toy", "version": 3, "benchmark": "toy-bench", "tags": {"tags": []}},
            "expressions": {"e1": {"raw": "x", "prepared": "v1", "n_variables": 1, "vars": {"v1": {"name": "x"}}}}}
     path = tmp_path / "toy.yaml"
     path.write_text(yaml.safe_dump(doc, sort_keys=False) + "  this line would not parse: [\n")   # never read

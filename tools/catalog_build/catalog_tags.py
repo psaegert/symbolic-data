@@ -5,22 +5,22 @@ srbf ruling 2026-11-03 ("a bunte Mischung: noise levels, outliers, extrapolation
 of the authors' paper (srbf sets the noise of every formula catalog itself, ruling 4), and live in each catalog's
 metadata.
 
-Vocabulary (three kinds):
-- origin, one per catalog: science formula, classic benchmark, generated formulas, measured data, synthetic data
-  (simulator or DFT output, model output, data files the authors generated);
+Vocabulary (two kinds; what kind of problem each one is lives in the problem types, problem_types.py and
+tags/problem_types.json, which replace the earlier per-catalog origin tag):
 - what the test checks: extrapolation, several tests, no test split (no tag when the test is the training law);
 - what the data holds: dummy inputs, integer inputs, fixed points, noisy data, outliers, srbf-modified.
 A catalog carries a tag when it holds for at least half of its problems; the counts are kept with the tags.
 
 ``facts`` reads what the catalog files state (test blocks, inputs absent from the formula, integer laws, pinned points,
-splits, the '*'); the judgement tags (origin; extrapolation, noise and outliers of data catalogs) were read from the
+splits, the '*'); the judgement tags (extrapolation, noise and outliers of data catalogs) were read from the
 catalog-prep set records once, each with its source sentence (judged.json); ``merge`` applies the rules above and
-``apply`` writes ``tags: {origin, tags}`` into each catalog's metadata, and its ``license`` from the license pass
+``apply`` writes ``tags: {tags}`` into each catalog's metadata, and its ``license`` from the license pass
 (tags/licenses.json: the license of what each catalog took, with its evidence; a catalog that may not be shared gets
 none), its ``citation`` (tags/citations.json: its paper and its dataset, where they exist), and ``srbf_changes``
 (tags/deviations.json: each way srbf's version differs from the authors' benchmark, empty where it does not; srbf
-ruling 2026-11-05) (a published catalog whose metadata changes gets its next version). Run ``apply`` after every
-build or patch of the catalogs, then count_release.py.
+ruling 2026-11-05) (a published catalog whose metadata changes gets its next version), and each problem's
+``problem_type`` with each catalog's ``problem_types`` counts (problem_types.py, tags/problem_types.json: srbf's four
+problem types, ruled 2026-12-01). Run ``apply`` after every build or patch of the catalogs, then count_release.py.
 
     catalog_tags.py facts --counts <release_counts.json> --out <facts.json>
     catalog_tags.py merge --facts <facts.json> --judged <judged.json> --out <tags.json>
@@ -43,7 +43,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import paths  # noqa: E402  the curated inputs
-ORIGINS = ("science formula", "classic benchmark", "generated formulas", "measured data", "synthetic data")
+import problem_types  # noqa: E402  the four problem types (2026-12-01)
 TAGS = ("extrapolation", "several tests", "no test split", "fit only", "generator in-distribution", "dummy inputs",
         "integer inputs", "fixed points", "noisy data", "outliers", "srbf-modified")
 # per-problem flags for filtering (owner 2026-11-27), written as ``problem_flags`` {flag: [ids]} into the catalog's
@@ -60,11 +60,6 @@ FLAGS = {
 }
 TARGET_LEAKS = {"evogp-uci": ["daily_demand_forecasting_orders"],
                 "srbench-2021-blackbox-restricted": ["527_analcatdata_election2000"]}
-# the reading pass used "physics law" for science formulas; data that is neither measured nor drawn by srbf from a
-# formula became "synthetic data" (its origin proposals: simulator output, synthetic data, fitted model output,
-# mixed real and synthetic data with most rows synthetic)
-RENAMED = {"physics law": "science formula"}
-SYNTHETIC = ("simulator output", "synthetic data", "fitted model output", "mixed real and synthetic data")
 # shares the reading pass stated in other words than "N of M problems"; None: not shown to hold for half
 SHARES = {("cp3-bench", "noisy data"): (3, 28), ("cp3-bench", "dummy inputs"): (8, 28),
           ("srbench-2.0-first-principles", "noisy data"): (5, 12), ("mcdermott-predictive-modelling", "several tests"): (2, 6),
@@ -196,8 +191,6 @@ def merge(facts_path: Path, judged_path: Path) -> list[dict[str, Any]]:
     rows = []
     for f in json.load(open(facts_path)):
         k, j = f["catalog"], judged.get(f["catalog"]) or {}
-        proposal = (j.get("origin_proposal") or "").lower()
-        origin = "synthetic data" if proposal.startswith(SYNTHETIC) else RENAMED.get(j.get("origin"), j.get("origin"))
         found: dict[str, dict[str, Any]] = {}
         for tag in f["tags_from_files"]:
             m, n = _file_share(tag, f)
@@ -215,9 +208,8 @@ def merge(facts_path: Path, judged_path: Path) -> list[dict[str, Any]]:
                                                                   or k.startswith(BY_DESIGN.get(t, ("\0",))))}
         dropped = {t: v for t, v in found.items() if t not in kept}
         rows.append({"catalog": k, "display_name": f["display_name"], "kind": f["kind"], "problems": f["problems"],
-                     "file": f["file"], "origin": origin, "origin_source": j.get("origin_source"),
-                     "origin_proposal": j.get("origin_proposal"),
-                     "tags": [t for t in TAGS if t in kept], "detail": kept, "below_half": dropped, "notes": j.get("notes")})
+                     "file": f["file"], "tags": [t for t in TAGS if t in kept], "detail": kept, "below_half": dropped,
+                     "notes": j.get("notes")})
     return rows
 
 
@@ -258,7 +250,7 @@ def starred(display: str, star: bool | None) -> str:
 
 def values(row: dict[str, Any]) -> dict[str, Any]:
     """The metadata values a row sets (None: leave the key as it is)."""
-    return {"benchmark": row.get("benchmark"), "tags": {"origin": row["origin"], "tags": row["tags"]},
+    return {"benchmark": row.get("benchmark"), "tags": {"tags": row["tags"]},
             "license": row.get("license"), "citation": row.get("citation"), "srbf_changes": row.get("srbf_changes"),
             "srbf_notes": row.get("srbf_notes"), "problem_flags": row.get("problem_flags")}
 
@@ -283,6 +275,11 @@ def apply_yaml(path: Path, row: dict[str, Any], published: dict[str, int]) -> st
             text = _set_line(text, "display_name", _flow("display_name", new) if new != head["name"] else "", "name")
     if row.get("subset_rule"):
         text = subsets_yaml(text, row["catalog"], row.get("part"), row.get("tiers") or {})
+    if row.get("benchmark") and row.get("catalog"):
+        text = types_yaml(text, row["catalog"], row["benchmark"])
+        counts = problem_types.release_counts(row["catalog"])
+        after = next((k for k in reversed(KEYS) if _block(text, k)), "version")
+        text = _set_line(text, "problem_types", _flow("problem_types", counts) if counts else "", after)
     if text == before:
         return "unchanged"
     m = re.search(r"(?m)^  name: (\S+)$", text)
@@ -316,6 +313,13 @@ def apply_npz(path: Path, row: dict[str, Any]) -> str:
     problems_before = json.dumps(meta["problems"], sort_keys=True)
     if row.get("subset_rule"):
         subsets_npz(meta, row["catalog"], row.get("part"))
+    if row.get("benchmark") and row.get("catalog"):
+        types_npz(meta, row["catalog"], row["benchmark"])
+        counts = problem_types.release_counts(row["catalog"])
+        if counts:
+            md["problem_types"] = counts
+        else:
+            md.pop("problem_types", None)
     if json.dumps(md, sort_keys=True) == before and json.dumps(meta["problems"], sort_keys=True) == problems_before:
         return "unchanged"
     arrays["_meta"] = np.array(json.dumps(meta))
@@ -392,6 +396,50 @@ def subsets_npz(meta: dict[str, Any], catalog: str, part: str | None) -> None:
         if detail:
             pm["subset_detail"] = detail
         pm["subset"] = subset
+
+
+# ------------------------------------------------------------------------------------- the problem types (2026-12-01)
+# srbf's headline averages four problem types equally (problem_types.py, tags/problem_types.json): every problem
+# carries its `problem_type` beside its `subset`, and every catalog its `problem_types` counts over its release problems.
+_TYPE_LINE = re.compile(r"^    problem_type: ")
+
+
+def types_yaml(text: str, catalog: str, benchmark: str) -> str:
+    """The yaml with every entry's `problem_type` (after its subset lines); a line-wise edit like subsets_yaml."""
+    head, sep, body = text.partition("\nexpressions:\n")
+    if not sep:
+        return text
+    lines = body.splitlines(keepends=True)
+    out: list[str] = []
+    i = 0
+    while i < len(lines):
+        m = _ENTRY.match(lines[i])
+        if not m:
+            out.append(lines[i])
+            i += 1
+            continue
+        key = yaml.safe_load(m.group(1)) if m.group(1)[:1] in "'\"" else m.group(1)
+        j = i + 1
+        while j < len(lines) and not _ENTRY.match(lines[j]) and (lines[j].startswith("   ") or not lines[j].strip()):
+            j += 1
+        block = [ln for ln in lines[i + 1:j] if not _TYPE_LINE.match(ln)]
+        subset = next((yaml.safe_load(ln.split(":", 1)[1]) for ln in block if ln.startswith("    subset: ")), None)
+        kind = problem_types.type_of(benchmark, catalog, str(key), None if subset is None else str(subset))
+        at = max((k + 1 for k, ln in enumerate(block) if _SUBSET_LINE.match(ln)), default=0)
+        new = [f"    problem_type: {json.dumps(kind)}\n"] if kind else []
+        out.extend([lines[i], *block[:at], *new, *block[at:]])
+        i = j
+    return head + sep + "".join(out)
+
+
+def types_npz(meta: dict[str, Any], catalog: str, benchmark: str) -> None:
+    for p in meta["problems"]:
+        pm = p.setdefault("meta", {})
+        kind = problem_types.type_of(benchmark, catalog, str(p.get("eq_id")), pm.get("subset"))
+        if kind:
+            pm["problem_type"] = kind
+        else:
+            pm.pop("problem_type", None)
 
 
 def _rows(path: Path | None) -> list[dict[str, Any]]:
@@ -583,7 +631,7 @@ def main() -> None:
     elif a.cmd == "merge":
         rows = merge(Path(a.facts), Path(a.judged))
         Path(a.out).write_text(json.dumps(rows, indent=1) + "\n")
-        print(f"{len(rows)} catalogs; origins {dict(Counter(r['origin'] for r in rows))}; "
+        print(f"{len(rows)} catalogs; "
               f"tags {dict(Counter(t for r in rows for t in r['tags']))}; "
               f"below half {dict(Counter(t for r in rows for t in r['below_half']))} -> {a.out}")
     else:
