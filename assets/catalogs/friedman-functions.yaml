@@ -2,10 +2,11 @@ metadata:
   name: friedman-functions
   version: 2
   benchmark: "friedman-functions"
-  tags: {"origin": "classic benchmark", "tags": ["dummy inputs"]}
+  tags: {"tags": ["dummy inputs"]}
   license: "facts only: test functions and input distributions cited from Friedman 1991 (Ann. Stat. 19:1-67); no upstream license"
   citation: {"paper": {"short": "Friedman 1991", "title": "Multivariate Adaptive Regression Splines", "venue": "The Annals of Statistics 19(1):1-67", "url": "https://doi.org/10.1214/aos/1176347963"}}
   srbf_changes: []
+  problem_types: {"scientific": 2, "handcrafted": 2}
   description: Friedman functions
   sources:
   - http://web.archive.org/web/20170304074826/http://www.dtic.mil/dtic/tr/fulltext/u2/a578458.pdf
@@ -28,6 +29,7 @@ metadata:
 expressions:
   friedman-additive:
     subset: "friedman-functions"
+    problem_type: "handcrafted"
     raw: 0.1*exp(4*x1) + 4/(1 + exp(-20*(x2 - 1/2))) + 3*x3 + 2*x4 + x5
     prepared: 0.1*exp(4*v1) + 4/(1 + exp(-20*(v2 - 1/2))) + 3*v3 + 2*v4 + v5
     n_variables: 10
@@ -129,6 +131,7 @@ expressions:
       finite_fraction: 1.0
   friedman1:
     subset: "friedman-functions"
+    problem_type: "handcrafted"
     raw: 10*sin(pi*x1*x2) + 20*(x3 - 1/2)**2 + 10*x4 + 5*x5
     prepared: 10*sin(pi*v1*v2) + 20*(v3 - 1/2)**2 + 10*v4 + 5*v5
     n_variables: 10
@@ -230,6 +233,7 @@ expressions:
       finite_fraction: 1.0
   friedman2:
     subset: "friedman-functions"
+    problem_type: "scientific"
     raw: sqrt(R**2 + (omega*L - 1/(omega*C))**2)
     prepared: sqrt(v1**2 + (v2*v3 - 1/(v2*v4))**2)
     n_variables: 4
@@ -277,6 +281,7 @@ expressions:
       finite_fraction: 1.0
   friedman3:
     subset: "friedman-functions"
+    problem_type: "scientific"
     raw: atan((omega*L - 1/(omega*C))/R)
     prepared: atan((v2*v3 - 1/(v2*v4))/v1)
     n_variables: 4

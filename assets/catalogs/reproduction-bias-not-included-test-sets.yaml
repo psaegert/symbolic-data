@@ -2,11 +2,12 @@ metadata:
   name: reproduction-bias-not-included-test-sets
   version: 2
   benchmark: "reproduction-bias-not-included-test-sets"
-  tags: {"origin": "generated formulas", "tags": []}
+  tags: {"tags": []}
   license: "MIT (Shun-0922/Mem-Bias-NSR; Sato & Sato 2025, arXiv:2505.22081)"
   citation: {"paper": {"short": "Sato & Sato 2025", "title": "Can Test-time Computation Mitigate Reproduction Bias in Neural Symbolic Regression?", "venue": "arXiv preprint arXiv:2505.22081", "url": "https://arxiv.org/abs/2505.22081"}, "data": {"short": "GitHub Shun-0922/Mem-Bias-NSR@7a153ec", "title": "Mem-Bias-NSR not_included.json + baseline.json (MIT)", "url": "https://github.com/Shun-0922/Mem-Bias-NSR/tree/7a153ec94f59caffbd9404094a2e1eab58aa0c2e/test_datasets/original_datasets"}}
   srbf_changes: []
   problem_flags: {"trivial": ["not_included-033", "not_included-070", "baseline-013", "baseline-069", "baseline-087", "baseline-090", "baseline-103", "baseline-110"]}
+  problem_types: {"synthetic": 300}
   description: Reproduction-bias 'not included' test sets
   sources:
   - https://arxiv.org/abs/2505.22081
@@ -31,6 +32,7 @@ metadata:
 expressions:
   not_included-000:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: -2.187*tan(-5.433*x_1 + x_3 + cos(x_2 - 1.11270056282437*exp(0.059*x_1)) + 7.841)
     prepared: -2.187*tan(-5.433*v1 + v3 + cos(v2 - 1.11270056282437*exp(0.059*v1)) + 7.841)
     n_variables: 3
@@ -142,6 +144,7 @@ expressions:
       finite_fraction: 1.0
   not_included-001:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 + x_2 + sin(tan(exp(sin(x_1))))
     prepared: v1 + v2 + sin(tan(exp(sin(v1))))
     n_variables: 2
@@ -221,6 +224,7 @@ expressions:
       finite_fraction: 1.0
   not_included-002:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: cos(x_3 + sin(x_1 - x_2)) + tan(x_1 + 6.974)
     prepared: cos(v3 + sin(v1 - v2)) + tan(v1 + 6.974)
     n_variables: 3
@@ -332,6 +336,7 @@ expressions:
       finite_fraction: 1.0
   not_included-003:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: tan(x_1 + x_2) + tan(x_1 - sin(x_1))
     prepared: tan(v1 + v2) + tan(v1 - sin(v1))
     n_variables: 2
@@ -411,6 +416,7 @@ expressions:
       finite_fraction: 1.0
   not_included-004:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: tan(0.051*x_1 + x_2 + tan(x_3 - sin(x_2)) - 5.430971) + 9.821
     prepared: tan(0.051*v1 + v2 + tan(v3 - sin(v2)) - 5.430971) + 9.821
     n_variables: 3
@@ -522,6 +528,7 @@ expressions:
       finite_fraction: 1.0
   not_included-005:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: exp(-x_1 + x_2 + cos(0.075*x_1 + tan(x_1)))
     prepared: exp(-v1 + v2 + cos(0.075*v1 + tan(v1)))
     n_variables: 2
@@ -601,6 +608,7 @@ expressions:
       finite_fraction: 1.0
   not_included-006:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: exp(x_3) + cos(x_1 + tan(x_2 + x_3))
     prepared: exp(v3) + cos(v1 + tan(v2 + v3))
     n_variables: 3
@@ -712,6 +720,7 @@ expressions:
       finite_fraction: 1.0
   not_included-007:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: -0.076*sin(-x_1 - x_2 + sin(x_3) + tan(x_1) + 1.076)
     prepared: -0.076*sin(-v1 - v2 + sin(v3) + tan(v1) + 1.076)
     n_variables: 3
@@ -823,6 +832,7 @@ expressions:
       finite_fraction: 1.0
   not_included-008:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: exp(-x_2 + cos(0.357*x_1)) + sin(x_1)
     prepared: exp(-v2 + cos(0.357*v1)) + sin(v1)
     n_variables: 2
@@ -902,6 +912,7 @@ expressions:
       finite_fraction: 1.0
   not_included-009:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: -sin(exp(x_1) - sin(x_1 - x_2))
     prepared: -sin(exp(v1) - sin(v1 - v2))
     n_variables: 2
@@ -981,6 +992,7 @@ expressions:
       finite_fraction: 1.0
   not_included-010:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 + tan(x_1) + tan(x_3 + exp(x_2))
     prepared: v1 + tan(v1) + tan(v3 + exp(v2))
     n_variables: 3
@@ -1092,6 +1104,7 @@ expressions:
       finite_fraction: 1.0
   not_included-011:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 2.777*x_1 + x_3 + tan(x_2 + 2.71460977460786*exp(x_1 + x_2)) - 3.568
     prepared: 2.777*v1 + v3 + tan(v2 + 2.71460977460786*exp(v1 + v2)) - 3.568
     n_variables: 3
@@ -1203,6 +1216,7 @@ expressions:
       finite_fraction: 1.0
   not_included-012:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 - cos(1.883*x_1 - x_2 + x_3 + sin(x_3)) + 3.841
     prepared: v1 - cos(1.883*v1 - v2 + v3 + sin(v3)) + 3.841
     n_variables: 3
@@ -1314,6 +1328,7 @@ expressions:
       finite_fraction: 1.0
   not_included-013:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: exp(x_1 - x_2 + exp(x_1)) + sin(x_1)
     prepared: exp(v1 - v2 + exp(v1)) + sin(v1)
     n_variables: 2
@@ -1393,6 +1408,7 @@ expressions:
       finite_fraction: 1.0
   not_included-014:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: exp(tan(9.80605448984741*exp(x_1))) + 1.293*cos(x_1) + 12.485495
     prepared: exp(tan(9.80605448984741*exp(v1))) + 1.293*cos(v1) + 12.485495
     n_variables: 1
@@ -1440,6 +1456,7 @@ expressions:
       finite_fraction: 0.9998
   not_included-015:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: tan(x_1 + cos(x_1 - 1.1662370209674*exp(x_1)))
     prepared: tan(v1 + cos(v1 - 1.1662370209674*exp(v1)))
     n_variables: 1
@@ -1487,6 +1504,7 @@ expressions:
       finite_fraction: 1.0
   not_included-016:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: -x_1 + 0.189*x_2 + cos(x_1 + 0.616) + 0.375*tan(x_3 + x_4) - 1.716309
     prepared: -v1 + 0.189*v2 + cos(v1 + 0.616) + 0.375*tan(v3 + v4) - 1.716309
     n_variables: 4
@@ -1630,6 +1648,7 @@ expressions:
       finite_fraction: 1.0
   not_included-017:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 - 4.69464667951715*exp(x_1) + 1.643*cos(cos(cos(0.125*x_2) + 7.098)) + 1.43
     prepared: v1 - 4.69464667951715*exp(v1) + 1.643*cos(cos(cos(0.125*v2) + 7.098)) + 1.43
     n_variables: 2
@@ -1709,6 +1728,7 @@ expressions:
       finite_fraction: 1.0
   not_included-018:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 + x_2 + x_3 + cos(x_2) + cos(4.596*x_3)
     prepared: v1 + v2 + v3 + cos(v2) + cos(4.596*v3)
     n_variables: 3
@@ -1820,6 +1840,7 @@ expressions:
       finite_fraction: 1.0
   not_included-019:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_2 + tan(sin(0.109*exp(tan(x_1)))) - 3.083
     prepared: v2 + tan(sin(0.109*exp(tan(v1)))) - 3.083
     n_variables: 2
@@ -1899,6 +1920,7 @@ expressions:
       finite_fraction: 0.9995
   not_included-020:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 - cos(x_2 - sin(x_2) + cos(x_1))
     prepared: v1 - cos(v2 - sin(v2) + cos(v1))
     n_variables: 2
@@ -1978,6 +2000,7 @@ expressions:
       finite_fraction: 1.0
   not_included-021:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: exp(tan(tan(0.341*x_1 + 2.071*cos(tan(x_2))) + 0.826))
     prepared: exp(tan(tan(0.341*v1 + 2.071*cos(tan(v2))) + 0.826))
     n_variables: 2
@@ -2057,6 +2080,7 @@ expressions:
       finite_fraction: 0.9999
   not_included-022:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: cos(1.088*tan(x_1) + tan(x_2 + sin(x_2)))
     prepared: cos(1.088*tan(v1) + tan(v2 + sin(v2)))
     n_variables: 2
@@ -2136,6 +2160,7 @@ expressions:
       finite_fraction: 1.0
   not_included-023:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_3 + sin(x_1 - 2.779) - cos(x_1 + x_2 + 2.255*x_3 + 0.0723820586759754) + 3.068
     prepared: v3 + sin(v1 - 2.779) - cos(v1 + v2 + 2.255*v3 + 0.0723820586759754) + 3.068
     n_variables: 3
@@ -2247,6 +2272,7 @@ expressions:
       finite_fraction: 1.0
   not_included-024:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_2 - x_3 + exp(cos(x_1)) + cos(x_2)
     prepared: v2 - v3 + exp(cos(v1)) + cos(v2)
     n_variables: 3
@@ -2358,6 +2384,7 @@ expressions:
       finite_fraction: 1.0
   not_included-025:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 + 0.096*x_2 + x_4 + 2.1573138865799*exp(0.481*x_3) + sin(x_1)
     prepared: v1 + 0.096*v2 + v4 + 2.1573138865799*exp(0.481*v3) + sin(v1)
     n_variables: 4
@@ -2501,6 +2528,7 @@ expressions:
       finite_fraction: 1.0
   not_included-026:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: -3.87179463012241*exp(x_2 + x_3 + exp(x_1)) + sin(x_1) + 1.26
     prepared: -3.87179463012241*exp(v2 + v3 + exp(v1)) + sin(v1) + 1.26
     n_variables: 3
@@ -2612,6 +2640,7 @@ expressions:
       finite_fraction: 1.0
   not_included-027:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: sin(1.482*tan(x_2)) + 0.637*tan(0.269*x_1 + x_2 - 1.980916) - 2.881
     prepared: sin(1.482*tan(v2)) + 0.637*tan(0.269*v1 + v2 - 1.980916) - 2.881
     n_variables: 2
@@ -2691,6 +2720,7 @@ expressions:
       finite_fraction: 1.0
   not_included-028:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 + tan(cos(exp(x_2) + cos(x_2)))
     prepared: v1 + tan(cos(exp(v2) + cos(v2)))
     n_variables: 2
@@ -2770,6 +2800,7 @@ expressions:
       finite_fraction: 1.0
   not_included-029:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: sin(sin(cos(x_1 - sin(tan(x_2 + 0.744)))))
     prepared: sin(sin(cos(v1 - sin(tan(v2 + 0.744)))))
     n_variables: 2
@@ -2849,6 +2880,7 @@ expressions:
       finite_fraction: 1.0
   not_included-030:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 0.059*x_1 + 0.998*cos(x_3 + 4.929) - cos(cos(x_1 - x_2))
     prepared: 0.059*v1 + 0.998*cos(v3 + 4.929) - cos(cos(v1 - v2))
     n_variables: 3
@@ -2960,6 +2992,7 @@ expressions:
       finite_fraction: 1.0
   not_included-031:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 0.071*x_1 - x_3 + sin(4.18706495327986*exp(x_1 + sin(x_2))) - 5.921848
     prepared: 0.071*v1 - v3 + sin(4.18706495327986*exp(v1 + sin(v2))) - 5.921848
     n_variables: 3
@@ -3071,6 +3104,7 @@ expressions:
       finite_fraction: 1.0
   not_included-032:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 + exp(x_1) - sin(sin(x_1 - x_2))
     prepared: v1 + exp(v1) - sin(sin(v1 - v2))
     n_variables: 2
@@ -3150,6 +3184,7 @@ expressions:
       finite_fraction: 1.0
   not_included-033:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 2*x_1 + cos(0.088*sin(sin(cos(x_2))) - 0.149688) - 2.80876724611596
     prepared: 2*v1 + cos(0.088*sin(sin(cos(v2))) - 0.149688) - 2.80876724611596
     n_variables: 2
@@ -3229,6 +3264,7 @@ expressions:
       finite_fraction: 1.0
   not_included-034:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 + 1.98*x_2 + 0.0132622183648642*exp(x_1) - tan(sin(x_2) - 8.063) - 7.58
     prepared: v1 + 1.98*v2 + 0.0132622183648642*exp(v1) - tan(sin(v2) - 8.063) - 7.58
     n_variables: 2
@@ -3308,6 +3344,7 @@ expressions:
       finite_fraction: 1.0
   not_included-035:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: -5.335*tan(-x_1 + x_2 + tan(x_1 + 0.0653498587730457*exp(x_2)) + 8.421)
     prepared: -5.335*tan(-v1 + v2 + tan(v1 + 0.0653498587730457*exp(v2)) + 8.421)
     n_variables: 2
@@ -3387,6 +3424,7 @@ expressions:
       finite_fraction: 1.0
   not_included-036:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_3 + sin(x_1) - cos(x_2 + cos(x_1))
     prepared: v3 + sin(v1) - cos(v2 + cos(v1))
     n_variables: 3
@@ -3498,6 +3536,7 @@ expressions:
       finite_fraction: 1.0
   not_included-037:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: sin(x_2 + x_3 - cos(0.056*x_1) + 1.081*tan(x_1))
     prepared: sin(v2 + v3 - cos(0.056*v1) + 1.081*tan(v1))
     n_variables: 3
@@ -3609,6 +3648,7 @@ expressions:
       finite_fraction: 1.0
   not_included-038:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_2 + 1.08934187034868*sin(x_1 + 0.25*pi) + tan(x_1)
     prepared: v2 + 1.08934187034868*sin(v1 + 0.25*pi) + tan(v1)
     n_variables: 2
@@ -3688,6 +3728,7 @@ expressions:
       finite_fraction: 1.0
   not_included-039:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 + sin(cos(tan(sin(exp(x_1)))))
     prepared: v1 + sin(cos(tan(sin(exp(v1)))))
     n_variables: 1
@@ -3735,6 +3776,7 @@ expressions:
       finite_fraction: 1.0
   not_included-040:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 + 1.08934187034868*cos(5.909*x_1 + 0.25*pi) - 0.211*cos(0.515*x_2 + 1.320975) - 1.984244
     prepared: v1 + 1.08934187034868*cos(5.909*v1 + 0.25*pi) - 0.211*cos(0.515*v2 + 1.320975) - 1.984244
     n_variables: 2
@@ -3814,6 +3856,7 @@ expressions:
       finite_fraction: 1.0
   not_included-041:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: -1.1701606918756*exp(exp(-x_2 + sin(x_2) + cos(x_1)))
     prepared: -1.1701606918756*exp(exp(-v2 + sin(v2) + cos(v1)))
     n_variables: 2
@@ -3893,6 +3936,7 @@ expressions:
       finite_fraction: 1.0
   not_included-042:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: cos(x_1 + tan(exp(exp(2*x_1))) + 5.436)
     prepared: cos(v1 + tan(exp(exp(2*v1))) + 5.436)
     n_variables: 1
@@ -3940,6 +3984,7 @@ expressions:
       finite_fraction: 0.7671
   not_included-043:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: cos(tan(-6.022*x_1 + x_3 + tan(0.621*sin(x_2 + 9.858)) + 8.895))
     prepared: cos(tan(-6.022*v1 + v3 + tan(0.621*sin(v2 + 9.858)) + 8.895))
     n_variables: 3
@@ -4051,6 +4096,7 @@ expressions:
       finite_fraction: 1.0
   not_included-044:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: cos(tan(x_2 + exp(x_1) + 5.897)) + 0.795*tan(x_1 - 2.012) + 6.121
     prepared: cos(tan(v2 + exp(v1) + 5.897)) + 0.795*tan(v1 - 2.012) + 6.121
     n_variables: 2
@@ -4130,6 +4176,7 @@ expressions:
       finite_fraction: 1.0
   not_included-045:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: tan(tan(sin(3.031*x_1) - cos(x_1 - 9.181)) + 2.047)
     prepared: tan(tan(sin(3.031*v1) - cos(v1 - 9.181)) + 2.047)
     n_variables: 1
@@ -4177,6 +4224,7 @@ expressions:
       finite_fraction: 1.0
   not_included-046:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 7.805*exp(cos(x_1 + x_2 - sin(x_1 + x_2)))
     prepared: 7.805*exp(cos(v1 + v2 - sin(v1 + v2)))
     n_variables: 2
@@ -4256,6 +4304,7 @@ expressions:
       finite_fraction: 1.0
   not_included-047:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: tan(tan(0.061*cos(x_1 + sin(x_1)))) - 1.031
     prepared: tan(tan(0.061*cos(v1 + sin(v1)))) - 1.031
     n_variables: 1
@@ -4303,6 +4352,7 @@ expressions:
       finite_fraction: 1.0
   not_included-048:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: sin(x_1) + 4.047*tan(x_1) - tan(tan(x_1)) + 4.784
     prepared: sin(v1) + 4.047*tan(v1) - tan(tan(v1)) + 4.784
     n_variables: 1
@@ -4350,6 +4400,7 @@ expressions:
       finite_fraction: 1.0
   not_included-049:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: tan(4.4336304834754*x_1 + 0.225*x_2 - cos(exp(1.924*x_3)))
     prepared: tan(4.4336304834754*v1 + 0.225*v2 - cos(exp(1.924*v3)))
     n_variables: 3
@@ -4461,6 +4512,7 @@ expressions:
       finite_fraction: 1.0
   not_included-050:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: exp(cos(x_1) - 0.061*tan(x_1 - x_2 + 0.471))
     prepared: exp(cos(v1) - 0.061*tan(v1 - v2 + 0.471))
     n_variables: 2
@@ -4540,6 +4592,7 @@ expressions:
       finite_fraction: 1.0
   not_included-051:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 + sin(0.208*x_1) + cos(x_1 + cos(1.573*x_1))
     prepared: v1 + sin(0.208*v1) + cos(v1 + cos(1.573*v1))
     n_variables: 1
@@ -4587,6 +4640,7 @@ expressions:
       finite_fraction: 1.0
   not_included-052:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: tan(x_1 + exp(sin(x_2 + 2.302)) + cos(x_2))
     prepared: tan(v1 + exp(sin(v2 + 2.302)) + cos(v2))
     n_variables: 2
@@ -4666,6 +4720,7 @@ expressions:
       finite_fraction: 1.0
   not_included-053:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: exp(x_1 + tan(x_1 + x_2 - sin(x_2)))
     prepared: exp(v1 + tan(v1 + v2 - sin(v2)))
     n_variables: 2
@@ -4745,6 +4800,7 @@ expressions:
       finite_fraction: 0.9996
   not_included-054:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 + 0.058*x_2 - cos(exp(x_1 + cos(x_2)))
     prepared: v1 + 0.058*v2 - cos(exp(v1 + cos(v2)))
     n_variables: 2
@@ -4824,6 +4880,7 @@ expressions:
       finite_fraction: 1.0
   not_included-055:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: -x_1 + sin(x_1) - sin(x_3 - 3.534) - cos(x_2) - 4.433
     prepared: -v1 + sin(v1) - sin(v3 - 3.534) - cos(v2) - 4.433
     n_variables: 3
@@ -4935,6 +4992,7 @@ expressions:
       finite_fraction: 1.0
   not_included-056:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 1.342*x_1 - x_2 - exp(exp(x_1)) + sin(x_1)
     prepared: 1.342*v1 - v2 - exp(exp(v1)) + sin(v1)
     n_variables: 2
@@ -5015,6 +5073,7 @@ expressions:
       low_validity: true
   not_included-057:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 - x_3 - x_4 + cos(x_1 + cos(x_2))
     prepared: v1 - v3 - v4 + cos(v1 + cos(v2))
     n_variables: 4
@@ -5158,6 +5217,7 @@ expressions:
       finite_fraction: 1.0
   not_included-058:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: exp(-x_1 + sin(x_1) - sin(cos(x_2)))
     prepared: exp(-v1 + sin(v1) - sin(cos(v2)))
     n_variables: 2
@@ -5237,6 +5297,7 @@ expressions:
       finite_fraction: 1.0
   not_included-059:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 + tan(sin(exp(tan(0.814*x_1))))
     prepared: v1 + tan(sin(exp(tan(0.814*v1))))
     n_variables: 1
@@ -5284,6 +5345,7 @@ expressions:
       finite_fraction: 0.9993
   not_included-060:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: exp(0.0703739421316119*exp(x_2 + cos(tan(2.777*x_1)))) + 3.5
     prepared: exp(0.0703739421316119*exp(v2 + cos(tan(2.777*v1)))) + 3.5
     n_variables: 2
@@ -5363,6 +5425,7 @@ expressions:
       finite_fraction: 1.0
   not_included-061:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: exp(x_2) + sin(2*x_1 + exp(x_1))
     prepared: exp(v2) + sin(2*v1 + exp(v1))
     n_variables: 2
@@ -5442,6 +5505,7 @@ expressions:
       finite_fraction: 1.0
   not_included-062:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: -x_1 + exp(x_2) + cos(x_1 - exp(x_2))
     prepared: -v1 + exp(v2) + cos(v1 - exp(v2))
     n_variables: 2
@@ -5521,6 +5585,7 @@ expressions:
       finite_fraction: 1.0
   not_included-063:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 0.162*cos(x_1 + x_2 - cos(0.637*x_1) + tan(x_1 + 5.81) + 0.252)
     prepared: 0.162*cos(v1 + v2 - cos(0.637*v1) + tan(v1 + 5.81) + 0.252)
     n_variables: 2
@@ -5600,6 +5665,7 @@ expressions:
       finite_fraction: 1.0
   not_included-064:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 7.309*cos(1.279*x_2 - cos(x_2 + exp(2*x_1)))
     prepared: 7.309*cos(1.279*v2 - cos(v2 + exp(2*v1)))
     n_variables: 2
@@ -5679,6 +5745,7 @@ expressions:
       finite_fraction: 1.0
   not_included-065:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: cos(x_1 + x_2 + exp(x_2 + tan(2.476*x_2)))
     prepared: cos(v1 + v2 + exp(v2 + tan(2.476*v2)))
     n_variables: 2
@@ -5758,6 +5825,7 @@ expressions:
       finite_fraction: 0.9998
   not_included-066:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 + 0.0805401065994986*exp(x_2) + sin(1.559*x_1) + sin(x_2) + 0.131
     prepared: v1 + 0.0805401065994986*exp(v2) + sin(1.559*v1) + sin(v2) + 0.131
     n_variables: 2
@@ -5837,6 +5905,7 @@ expressions:
       finite_fraction: 1.0
   not_included-067:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_2 + x_3 + sin(tan(sin(0.995*x_1))) + 1.375
     prepared: v2 + v3 + sin(tan(sin(0.995*v1))) + 1.375
     n_variables: 3
@@ -5948,6 +6017,7 @@ expressions:
       finite_fraction: 1.0
   not_included-068:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: sin(x_1 + cos(-x_1 + 2*x_2 + x_3) - 8.496)
     prepared: sin(v1 + cos(-v1 + 2*v2 + v3) - 8.496)
     n_variables: 3
@@ -6059,6 +6129,7 @@ expressions:
       finite_fraction: 1.0
   not_included-069:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_3 + tan(x_1 + x_2 + 0.183*x_3 + cos(x_1) - 0.655323)
     prepared: v3 + tan(v1 + v2 + 0.183*v3 + cos(v1) - 0.655323)
     n_variables: 3
@@ -6170,6 +6241,7 @@ expressions:
       finite_fraction: 1.0
   not_included-070:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 4.987*x_1 - sin(x_1 - 1.36989783411104*exp(4.937*x_1 - 6.13493817078233*exp(x_1))) - 1.36989783411104
     prepared: 4.987*v1 - sin(v1 - 1.36989783411104*exp(4.937*v1 - 6.13493817078233*exp(v1))) - 1.36989783411104
     n_variables: 1
@@ -6217,6 +6289,7 @@ expressions:
       finite_fraction: 1.0
   not_included-071:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: exp(4.202*cos(cos(cos(x_1 - x_2)))) - 5.784
     prepared: exp(4.202*cos(cos(cos(v1 - v2)))) - 5.784
     n_variables: 2
@@ -6296,6 +6369,7 @@ expressions:
       finite_fraction: 1.0
   not_included-072:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_3 + cos(2*x_2 + x_3 + sin(x_1) - 7.895)
     prepared: v3 + cos(2*v2 + v3 + sin(v1) - 7.895)
     n_variables: 3
@@ -6407,6 +6481,7 @@ expressions:
       finite_fraction: 1.0
   not_included-073:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: -x_3 + tan(x_2 + exp(x_1) + tan(x_3 - 5.823)) - 0.661
     prepared: -v3 + tan(v2 + exp(v1) + tan(v3 - 5.823)) - 0.661
     n_variables: 3
@@ -6518,6 +6593,7 @@ expressions:
       finite_fraction: 1.0
   not_included-074:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 0.062*x_1 + tan(x_1 - exp(exp(sin(x_2)))) + 0.012214
     prepared: 0.062*v1 + tan(v1 - exp(exp(sin(v2)))) + 0.012214
     n_variables: 2
@@ -6597,6 +6673,7 @@ expressions:
       finite_fraction: 1.0
   not_included-075:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 + cos(x_2 + x_3 + x_4 + tan(x_2))
     prepared: v1 + cos(v2 + v3 + v4 + tan(v2))
     n_variables: 4
@@ -6740,6 +6817,7 @@ expressions:
       finite_fraction: 1.0
   not_included-076:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_3 + exp(x_1) + exp(-tan(x_1 - x_2))
     prepared: v3 + exp(v1) + exp(-tan(v1 - v2))
     n_variables: 3
@@ -6851,6 +6929,7 @@ expressions:
       finite_fraction: 0.9996
   not_included-077:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: exp(1.082*sin(tan(x_1 + tan(2*x_1) - 7.669)))
     prepared: exp(1.082*sin(tan(v1 + tan(2*v1) - 7.669)))
     n_variables: 1
@@ -6898,6 +6977,7 @@ expressions:
       finite_fraction: 1.0
   not_included-078:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_2 + exp(3.783*exp(x_3 - x_4)) + cos(x_1)
     prepared: v2 + exp(3.783*exp(v3 - v4)) + cos(v1)
     n_variables: 4
@@ -7042,6 +7122,7 @@ expressions:
       low_validity: true
   not_included-079:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 + x_2 + x_3 + 4.635*cos(x_4) + tan(x_4 + 4.376) - 2.841
     prepared: v1 + v2 + v3 + 4.635*cos(v4) + tan(v4 + 4.376) - 2.841
     n_variables: 4
@@ -7185,6 +7266,7 @@ expressions:
       finite_fraction: 1.0
   not_included-080:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 0.181*cos(0.669*x_2 - tan(0.554*x_1) + tan(cos(x_3)) + 5.198)
     prepared: 0.181*cos(0.669*v2 - tan(0.554*v1) + tan(cos(v3)) + 5.198)
     n_variables: 3
@@ -7296,6 +7378,7 @@ expressions:
       finite_fraction: 1.0
   not_included-081:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: tan(0.449*sin(x_1) + 1.025067) - tan(-x_1 + cos(0.428*x_1 - 2.722936) + 8.369)
     prepared: tan(0.449*sin(v1) + 1.025067) - tan(-v1 + cos(0.428*v1 - 2.722936) + 8.369)
     n_variables: 1
@@ -7343,6 +7426,7 @@ expressions:
       finite_fraction: 1.0
   not_included-082:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 - exp(cos(cos(x_1))) + tan(x_1)
     prepared: v1 - exp(cos(cos(v1))) + tan(v1)
     n_variables: 1
@@ -7390,6 +7474,7 @@ expressions:
       finite_fraction: 1.0
   not_included-083:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: sin(2.204*x_1 + x_2 - 7.455*x_3 + exp(cos(0.096*x_1)))
     prepared: sin(2.204*v1 + v2 - 7.455*v3 + exp(cos(0.096*v1)))
     n_variables: 3
@@ -7501,6 +7586,7 @@ expressions:
       finite_fraction: 1.0
   not_included-084:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 4.872*x_1 + tan(sin(x_1)) - tan(tan(x_2 + 7.308))
     prepared: 4.872*v1 + tan(sin(v1)) - tan(tan(v2 + 7.308))
     n_variables: 2
@@ -7580,6 +7666,7 @@ expressions:
       finite_fraction: 1.0
   not_included-085:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 + x_2 - x_3 + tan(x_3 + x_4 + x_5)
     prepared: v1 + v2 - v3 + tan(v3 + v4 + v5)
     n_variables: 5
@@ -7755,6 +7842,7 @@ expressions:
       finite_fraction: 1.0
   not_included-086:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: sin(x_1 - 2.875*x_3 + sin(sin(tan(x_2))))
     prepared: sin(v1 - 2.875*v3 + sin(sin(tan(v2))))
     n_variables: 3
@@ -7866,6 +7954,7 @@ expressions:
       finite_fraction: 1.0
   not_included-087:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 0.093*sin(x_2 + tan(4.76705159722568*exp(x_1 + 0.224*x_2))) + 0.764553
     prepared: 0.093*sin(v2 + tan(4.76705159722568*exp(v1 + 0.224*v2))) + 0.764553
     n_variables: 2
@@ -7945,6 +8034,7 @@ expressions:
       finite_fraction: 1.0
   not_included-088:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: -x_1 + 4.41196137631276*exp(x_1 + exp(x_1 + exp(x_2)))
     prepared: -v1 + 4.41196137631276*exp(v1 + exp(v1 + exp(v2)))
     n_variables: 2
@@ -8024,6 +8114,7 @@ expressions:
       finite_fraction: 0.297
   not_included-089:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: sin(x_1 + x_3 - exp(sin(2*x_2)) - 2.297)
     prepared: sin(v1 + v3 - exp(sin(2*v2)) - 2.297)
     n_variables: 3
@@ -8135,6 +8226,7 @@ expressions:
       finite_fraction: 1.0
   not_included-090:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 0.07*x_1 + 6.9*x_2 + x_3 + sin(sin(tan(x_1)))
     prepared: 0.07*v1 + 6.9*v2 + v3 + sin(sin(tan(v1)))
     n_variables: 3
@@ -8246,6 +8338,7 @@ expressions:
       finite_fraction: 1.0
   not_included-091:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 + tan(cos(x_3) + cos(x_1 + x_2))
     prepared: v1 + tan(cos(v3) + cos(v1 + v2))
     n_variables: 3
@@ -8357,6 +8450,7 @@ expressions:
       finite_fraction: 1.0
   not_included-092:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: sin(0.401*sin(x_1 + x_2 + exp(x_1 - x_2) - 7.782)) + 2.943
     prepared: sin(0.401*sin(v1 + v2 + exp(v1 - v2) - 7.782)) + 2.943
     n_variables: 2
@@ -8436,6 +8530,7 @@ expressions:
       finite_fraction: 1.0
   not_included-093:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 - exp(sin(x_2) - cos(x_2 - x_3))
     prepared: v1 - exp(sin(v2) - cos(v2 - v3))
     n_variables: 3
@@ -8547,6 +8642,7 @@ expressions:
       finite_fraction: 1.0
   not_included-094:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 + sin(x_2 + cos(x_2) + tan(x_2))
     prepared: v1 + sin(v2 + cos(v2) + tan(v2))
     n_variables: 2
@@ -8626,6 +8722,7 @@ expressions:
       finite_fraction: 1.0
   not_included-095:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: -x_2 + x_3 + tan(cos(x_2) + tan(x_1))
     prepared: -v2 + v3 + tan(cos(v2) + tan(v1))
     n_variables: 3
@@ -8737,6 +8834,7 @@ expressions:
       finite_fraction: 1.0
   not_included-096:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: -x_2 - x_3 + cos(exp(exp(x_1)))
     prepared: -v2 - v3 + cos(exp(exp(v1)))
     n_variables: 3
@@ -8848,6 +8946,7 @@ expressions:
       finite_fraction: 1.0
   not_included-097:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: exp(x_1 - tan(x_1 + x_2 - sin(x_1)))
     prepared: exp(v1 - tan(v1 + v2 - sin(v1)))
     n_variables: 2
@@ -8927,6 +9026,7 @@ expressions:
       finite_fraction: 0.9996
   not_included-098:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 + exp(sin(x_2 - cos(x_3)))
     prepared: v1 + exp(sin(v2 - cos(v3)))
     n_variables: 3
@@ -9038,6 +9138,7 @@ expressions:
       finite_fraction: 1.0
   not_included-099:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_2 - x_3 + exp(x_1 - exp(cos(x_1))) + 2.88
     prepared: v2 - v3 + exp(v1 - exp(cos(v1))) + 2.88
     n_variables: 3
@@ -9149,6 +9250,7 @@ expressions:
       finite_fraction: 1.0
   not_included-100:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: tan(x_1 + x_2 + tan(tan(x_3)) + 3.499)
     prepared: tan(v1 + v2 + tan(tan(v3)) + 3.499)
     n_variables: 3
@@ -9260,6 +9362,7 @@ expressions:
       finite_fraction: 1.0
   not_included-101:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 + exp(x_2 + 0.775*x_3) + sin(sin(x_1))
     prepared: v1 + exp(v2 + 0.775*v3) + sin(sin(v1))
     n_variables: 3
@@ -9371,6 +9474,7 @@ expressions:
       finite_fraction: 1.0
   not_included-102:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 + x_2 + cos(sin(x_1 + x_3 - x_4))
     prepared: v1 + v2 + cos(sin(v1 + v3 - v4))
     n_variables: 4
@@ -9514,6 +9618,7 @@ expressions:
       finite_fraction: 1.0
   not_included-103:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: tan(x_1 + sin(sin(exp(x_2))))
     prepared: tan(v1 + sin(sin(exp(v2))))
     n_variables: 2
@@ -9593,6 +9698,7 @@ expressions:
       finite_fraction: 1.0
   not_included-104:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_2 + x_3 - sin(x_1 - x_2) + cos(x_1)
     prepared: v2 + v3 - sin(v1 - v2) + cos(v1)
     n_variables: 3
@@ -9704,6 +9810,7 @@ expressions:
       finite_fraction: 1.0
   not_included-105:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 - 0.355*x_3 - x_4 - sin(x_3 + exp(x_2)) - 0.742
     prepared: v1 - 0.355*v3 - v4 - sin(v3 + exp(v2)) - 0.742
     n_variables: 4
@@ -9847,6 +9954,7 @@ expressions:
       finite_fraction: 1.0
   not_included-106:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 - sin(sin(2*x_2 + sin(x_2 + 2.449)) + 2.014)
     prepared: v1 - sin(sin(2*v2 + sin(v2 + 2.449)) + 2.014)
     n_variables: 2
@@ -9926,6 +10034,7 @@ expressions:
       finite_fraction: 1.0
   not_included-107:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_3 + sin(x_2) + cos(sin(cos(x_1)))
     prepared: v3 + sin(v2) + cos(sin(cos(v1)))
     n_variables: 3
@@ -10037,6 +10146,7 @@ expressions:
       finite_fraction: 1.0
   not_included-108:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 - x_2 - cos(x_2 + exp(tan(x_1)))
     prepared: v1 - v2 - cos(v2 + exp(tan(v1)))
     n_variables: 2
@@ -10116,6 +10226,7 @@ expressions:
       finite_fraction: 0.9995
   not_included-109:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 + exp(cos(tan(x_2 + exp(x_2))))
     prepared: v1 + exp(cos(tan(v2 + exp(v2))))
     n_variables: 2
@@ -10195,6 +10306,7 @@ expressions:
       finite_fraction: 1.0
   not_included-110:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: sin(tan(x_1 + x_3 + exp(x_1 - x_2) - 3.042))
     prepared: sin(tan(v1 + v3 + exp(v1 - v2) - 3.042))
     n_variables: 3
@@ -10306,6 +10418,7 @@ expressions:
       finite_fraction: 1.0
   not_included-111:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: exp(x_2 + exp(x_1)) + tan(tan(x_2 - 4.808))
     prepared: exp(v2 + exp(v1)) + tan(tan(v2 - 4.808))
     n_variables: 2
@@ -10385,6 +10498,7 @@ expressions:
       finite_fraction: 1.0
   not_included-112:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: sin(sin(x_1 + exp(2*x_1 + x_2)))
     prepared: sin(sin(v1 + exp(2*v1 + v2)))
     n_variables: 2
@@ -10464,6 +10578,7 @@ expressions:
       finite_fraction: 1.0
   not_included-113:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: sin(x_1 + cos(x_2 + cos(cos(x_1)))) - 7.092
     prepared: sin(v1 + cos(v2 + cos(cos(v1)))) - 7.092
     n_variables: 2
@@ -10543,6 +10658,7 @@ expressions:
       finite_fraction: 1.0
   not_included-114:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 + tan(exp(x_2) + tan(x_1 + x_2 - 3.271))
     prepared: v1 + tan(exp(v2) + tan(v1 + v2 - 3.271))
     n_variables: 2
@@ -10622,6 +10738,7 @@ expressions:
       finite_fraction: 1.0
   not_included-115:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: tan(cos(sin(exp(2.037*x_1 - x_2 - x_3))))
     prepared: tan(cos(sin(exp(2.037*v1 - v2 - v3))))
     n_variables: 3
@@ -10733,6 +10850,7 @@ expressions:
       finite_fraction: 1.0
   not_included-116:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 + sin(exp(sin(x_1)) - cos(x_1))
     prepared: v1 + sin(exp(sin(v1)) - cos(v1))
     n_variables: 1
@@ -10780,6 +10898,7 @@ expressions:
       finite_fraction: 1.0
   not_included-117:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: -sin(exp(tan(2*x_2)) - cos(x_1) + 5.602)
     prepared: -sin(exp(tan(2*v2)) - cos(v1) + 5.602)
     n_variables: 2
@@ -10859,6 +10978,7 @@ expressions:
       finite_fraction: 0.9997
   not_included-118:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: -x_1 + x_2 + sin(x_1 - sin(exp(x_1)))
     prepared: -v1 + v2 + sin(v1 - sin(exp(v1)))
     n_variables: 2
@@ -10938,6 +11058,7 @@ expressions:
       finite_fraction: 1.0
   not_included-119:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 2.793*x_4 + cos(x_2 + x_3 + x_4 + tan(x_1))
     prepared: 2.793*v4 + cos(v2 + v3 + v4 + tan(v1))
     n_variables: 4
@@ -11081,6 +11202,7 @@ expressions:
       finite_fraction: 1.0
   not_included-120:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: exp(exp(2*x_1) - exp(x_2 + x_3))
     prepared: exp(exp(2*v1) - exp(v2 + v3))
     n_variables: 3
@@ -11192,6 +11314,7 @@ expressions:
       finite_fraction: 1.0
   not_included-121:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: exp(tan(sin(x_1))) + 0.068*sin(2*x_1 + 9.08)
     prepared: exp(tan(sin(v1))) + 0.068*sin(2*v1 + 9.08)
     n_variables: 1
@@ -11239,6 +11362,7 @@ expressions:
       finite_fraction: 1.0
   not_included-122:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: cos(x_1 - sin(x_1 + x_2) + tan(x_1) + 0.483)
     prepared: cos(v1 - sin(v1 + v2) + tan(v1) + 0.483)
     n_variables: 2
@@ -11318,6 +11442,7 @@ expressions:
       finite_fraction: 1.0
   not_included-123:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 0.058601206141004*exp(x_1 + x_2 + x_3 + x_4 + cos(x_3))
     prepared: 0.058601206141004*exp(v1 + v2 + v3 + v4 + cos(v3))
     n_variables: 4
@@ -11461,6 +11586,7 @@ expressions:
       finite_fraction: 1.0
   not_included-124:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_4 + x_5 + sin(x_1 + x_2) + tan(x_3)
     prepared: v4 + v5 + sin(v1 + v2) + tan(v3)
     n_variables: 5
@@ -11636,6 +11762,7 @@ expressions:
       finite_fraction: 1.0
   not_included-125:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: sin(x_1 + x_2 - x_3 - exp(cos(x_3)))
     prepared: sin(v1 + v2 - v3 - exp(cos(v3)))
     n_variables: 3
@@ -11747,6 +11874,7 @@ expressions:
       finite_fraction: 1.0
   not_included-126:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: cos(tan(x_1 - x_3 + x_4 + tan(x_2)))
     prepared: cos(tan(v1 - v3 + v4 + tan(v2)))
     n_variables: 4
@@ -11890,6 +12018,7 @@ expressions:
       finite_fraction: 1.0
   not_included-127:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_3 + cos(-x_1 + 0.051*cos(x_1) + 0.249*cos(x_2) + 0.242505) + 4.115
     prepared: v3 + cos(-v1 + 0.051*cos(v1) + 0.249*cos(v2) + 0.242505) + 4.115
     n_variables: 3
@@ -12001,6 +12130,7 @@ expressions:
       finite_fraction: 1.0
   not_included-128:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 - x_2 + cos(x_1 - 7.653) + cos(tan(x_2 + 4.409)) - 8.57
     prepared: v1 - v2 + cos(v1 - 7.653) + cos(tan(v2 + 4.409)) - 8.57
     n_variables: 2
@@ -12080,6 +12210,7 @@ expressions:
       finite_fraction: 1.0
   not_included-129:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 - 3.53067354957215*exp(x_1 - x_2 - sin(sin(x_2))) - 10.126
     prepared: v1 - 3.53067354957215*exp(v1 - v2 - sin(sin(v2))) - 10.126
     n_variables: 2
@@ -12159,6 +12290,7 @@ expressions:
       finite_fraction: 1.0
   not_included-130:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_3 + tan(exp(x_1 - cos(x_2)))
     prepared: v3 + tan(exp(v1 - cos(v2)))
     n_variables: 3
@@ -12270,6 +12402,7 @@ expressions:
       finite_fraction: 1.0
   not_included-131:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 + x_2 + x_3 + x_4 + exp(x_2 - x_3)
     prepared: v1 + v2 + v3 + v4 + exp(v2 - v3)
     n_variables: 4
@@ -12413,6 +12546,7 @@ expressions:
       finite_fraction: 1.0
   not_included-132:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: -x_3 + tan(x_1 + sin(exp(sin(x_2))) + 6.035)
     prepared: -v3 + tan(v1 + sin(exp(sin(v2))) + 6.035)
     n_variables: 3
@@ -12524,6 +12658,7 @@ expressions:
       finite_fraction: 1.0
   not_included-133:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: exp(x_1) + cos(sin(4.317*x_1 - x_2))
     prepared: exp(v1) + cos(sin(4.317*v1 - v2))
     n_variables: 2
@@ -12603,6 +12738,7 @@ expressions:
       finite_fraction: 1.0
   not_included-134:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 3.407*x_1 + exp(sin(cos(x_2 - x_3)))
     prepared: 3.407*v1 + exp(sin(cos(v2 - v3)))
     n_variables: 3
@@ -12714,6 +12850,7 @@ expressions:
       finite_fraction: 1.0
   not_included-135:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: sin(x_1) + tan(cos(tan(x_2) - 9.339))
     prepared: sin(v1) + tan(cos(tan(v2) - 9.339))
     n_variables: 2
@@ -12793,6 +12930,7 @@ expressions:
       finite_fraction: 1.0
   not_included-136:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 - x_2 + sin(cos(sin(cos(x_2)))) - 8.189
     prepared: v1 - v2 + sin(cos(sin(cos(v2)))) - 8.189
     n_variables: 2
@@ -12872,6 +13010,7 @@ expressions:
       finite_fraction: 1.0
   not_included-137:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: -2.47669787807836*exp(-x_3 + 0.57*cos(x_2 - tan(x_1)))
     prepared: -2.47669787807836*exp(-v3 + 0.57*cos(v2 - tan(v1)))
     n_variables: 3
@@ -12983,6 +13122,7 @@ expressions:
       finite_fraction: 1.0
   not_included-138:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: cos(x_1 + exp(exp(x_1)) + 6.139*cos(0.115*x_2 - 0.15801) - 0.339)
     prepared: cos(v1 + exp(exp(v1)) + 6.139*cos(0.115*v2 - 0.15801) - 0.339)
     n_variables: 2
@@ -13063,6 +13203,7 @@ expressions:
       low_validity: true
   not_included-139:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_3 + exp(cos(x_2)) + cos(x_1 + x_2)
     prepared: v3 + exp(cos(v2)) + cos(v1 + v2)
     n_variables: 3
@@ -13174,6 +13315,7 @@ expressions:
       finite_fraction: 1.0
   not_included-140:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: exp(x_2 + sin(x_1 - x_2) + cos(1.996*x_1))
     prepared: exp(v2 + sin(v1 - v2) + cos(1.996*v1))
     n_variables: 2
@@ -13253,6 +13395,7 @@ expressions:
       finite_fraction: 1.0
   not_included-141:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 + 0.0587453353368195*exp(x_1) + exp(x_1 + tan(x_2)) + 4.458
     prepared: v1 + 0.0587453353368195*exp(v1) + exp(v1 + tan(v2)) + 4.458
     n_variables: 2
@@ -13332,6 +13475,7 @@ expressions:
       finite_fraction: 0.999
   not_included-142:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 0.247*cos(x_1 + cos(tan(x_2) - 8.22)) + 1.119*tan(x_3 - 5.129)
     prepared: 0.247*cos(v1 + cos(tan(v2) - 8.22)) + 1.119*tan(v3 - 5.129)
     n_variables: 3
@@ -13443,6 +13587,7 @@ expressions:
       finite_fraction: 1.0
   not_included-143:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 2*x_1 + x_2 + 3.19951744500975*exp(x_3 + cos(x_3))
     prepared: 2*v1 + v2 + 3.19951744500975*exp(v3 + cos(v3))
     n_variables: 3
@@ -13554,6 +13699,7 @@ expressions:
       finite_fraction: 1.0
   not_included-144:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_2 - x_5 + exp(x_1) + cos(x_3 - x_4)
     prepared: v2 - v5 + exp(v1) + cos(v3 - v4)
     n_variables: 5
@@ -13729,6 +13875,7 @@ expressions:
       finite_fraction: 1.0
   not_included-145:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 + tan(tan(x_1 + x_2 - cos(x_1)))
     prepared: v1 + tan(tan(v1 + v2 - cos(v1)))
     n_variables: 2
@@ -13808,6 +13955,7 @@ expressions:
       finite_fraction: 1.0
   not_included-146:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_2 + sin(x_2 + cos(x_3)) + tan(x_1)
     prepared: v2 + sin(v2 + cos(v3)) + tan(v1)
     n_variables: 3
@@ -13919,6 +14067,7 @@ expressions:
       finite_fraction: 1.0
   not_included-147:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: cos(x_2 + exp(x_1 + x_3 - tan(x_2)))
     prepared: cos(v2 + exp(v1 + v3 - tan(v2)))
     n_variables: 3
@@ -14030,6 +14179,7 @@ expressions:
       finite_fraction: 1.0
   not_included-148:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 0.075*x_1 + sin(0.551*x_2) + sin(exp(1.484*x_1 - x_2))
     prepared: 0.075*v1 + sin(0.551*v2) + sin(exp(1.484*v1 - v2))
     n_variables: 2
@@ -14109,6 +14259,7 @@ expressions:
       finite_fraction: 1.0
   not_included-149:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: exp(-x_2 - x_3 + cos(x_1 - cos(x_2)))
     prepared: exp(-v2 - v3 + cos(v1 - cos(v2)))
     n_variables: 3
@@ -14220,6 +14371,7 @@ expressions:
       finite_fraction: 1.0
   baseline-000:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 3*x_1 + 2*x_2 + x_3
     prepared: 3*v1 + 2*v2 + v3
     n_variables: 3
@@ -14331,6 +14483,7 @@ expressions:
       finite_fraction: 1.0
   baseline-001:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 3*x_1 + x_2 + x_3 - 8.166
     prepared: 3*v1 + v2 + v3 - 8.166
     n_variables: 3
@@ -14442,6 +14595,7 @@ expressions:
       finite_fraction: 1.0
   baseline-002:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 4*x_1 + x_2
     prepared: 4*v1 + v2
     n_variables: 2
@@ -14521,6 +14675,7 @@ expressions:
       finite_fraction: 1.0
   baseline-003:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: tan(4*x_1 + x_2)
     prepared: tan(4*v1 + v2)
     n_variables: 2
@@ -14600,6 +14755,7 @@ expressions:
       finite_fraction: 1.0
   baseline-004:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 - 3.138*x_2 + sin(x_1) + 0.517
     prepared: v1 - 3.138*v2 + sin(v1) + 0.517
     n_variables: 2
@@ -14679,6 +14835,7 @@ expressions:
       finite_fraction: 1.0
   baseline-005:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 + x_2 + tan(x_1)
     prepared: v1 + v2 + tan(v1)
     n_variables: 2
@@ -14758,6 +14915,7 @@ expressions:
       finite_fraction: 1.0
   baseline-006:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 + exp(exp(x_1))
     prepared: v1 + exp(exp(v1))
     n_variables: 1
@@ -14805,6 +14963,7 @@ expressions:
       finite_fraction: 1.0
   baseline-007:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: sin(sin(cos(1.952*x_1)))
     prepared: sin(sin(cos(1.952*v1)))
     n_variables: 1
@@ -14852,6 +15011,7 @@ expressions:
       finite_fraction: 1.0
   baseline-008:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_2 + exp(-x_2 + tan(x_1)) - 1.798
     prepared: v2 + exp(-v2 + tan(v1)) - 1.798
     n_variables: 2
@@ -14931,6 +15091,7 @@ expressions:
       finite_fraction: 0.9993
   baseline-009:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 3.273*x_1 + 6.117*x_2 + cos(2*x_2 - exp(x_1)) + 1.01003574824404
     prepared: 3.273*v1 + 6.117*v2 + cos(2*v2 - exp(v1)) + 1.01003574824404
     n_variables: 2
@@ -15010,6 +15171,7 @@ expressions:
       finite_fraction: 1.0
   baseline-010:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 - x_3 + 0.065*cos(1.592*x_2 + 3.92428) - 7.973
     prepared: v1 - v3 + 0.065*cos(1.592*v2 + 3.92428) - 7.973
     n_variables: 3
@@ -15121,6 +15283,7 @@ expressions:
       finite_fraction: 1.0
   baseline-011:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: cos(-x_2 + sin(9.552*x_1) + 6.677)
     prepared: cos(-v2 + sin(9.552*v1) + 6.677)
     n_variables: 2
@@ -15200,6 +15363,7 @@ expressions:
       finite_fraction: 1.0
   baseline-012:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 - cos(x_2) - tan(x_1)
     prepared: v1 - cos(v2) - tan(v1)
     n_variables: 2
@@ -15279,6 +15443,7 @@ expressions:
       finite_fraction: 1.0
   baseline-013:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 - 2.998
     prepared: v1 - 2.998
     n_variables: 1
@@ -15326,6 +15491,7 @@ expressions:
       finite_fraction: 1.0
   baseline-014:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: -x_1 - x_3 + 0.0226634904386401*exp(x_1 - cos(x_2 + 0.787)) + 1.519
     prepared: -v1 - v3 + 0.0226634904386401*exp(v1 - cos(v2 + 0.787)) + 1.519
     n_variables: 3
@@ -15437,6 +15603,7 @@ expressions:
       finite_fraction: 1.0
   baseline-015:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: -x_1 - exp(x_1 + x_2) + cos(8.405*x_1 - 0.54538356453696)
     prepared: -v1 - exp(v1 + v2) + cos(8.405*v1 - 0.54538356453696)
     n_variables: 2
@@ -15516,6 +15683,7 @@ expressions:
       finite_fraction: 1.0
   baseline-016:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: -tan(x_1 + x_2 + x_3 - tan(0.682*x_1) - 1.589)
     prepared: -tan(v1 + v2 + v3 - tan(0.682*v1) - 1.589)
     n_variables: 3
@@ -15627,6 +15795,7 @@ expressions:
       finite_fraction: 1.0
   baseline-017:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: sin(7.271*x_1 + 0.127*x_2) + 1.714
     prepared: sin(7.271*v1 + 0.127*v2) + 1.714
     n_variables: 2
@@ -15706,6 +15875,7 @@ expressions:
       finite_fraction: 1.0
   baseline-018:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 + 2*x_3 + exp(x_1) + sin(x_2)
     prepared: v1 + 2*v3 + exp(v1) + sin(v2)
     n_variables: 3
@@ -15817,6 +15987,7 @@ expressions:
       finite_fraction: 1.0
   baseline-019:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: sin(x_1 + 2*x_2 + sin(cos(x_1)))
     prepared: sin(v1 + 2*v2 + sin(cos(v1)))
     n_variables: 2
@@ -15896,6 +16067,7 @@ expressions:
       finite_fraction: 1.0
   baseline-020:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 2*x_1 - 0.352*x_2 + x_3
     prepared: 2*v1 - 0.352*v2 + v3
     n_variables: 3
@@ -16007,6 +16179,7 @@ expressions:
       finite_fraction: 1.0
   baseline-021:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 2*x_1 + exp(x_1) + tan(x_1)
     prepared: 2*v1 + exp(v1) + tan(v1)
     n_variables: 1
@@ -16054,6 +16227,7 @@ expressions:
       finite_fraction: 1.0
   baseline-022:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_2 - tan(-x_1 + sin(cos(x_1)) + 6.639)
     prepared: v2 - tan(-v1 + sin(cos(v1)) + 6.639)
     n_variables: 2
@@ -16133,6 +16307,7 @@ expressions:
       finite_fraction: 1.0
   baseline-023:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 + sin(x_2) + sin(exp(x_1))
     prepared: v1 + sin(v2) + sin(exp(v1))
     n_variables: 2
@@ -16212,6 +16387,7 @@ expressions:
       finite_fraction: 1.0
   baseline-024:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 2*x_1 + sin(tan(x_2))
     prepared: 2*v1 + sin(tan(v2))
     n_variables: 2
@@ -16291,6 +16467,7 @@ expressions:
       finite_fraction: 1.0
   baseline-025:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 3*x_1 + x_2 + cos(x_2)
     prepared: 3*v1 + v2 + cos(v2)
     n_variables: 2
@@ -16370,6 +16547,7 @@ expressions:
       finite_fraction: 1.0
   baseline-026:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 + x_2 - tan(x_1) + 0.93
     prepared: v1 + v2 - tan(v1) + 0.93
     n_variables: 2
@@ -16449,6 +16627,7 @@ expressions:
       finite_fraction: 1.0
   baseline-027:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: tan(0.541*x_1 - x_3 - cos(x_2 - exp(x_1)) + 3.549) - 4.708
     prepared: tan(0.541*v1 - v3 - cos(v2 - exp(v1)) + 3.549) - 4.708
     n_variables: 3
@@ -16560,6 +16739,7 @@ expressions:
       finite_fraction: 1.0
   baseline-028:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 0.129*x_1 - x_2
     prepared: 0.129*v1 - v2
     n_variables: 2
@@ -16639,6 +16819,7 @@ expressions:
       finite_fraction: 1.0
   baseline-029:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 + x_2 + sin(tan(exp(sin(x_1))))
     prepared: v1 + v2 + sin(tan(exp(sin(v1))))
     n_variables: 2
@@ -16718,6 +16899,7 @@ expressions:
       finite_fraction: 1.0
   baseline-030:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 - x_4 - cos(0.452*x_2 - x_3) - 2.218
     prepared: v1 - v4 - cos(0.452*v2 - v3) - 2.218
     n_variables: 4
@@ -16861,6 +17043,7 @@ expressions:
       finite_fraction: 1.0
   baseline-031:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 2.249*cos(x_1 + sin(tan(x_1 + 4.965)))
     prepared: 2.249*cos(v1 + sin(tan(v1 + 4.965)))
     n_variables: 1
@@ -16908,6 +17091,7 @@ expressions:
       finite_fraction: 1.0
   baseline-032:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 0.164*exp(sin(x_1 - 0.57*cos(x_2 - 0.324) + 8.515)) - 1.232296
     prepared: 0.164*exp(sin(v1 - 0.57*cos(v2 - 0.324) + 8.515)) - 1.232296
     n_variables: 2
@@ -16987,6 +17171,7 @@ expressions:
       finite_fraction: 1.0
   baseline-033:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: -x_2 + tan(exp(sin(x_1)))
     prepared: -v2 + tan(exp(sin(v1)))
     n_variables: 2
@@ -17066,6 +17251,7 @@ expressions:
       finite_fraction: 1.0
   baseline-034:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 + x_3 + tan(x_1 + x_2 - x_3)
     prepared: v1 + v3 + tan(v1 + v2 - v3)
     n_variables: 3
@@ -17177,6 +17363,7 @@ expressions:
       finite_fraction: 1.0
   baseline-035:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: sin(3*x_1 + 5.686*x_2)
     prepared: sin(3*v1 + 5.686*v2)
     n_variables: 2
@@ -17256,6 +17443,7 @@ expressions:
       finite_fraction: 1.0
   baseline-036:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 + x_2 - x_3 + tan(x_2)
     prepared: v1 + v2 - v3 + tan(v2)
     n_variables: 3
@@ -17367,6 +17555,7 @@ expressions:
       finite_fraction: 1.0
   baseline-037:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: sin(1.374*sin(cos(cos(0.052*x_1)))) + 3.299
     prepared: sin(1.374*sin(cos(cos(0.052*v1)))) + 3.299
     n_variables: 1
@@ -17414,6 +17603,7 @@ expressions:
       finite_fraction: 1.0
   baseline-038:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 - exp(x_1) + sin(x_1) - 9.666
     prepared: v1 - exp(v1) + sin(v1) - 9.666
     n_variables: 1
@@ -17461,6 +17651,7 @@ expressions:
       finite_fraction: 1.0
   baseline-039:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: -0.42*x_1 - x_2 + sin(tan(2*x_1)) - 2.331
     prepared: -0.42*v1 - v2 + sin(tan(2*v1)) - 2.331
     n_variables: 2
@@ -17540,6 +17731,7 @@ expressions:
       finite_fraction: 1.0
   baseline-040:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: sin(x_1)
     prepared: sin(v1)
     n_variables: 1
@@ -17587,6 +17779,7 @@ expressions:
       finite_fraction: 1.0
   baseline-041:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 + cos(x_2) + cos(x_1 - 2.159)
     prepared: v1 + cos(v2) + cos(v1 - 2.159)
     n_variables: 2
@@ -17666,6 +17859,7 @@ expressions:
       finite_fraction: 1.0
   baseline-042:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 + x_2
     prepared: v1 + v2
     n_variables: 2
@@ -17745,6 +17939,7 @@ expressions:
       finite_fraction: 1.0
   baseline-043:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 0.198*cos(2.06337345249837*x_1 - x_2 + x_3 + 2.06337345249837)
     prepared: 0.198*cos(2.06337345249837*v1 - v2 + v3 + 2.06337345249837)
     n_variables: 3
@@ -17856,6 +18051,7 @@ expressions:
       finite_fraction: 1.0
   baseline-044:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: sin(-x_1 + x_2 + exp(0.508*x_1) + 6.738)
     prepared: sin(-v1 + v2 + exp(0.508*v1) + 6.738)
     n_variables: 2
@@ -17935,6 +18131,7 @@ expressions:
       finite_fraction: 1.0
   baseline-045:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 + exp(x_2) + cos(tan(x_1))
     prepared: v1 + exp(v2) + cos(tan(v1))
     n_variables: 2
@@ -18014,6 +18211,7 @@ expressions:
       finite_fraction: 1.0
   baseline-046:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: tan(x_1) + tan(sin(x_1 + x_2))
     prepared: tan(v1) + tan(sin(v1 + v2))
     n_variables: 2
@@ -18093,6 +18291,7 @@ expressions:
       finite_fraction: 1.0
   baseline-047:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 + x_3 + sin(x_2)
     prepared: v1 + v3 + sin(v2)
     n_variables: 3
@@ -18204,6 +18403,7 @@ expressions:
       finite_fraction: 1.0
   baseline-048:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 - x_2 - 0.693
     prepared: v1 - v2 - 0.693
     n_variables: 2
@@ -18283,6 +18483,7 @@ expressions:
       finite_fraction: 1.0
   baseline-049:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: cos(x_3 + sin(x_1 - x_2)) + tan(x_1)
     prepared: cos(v3 + sin(v1 - v2)) + tan(v1)
     n_variables: 3
@@ -18394,6 +18595,7 @@ expressions:
       finite_fraction: 1.0
   baseline-050:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 + cos(x_2 + x_3)
     prepared: v1 + cos(v2 + v3)
     n_variables: 3
@@ -18505,6 +18707,7 @@ expressions:
       finite_fraction: 1.0
   baseline-051:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_2 + exp(x_1)
     prepared: v2 + exp(v1)
     n_variables: 2
@@ -18584,6 +18787,7 @@ expressions:
       finite_fraction: 1.0
   baseline-052:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: -exp(x_2) + 2*sin(x_1)
     prepared: -exp(v2) + 2*sin(v1)
     n_variables: 2
@@ -18663,6 +18867,7 @@ expressions:
       finite_fraction: 1.0
   baseline-053:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 + x_2 + exp(2*x_3)
     prepared: v1 + v2 + exp(2*v3)
     n_variables: 3
@@ -18774,6 +18979,7 @@ expressions:
       finite_fraction: 1.0
   baseline-054:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 2*x_1 + x_2 + exp(x_2) + cos(x_1) + 0.446742875835193
     prepared: 2*v1 + v2 + exp(v2) + cos(v1) + 0.446742875835193
     n_variables: 2
@@ -18853,6 +19059,7 @@ expressions:
       finite_fraction: 1.0
   baseline-055:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 2*x_1 - tan(x_1)
     prepared: 2*v1 - tan(v1)
     n_variables: 1
@@ -18900,6 +19107,7 @@ expressions:
       finite_fraction: 1.0
   baseline-056:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: -0.08*x_1 - tan(x_2)
     prepared: -0.08*v1 - tan(v2)
     n_variables: 2
@@ -18979,6 +19187,7 @@ expressions:
       finite_fraction: 1.0
   baseline-057:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: tan(x_1 + x_2) + tan(x_1 - sin(x_1))
     prepared: tan(v1 + v2) + tan(v1 - sin(v1))
     n_variables: 2
@@ -19058,6 +19267,7 @@ expressions:
       finite_fraction: 1.0
   baseline-058:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: -x_2 - 2*x_3 + 3.087*tan(x_1) + 0.0565907379830799
     prepared: -v2 - 2*v3 + 3.087*tan(v1) + 0.0565907379830799
     n_variables: 3
@@ -19169,6 +19379,7 @@ expressions:
       finite_fraction: 1.0
   baseline-059:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 + exp(x_1) - sin(x_1 - 5.386) - 5.154
     prepared: v1 + exp(v1) - sin(v1 - 5.386) - 5.154
     n_variables: 1
@@ -19216,6 +19427,7 @@ expressions:
       finite_fraction: 1.0
   baseline-060:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 + tan(sin(x_2 + x_3 - 3.119))
     prepared: v1 + tan(sin(v2 + v3 - 3.119))
     n_variables: 3
@@ -19327,6 +19539,7 @@ expressions:
       finite_fraction: 1.0
   baseline-061:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: -x_1 - x_2 - x_3 - exp(x_3) + sin(x_1)
     prepared: -v1 - v2 - v3 - exp(v3) + sin(v1)
     n_variables: 3
@@ -19438,6 +19651,7 @@ expressions:
       finite_fraction: 1.0
   baseline-062:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 + tan(2*x_1) + tan(x_2 + x_3) + 5.522
     prepared: v1 + tan(2*v1) + tan(v2 + v3) + 5.522
     n_variables: 3
@@ -19549,6 +19763,7 @@ expressions:
       finite_fraction: 1.0
   baseline-063:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 2*x_1 + x_3 + exp(x_2)
     prepared: 2*v1 + v3 + exp(v2)
     n_variables: 3
@@ -19660,6 +19875,7 @@ expressions:
       finite_fraction: 1.0
   baseline-064:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 0.988358903297698*exp(3.507*x_1 + 3.323042*x_2) + tan(x_1) + 2.303
     prepared: 0.988358903297698*exp(3.507*v1 + 3.323042*v2) + tan(v1) + 2.303
     n_variables: 2
@@ -19739,6 +19955,7 @@ expressions:
       finite_fraction: 1.0
   baseline-065:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 0.404*x_1 + cos(sin(0.21*x_1)) - tan(8.898*x_1 - 2.87686521661969) - 3.481268
     prepared: 0.404*v1 + cos(sin(0.21*v1)) - tan(8.898*v1 - 2.87686521661969) - 3.481268
     n_variables: 1
@@ -19786,6 +20003,7 @@ expressions:
       finite_fraction: 1.0
   baseline-066:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_2 + cos(cos(x_1)) - 6.283
     prepared: v2 + cos(cos(v1)) - 6.283
     n_variables: 2
@@ -19865,6 +20083,7 @@ expressions:
       finite_fraction: 1.0
   baseline-067:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: -2*x_1 + cos(x_1) + 6.294
     prepared: -2*v1 + cos(v1) + 6.294
     n_variables: 1
@@ -19912,6 +20131,7 @@ expressions:
       finite_fraction: 1.0
   baseline-068:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: sin(2*x_2 + x_3 + sin(x_1))
     prepared: sin(2*v2 + v3 + sin(v1))
     n_variables: 3
@@ -20023,6 +20243,7 @@ expressions:
       finite_fraction: 1.0
   baseline-069:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 - 2*x_2 - tan(sin(x_1)) - 11.43
     prepared: v1 - 2*v2 - tan(sin(v1)) - 11.43
     n_variables: 2
@@ -20102,6 +20323,7 @@ expressions:
       finite_fraction: 1.0
   baseline-070:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 3.49959537179019*x_1 + tan(x_1 - 4.101)
     prepared: 3.49959537179019*v1 + tan(v1 - 4.101)
     n_variables: 1
@@ -20149,6 +20371,7 @@ expressions:
       finite_fraction: 1.0
   baseline-071:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 + sin(x_2 + 2*x_3)
     prepared: v1 + sin(v2 + 2*v3)
     n_variables: 3
@@ -20260,6 +20483,7 @@ expressions:
       finite_fraction: 1.0
   baseline-072:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 0.086*cos(4.10244282137518*exp(x_1)) - 0.757832
     prepared: 0.086*cos(4.10244282137518*exp(v1)) - 0.757832
     n_variables: 1
@@ -20307,6 +20531,7 @@ expressions:
       finite_fraction: 1.0
   baseline-073:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 3*exp(x_1) + 1.087*cos(x_1) - 2.95383
     prepared: 3*exp(v1) + 1.087*cos(v1) - 2.95383
     n_variables: 1
@@ -20354,6 +20579,7 @@ expressions:
       finite_fraction: 1.0
   baseline-074:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: tan(x_1 + x_2 + tan(x_3 - sin(0.213*x_2)))
     prepared: tan(v1 + v2 + tan(v3 - sin(0.213*v2)))
     n_variables: 3
@@ -20465,6 +20691,7 @@ expressions:
       finite_fraction: 1.0
   baseline-075:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 - x_2 - tan(x_1 - 1.586) + 6.971
     prepared: v1 - v2 - tan(v1 - 1.586) + 6.971
     n_variables: 2
@@ -20544,6 +20771,7 @@ expressions:
       finite_fraction: 1.0
   baseline-076:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 3.854*sin(2*x_1 - x_2 + cos(x_1 + 0.192*x_2))
     prepared: 3.854*sin(2*v1 - v2 + cos(v1 + 0.192*v2))
     n_variables: 2
@@ -20623,6 +20851,7 @@ expressions:
       finite_fraction: 1.0
   baseline-077:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: -x_1 - 2*x_2 - sin(x_1)
     prepared: -v1 - 2*v2 - sin(v1)
     n_variables: 2
@@ -20702,6 +20931,7 @@ expressions:
       finite_fraction: 1.0
   baseline-078:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 0.0644168001742645*x_1 + x_2 + 4.042
     prepared: 0.0644168001742645*v1 + v2 + 4.042
     n_variables: 2
@@ -20781,6 +21011,7 @@ expressions:
       finite_fraction: 1.0
   baseline-079:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 - x_2 + 2*x_3
     prepared: v1 - v2 + 2*v3
     n_variables: 3
@@ -20892,6 +21123,7 @@ expressions:
       finite_fraction: 1.0
   baseline-080:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: -x_2 + x_3 - x_4 + sin(x_1) + cos(x_3)
     prepared: -v2 + v3 - v4 + sin(v1) + cos(v3)
     n_variables: 4
@@ -21035,6 +21267,7 @@ expressions:
       finite_fraction: 1.0
   baseline-081:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: -1.26*tan(0.691*x_1 - sin(0.654*x_1) + 3.099826)
     prepared: -1.26*tan(0.691*v1 - sin(0.654*v1) + 3.099826)
     n_variables: 1
@@ -21082,6 +21315,7 @@ expressions:
       finite_fraction: 1.0
   baseline-082:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 4.152*exp(1.172*x_2 + sin(x_2) + 9.68*cos(x_1))
     prepared: 4.152*exp(1.172*v2 + sin(v2) + 9.68*cos(v1))
     n_variables: 2
@@ -21161,6 +21395,7 @@ expressions:
       finite_fraction: 1.0
   baseline-083:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 2*x_1 + tan(1.158*x_1)
     prepared: 2*v1 + tan(1.158*v1)
     n_variables: 1
@@ -21208,6 +21443,7 @@ expressions:
       finite_fraction: 1.0
   baseline-084:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: exp(x_1 + tan(cos(x_1)))
     prepared: exp(v1 + tan(cos(v1)))
     n_variables: 1
@@ -21255,6 +21491,7 @@ expressions:
       finite_fraction: 1.0
   baseline-085:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 2*x_1 - x_2 + tan(0.859*x_2 - 0.737881) + 13.182
     prepared: 2*v1 - v2 + tan(0.859*v2 - 0.737881) + 13.182
     n_variables: 2
@@ -21334,6 +21571,7 @@ expressions:
       finite_fraction: 1.0
   baseline-086:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: sin(exp(x_1) - tan(x_1))
     prepared: sin(exp(v1) - tan(v1))
     n_variables: 1
@@ -21381,6 +21619,7 @@ expressions:
       finite_fraction: 1.0
   baseline-087:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: -2*x_1 + 0.65*cos(x_1 + 1.111) - 2.39
     prepared: -2*v1 + 0.65*cos(v1 + 1.111) - 2.39
     n_variables: 1
@@ -21428,6 +21667,7 @@ expressions:
       finite_fraction: 1.0
   baseline-088:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 2.623*x_1 + 2*x_2 + 7.224
     prepared: 2.623*v1 + 2*v2 + 7.224
     n_variables: 2
@@ -21507,6 +21747,7 @@ expressions:
       finite_fraction: 1.0
   baseline-089:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: cos(4*x_1 + exp(x_2))
     prepared: cos(4*v1 + exp(v2))
     n_variables: 2
@@ -21586,6 +21827,7 @@ expressions:
       finite_fraction: 1.0
   baseline-090:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1
     prepared: v1
     n_variables: 1
@@ -21633,6 +21875,7 @@ expressions:
       finite_fraction: 1.0
   baseline-091:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 - x_2 + tan(sin(x_1))
     prepared: v1 - v2 + tan(sin(v1))
     n_variables: 2
@@ -21712,6 +21955,7 @@ expressions:
       finite_fraction: 1.0
   baseline-092:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 + tan(sin(x_2))
     prepared: v1 + tan(sin(v2))
     n_variables: 2
@@ -21791,6 +22035,7 @@ expressions:
       finite_fraction: 1.0
   baseline-093:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 + tan(x_1 + x_3 + tan(x_1 + x_2))
     prepared: v1 + tan(v1 + v3 + tan(v1 + v2))
     n_variables: 3
@@ -21902,6 +22147,7 @@ expressions:
       finite_fraction: 1.0
   baseline-094:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 1.80659405521502*x_1 + x_2 + x_3
     prepared: 1.80659405521502*v1 + v2 + v3
     n_variables: 3
@@ -22013,6 +22259,7 @@ expressions:
       finite_fraction: 1.0
   baseline-095:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 5.909*x_1 + sin(x_1 - 3.202)
     prepared: 5.909*v1 + sin(v1 - 3.202)
     n_variables: 1
@@ -22060,6 +22307,7 @@ expressions:
       finite_fraction: 1.0
   baseline-096:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: -1.3593253975376*exp(-x_1 + x_2 + cos(x_1 + tan(x_1)))
     prepared: -1.3593253975376*exp(-v1 + v2 + cos(v1 + tan(v1)))
     n_variables: 2
@@ -22139,6 +22387,7 @@ expressions:
       finite_fraction: 1.0
   baseline-097:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: -sin(-x_1 + 3*x_2 + cos(x_3))
     prepared: -sin(-v1 + 3*v2 + cos(v3))
     n_variables: 3
@@ -22250,6 +22499,7 @@ expressions:
       finite_fraction: 1.0
   baseline-098:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: sin(2*x_2 + exp(x_1))
     prepared: sin(2*v2 + exp(v1))
     n_variables: 2
@@ -22329,6 +22579,7 @@ expressions:
       finite_fraction: 1.0
   baseline-099:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: sin(cos(3.259*sin(x_1) - 3.67209131534435)) + 9.664
     prepared: sin(cos(3.259*sin(v1) - 3.67209131534435)) + 9.664
     n_variables: 1
@@ -22376,6 +22627,7 @@ expressions:
       finite_fraction: 1.0
   baseline-100:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: exp(x_3) + cos(x_1 + tan(x_2 + x_3))
     prepared: exp(v3) + cos(v1 + tan(v2 + v3))
     n_variables: 3
@@ -22487,6 +22739,7 @@ expressions:
       finite_fraction: 1.0
   baseline-101:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: -sin(-x_1 - x_2 + sin(2.218*x_3) + tan(2.434*x_1) + 1.699)
     prepared: -sin(-v1 - v2 + sin(2.218*v3) + tan(2.434*v1) + 1.699)
     n_variables: 3
@@ -22598,6 +22851,7 @@ expressions:
       finite_fraction: 1.0
   baseline-102:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 3.413*sin(x_1 - 3.65516115809289*x_2) + 3.65516115809289
     prepared: 3.413*sin(v1 - 3.65516115809289*v2) + 3.65516115809289
     n_variables: 2
@@ -22677,6 +22931,7 @@ expressions:
       finite_fraction: 1.0
   baseline-103:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 0.28*x_1
     prepared: 0.28*v1
     n_variables: 1
@@ -22724,6 +22979,7 @@ expressions:
       finite_fraction: 1.0
   baseline-104:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 1.837*sin(x_1) + sin(x_2)
     prepared: 1.837*sin(v1) + sin(v2)
     n_variables: 2
@@ -22803,6 +23059,7 @@ expressions:
       finite_fraction: 1.0
   baseline-105:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: sin(4*x_1)
     prepared: sin(4*v1)
     n_variables: 1
@@ -22850,6 +23107,7 @@ expressions:
       finite_fraction: 1.0
   baseline-106:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 0.0168889658195651*exp(-x_2 + cos(0.059*x_1 + 0.363617)) + sin(0.094*x_1 - 0.147768)
     prepared: 0.0168889658195651*exp(-v2 + cos(0.059*v1 + 0.363617)) + sin(0.094*v1 - 0.147768)
     n_variables: 2
@@ -22929,6 +23187,7 @@ expressions:
       finite_fraction: 1.0
   baseline-107:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: tan(x_1 - cos(x_2))
     prepared: tan(v1 - cos(v2))
     n_variables: 2
@@ -23008,6 +23267,7 @@ expressions:
       finite_fraction: 1.0
   baseline-108:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 0.357*x_1 - x_2 - sin(0.216*sin(x_3)) - 9.812
     prepared: 0.357*v1 - v2 - sin(0.216*sin(v3)) - 9.812
     n_variables: 3
@@ -23119,6 +23379,7 @@ expressions:
       finite_fraction: 1.0
   baseline-109:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: cos(x_2 + cos(x_1))
     prepared: cos(v2 + cos(v1))
     n_variables: 2
@@ -23198,6 +23459,7 @@ expressions:
       finite_fraction: 1.0
   baseline-110:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1
     prepared: v1
     n_variables: 1
@@ -23245,6 +23507,7 @@ expressions:
       finite_fraction: 1.0
   baseline-111:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 + sin(2*x_1 - x_2)
     prepared: v1 + sin(2*v1 - v2)
     n_variables: 2
@@ -23324,6 +23587,7 @@ expressions:
       finite_fraction: 1.0
   baseline-112:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 2*x_1 + tan(tan(x_1))
     prepared: 2*v1 + tan(tan(v1))
     n_variables: 1
@@ -23371,6 +23635,7 @@ expressions:
       finite_fraction: 1.0
   baseline-113:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 - 2*x_3 + sin(x_2)
     prepared: v1 - 2*v3 + sin(v2)
     n_variables: 3
@@ -23482,6 +23747,7 @@ expressions:
       finite_fraction: 1.0
   baseline-114:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 0.1*x_2 + 13.7632225220187*exp(2*x_1 + x_2) + 0.1162
     prepared: 0.1*v2 + 13.7632225220187*exp(2*v1 + v2) + 0.1162
     n_variables: 2
@@ -23561,6 +23827,7 @@ expressions:
       finite_fraction: 1.0
   baseline-115:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: tan(cos(x_1))
     prepared: tan(cos(v1))
     n_variables: 1
@@ -23608,6 +23875,7 @@ expressions:
       finite_fraction: 1.0
   baseline-116:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 + tan(exp(x_2) + tan(x_1))
     prepared: v1 + tan(exp(v2) + tan(v1))
     n_variables: 2
@@ -23687,6 +23955,7 @@ expressions:
       finite_fraction: 1.0
   baseline-117:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 - 0.066*x_2 - x_3 + 3.611*exp(x_2) + 3.29925526311067
     prepared: v1 - 0.066*v2 - v3 + 3.611*exp(v2) + 3.29925526311067
     n_variables: 3
@@ -23798,6 +24067,7 @@ expressions:
       finite_fraction: 1.0
   baseline-118:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 2*x_1 + x_2 - x_3 - x_4 + x_5
     prepared: 2*v1 + v2 - v3 - v4 + v5
     n_variables: 5
@@ -23973,6 +24243,7 @@ expressions:
       finite_fraction: 1.0
   baseline-119:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 2*x_1 + 2*x_2 + x_3 + x_4
     prepared: 2*v1 + 2*v2 + v3 + v4
     n_variables: 4
@@ -24116,6 +24387,7 @@ expressions:
       finite_fraction: 1.0
   baseline-120:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: sin(3*x_1 + cos(x_1 - 1.389) - 8.123)
     prepared: sin(3*v1 + cos(v1 - 1.389) - 8.123)
     n_variables: 1
@@ -24163,6 +24435,7 @@ expressions:
       finite_fraction: 1.0
   baseline-121:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 + x_2 + sin(2*x_2)
     prepared: v1 + v2 + sin(2*v2)
     n_variables: 2
@@ -24242,6 +24515,7 @@ expressions:
       finite_fraction: 1.0
   baseline-122:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 - 0.052*x_2 + sin(0.199*x_1)
     prepared: v1 - 0.052*v2 + sin(0.199*v1)
     n_variables: 2
@@ -24321,6 +24595,7 @@ expressions:
       finite_fraction: 1.0
   baseline-123:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 - 8.275*x_2 + 0.0868942029153178*exp(6.102*x_1)
     prepared: v1 - 8.275*v2 + 0.0868942029153178*exp(6.102*v1)
     n_variables: 2
@@ -24400,6 +24675,7 @@ expressions:
       finite_fraction: 1.0
   baseline-124:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 + 0.083*x_2 - cos(x_1)
     prepared: v1 + 0.083*v2 - cos(v1)
     n_variables: 2
@@ -24479,6 +24755,7 @@ expressions:
       finite_fraction: 1.0
   baseline-125:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 0.0289460893005736*exp(0.733*x_1 + 2*x_2 + x_3)
     prepared: 0.0289460893005736*exp(0.733*v1 + 2*v2 + v3)
     n_variables: 3
@@ -24590,6 +24867,7 @@ expressions:
       finite_fraction: 1.0
   baseline-126:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 - 0.07*sin(-x_2 + exp(0.31*x_2 + x_3) + 1.851)
     prepared: v1 - 0.07*sin(-v2 + exp(0.31*v2 + v3) + 1.851)
     n_variables: 3
@@ -24701,6 +24979,7 @@ expressions:
       finite_fraction: 1.0
   baseline-127:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: cos(x_1 + x_2 + x_3 - 2.328)
     prepared: cos(v1 + v2 + v3 - 2.328)
     n_variables: 3
@@ -24812,6 +25091,7 @@ expressions:
       finite_fraction: 1.0
   baseline-128:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 - x_2 - 7.213
     prepared: v1 - v2 - 7.213
     n_variables: 2
@@ -24891,6 +25171,7 @@ expressions:
       finite_fraction: 1.0
   baseline-129:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: cos(1.993*exp(2*x_1 + x_2))
     prepared: cos(1.993*exp(2*v1 + v2))
     n_variables: 2
@@ -24970,6 +25251,7 @@ expressions:
       finite_fraction: 1.0
   baseline-130:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 - 0.361*x_2
     prepared: v1 - 0.361*v2
     n_variables: 2
@@ -25049,6 +25331,7 @@ expressions:
       finite_fraction: 1.0
   baseline-131:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: cos(2*x_1 + cos(x_1 - 8.061) - 3.086) + 3.455
     prepared: cos(2*v1 + cos(v1 - 8.061) - 3.086) + 3.455
     n_variables: 1
@@ -25096,6 +25379,7 @@ expressions:
       finite_fraction: 1.0
   baseline-132:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 2.468*x_1 - x_2 - x_3 + tan(0.473*x_1) - 5.703548
     prepared: 2.468*v1 - v2 - v3 + tan(0.473*v1) - 5.703548
     n_variables: 3
@@ -25207,6 +25491,7 @@ expressions:
       finite_fraction: 1.0
   baseline-133:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: -x_1 + exp(2*x_1) - tan(cos(x_1)) - 2.341
     prepared: -v1 + exp(2*v1) - tan(cos(v1)) - 2.341
     n_variables: 1
@@ -25254,6 +25539,7 @@ expressions:
       finite_fraction: 1.0
   baseline-134:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 2*x_1 + exp(-x_1 + x_2)
     prepared: 2*v1 + exp(-v1 + v2)
     n_variables: 2
@@ -25333,6 +25619,7 @@ expressions:
       finite_fraction: 1.0
   baseline-135:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 1.057*tan(tan(3*x_1) + 2.474)
     prepared: 1.057*tan(tan(3*v1) + 2.474)
     n_variables: 1
@@ -25380,6 +25667,7 @@ expressions:
       finite_fraction: 1.0
   baseline-136:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 + exp(x_1)
     prepared: v1 + exp(v1)
     n_variables: 1
@@ -25427,6 +25715,7 @@ expressions:
       finite_fraction: 1.0
   baseline-137:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: -sin(exp(x_1) - sin(x_1 - x_2))
     prepared: -sin(exp(v1) - sin(v1 - v2))
     n_variables: 2
@@ -25506,6 +25795,7 @@ expressions:
       finite_fraction: 1.0
   baseline-138:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 3*x_1 - exp(x_1)
     prepared: 3*v1 - exp(v1)
     n_variables: 1
@@ -25553,6 +25843,7 @@ expressions:
       finite_fraction: 1.0
   baseline-139:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 2*x_1 - cos(x_1 + cos(x_2)) + 8.123
     prepared: 2*v1 - cos(v1 + cos(v2)) + 8.123
     n_variables: 2
@@ -25632,6 +25923,7 @@ expressions:
       finite_fraction: 1.0
   baseline-140:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: exp(3*x_1)
     prepared: exp(3*v1)
     n_variables: 1
@@ -25679,6 +25971,7 @@ expressions:
       finite_fraction: 1.0
   baseline-141:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 7.908*exp(x_1) + 1.31797341936081*exp(5.563*exp(0.292*x_1))
     prepared: 7.908*exp(v1) + 1.31797341936081*exp(5.563*exp(0.292*v1))
     n_variables: 1
@@ -25726,6 +26019,7 @@ expressions:
       finite_fraction: 1.0
   baseline-142:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: -2*x_1 - 3*x_2
     prepared: -2*v1 - 3*v2
     n_variables: 2
@@ -25805,6 +26099,7 @@ expressions:
       finite_fraction: 1.0
   baseline-143:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 2*x_1 - tan(x_2)
     prepared: 2*v1 - tan(v2)
     n_variables: 2
@@ -25884,6 +26179,7 @@ expressions:
       finite_fraction: 1.0
   baseline-144:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 4.936*x_1 + x_2 - x_3 + 1.438*x_4 + 3.61906352635953
     prepared: 4.936*v1 + v2 - v3 + 1.438*v4 + 3.61906352635953
     n_variables: 4
@@ -26027,6 +26323,7 @@ expressions:
       finite_fraction: 1.0
   baseline-145:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: x_1 + tan(x_1 + x_2 - 6.082) - 4.971
     prepared: v1 + tan(v1 + v2 - 6.082) - 4.971
     n_variables: 2
@@ -26106,6 +26403,7 @@ expressions:
       finite_fraction: 1.0
   baseline-146:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 2*x_1 + 2*x_2
     prepared: 2*v1 + 2*v2
     n_variables: 2
@@ -26185,6 +26483,7 @@ expressions:
       finite_fraction: 1.0
   baseline-147:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: -x_1 + cos(exp(cos(x_1)))
     prepared: -v1 + cos(exp(cos(v1)))
     n_variables: 1
@@ -26232,6 +26531,7 @@ expressions:
       finite_fraction: 1.0
   baseline-148:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: 2*x_1 + exp(2*x_1)
     prepared: 2*v1 + exp(2*v1)
     n_variables: 1
@@ -26279,6 +26579,7 @@ expressions:
       finite_fraction: 1.0
   baseline-149:
     subset: "reproduction-bias-not-included-test-sets"
+    problem_type: "synthetic"
     raw: -x_1 + exp(x_1)
     prepared: -v1 + exp(v1)
     n_variables: 1

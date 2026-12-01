@@ -2,10 +2,11 @@ metadata:
   name: symantic-synthetic-set
   version: 2
   benchmark: "symantic-synthetic-set"
-  tags: {"origin": "classic benchmark", "tags": ["dummy inputs"]}
+  tags: {"tags": ["dummy inputs"]}
   license: "facts only: formulas and ranges cited from Muthyala et al. 2025 (SyMANTIC, Ind. Eng. Chem. Res. 64:3354; arXiv:2502.03367, CC BY-NC-ND 4.0); no text or tables reproduced"
   citation: {"paper": {"short": "Muthyala et al. 2025", "title": "SyMANTIC: An Efficient Symbolic Regression Method for Interpretable and Parsimonious Model Discovery in Science and Beyond", "venue": "Industrial & Engineering Chemistry Research 64(6):3354-3369", "url": "https://doi.org/10.1021/acs.iecr.4c03503"}}
   srbf_changes: []
+  problem_types: {"handcrafted": 10}
   description: SyMANTIC synthetic set
   sources:
   - https://arxiv.org/abs/2502.03367v1
@@ -27,6 +28,7 @@ metadata:
 expressions:
   Synthetic_1:
     subset: "symantic-synthetic-set"
+    problem_type: "handcrafted"
     raw: 10*(x1/(x2*(x3 + x4))) + 2.5
     prepared: 10*(v1/(v2*(v3 + v4))) + 2.5
     n_variables: 5
@@ -83,6 +85,7 @@ expressions:
       finite_fraction: 1.0
   Synthetic_2:
     subset: "symantic-synthetic-set"
+    problem_type: "handcrafted"
     raw: 3*sqrt(x1) + 2.1*sin(x2) + 3
     prepared: 3*sqrt(v1) + 2.1*sin(v2) + 3
     n_variables: 5
@@ -139,6 +142,7 @@ expressions:
       finite_fraction: 1.0
   Synthetic_3:
     subset: "symantic-synthetic-set"
+    problem_type: "handcrafted"
     raw: 2.5382*cos(x4) + x1**2 - 0.5
     prepared: 2.5382*cos(v4) + v1**2 - 0.5
     n_variables: 5
@@ -195,6 +199,7 @@ expressions:
       finite_fraction: 1.0
   Synthetic_4:
     subset: "symantic-synthetic-set"
+    problem_type: "handcrafted"
     raw: (x1 + exp(x1))/(x1**2 - x2**2)
     prepared: (v1 + exp(v1))/(v1**2 - v2**2)
     n_variables: 2
@@ -224,6 +229,7 @@ expressions:
       finite_fraction: 1.0
   Synthetic_5:
     subset: "symantic-synthetic-set"
+    problem_type: "handcrafted"
     raw: sqrt(x1**2 + x2**2)
     prepared: sqrt(v1**2 + v2**2)
     n_variables: 10
@@ -325,6 +331,7 @@ expressions:
       finite_fraction: 1.0
   Synthetic_6:
     subset: "symantic-synthetic-set"
+    problem_type: "handcrafted"
     raw: exp(-x1*x2) + sin(x1*x3)
     prepared: exp(-v1*v2) + sin(v1*v3)
     n_variables: 3
@@ -363,6 +370,7 @@ expressions:
       finite_fraction: 1.0
   Synthetic_7:
     subset: "symantic-synthetic-set"
+    problem_type: "handcrafted"
     raw: x1**3 + 3*x1*x2**2 + 5*x1*x3**3
     prepared: v1**3 + 3*v1*v2**2 + 5*v1*v3**3
     n_variables: 3
@@ -401,6 +409,7 @@ expressions:
       finite_fraction: 1.0
   Synthetic_8:
     subset: "symantic-synthetic-set"
+    problem_type: "handcrafted"
     raw: x1**3 + x1**2 + x1
     prepared: v1**3 + v1**2 + v1
     n_variables: 2
@@ -430,6 +439,7 @@ expressions:
       finite_fraction: 1.0
   Synthetic_9:
     subset: "symantic-synthetic-set"
+    problem_type: "handcrafted"
     raw: x1**4 - x1**3 + 0.5*x2**2 - x2
     prepared: v1**4 - v1**3 + 0.5*v2**2 - v2
     n_variables: 2
@@ -459,6 +469,7 @@ expressions:
       finite_fraction: 1.0
   Synthetic_10:
     subset: "symantic-synthetic-set"
+    problem_type: "handcrafted"
     raw: sin(x1**2)*cos(x1) - 2
     prepared: sin(v1**2)*cos(v1) - 2
     n_variables: 4

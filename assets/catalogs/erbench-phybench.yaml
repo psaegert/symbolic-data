@@ -2,7 +2,7 @@ metadata:
   name: erbench-phybench
   version: 3
   benchmark: "erbench"
-  tags: {"origin": "science formula", "tags": ["extrapolation", "dummy inputs"]}
+  tags: {"tags": ["extrapolation", "dummy inputs"]}
   description: ERBench PHYBench family (90 entries after deduplication; headline eval tier); one problem per formula and alpha
     (ERBench's generator).
   sources:
@@ -12,6 +12,7 @@ metadata:
   citation: {"paper": {"short": "Kahlmeyer et al. 2026", "title": "ERBench: A Benchmark and Testsuite for Equation Discovery Algorithms", "venue": "arXiv preprint arXiv:2606.09276", "url": "https://arxiv.org/abs/2606.09276"}, "data": {"short": "Hugging Face EquationDiscovery/Equation_Recovery_Benchmark@95bf15c", "title": "ERBench Equation_Recovery_Benchmark (train.csv + reference generator)", "url": "https://huggingface.co/datasets/EquationDiscovery/Equation_Recovery_Benchmark/tree/95bf15c27de68c3f170ca6140d2e4a811c60344f"}}
   srbf_changes: []
   problem_flags: {"trivial": ["phybench_4_alpha0", "phybench_4_alpha0.5", "phybench_4_alpha1", "phybench_31_alpha0", "phybench_31_alpha0.5", "phybench_31_alpha1", "phybench_32_alpha0", "phybench_32_alpha0.5", "phybench_32_alpha1", "phybench_33_alpha0", "phybench_33_alpha0.5", "phybench_33_alpha1", "phybench_47_alpha0", "phybench_47_alpha0.5", "phybench_47_alpha1", "phybench_72_alpha0", "phybench_72_alpha0.5", "phybench_72_alpha1", "phybench_75_alpha0", "phybench_75_alpha0.5", "phybench_75_alpha1"]}
+  problem_types: {"scientific": 270}
   eval_tier: headline
   sampling_defaults:
     n_points: 512
@@ -30,6 +31,7 @@ metadata:
 expressions:
   phybench_0_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 0.2333976725*(x_0*x_1*x_4**2)/(x_2*x_3**2*(1-x_4**2)**2)
     prepared: 0.2333976725*(v1*v2*v5**2)/(v3*v4**2*(1-v5**2)**2)
     sources:
@@ -99,6 +101,7 @@ expressions:
       dummies: 1
   phybench_0_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 0.2333976725*(x_0*x_1*x_4**2)/(x_2*x_3**2*(1-x_4**2)**2)
     prepared: 0.2333976725*(v1*v2*v5**2)/(v3*v4**2*(1-v5**2)**2)
     sources:
@@ -166,6 +169,7 @@ expressions:
       dummies: 0
   phybench_0_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 0.2333976725*(x_0*x_1*x_4**2)/(x_2*x_3**2*(1-x_4**2)**2)
     prepared: 0.2333976725*(v1*v2*v5**2)/(v3*v4**2*(1-v5**2)**2)
     sources:
@@ -235,6 +239,7 @@ expressions:
       dummies: 1
   phybench_1_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 5*x_0*x_1**2*x_2
     prepared: 5*v1*v2**2*v3
     sources:
@@ -289,6 +294,7 @@ expressions:
       dummies: 0
   phybench_1_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 5*x_0*x_1**2*x_2
     prepared: 5*v1*v2**2*v3
     sources:
@@ -345,6 +351,7 @@ expressions:
       dummies: 1
   phybench_1_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 5*x_0*x_1**2*x_2
     prepared: 5*v1*v2**2*v3
     sources:
@@ -401,6 +408,7 @@ expressions:
       dummies: 1
   phybench_2_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: sqrt(2)*sqrt(x_0*(1 - sin(x_3))/(x_1*x_2))
     prepared: sqrt(2)*sqrt(v1*(1 - sin(v4))/(v2*v3))
     sources:
@@ -463,6 +471,7 @@ expressions:
       dummies: 1
   phybench_2_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: sqrt(2)*sqrt(x_0*(1 - sin(x_3))/(x_1*x_2))
     prepared: sqrt(2)*sqrt(v1*(1 - sin(v4))/(v2*v3))
     sources:
@@ -523,6 +532,7 @@ expressions:
       dummies: 0
   phybench_2_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: sqrt(2)*sqrt(x_0*(1 - sin(x_3))/(x_1*x_2))
     prepared: sqrt(2)*sqrt(v1*(1 - sin(v4))/(v2*v3))
     sources:
@@ -585,6 +595,7 @@ expressions:
       dummies: 1
   phybench_3_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 5*x_0*cos(sqrt(19)*x_1*x_2)/(247*x_1**2) + 4*x_0*cos(sqrt(6)*x_1*x_2)/(39*x_1**2) - 7*x_0/(57*x_1**2)
     prepared: 5*v1*cos(sqrt(19)*v2*v3)/(247*v2**2) + 4*v1*cos(sqrt(6)*v2*v3)/(39*v2**2) - 7*v1/(57*v2**2)
     sources:
@@ -641,6 +652,7 @@ expressions:
       dummies: 1
   phybench_3_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 5*x_0*cos(sqrt(19)*x_1*x_2)/(247*x_1**2) + 4*x_0*cos(sqrt(6)*x_1*x_2)/(39*x_1**2) - 7*x_0/(57*x_1**2)
     prepared: 5*v1*cos(sqrt(19)*v2*v3)/(247*v2**2) + 4*v1*cos(sqrt(6)*v2*v3)/(39*v2**2) - 7*v1/(57*v2**2)
     sources:
@@ -697,6 +709,7 @@ expressions:
       dummies: 1
   phybench_3_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 5*x_0*cos(sqrt(19)*x_1*x_2)/(247*x_1**2) + 4*x_0*cos(sqrt(6)*x_1*x_2)/(39*x_1**2) - 7*x_0/(57*x_1**2)
     prepared: 5*v1*cos(sqrt(19)*v2*v3)/(247*v2**2) + 4*v1*cos(sqrt(6)*v2*v3)/(39*v2**2) - 7*v1/(57*v2**2)
     sources:
@@ -751,6 +764,7 @@ expressions:
       dummies: 0
   phybench_4_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 25*sqrt(2)*x_0/204
     prepared: 25*sqrt(2)*v1/204
     sources:
@@ -795,6 +809,7 @@ expressions:
       dummies: 1
   phybench_4_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 25*sqrt(2)*x_0/204
     prepared: 25*sqrt(2)*v1/204
     sources:
@@ -839,6 +854,7 @@ expressions:
       dummies: 1
   phybench_4_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 25*sqrt(2)*x_0/204
     prepared: 25*sqrt(2)*v1/204
     sources:
@@ -883,6 +899,7 @@ expressions:
       dummies: 1
   phybench_5_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_0*(x_1 + 1)*(0.240558094779889*x_1*x_2/x_3 + 10*x_1 + 5)/(8*x_1 + 5)
     prepared: v1*(v2 + 1)*(0.240558094779889*v2*v3/v4 + 10*v2 + 5)/(8*v2 + 5)
     sources:
@@ -944,6 +961,7 @@ expressions:
       dummies: 0
   phybench_5_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_0*(x_1 + 1)*(0.240558094779889*x_1*x_2/x_3 + 10*x_1 + 5)/(8*x_1 + 5)
     prepared: v1*(v2 + 1)*(0.240558094779889*v2*v3/v4 + 10*v2 + 5)/(8*v2 + 5)
     sources:
@@ -1007,6 +1025,7 @@ expressions:
       dummies: 1
   phybench_5_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_0*(x_1 + 1)*(0.240558094779889*x_1*x_2/x_3 + 10*x_1 + 5)/(8*x_1 + 5)
     prepared: v1*(v2 + 1)*(0.240558094779889*v2*v3/v4 + 10*v2 + 5)/(8*v2 + 5)
     sources:
@@ -1068,6 +1087,7 @@ expressions:
       dummies: 0
   phybench_6_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_0*x_1/x_2
     prepared: v1*v2/v3
     sources:
@@ -1125,6 +1145,7 @@ expressions:
       dummies: 1
   phybench_6_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_0*x_1/x_2
     prepared: v1*v2/v3
     sources:
@@ -1182,6 +1203,7 @@ expressions:
       dummies: 1
   phybench_6_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_0*x_1/x_2
     prepared: v1*v2/v3
     sources:
@@ -1239,6 +1261,7 @@ expressions:
       dummies: 1
   phybench_7_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 0.638550856814101*sqrt(x_0*x_1/x_2)*sqrt(x_1*(-2 + pi)**2/x_3 + 2)/pi
     prepared: 0.638550856814101*sqrt(v1*v2/v3)*sqrt(v2*(-2 + pi)**2/v4 + 2)/pi
     sources:
@@ -1301,6 +1324,7 @@ expressions:
       dummies: 1
   phybench_7_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 0.638550856814101*sqrt(x_0*x_1/x_2)*sqrt(x_1*(-2 + pi)**2/x_3 + 2)/pi
     prepared: 0.638550856814101*sqrt(v1*v2/v3)*sqrt(v2*(-2 + pi)**2/v4 + 2)/pi
     sources:
@@ -1361,6 +1385,7 @@ expressions:
       dummies: 0
   phybench_7_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 0.638550856814101*sqrt(x_0*x_1/x_2)*sqrt(x_1*(-2 + pi)**2/x_3 + 2)/pi
     prepared: 0.638550856814101*sqrt(v1*v2/v3)*sqrt(v2*(-2 + pi)**2/v4 + 2)/pi
     sources:
@@ -1423,6 +1448,7 @@ expressions:
       dummies: 1
   phybench_8_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 1.77083756256e-11*x_0*x_1/sqrt(x_1**2 - x_2**2)
     prepared: 1.77083756256e-11*v1*v2/sqrt(v2**2 - v3**2)
     sources:
@@ -1479,6 +1505,7 @@ expressions:
       dummies: 0
   phybench_8_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 1.77083756256e-11*x_0*x_1/sqrt(x_1**2 - x_2**2)
     prepared: 1.77083756256e-11*v1*v2/sqrt(v2**2 - v3**2)
     sources:
@@ -1535,6 +1562,7 @@ expressions:
       dummies: 0
   phybench_8_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 1.77083756256e-11*x_0*x_1/sqrt(x_1**2 - x_2**2)
     prepared: 1.77083756256e-11*v1*v2/sqrt(v2**2 - v3**2)
     sources:
@@ -1593,6 +1621,7 @@ expressions:
       dummies: 1
   phybench_9_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_0**3/(x_1*x_2)
     prepared: v1**3/(v2*v3)
     sources:
@@ -1648,6 +1677,7 @@ expressions:
       dummies: 0
   phybench_9_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_0**3/(x_1*x_2)
     prepared: v1**3/(v2*v3)
     sources:
@@ -1703,6 +1733,7 @@ expressions:
       dummies: 0
   phybench_9_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_0**3/(x_1*x_2)
     prepared: v1**3/(v2*v3)
     sources:
@@ -1760,6 +1791,7 @@ expressions:
       dummies: 1
   phybench_10_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: sqrt((39.24*x_1 + 39.24*x_2 - 39.24*x_1*x_2**2/x_0**2)/((-1 + x_1*x_2/x_0**2)*(x_0**2 + 5*x_2**2)))/(2*pi)
     prepared: sqrt((39.24*v2 + 39.24*v3 - 39.24*v2*v3**2/v1**2)/((-1 + v2*v3/v1**2)*(v1**2 + 5*v3**2)))/(2*pi)
     sources:
@@ -1819,6 +1851,7 @@ expressions:
       dummies: 1
   phybench_10_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: sqrt((39.24*x_1 + 39.24*x_2 - 39.24*x_1*x_2**2/x_0**2)/((-1 + x_1*x_2/x_0**2)*(x_0**2 + 5*x_2**2)))/(2*pi)
     prepared: sqrt((39.24*v2 + 39.24*v3 - 39.24*v2*v3**2/v1**2)/((-1 + v2*v3/v1**2)*(v1**2 + 5*v3**2)))/(2*pi)
     sources:
@@ -1876,6 +1909,7 @@ expressions:
       dummies: 0
   phybench_10_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: sqrt((39.24*x_1 + 39.24*x_2 - 39.24*x_1*x_2**2/x_0**2)/((-1 + x_1*x_2/x_0**2)*(x_0**2 + 5*x_2**2)))/(2*pi)
     prepared: sqrt((39.24*v2 + 39.24*v3 - 39.24*v2*v3**2/v1**2)/((-1 + v2*v3/v1**2)*(v1**2 + 5*v3**2)))/(2*pi)
     sources:
@@ -1933,6 +1967,7 @@ expressions:
       dummies: 0
   phybench_11_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_0*x_1*x_2*(1 - x_3**2/89875517873681764)**2*exp(-4*x_0/7)/(-x_3*cos(x_4)/299792458 + 1)**3
     prepared: v1*v2*v3*(1 - v4**2/89875517873681764)**2*exp(-4*v1/7)/(-v4*cos(v5)/299792458 + 1)**3
     sources:
@@ -2002,6 +2037,7 @@ expressions:
       dummies: 0
   phybench_11_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_0*x_1*x_2*(1 - x_3**2/89875517873681764)**2*exp(-4*x_0/7)/(-x_3*cos(x_4)/299792458 + 1)**3
     prepared: v1*v2*v3*(1 - v4**2/89875517873681764)**2*exp(-4*v1/7)/(-v4*cos(v5)/299792458 + 1)**3
     sources:
@@ -2073,6 +2109,7 @@ expressions:
       dummies: 1
   phybench_11_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_0*x_1*x_2*(1 - x_3**2/89875517873681764)**2*exp(-4*x_0/7)/(-x_3*cos(x_4)/299792458 + 1)**3
     prepared: v1*v2*v3*(1 - v4**2/89875517873681764)**2*exp(-4*v1/7)/(-v4*cos(v5)/299792458 + 1)**3
     sources:
@@ -2144,6 +2181,7 @@ expressions:
       dummies: 1
   phybench_12_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 2*pi*sqrt((x_0/x_1 + 1)/(-x_0**2/x_1**2 + x_0/x_1 + 1))
     prepared: 2*pi*sqrt((v1/v2 + 1)/(-v1**2/v2**2 + v1/v2 + 1))
     sources:
@@ -2194,6 +2232,7 @@ expressions:
       dummies: 0
   phybench_12_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 2*pi*sqrt((x_0/x_1 + 1)/(-x_0**2/x_1**2 + x_0/x_1 + 1))
     prepared: 2*pi*sqrt((v1/v2 + 1)/(-v1**2/v2**2 + v1/v2 + 1))
     sources:
@@ -2246,6 +2285,7 @@ expressions:
       dummies: 1
   phybench_12_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 2*pi*sqrt((x_0/x_1 + 1)/(-x_0**2/x_1**2 + x_0/x_1 + 1))
     prepared: 2*pi*sqrt((v1/v2 + 1)/(-v1**2/v2**2 + v1/v2 + 1))
     sources:
@@ -2296,6 +2336,7 @@ expressions:
       dummies: 0
   phybench_13_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: sqrt(2)*x_0*sqrt(x_1/x_2)/2
     prepared: sqrt(2)*v1*sqrt(v2/v3)/2
     sources:
@@ -2352,6 +2393,7 @@ expressions:
       dummies: 1
   phybench_13_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: sqrt(2)*x_0*sqrt(x_1/x_2)/2
     prepared: sqrt(2)*v1*sqrt(v2/v3)/2
     sources:
@@ -2408,6 +2450,7 @@ expressions:
       dummies: 1
   phybench_13_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: sqrt(2)*x_0*sqrt(x_1/x_2)/2
     prepared: sqrt(2)*v1*sqrt(v2/v3)/2
     sources:
@@ -2462,6 +2505,7 @@ expressions:
       dummies: 0
   phybench_14_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: sqrt(2)*sqrt(x_0*x_1/(x_2*x_3**2*x_4))/sqrt(pi)
     prepared: sqrt(2)*sqrt(v1*v2/(v3*v4**2*v5))/sqrt(pi)
     sources:
@@ -2534,6 +2578,7 @@ expressions:
       dummies: 0
   phybench_14_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: sqrt(2)*sqrt(x_0*x_1/(x_2*x_3**2*x_4))/sqrt(pi)
     prepared: sqrt(2)*sqrt(v1*v2/(v3*v4**2*v5))/sqrt(pi)
     sources:
@@ -2606,6 +2651,7 @@ expressions:
       dummies: 0
   phybench_14_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: sqrt(2)*sqrt(x_0*x_1/(x_2*x_3**2*x_4))/sqrt(pi)
     prepared: sqrt(2)*sqrt(v1*v2/(v3*v4**2*v5))/sqrt(pi)
     sources:
@@ -2680,6 +2726,7 @@ expressions:
       dummies: 1
   phybench_15_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 1.19023949272741e-5*pi**(3/2)*sqrt(x_0*x_1**3*x_2**2/(x_3*x_4*(x_1**2 - x_2**2)))
     prepared: 1.19023949272741e-5*pi**(3/2)*sqrt(v1*v2**3*v3**2/(v4*v5*(v2**2 - v3**2)))
     sources:
@@ -2747,6 +2794,7 @@ expressions:
       dummies: 0
   phybench_15_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 1.19023949272741e-5*pi**(3/2)*sqrt(x_0*x_1**3*x_2**2/(x_3*x_4*(x_1**2 - x_2**2)))
     prepared: 1.19023949272741e-5*pi**(3/2)*sqrt(v1*v2**3*v3**2/(v4*v5*(v2**2 - v3**2)))
     sources:
@@ -2816,6 +2864,7 @@ expressions:
       dummies: 1
   phybench_15_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 1.19023949272741e-5*pi**(3/2)*sqrt(x_0*x_1**3*x_2**2/(x_3*x_4*(x_1**2 - x_2**2)))
     prepared: 1.19023949272741e-5*pi**(3/2)*sqrt(v1*v2**3*v3**2/(v4*v5*(v2**2 - v3**2)))
     sources:
@@ -2885,6 +2934,7 @@ expressions:
       dummies: 1
   phybench_16_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_0*x_1*(x_3/3 + x_4 - 1/3)/(4*x_2)
     prepared: v1*v2*(v4/3 + v5 - 1/3)/(4*v3)
     sources:
@@ -2953,6 +3003,7 @@ expressions:
       dummies: 1
   phybench_16_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_0*x_1*(x_3/3 + x_4 - 1/3)/(4*x_2)
     prepared: v1*v2*(v4/3 + v5 - 1/3)/(4*v3)
     sources:
@@ -3019,6 +3070,7 @@ expressions:
       dummies: 0
   phybench_16_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_0*x_1*(x_3/3 + x_4 - 1/3)/(4*x_2)
     prepared: v1*v2*(v4/3 + v5 - 1/3)/(4*v3)
     sources:
@@ -3087,6 +3139,7 @@ expressions:
       dummies: 1
   phybench_17_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 2*sqrt(2)*sqrt(x_0*(9 - 5*tan(pi/x_1)**2)**2*sin(pi/x_1)/(x_2*x_3*(-(9 - 5*tan(pi/x_1)**2)**2 + (7*tan(pi/x_1)**2
       + 9)**2)*(sin(pi/x_1)**2/3 + cos(pi/x_1)**2 + 2)))
     prepared: 2*sqrt(2)*sqrt(v1*(9 - 5*tan(pi/v2)**2)**2*sin(pi/v2)/(v3*v4*(-(9 - 5*tan(pi/v2)**2)**2 + (7*tan(pi/v2)**2 +
@@ -3150,6 +3203,7 @@ expressions:
       dummies: 0
   phybench_17_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 2*sqrt(2)*sqrt(x_0*(9 - 5*tan(pi/x_1)**2)**2*sin(pi/x_1)/(x_2*x_3*(-(9 - 5*tan(pi/x_1)**2)**2 + (7*tan(pi/x_1)**2
       + 9)**2)*(sin(pi/x_1)**2/3 + cos(pi/x_1)**2 + 2)))
     prepared: 2*sqrt(2)*sqrt(v1*(9 - 5*tan(pi/v2)**2)**2*sin(pi/v2)/(v3*v4*(-(9 - 5*tan(pi/v2)**2)**2 + (7*tan(pi/v2)**2 +
@@ -3213,6 +3267,7 @@ expressions:
       dummies: 0
   phybench_17_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 2*sqrt(2)*sqrt(x_0*(9 - 5*tan(pi/x_1)**2)**2*sin(pi/x_1)/(x_2*x_3*(-(9 - 5*tan(pi/x_1)**2)**2 + (7*tan(pi/x_1)**2
       + 9)**2)*(sin(pi/x_1)**2/3 + cos(pi/x_1)**2 + 2)))
     prepared: 2*sqrt(2)*sqrt(v1*(9 - 5*tan(pi/v2)**2)**2*sin(pi/v2)/(v3*v4*(-(9 - 5*tan(pi/v2)**2)**2 + (7*tan(pi/v2)**2 +
@@ -3276,6 +3331,7 @@ expressions:
       dummies: 0
   phybench_18_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 18967.7642081542*sqrt((-x_0**2 + sqrt(x_0**4 + 3.71114186014562e-27*pi**2*x_0**2*x_1*x_2**4*x_3**2))/x_1)/sqrt(pi)
     prepared: 18967.7642081542*sqrt((-v1**2 + sqrt(v1**4 + 3.71114186014562e-27*pi**2*v1**2*v2*v3**4*v4**2))/v2)/sqrt(pi)
     sources:
@@ -3336,6 +3392,7 @@ expressions:
       dummies: 0
   phybench_18_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 18967.7642081542*sqrt((-x_0**2 + sqrt(x_0**4 + 3.71114186014562e-27*pi**2*x_0**2*x_1*x_2**4*x_3**2))/x_1)/sqrt(pi)
     prepared: 18967.7642081542*sqrt((-v1**2 + sqrt(v1**4 + 3.71114186014562e-27*pi**2*v1**2*v2*v3**4*v4**2))/v2)/sqrt(pi)
     sources:
@@ -3396,6 +3453,7 @@ expressions:
       dummies: 0
   phybench_18_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 18967.7642081542*sqrt((-x_0**2 + sqrt(x_0**4 + 3.71114186014562e-27*pi**2*x_0**2*x_1*x_2**4*x_3**2))/x_1)/sqrt(pi)
     prepared: 18967.7642081542*sqrt((-v1**2 + sqrt(v1**4 + 3.71114186014562e-27*pi**2*v1**2*v2*v3**4*v4**2))/v2)/sqrt(pi)
     sources:
@@ -3458,6 +3516,7 @@ expressions:
       dummies: 1
   phybench_19_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 0.638550856814101*pi*sqrt(x_0*x_1/x_2)
     prepared: 0.638550856814101*pi*sqrt(v1*v2/v3)
     sources:
@@ -3514,6 +3573,7 @@ expressions:
       dummies: 1
   phybench_19_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 0.638550856814101*pi*sqrt(x_0*x_1/x_2)
     prepared: 0.638550856814101*pi*sqrt(v1*v2/v3)
     sources:
@@ -3568,6 +3628,7 @@ expressions:
       dummies: 0
   phybench_19_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 0.638550856814101*pi*sqrt(x_0*x_1/x_2)
     prepared: 0.638550856814101*pi*sqrt(v1*v2/v3)
     sources:
@@ -3622,6 +3683,7 @@ expressions:
       dummies: 0
   phybench_20_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 2*pi*sqrt(x_0*(x_0*sin(x_2)**2 + x_1)/(x_3*(x_0 + x_1)))
     prepared: 2*pi*sqrt(v1*(v1*sin(v3)**2 + v2)/(v4*(v1 + v2)))
     sources:
@@ -3682,6 +3744,7 @@ expressions:
       dummies: 0
   phybench_20_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 2*pi*sqrt(x_0*(x_0*sin(x_2)**2 + x_1)/(x_3*(x_0 + x_1)))
     prepared: 2*pi*sqrt(v1*(v1*sin(v3)**2 + v2)/(v4*(v1 + v2)))
     sources:
@@ -3742,6 +3805,7 @@ expressions:
       dummies: 0
   phybench_20_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 2*pi*sqrt(x_0*(x_0*sin(x_2)**2 + x_1)/(x_3*(x_0 + x_1)))
     prepared: 2*pi*sqrt(v1*(v1*sin(v3)**2 + v2)/(v4*(v1 + v2)))
     sources:
@@ -3804,6 +3868,7 @@ expressions:
       dummies: 1
   phybench_21_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_1*x_2**2*(3 - 3*x_0)/(4*pi**2*x_3**3*(x_0 + 2))
     prepared: v2*v3**2*(3 - 3*v1)/(4*pi**2*v4**3*(v1 + 2))
     sources:
@@ -3870,6 +3935,7 @@ expressions:
       dummies: 1
   phybench_21_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_1*x_2**2*(3 - 3*x_0)/(4*pi**2*x_3**3*(x_0 + 2))
     prepared: v2*v3**2*(3 - 3*v1)/(4*pi**2*v4**3*(v1 + 2))
     sources:
@@ -3934,6 +4000,7 @@ expressions:
       dummies: 0
   phybench_21_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_1*x_2**2*(3 - 3*x_0)/(4*pi**2*x_3**3*(x_0 + 2))
     prepared: v2*v3**2*(3 - 3*v1)/(4*pi**2*v4**3*(v1 + 2))
     sources:
@@ -3998,6 +4065,7 @@ expressions:
       dummies: 0
   phybench_22_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: sqrt(3)*x_0**4*x_1/(320*x_2*x_3)
     prepared: sqrt(3)*v1**4*v2/(320*v3*v4)
     sources:
@@ -4058,6 +4126,7 @@ expressions:
       dummies: 0
   phybench_22_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: sqrt(3)*x_0**4*x_1/(320*x_2*x_3)
     prepared: sqrt(3)*v1**4*v2/(320*v3*v4)
     sources:
@@ -4118,6 +4187,7 @@ expressions:
       dummies: 0
   phybench_22_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: sqrt(3)*x_0**4*x_1/(320*x_2*x_3)
     prepared: sqrt(3)*v1**4*v2/(320*v3*v4)
     sources:
@@ -4178,6 +4248,7 @@ expressions:
       dummies: 0
   phybench_23_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 3*sqrt(5)*sqrt(x_0*x_1)/5
     prepared: 3*sqrt(5)*sqrt(v1*v2)/5
     sources:
@@ -4226,6 +4297,7 @@ expressions:
       dummies: 0
   phybench_23_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 3*sqrt(5)*sqrt(x_0*x_1)/5
     prepared: 3*sqrt(5)*sqrt(v1*v2)/5
     sources:
@@ -4274,6 +4346,7 @@ expressions:
       dummies: 0
   phybench_23_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 3*sqrt(5)*sqrt(x_0*x_1)/5
     prepared: 3*sqrt(5)*sqrt(v1*v2)/5
     sources:
@@ -4324,6 +4397,7 @@ expressions:
       dummies: 1
   phybench_24_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_2*log(tan(x_3/2)/tan(x_0/2))/log(tan(x_1/2)/tan(x_0/2))
     prepared: v3*log(tan(v4/2)/tan(v1/2))/log(tan(v2/2)/tan(v1/2))
     sources:
@@ -4384,6 +4458,7 @@ expressions:
       dummies: 0
   phybench_24_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_2*log(tan(x_3/2)/tan(x_0/2))/log(tan(x_1/2)/tan(x_0/2))
     prepared: v3*log(tan(v4/2)/tan(v1/2))/log(tan(v2/2)/tan(v1/2))
     sources:
@@ -4444,6 +4519,7 @@ expressions:
       dummies: 0
   phybench_24_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_2*log(tan(x_3/2)/tan(x_0/2))/log(tan(x_1/2)/tan(x_0/2))
     prepared: v3*log(tan(v4/2)/tan(v1/2))/log(tan(v2/2)/tan(v1/2))
     sources:
@@ -4504,6 +4580,7 @@ expressions:
       dummies: 0
   phybench_25_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 237635.126546247*sqrt(x_0*x_1*(x_3**2 - 2*x_4**2)/(x_2*(x_3**2 + x_4**2)**(5/2)))/sqrt(pi)
     prepared: 237635.126546247*sqrt(v1*v2*(v4**2 - 2*v5**2)/(v3*(v4**2 + v5**2)**(5/2)))/sqrt(pi)
     sources:
@@ -4573,6 +4650,7 @@ expressions:
       dummies: 0
   phybench_25_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 237635.126546247*sqrt(x_0*x_1*(x_3**2 - 2*x_4**2)/(x_2*(x_3**2 + x_4**2)**(5/2)))/sqrt(pi)
     prepared: 237635.126546247*sqrt(v1*v2*(v4**2 - 2*v5**2)/(v3*(v4**2 + v5**2)**(5/2)))/sqrt(pi)
     sources:
@@ -4644,6 +4722,7 @@ expressions:
       dummies: 1
   phybench_25_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 237635.126546247*sqrt(x_0*x_1*(x_3**2 - 2*x_4**2)/(x_2*(x_3**2 + x_4**2)**(5/2)))/sqrt(pi)
     prepared: 237635.126546247*sqrt(v1*v2*(v4**2 - 2*v5**2)/(v3*(v4**2 + v5**2)**(5/2)))/sqrt(pi)
     sources:
@@ -4713,6 +4792,7 @@ expressions:
       dummies: 0
   phybench_26_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_0*x_1/x_2
     prepared: v1*v2/v3
     sources:
@@ -4768,6 +4848,7 @@ expressions:
       dummies: 0
   phybench_26_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_0*x_1/x_2
     prepared: v1*v2/v3
     sources:
@@ -4823,6 +4904,7 @@ expressions:
       dummies: 0
   phybench_26_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_0*x_1/x_2
     prepared: v1*v2/v3
     sources:
@@ -4880,6 +4962,7 @@ expressions:
       dummies: 1
   phybench_27_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_0*(-x_2**2*x_3**2*x_4**2/(4*Abs(x_5)**2) + 1)/x_1
     prepared: v1*(-v3**2*v4**2*v5**2/(4*Abs(v6)**2) + 1)/v2
     sources:
@@ -4958,6 +5041,7 @@ expressions:
       dummies: 1
   phybench_27_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_0*(-x_2**2*x_3**2*x_4**2/(4*Abs(x_5)**2) + 1)/x_1
     prepared: v1*(-v3**2*v4**2*v5**2/(4*Abs(v6)**2) + 1)/v2
     sources:
@@ -5036,6 +5120,7 @@ expressions:
       dummies: 1
   phybench_27_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_0*(-x_2**2*x_3**2*x_4**2/(4*Abs(x_5)**2) + 1)/x_1
     prepared: v1*(-v3**2*v4**2*v5**2/(4*Abs(v6)**2) + 1)/v2
     sources:
@@ -5114,6 +5199,7 @@ expressions:
       dummies: 1
   phybench_28_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 2*x_0**2*x_1**2*(1 - x_2**2/89875517873681764)**(3/2)/(-x_0**2*x_2**2/89875517873681764 + 1)
     prepared: 2*v1**2*v2**2*(1 - v3**2/89875517873681764)**(3/2)/(-v1**2*v3**2/89875517873681764 + 1)
     sources:
@@ -5171,6 +5257,7 @@ expressions:
       dummies: 1
   phybench_28_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 2*x_0**2*x_1**2*(1 - x_2**2/89875517873681764)**(3/2)/(-x_0**2*x_2**2/89875517873681764 + 1)
     prepared: 2*v1**2*v2**2*(1 - v3**2/89875517873681764)**(3/2)/(-v1**2*v3**2/89875517873681764 + 1)
     sources:
@@ -5226,6 +5313,7 @@ expressions:
       dummies: 0
   phybench_28_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 2*x_0**2*x_1**2*(1 - x_2**2/89875517873681764)**(3/2)/(-x_0**2*x_2**2/89875517873681764 + 1)
     prepared: 2*v1**2*v2**2*(1 - v3**2/89875517873681764)**(3/2)/(-v1**2*v3**2/89875517873681764 + 1)
     sources:
@@ -5281,6 +5369,7 @@ expressions:
       dummies: 0
   phybench_29_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 9.81*x_1*(cos(x_0)**2 + 5)*sin(x_0)/(cos(x_0)**2 + 1)**2
     prepared: 9.81*v2*(cos(v1)**2 + 5)*sin(v1)/(cos(v1)**2 + 1)**2
     sources:
@@ -5329,6 +5418,7 @@ expressions:
       dummies: 0
   phybench_29_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 9.81*x_1*(cos(x_0)**2 + 5)*sin(x_0)/(cos(x_0)**2 + 1)**2
     prepared: 9.81*v2*(cos(v1)**2 + 5)*sin(v1)/(cos(v1)**2 + 1)**2
     sources:
@@ -5379,6 +5469,7 @@ expressions:
       dummies: 1
   phybench_29_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 9.81*x_1*(cos(x_0)**2 + 5)*sin(x_0)/(cos(x_0)**2 + 1)**2
     prepared: 9.81*v2*(cos(v1)**2 + 5)*sin(v1)/(cos(v1)**2 + 1)**2
     sources:
@@ -5429,6 +5520,7 @@ expressions:
       dummies: 1
   phybench_30_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 4*sqrt(299)*sqrt(x_0*x_1*x_2/(x_3*x_4**3))/23
     prepared: 4*sqrt(299)*sqrt(v1*v2*v3/(v4*v5**3))/23
     sources:
@@ -5499,6 +5591,7 @@ expressions:
       dummies: 0
   phybench_30_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 4*sqrt(299)*sqrt(x_0*x_1*x_2/(x_3*x_4**3))/23
     prepared: 4*sqrt(299)*sqrt(v1*v2*v3/(v4*v5**3))/23
     sources:
@@ -5569,6 +5662,7 @@ expressions:
       dummies: 0
   phybench_30_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 4*sqrt(299)*sqrt(x_0*x_1*x_2/(x_3*x_4**3))/23
     prepared: 4*sqrt(299)*sqrt(v1*v2*v3/(v4*v5**3))/23
     sources:
@@ -5639,6 +5733,7 @@ expressions:
       dummies: 0
   phybench_31_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_0*(3 - sqrt(3))
     prepared: v1*(3 - sqrt(3))
     sources:
@@ -5681,6 +5776,7 @@ expressions:
       dummies: 0
   phybench_31_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_0*(3 - sqrt(3))
     prepared: v1*(3 - sqrt(3))
     sources:
@@ -5723,6 +5819,7 @@ expressions:
       dummies: 0
   phybench_31_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_0*(3 - sqrt(3))
     prepared: v1*(3 - sqrt(3))
     sources:
@@ -5767,6 +5864,7 @@ expressions:
       dummies: 1
   phybench_32_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: ((x_1/(149896229*x_2) + sqrt((x_0 + 1)/(1 - x_0)))**2 - 1)/((x_1/(149896229*x_2) + sqrt((x_0 + 1)/(1 - x_0)))**2
       + 1)
     prepared: ((v2/(149896229*v3) + sqrt((v1 + 1)/(1 - v1)))**2 - 1)/((v2/(149896229*v3) + sqrt((v1 + 1)/(1 - v1)))**2 + 1)
@@ -5826,6 +5924,7 @@ expressions:
       dummies: 1
   phybench_32_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: ((x_1/(149896229*x_2) + sqrt((x_0 + 1)/(1 - x_0)))**2 - 1)/((x_1/(149896229*x_2) + sqrt((x_0 + 1)/(1 - x_0)))**2
       + 1)
     prepared: ((v2/(149896229*v3) + sqrt((v1 + 1)/(1 - v1)))**2 - 1)/((v2/(149896229*v3) + sqrt((v1 + 1)/(1 - v1)))**2 + 1)
@@ -5883,6 +5982,7 @@ expressions:
       dummies: 0
   phybench_32_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: ((x_1/(149896229*x_2) + sqrt((x_0 + 1)/(1 - x_0)))**2 - 1)/((x_1/(149896229*x_2) + sqrt((x_0 + 1)/(1 - x_0)))**2
       + 1)
     prepared: ((v2/(149896229*v3) + sqrt((v1 + 1)/(1 - v1)))**2 - 1)/((v2/(149896229*v3) + sqrt((v1 + 1)/(1 - v1)))**2 + 1)
@@ -5940,6 +6040,7 @@ expressions:
       dummies: 0
   phybench_33_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 1.12344397342102e+16*sqrt(3)*x_0
     prepared: 1.12344397342102e+16*sqrt(3)*v1
     sources:
@@ -5984,6 +6085,7 @@ expressions:
       dummies: 1
   phybench_33_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 1.12344397342102e+16*sqrt(3)*x_0
     prepared: 1.12344397342102e+16*sqrt(3)*v1
     sources:
@@ -6026,6 +6128,7 @@ expressions:
       dummies: 0
   phybench_33_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 1.12344397342102e+16*sqrt(3)*x_0
     prepared: 1.12344397342102e+16*sqrt(3)*v1
     sources:
@@ -6070,6 +6173,7 @@ expressions:
       dummies: 1
   phybench_34_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: -27*x_0*x_1*sin(x_2)/31
     prepared: -27*v1*v2*sin(v3)/31
     sources:
@@ -6126,6 +6230,7 @@ expressions:
       dummies: 1
   phybench_34_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: -27*x_0*x_1*sin(x_2)/31
     prepared: -27*v1*v2*sin(v3)/31
     sources:
@@ -6182,6 +6287,7 @@ expressions:
       dummies: 1
   phybench_34_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: -27*x_0*x_1*sin(x_2)/31
     prepared: -27*v1*v2*sin(v3)/31
     sources:
@@ -6236,6 +6342,7 @@ expressions:
       dummies: 0
   phybench_35_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 5.31251268768e-11*pi*x_0**3*x_1**2/(x_2 + 2)
     prepared: 5.31251268768e-11*pi*v1**3*v2**2/(v3 + 2)
     sources:
@@ -6290,6 +6397,7 @@ expressions:
       dummies: 0
   phybench_35_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 5.31251268768e-11*pi*x_0**3*x_1**2/(x_2 + 2)
     prepared: 5.31251268768e-11*pi*v1**3*v2**2/(v3 + 2)
     sources:
@@ -6346,6 +6454,7 @@ expressions:
       dummies: 1
   phybench_35_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 5.31251268768e-11*pi*x_0**3*x_1**2/(x_2 + 2)
     prepared: 5.31251268768e-11*pi*v1**3*v2**2/(v3 + 2)
     sources:
@@ -6402,6 +6511,7 @@ expressions:
       dummies: 1
   phybench_36_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: sqrt(x_0**4*(x_2**2 - x_3**2)*(-x_2**2 + x_3**2 + x_1**2/x_0**4)/x_1**2)
     prepared: sqrt(v1**4*(v3**2 - v4**2)*(-v3**2 + v4**2 + v2**2/v1**4)/v2**2)
     sources:
@@ -6467,6 +6577,7 @@ expressions:
       dummies: 1
   phybench_36_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: sqrt(x_0**4*(x_2**2 - x_3**2)*(-x_2**2 + x_3**2 + x_1**2/x_0**4)/x_1**2)
     prepared: sqrt(v1**4*(v3**2 - v4**2)*(-v3**2 + v4**2 + v2**2/v1**4)/v2**2)
     sources:
@@ -6532,6 +6643,7 @@ expressions:
       dummies: 1
   phybench_36_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: sqrt(x_0**4*(x_2**2 - x_3**2)*(-x_2**2 + x_3**2 + x_1**2/x_0**4)/x_1**2)
     prepared: sqrt(v1**4*(v3**2 - v4**2)*(-v3**2 + v4**2 + v2**2/v1**4)/v2**2)
     sources:
@@ -6597,6 +6709,7 @@ expressions:
       dummies: 1
   phybench_37_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_1*x_2*x_3*(tan(x_0)**2 + 1)/sin(x_0)
     prepared: v2*v3*v4*(tan(v1)**2 + 1)/sin(v1)
     sources:
@@ -6659,6 +6772,7 @@ expressions:
       dummies: 0
   phybench_37_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_1*x_2*x_3*(tan(x_0)**2 + 1)/sin(x_0)
     prepared: v2*v3*v4*(tan(v1)**2 + 1)/sin(v1)
     sources:
@@ -6723,6 +6837,7 @@ expressions:
       dummies: 1
   phybench_37_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_1*x_2*x_3*(tan(x_0)**2 + 1)/sin(x_0)
     prepared: v2*v3*v4*(tan(v1)**2 + 1)/sin(v1)
     sources:
@@ -6785,6 +6900,7 @@ expressions:
       dummies: 0
   phybench_38_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 2*pi*x_1/(x_2*x_3*sqrt(x_0 + 1))
     prepared: 2*pi*v2/(v3*v4*sqrt(v1 + 1))
     sources:
@@ -6848,6 +6964,7 @@ expressions:
       dummies: 0
   phybench_38_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 2*pi*x_1/(x_2*x_3*sqrt(x_0 + 1))
     prepared: 2*pi*v2/(v3*v4*sqrt(v1 + 1))
     sources:
@@ -6911,6 +7028,7 @@ expressions:
       dummies: 0
   phybench_38_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 2*pi*x_1/(x_2*x_3*sqrt(x_0 + 1))
     prepared: 2*pi*v2/(v3*v4*sqrt(v1 + 1))
     sources:
@@ -6974,6 +7092,7 @@ expressions:
       dummies: 0
   phybench_39_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: -22301.8259841014*pi**(3/2)*x_0**2*sqrt(x_1**3*x_2/(x_3*x_4))/x_1**2
     prepared: -22301.8259841014*pi**(3/2)*v1**2*sqrt(v2**3*v3/(v4*v5))/v2**2
     sources:
@@ -7045,6 +7164,7 @@ expressions:
       dummies: 0
   phybench_39_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: -22301.8259841014*pi**(3/2)*x_0**2*sqrt(x_1**3*x_2/(x_3*x_4))/x_1**2
     prepared: -22301.8259841014*pi**(3/2)*v1**2*sqrt(v2**3*v3/(v4*v5))/v2**2
     sources:
@@ -7118,6 +7238,7 @@ expressions:
       dummies: 1
   phybench_39_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: -22301.8259841014*pi**(3/2)*x_0**2*sqrt(x_1**3*x_2/(x_3*x_4))/x_1**2
     prepared: -22301.8259841014*pi**(3/2)*v1**2*sqrt(v2**3*v3/(v4*v5))/v2**2
     sources:
@@ -7191,6 +7312,7 @@ expressions:
       dummies: 1
   phybench_40_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_0*x_1/x_2
     prepared: v1*v2/v3
     sources:
@@ -7248,6 +7370,7 @@ expressions:
       dummies: 1
   phybench_40_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_0*x_1/x_2
     prepared: v1*v2/v3
     sources:
@@ -7305,6 +7428,7 @@ expressions:
       dummies: 1
   phybench_40_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_0*x_1/x_2
     prepared: v1*v2/v3
     sources:
@@ -7362,6 +7486,7 @@ expressions:
       dummies: 1
   phybench_41_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 3*(2*x_2*x_3**2 + x_4*x_5**2*cos(x_0 - x_1) + 19.62*cos(x_0))*sin(x_0 - x_1)/(x_4*(3*sin(x_0 - x_1)**2 + 1))
     prepared: 3*(2*v3*v4**2 + v5*v6**2*cos(v1 - v2) + 19.62*cos(v1))*sin(v1 - v2)/(v5*(3*sin(v1 - v2)**2 + 1))
     sources:
@@ -7437,6 +7562,7 @@ expressions:
       dummies: 1
   phybench_41_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 3*(2*x_2*x_3**2 + x_4*x_5**2*cos(x_0 - x_1) + 19.62*cos(x_0))*sin(x_0 - x_1)/(x_4*(3*sin(x_0 - x_1)**2 + 1))
     prepared: 3*(2*v3*v4**2 + v5*v6**2*cos(v1 - v2) + 19.62*cos(v1))*sin(v1 - v2)/(v5*(3*sin(v1 - v2)**2 + 1))
     sources:
@@ -7512,6 +7638,7 @@ expressions:
       dummies: 1
   phybench_41_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 3*(2*x_2*x_3**2 + x_4*x_5**2*cos(x_0 - x_1) + 19.62*cos(x_0))*sin(x_0 - x_1)/(x_4*(3*sin(x_0 - x_1)**2 + 1))
     prepared: 3*(2*v3*v4**2 + v5*v6**2*cos(v1 - v2) + 19.62*cos(v1))*sin(v1 - v2)/(v5*(3*sin(v1 - v2)**2 + 1))
     sources:
@@ -7587,6 +7714,7 @@ expressions:
       dummies: 1
   phybench_42_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 39.2266*x_0*sqrt(x_0**2 - x_1**2)*(2*x_0**4 - x_0**3*x_1 + 2*x_0**3*sqrt(x_0**2 - x_1**2) + x_1**4)/(x_1*(2*x_0**3
       + x_1**3)**2)
     prepared: 39.2266*v1*sqrt(v1**2 - v2**2)*(2*v1**4 - v1**3*v2 + 2*v1**3*sqrt(v1**2 - v2**2) + v2**4)/(v2*(2*v1**3 + v2**3)**2)
@@ -7640,6 +7768,7 @@ expressions:
       dummies: 1
   phybench_42_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 39.2266*x_0*sqrt(x_0**2 - x_1**2)*(2*x_0**4 - x_0**3*x_1 + 2*x_0**3*sqrt(x_0**2 - x_1**2) + x_1**4)/(x_1*(2*x_0**3
       + x_1**3)**2)
     prepared: 39.2266*v1*sqrt(v1**2 - v2**2)*(2*v1**4 - v1**3*v2 + 2*v1**3*sqrt(v1**2 - v2**2) + v2**4)/(v2*(2*v1**3 + v2**3)**2)
@@ -7691,6 +7820,7 @@ expressions:
       dummies: 0
   phybench_42_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 39.2266*x_0*sqrt(x_0**2 - x_1**2)*(2*x_0**4 - x_0**3*x_1 + 2*x_0**3*sqrt(x_0**2 - x_1**2) + x_1**4)/(x_1*(2*x_0**3
       + x_1**3)**2)
     prepared: 39.2266*v1*sqrt(v1**2 - v2**2)*(2*v1**4 - v1**3*v2 + 2*v1**3*sqrt(v1**2 - v2**2) + v2**4)/(v2*(2*v1**3 + v2**3)**2)
@@ -7742,6 +7872,7 @@ expressions:
       dummies: 0
   phybench_43_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 149896229*sqrt(2)*x_3*x_4*sqrt(x_0/(x_1*x_2))/(pi*x_5)
     prepared: 149896229*sqrt(2)*v4*v5*sqrt(v1/(v2*v3))/(pi*v6)
     sources:
@@ -7823,6 +7954,7 @@ expressions:
       dummies: 1
   phybench_43_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 149896229*sqrt(2)*x_3*x_4*sqrt(x_0/(x_1*x_2))/(pi*x_5)
     prepared: 149896229*sqrt(2)*v4*v5*sqrt(v1/(v2*v3))/(pi*v6)
     sources:
@@ -7904,6 +8036,7 @@ expressions:
       dummies: 1
   phybench_43_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 149896229*sqrt(2)*x_3*x_4*sqrt(x_0/(x_1*x_2))/(pi*x_5)
     prepared: 149896229*sqrt(2)*v4*v5*sqrt(v1/(v2*v3))/(pi*v6)
     sources:
@@ -7985,6 +8118,7 @@ expressions:
       dummies: 1
   phybench_44_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 1680334094289.75*sqrt(x_1*(x_0**2 - 2*x_2**2)*sqrt(x_0**2 + x_2**2)/(x_3*x_4))/(sqrt(pi)*x_0**2)
     prepared: 1680334094289.75*sqrt(v2*(v1**2 - 2*v3**2)*sqrt(v1**2 + v3**2)/(v4*v5))/(sqrt(pi)*v1**2)
     sources:
@@ -8056,6 +8190,7 @@ expressions:
       dummies: 1
   phybench_44_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 1680334094289.75*sqrt(x_1*(x_0**2 - 2*x_2**2)*sqrt(x_0**2 + x_2**2)/(x_3*x_4))/(sqrt(pi)*x_0**2)
     prepared: 1680334094289.75*sqrt(v2*(v1**2 - 2*v3**2)*sqrt(v1**2 + v3**2)/(v4*v5))/(sqrt(pi)*v1**2)
     sources:
@@ -8125,6 +8260,7 @@ expressions:
       dummies: 0
   phybench_44_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 1680334094289.75*sqrt(x_1*(x_0**2 - 2*x_2**2)*sqrt(x_0**2 + x_2**2)/(x_3*x_4))/(sqrt(pi)*x_0**2)
     prepared: 1680334094289.75*sqrt(v2*(v1**2 - 2*v3**2)*sqrt(v1**2 + v3**2)/(v4*v5))/(sqrt(pi)*v1**2)
     sources:
@@ -8196,6 +8332,7 @@ expressions:
       dummies: 1
   phybench_45_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 4*x_0*x_1**2/x_2 + 19.62*x_0
     prepared: 4*v1*v2**2/v3 + 19.62*v1
     sources:
@@ -8252,6 +8389,7 @@ expressions:
       dummies: 1
   phybench_45_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 4*x_0*x_1**2/x_2 + 19.62*x_0
     prepared: 4*v1*v2**2/v3 + 19.62*v1
     sources:
@@ -8306,6 +8444,7 @@ expressions:
       dummies: 0
   phybench_45_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 4*x_0*x_1**2/x_2 + 19.62*x_0
     prepared: 4*v1*v2**2/v3 + 19.62*v1
     sources:
@@ -8360,6 +8499,7 @@ expressions:
       dummies: 0
   phybench_46_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 2*pi*x_0/(x_1*x_2*sqrt(x_3 + 1))
     prepared: 2*pi*v1/(v2*v3*sqrt(v4 + 1))
     sources:
@@ -8426,6 +8566,7 @@ expressions:
       dummies: 1
   phybench_46_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 2*pi*x_0/(x_1*x_2*sqrt(x_3 + 1))
     prepared: 2*pi*v1/(v2*v3*sqrt(v4 + 1))
     sources:
@@ -8492,6 +8633,7 @@ expressions:
       dummies: 1
   phybench_46_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 2*pi*x_0/(x_1*x_2*sqrt(x_3 + 1))
     prepared: 2*pi*v1/(v2*v3*sqrt(v4 + 1))
     sources:
@@ -8558,6 +8700,7 @@ expressions:
       dummies: 1
   phybench_47_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 38*x_0/41
     prepared: 38*v1/41
     sources:
@@ -8600,6 +8743,7 @@ expressions:
       dummies: 0
   phybench_47_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 38*x_0/41
     prepared: 38*v1/41
     sources:
@@ -8644,6 +8788,7 @@ expressions:
       dummies: 1
   phybench_47_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 38*x_0/41
     prepared: 38*v1/41
     sources:
@@ -8688,6 +8833,7 @@ expressions:
       dummies: 1
   phybench_48_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: -pi*x_0**2*x_1*x_2*x_3*x_4**2*x_5*cos(x_4*x_6)*cos(2*pi*x_7*x_8)
     prepared: -pi*v1**2*v2*v3*v4*v5**2*v6*cos(v5*v7)*cos(2*pi*v8*v9)
     sources:
@@ -8779,6 +8925,7 @@ expressions:
       dummies: 0
   phybench_48_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: -pi*x_0**2*x_1*x_2*x_3*x_4**2*x_5*cos(x_4*x_6)*cos(2*pi*x_7*x_8)
     prepared: -pi*v1**2*v2*v3*v4*v5**2*v6*cos(v5*v7)*cos(2*pi*v8*v9)
     sources:
@@ -8872,6 +9019,7 @@ expressions:
       dummies: 1
   phybench_48_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: -pi*x_0**2*x_1*x_2*x_3*x_4**2*x_5*cos(x_4*x_6)*cos(2*pi*x_7*x_8)
     prepared: -pi*v1**2*v2*v3*v4*v5**2*v6*cos(v5*v7)*cos(2*pi*v8*v9)
     sources:
@@ -8963,6 +9111,7 @@ expressions:
       dummies: 0
   phybench_49_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_0*(x_0*x_3 + 2*x_1*x_2)
     prepared: v1*(v1*v4 + 2*v2*v3)
     sources:
@@ -9024,6 +9173,7 @@ expressions:
       dummies: 0
   phybench_49_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_0*(x_0*x_3 + 2*x_1*x_2)
     prepared: v1*(v1*v4 + 2*v2*v3)
     sources:
@@ -9085,6 +9235,7 @@ expressions:
       dummies: 0
   phybench_49_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_0*(x_0*x_3 + 2*x_1*x_2)
     prepared: v1*(v1*v4 + 2*v2*v3)
     sources:
@@ -9148,6 +9299,7 @@ expressions:
       dummies: 1
   phybench_50_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: sqrt(x_2/x_3)*(4*x_0/x_1 + 2*pi)
     prepared: sqrt(v3/v4)*(4*v1/v2 + 2*pi)
     sources:
@@ -9210,6 +9362,7 @@ expressions:
       dummies: 1
   phybench_50_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: sqrt(x_2/x_3)*(4*x_0/x_1 + 2*pi)
     prepared: sqrt(v3/v4)*(4*v1/v2 + 2*pi)
     sources:
@@ -9270,6 +9423,7 @@ expressions:
       dummies: 0
   phybench_50_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: sqrt(x_2/x_3)*(4*x_0/x_1 + 2*pi)
     prepared: sqrt(v3/v4)*(4*v1/v2 + 2*pi)
     sources:
@@ -9332,6 +9486,7 @@ expressions:
       dummies: 1
   phybench_51_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 2*x_0**2*x_1/((1 - x_0**2)*(1 - x_2))
     prepared: 2*v1**2*v2/((1 - v1**2)*(1 - v3))
     sources:
@@ -9388,6 +9543,7 @@ expressions:
       dummies: 1
   phybench_51_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 2*x_0**2*x_1/((1 - x_0**2)*(1 - x_2))
     prepared: 2*v1**2*v2/((1 - v1**2)*(1 - v3))
     sources:
@@ -9444,6 +9600,7 @@ expressions:
       dummies: 1
   phybench_51_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 2*x_0**2*x_1/((1 - x_0**2)*(1 - x_2))
     prepared: 2*v1**2*v2/((1 - v1**2)*(1 - v3))
     sources:
@@ -9500,6 +9657,7 @@ expressions:
       dummies: 1
   phybench_52_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_0*sqrt((x_1 + x_2)/(x_1*x_2))
     prepared: v1*sqrt((v2 + v3)/(v2*v3))
     sources:
@@ -9557,6 +9715,7 @@ expressions:
       dummies: 0
   phybench_52_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_0*sqrt((x_1 + x_2)/(x_1*x_2))
     prepared: v1*sqrt((v2 + v3)/(v2*v3))
     sources:
@@ -9614,6 +9773,7 @@ expressions:
       dummies: 0
   phybench_52_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_0*sqrt((x_1 + x_2)/(x_1*x_2))
     prepared: v1*sqrt((v2 + v3)/(v2*v3))
     sources:
@@ -9671,6 +9831,7 @@ expressions:
       dummies: 0
   phybench_53_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 1.11265005605362e-17*x_0*x_1**2*x_2**2/(-1.11265005605362e-17*x_1**2*x_2**2 + 1) + log(-1.11265005605362e-17*x_1**2*x_2**2
       + 1)
     prepared: 1.11265005605362e-17*v1*v2**2*v3**2/(-1.11265005605362e-17*v2**2*v3**2 + 1) + log(-1.11265005605362e-17*v2**2*v3**2
@@ -9727,6 +9888,7 @@ expressions:
       dummies: 0
   phybench_53_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 1.11265005605362e-17*x_0*x_1**2*x_2**2/(-1.11265005605362e-17*x_1**2*x_2**2 + 1) + log(-1.11265005605362e-17*x_1**2*x_2**2
       + 1)
     prepared: 1.11265005605362e-17*v1*v2**2*v3**2/(-1.11265005605362e-17*v2**2*v3**2 + 1) + log(-1.11265005605362e-17*v2**2*v3**2
@@ -9783,6 +9945,7 @@ expressions:
       dummies: 0
   phybench_53_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 1.11265005605362e-17*x_0*x_1**2*x_2**2/(-1.11265005605362e-17*x_1**2*x_2**2 + 1) + log(-1.11265005605362e-17*x_1**2*x_2**2
       + 1)
     prepared: 1.11265005605362e-17*v1*v2**2*v3**2/(-1.11265005605362e-17*v2**2*v3**2 + 1) + log(-1.11265005605362e-17*v2**2*v3**2
@@ -9839,6 +10002,7 @@ expressions:
       dummies: 0
   phybench_54_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 4472.13595499958*pi*sqrt(x_0*(x_1**2 + x_2**2)**(7/2)/(x_3*x_4*(2*x_1**4 - 11*x_1**2*x_2**2 + 2*x_2**4)))
     prepared: 4472.13595499958*pi*sqrt(v1*(v2**2 + v3**2)**(7/2)/(v4*v5*(2*v2**4 - 11*v2**2*v3**2 + 2*v3**4)))
     sources:
@@ -9908,6 +10072,7 @@ expressions:
       dummies: 0
   phybench_54_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 4472.13595499958*pi*sqrt(x_0*(x_1**2 + x_2**2)**(7/2)/(x_3*x_4*(2*x_1**4 - 11*x_1**2*x_2**2 + 2*x_2**4)))
     prepared: 4472.13595499958*pi*sqrt(v1*(v2**2 + v3**2)**(7/2)/(v4*v5*(2*v2**4 - 11*v2**2*v3**2 + 2*v3**4)))
     sources:
@@ -9979,6 +10144,7 @@ expressions:
       dummies: 1
   phybench_54_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 4472.13595499958*pi*sqrt(x_0*(x_1**2 + x_2**2)**(7/2)/(x_3*x_4*(2*x_1**4 - 11*x_1**2*x_2**2 + 2*x_2**4)))
     prepared: 4472.13595499958*pi*sqrt(v1*(v2**2 + v3**2)**(7/2)/(v4*v5*(2*v2**4 - 11*v2**2*v3**2 + 2*v3**4)))
     sources:
@@ -10048,6 +10214,7 @@ expressions:
       dummies: 0
   phybench_55_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 345400.5792049118*(x_0*x_1*x_2**4*(x_0+x_1)**(2/3))/(x_3**(4/3)*x_4**4)
     prepared: 345400.5792049118*(v1*v2*v3**4*(v1+v2)**(2/3))/(v4**(4/3)*v5**4)
     sources:
@@ -10117,6 +10284,7 @@ expressions:
       dummies: 1
   phybench_55_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 345400.5792049118*(x_0*x_1*x_2**4*(x_0+x_1)**(2/3))/(x_3**(4/3)*x_4**4)
     prepared: 345400.5792049118*(v1*v2*v3**4*(v1+v2)**(2/3))/(v4**(4/3)*v5**4)
     sources:
@@ -10184,6 +10352,7 @@ expressions:
       dummies: 0
   phybench_55_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 345400.5792049118*(x_0*x_1*x_2**4*(x_0+x_1)**(2/3))/(x_3**(4/3)*x_4**4)
     prepared: 345400.5792049118*(v1*v2*v3**4*(v1+v2)**(2/3))/(v4**(4/3)*v5**4)
     sources:
@@ -10251,6 +10420,7 @@ expressions:
       dummies: 0
   phybench_56_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 56470453368.651*x_0*x_1*((x_1**2 + (x_2 + x_3)**2 + (x_4 - x_5)**2)**(-3/2) - 1/(x_1**2 + (-x_2 + x_3)**2 + (x_4
       - x_5)**2)**(3/2))/pi
     prepared: 56470453368.651*v1*v2*((v2**2 + (v3 + v4)**2 + (v5 - v6)**2)**(-3/2) - 1/(v2**2 + (-v3 + v4)**2 + (v5 - v6)**2)**(3/2))/pi
@@ -10327,6 +10497,7 @@ expressions:
       dummies: 0
   phybench_56_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 56470453368.651*x_0*x_1*((x_1**2 + (x_2 + x_3)**2 + (x_4 - x_5)**2)**(-3/2) - 1/(x_1**2 + (-x_2 + x_3)**2 + (x_4
       - x_5)**2)**(3/2))/pi
     prepared: 56470453368.651*v1*v2*((v2**2 + (v3 + v4)**2 + (v5 - v6)**2)**(-3/2) - 1/(v2**2 + (-v3 + v4)**2 + (v5 - v6)**2)**(3/2))/pi
@@ -10403,6 +10574,7 @@ expressions:
       dummies: 0
   phybench_56_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 56470453368.651*x_0*x_1*((x_1**2 + (x_2 + x_3)**2 + (x_4 - x_5)**2)**(-3/2) - 1/(x_1**2 + (-x_2 + x_3)**2 + (x_4
       - x_5)**2)**(3/2))/pi
     prepared: 56470453368.651*v1*v2*((v2**2 + (v3 + v4)**2 + (v5 - v6)**2)**(-3/2) - 1/(v2**2 + (-v3 + v4)**2 + (v5 - v6)**2)**(3/2))/pi
@@ -10479,6 +10651,7 @@ expressions:
       dummies: 0
   phybench_57_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_0*exp(-5*pi*x_1*x_2**2*x_5/(14*x_3*x_4))
     prepared: v1*exp(-5*pi*v2*v3**2*v6/(14*v4*v5))
     sources:
@@ -10556,6 +10729,7 @@ expressions:
       dummies: 1
   phybench_57_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_0*exp(-5*pi*x_1*x_2**2*x_5/(14*x_3*x_4))
     prepared: v1*exp(-5*pi*v2*v3**2*v6/(14*v4*v5))
     sources:
@@ -10633,6 +10807,7 @@ expressions:
       dummies: 1
   phybench_57_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_0*exp(-5*pi*x_1*x_2**2*x_5/(14*x_3*x_4))
     prepared: v1*exp(-5*pi*v2*v3**2*v6/(14*v4*v5))
     sources:
@@ -10708,6 +10883,7 @@ expressions:
       dummies: 0
   phybench_58_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_0**3*x_1/x_2**3
     prepared: v1**3*v2/v3**3
     sources:
@@ -10765,6 +10941,7 @@ expressions:
       dummies: 1
   phybench_58_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_0**3*x_1/x_2**3
     prepared: v1**3*v2/v3**3
     sources:
@@ -10820,6 +10997,7 @@ expressions:
       dummies: 0
   phybench_58_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_0**3*x_1/x_2**3
     prepared: v1**3*v2/v3**3
     sources:
@@ -10875,6 +11053,7 @@ expressions:
       dummies: 0
   phybench_59_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: -2*x_1/(x_0**2 + 1)
     prepared: -2*v2/(v1**2 + 1)
     sources:
@@ -10925,6 +11104,7 @@ expressions:
       dummies: 1
   phybench_59_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: -2*x_1/(x_0**2 + 1)
     prepared: -2*v2/(v1**2 + 1)
     sources:
@@ -10975,6 +11155,7 @@ expressions:
       dummies: 1
   phybench_59_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: -2*x_1/(x_0**2 + 1)
     prepared: -2*v2/(v1**2 + 1)
     sources:
@@ -11025,6 +11206,7 @@ expressions:
       dummies: 1
   phybench_60_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 3*x_0*x_1*((x_3*x_4**2/(x_0*x_1**2))**(1/3) - 1)/x_2
     prepared: 3*v1*v2*((v4*v5**2/(v1*v2**2))**(1/3) - 1)/v3
     sources:
@@ -11093,6 +11275,7 @@ expressions:
       dummies: 1
   phybench_60_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 3*x_0*x_1*((x_3*x_4**2/(x_0*x_1**2))**(1/3) - 1)/x_2
     prepared: 3*v1*v2*((v4*v5**2/(v1*v2**2))**(1/3) - 1)/v3
     sources:
@@ -11161,6 +11344,7 @@ expressions:
       dummies: 1
   phybench_60_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 3*x_0*x_1*((x_3*x_4**2/(x_0*x_1**2))**(1/3) - 1)/x_2
     prepared: 3*v1*v2*((v4*v5**2/(v1*v2**2))**(1/3) - 1)/v3
     sources:
@@ -11229,6 +11413,7 @@ expressions:
       dummies: 1
   phybench_61_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 9456.338748443015*sqrt((x_0**2 + x_1)/(x_2))
     prepared: 9456.338748443015*sqrt((v1**2 + v2)/(v3))
     sources:
@@ -11285,6 +11470,7 @@ expressions:
       dummies: 0
   phybench_61_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 9456.338748443015*sqrt((x_0**2 + x_1)/(x_2))
     prepared: 9456.338748443015*sqrt((v1**2 + v2)/(v3))
     sources:
@@ -11341,6 +11527,7 @@ expressions:
       dummies: 0
   phybench_61_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 9456.338748443015*sqrt((x_0**2 + x_1)/(x_2))
     prepared: 9456.338748443015*sqrt((v1**2 + v2)/(v3))
     sources:
@@ -11399,6 +11586,7 @@ expressions:
       dummies: 1
   phybench_62_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 2*x_0/(x_1*x_2**2 + 50.26548245743669*x_3**2*x_4*((x_2**3/(2*x_5) - 3*x_2**2/(4*x_5**2) + 3*x_2/(4*x_5**3) - 3/(8*x_5**4))*exp(2*x_2*x_5)
       + 3/(8*x_5**4)))
     prepared: 2*v1/(v2*v3**2 + 50.26548245743669*v4**2*v5*((v3**3/(2*v6) - 3*v3**2/(4*v6**2) + 3*v3/(4*v6**3) - 3/(8*v6**4))*exp(2*v3*v6)
@@ -11475,6 +11663,7 @@ expressions:
       dummies: 1
   phybench_62_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 2*x_0/(x_1*x_2**2 + 50.26548245743669*x_3**2*x_4*((x_2**3/(2*x_5) - 3*x_2**2/(4*x_5**2) + 3*x_2/(4*x_5**3) - 3/(8*x_5**4))*exp(2*x_2*x_5)
       + 3/(8*x_5**4)))
     prepared: 2*v1/(v2*v3**2 + 50.26548245743669*v4**2*v5*((v3**3/(2*v6) - 3*v3**2/(4*v6**2) + 3*v3/(4*v6**3) - 3/(8*v6**4))*exp(2*v3*v6)
@@ -11551,6 +11740,7 @@ expressions:
       dummies: 1
   phybench_62_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 2*x_0/(x_1*x_2**2 + 50.26548245743669*x_3**2*x_4*((x_2**3/(2*x_5) - 3*x_2**2/(4*x_5**2) + 3*x_2/(4*x_5**3) - 3/(8*x_5**4))*exp(2*x_2*x_5)
       + 3/(8*x_5**4)))
     prepared: 2*v1/(v2*v3**2 + 50.26548245743669*v4**2*v5*((v3**3/(2*v6) - 3*v3**2/(4*v6**2) + 3*v3/(4*v6**3) - 3/(8*v6**4))*exp(2*v3*v6)
@@ -11627,6 +11817,7 @@ expressions:
       dummies: 1
   phybench_63_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 300*x_0*((x_1*x_2*x_3 + 5100000.0*x_4*x_6)/(x_1*x_2*x_3 + 5100000.0*x_5*x_6))**0.285714285714286*(1.96e-7*x_1*x_2*x_3/(x_4*x_6)
       + 1)**(1457142.85714286*x_4*x_6/(x_1*x_2*x_3))/(1.96e-7*x_1*x_2*x_3/(x_5*x_6) + 1)**(1457142.85714286*x_5*x_6/(x_1*x_2*x_3))
     prepared: 300*v1*((v2*v3*v4 + 5100000.0*v5*v7)/(v2*v3*v4 + 5100000.0*v6*v7))**0.285714285714286*(1.96e-7*v2*v3*v4/(v5*v7)
@@ -11711,6 +11902,7 @@ expressions:
       dummies: 0
   phybench_63_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 300*x_0*((x_1*x_2*x_3 + 5100000.0*x_4*x_6)/(x_1*x_2*x_3 + 5100000.0*x_5*x_6))**0.285714285714286*(1.96e-7*x_1*x_2*x_3/(x_4*x_6)
       + 1)**(1457142.85714286*x_4*x_6/(x_1*x_2*x_3))/(1.96e-7*x_1*x_2*x_3/(x_5*x_6) + 1)**(1457142.85714286*x_5*x_6/(x_1*x_2*x_3))
     prepared: 300*v1*((v2*v3*v4 + 5100000.0*v5*v7)/(v2*v3*v4 + 5100000.0*v6*v7))**0.285714285714286*(1.96e-7*v2*v3*v4/(v5*v7)
@@ -11797,6 +11989,7 @@ expressions:
       dummies: 1
   phybench_63_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 300*x_0*((x_1*x_2*x_3 + 5100000.0*x_4*x_6)/(x_1*x_2*x_3 + 5100000.0*x_5*x_6))**0.285714285714286*(1.96e-7*x_1*x_2*x_3/(x_4*x_6)
       + 1)**(1457142.85714286*x_4*x_6/(x_1*x_2*x_3))/(1.96e-7*x_1*x_2*x_3/(x_5*x_6) + 1)**(1457142.85714286*x_5*x_6/(x_1*x_2*x_3))
     prepared: 300*v1*((v2*v3*v4 + 5100000.0*v5*v7)/(v2*v3*v4 + 5100000.0*v6*v7))**0.285714285714286*(1.96e-7*v2*v3*v4/(v5*v7)
@@ -11881,6 +12074,7 @@ expressions:
       dummies: 0
   phybench_64_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: sqrt(2)*sqrt(x_3**4*x_4*(x_2*x_3**2/(89875517873681764*x_4) + sqrt(x_2**2*x_3**4/(8077608713062490229263800746151696*x_4**2)
       + 4))/x_2)*(x_2*(-1/x_5 + 1/x_3)/89875517873681764 + x_3**4*x_4*(x_5**(-7) - 1/x_3**7)*(x_2*x_3**2/(157282156278943087*x_4)
       + 4*sqrt(x_2**2*x_3**4/(8077608713062490229263800746151696*x_4**2) + 4)/7)/2)/(2*x_0*x_1)
@@ -11962,6 +12156,7 @@ expressions:
       dummies: 1
   phybench_64_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: sqrt(2)*sqrt(x_3**4*x_4*(x_2*x_3**2/(89875517873681764*x_4) + sqrt(x_2**2*x_3**4/(8077608713062490229263800746151696*x_4**2)
       + 4))/x_2)*(x_2*(-1/x_5 + 1/x_3)/89875517873681764 + x_3**4*x_4*(x_5**(-7) - 1/x_3**7)*(x_2*x_3**2/(157282156278943087*x_4)
       + 4*sqrt(x_2**2*x_3**4/(8077608713062490229263800746151696*x_4**2) + 4)/7)/2)/(2*x_0*x_1)
@@ -12043,6 +12238,7 @@ expressions:
       dummies: 1
   phybench_64_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: sqrt(2)*sqrt(x_3**4*x_4*(x_2*x_3**2/(89875517873681764*x_4) + sqrt(x_2**2*x_3**4/(8077608713062490229263800746151696*x_4**2)
       + 4))/x_2)*(x_2*(-1/x_5 + 1/x_3)/89875517873681764 + x_3**4*x_4*(x_5**(-7) - 1/x_3**7)*(x_2*x_3**2/(157282156278943087*x_4)
       + 4*sqrt(x_2**2*x_3**4/(8077608713062490229263800746151696*x_4**2) + 4)/7)/2)/(2*x_0*x_1)
@@ -12124,6 +12320,7 @@ expressions:
       dummies: 1
   phybench_65_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: (x_0 - 1)/(2*sqrt(x_0*x_1*x_2/x_3) - 1)
     prepared: (v1 - 1)/(2*sqrt(v1*v2*v3/v4) - 1)
     sources:
@@ -12184,6 +12381,7 @@ expressions:
       dummies: 0
   phybench_65_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: (x_0 - 1)/(2*sqrt(x_0*x_1*x_2/x_3) - 1)
     prepared: (v1 - 1)/(2*sqrt(v1*v2*v3/v4) - 1)
     sources:
@@ -12244,6 +12442,7 @@ expressions:
       dummies: 0
   phybench_65_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: (x_0 - 1)/(2*sqrt(x_0*x_1*x_2/x_3) - 1)
     prepared: (v1 - 1)/(2*sqrt(v1*v2*v3/v4) - 1)
     sources:
@@ -12306,6 +12505,7 @@ expressions:
       dummies: 1
   phybench_66_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 89875517873681764*Abs(sqrt(89875517873681764 - x_0**2) - sqrt(89875517873681764 - x_1**2))/sqrt(-2*x_0**2*x_1**2
       + 89875517873681764*x_0**2 - 2*x_0*x_1*sqrt((89875517873681764 - x_0**2)*(89875517873681764 - x_1**2))*cos(x_2) + 89875517873681764*x_1**2)
     prepared: 89875517873681764*Abs(sqrt(89875517873681764 - v1**2) - sqrt(89875517873681764 - v2**2))/sqrt(-2*v1**2*v2**2
@@ -12364,6 +12564,7 @@ expressions:
       dummies: 1
   phybench_66_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 89875517873681764*Abs(sqrt(89875517873681764 - x_0**2) - sqrt(89875517873681764 - x_1**2))/sqrt(-2*x_0**2*x_1**2
       + 89875517873681764*x_0**2 - 2*x_0*x_1*sqrt((89875517873681764 - x_0**2)*(89875517873681764 - x_1**2))*cos(x_2) + 89875517873681764*x_1**2)
     prepared: 89875517873681764*Abs(sqrt(89875517873681764 - v1**2) - sqrt(89875517873681764 - v2**2))/sqrt(-2*v1**2*v2**2
@@ -12420,6 +12621,7 @@ expressions:
       dummies: 0
   phybench_66_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 89875517873681764*Abs(sqrt(89875517873681764 - x_0**2) - sqrt(89875517873681764 - x_1**2))/sqrt(-2*x_0**2*x_1**2
       + 89875517873681764*x_0**2 - 2*x_0*x_1*sqrt((89875517873681764 - x_0**2)*(89875517873681764 - x_1**2))*cos(x_2) + 89875517873681764*x_1**2)
     prepared: 89875517873681764*Abs(sqrt(89875517873681764 - v1**2) - sqrt(89875517873681764 - v2**2))/sqrt(-2*v1**2*v2**2
@@ -12478,6 +12680,7 @@ expressions:
       dummies: 1
   phybench_67_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_2*(5.670374419e-8*x_0**4 - 5.670374419e-8*x_1**4)*(x_3 - x_4*cos(x_5))/(x_3**2 - 2*x_3*x_4*cos(x_5) + x_4**2)
     prepared: v3*(5.670374419e-8*v1**4 - 5.670374419e-8*v2**4)*(v4 - v5*cos(v6))/(v4**2 - 2*v4*v5*cos(v6) + v5**2)
     sources:
@@ -12554,6 +12757,7 @@ expressions:
       dummies: 1
   phybench_67_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_2*(5.670374419e-8*x_0**4 - 5.670374419e-8*x_1**4)*(x_3 - x_4*cos(x_5))/(x_3**2 - 2*x_3*x_4*cos(x_5) + x_4**2)
     prepared: v3*(5.670374419e-8*v1**4 - 5.670374419e-8*v2**4)*(v4 - v5*cos(v6))/(v4**2 - 2*v4*v5*cos(v6) + v5**2)
     sources:
@@ -12628,6 +12832,7 @@ expressions:
       dummies: 0
   phybench_67_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_2*(5.670374419e-8*x_0**4 - 5.670374419e-8*x_1**4)*(x_3 - x_4*cos(x_5))/(x_3**2 - 2*x_3*x_4*cos(x_5) + x_4**2)
     prepared: v3*(5.670374419e-8*v1**4 - 5.670374419e-8*v2**4)*(v4 - v5*cos(v6))/(v4**2 - 2*v4*v5*cos(v6) + v5**2)
     sources:
@@ -12704,6 +12909,7 @@ expressions:
       dummies: 1
   phybench_68_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: sqrt(2)*sqrt(x_0*x_1*x_2*(1 - cos(pi/x_5))/(x_3*x_4*(2*cos(pi/x_5) - 1)))
     prepared: sqrt(2)*sqrt(v1*v2*v3*(1 - cos(pi/v6))/(v4*v5*(2*cos(pi/v6) - 1)))
     sources:
@@ -12779,6 +12985,7 @@ expressions:
       dummies: 1
   phybench_68_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: sqrt(2)*sqrt(x_0*x_1*x_2*(1 - cos(pi/x_5))/(x_3*x_4*(2*cos(pi/x_5) - 1)))
     prepared: sqrt(2)*sqrt(v1*v2*v3*(1 - cos(pi/v6))/(v4*v5*(2*cos(pi/v6) - 1)))
     sources:
@@ -12852,6 +13059,7 @@ expressions:
       dummies: 0
   phybench_68_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: sqrt(2)*sqrt(x_0*x_1*x_2*(1 - cos(pi/x_5))/(x_3*x_4*(2*cos(pi/x_5) - 1)))
     prepared: sqrt(2)*sqrt(v1*v2*v3*(1 - cos(pi/v6))/(v4*v5*(2*cos(pi/v6) - 1)))
     sources:
@@ -12925,6 +13133,7 @@ expressions:
       dummies: 0
   phybench_69_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 0.2*x_0/x_1
     prepared: 0.2*v1/v2
     sources:
@@ -12975,6 +13184,7 @@ expressions:
       dummies: 1
   phybench_69_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 0.2*x_0/x_1
     prepared: 0.2*v1/v2
     sources:
@@ -13023,6 +13233,7 @@ expressions:
       dummies: 0
   phybench_69_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 0.2*x_0/x_1
     prepared: 0.2*v1/v2
     sources:
@@ -13073,6 +13284,7 @@ expressions:
       dummies: 1
   phybench_70_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 1 + -0.10007*x_0/(x_1**2)
     prepared: 1 + -0.10007*v1/(v2**2)
     sources:
@@ -13124,6 +13336,7 @@ expressions:
       dummies: 1
   phybench_70_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 1 + -0.10007*x_0/(x_1**2)
     prepared: 1 + -0.10007*v1/(v2**2)
     sources:
@@ -13175,6 +13388,7 @@ expressions:
       dummies: 1
   phybench_70_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 1 + -0.10007*x_0/(x_1**2)
     prepared: 1 + -0.10007*v1/(v2**2)
     sources:
@@ -13226,6 +13440,7 @@ expressions:
       dummies: 1
   phybench_71_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 2.7440000000000003e-08*10**(2.25*x_0 - 2.5*x_1)
     prepared: 2.7440000000000003e-08*10**(2.25*v1 - 2.5*v2)
     sources:
@@ -13276,6 +13491,7 @@ expressions:
       dummies: 1
   phybench_71_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 2.7440000000000003e-08*10**(2.25*x_0 - 2.5*x_1)
     prepared: 2.7440000000000003e-08*10**(2.25*v1 - 2.5*v2)
     sources:
@@ -13324,6 +13540,7 @@ expressions:
       dummies: 0
   phybench_71_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 2.7440000000000003e-08*10**(2.25*x_0 - 2.5*x_1)
     prepared: 2.7440000000000003e-08*10**(2.25*v1 - 2.5*v2)
     sources:
@@ -13374,6 +13591,7 @@ expressions:
       dummies: 1
   phybench_72_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: sqrt(6)*x_0/18
     prepared: sqrt(6)*v1/18
     sources:
@@ -13418,6 +13636,7 @@ expressions:
       dummies: 1
   phybench_72_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: sqrt(6)*x_0/18
     prepared: sqrt(6)*v1/18
     sources:
@@ -13462,6 +13681,7 @@ expressions:
       dummies: 1
   phybench_72_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: sqrt(6)*x_0/18
     prepared: sqrt(6)*v1/18
     sources:
@@ -13504,6 +13724,7 @@ expressions:
       dummies: 0
   phybench_73_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: sqrt(19.62*x_0 + pi**2*x_1**2*x_2**4/(x_3*x_4))
     prepared: sqrt(19.62*v1 + pi**2*v2**2*v3**4/(v4*v5))
     sources:
@@ -13576,6 +13797,7 @@ expressions:
       dummies: 1
   phybench_73_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: sqrt(19.62*x_0 + pi**2*x_1**2*x_2**4/(x_3*x_4))
     prepared: sqrt(19.62*v1 + pi**2*v2**2*v3**4/(v4*v5))
     sources:
@@ -13646,6 +13868,7 @@ expressions:
       dummies: 0
   phybench_73_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: sqrt(19.62*x_0 + pi**2*x_1**2*x_2**4/(x_3*x_4))
     prepared: sqrt(19.62*v1 + pi**2*v2**2*v3**4/(v4*v5))
     sources:
@@ -13716,6 +13939,7 @@ expressions:
       dummies: 0
   phybench_74_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 42648777000000.0*x_0/(x_1*(x_2 + 3389.5))
     prepared: 42648777000000.0*v1/(v2*(v3 + 3389.5))
     sources:
@@ -13771,6 +13995,7 @@ expressions:
       dummies: 0
   phybench_74_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 42648777000000.0*x_0/(x_1*(x_2 + 3389.5))
     prepared: 42648777000000.0*v1/(v2*(v3 + 3389.5))
     sources:
@@ -13826,6 +14051,7 @@ expressions:
       dummies: 0
   phybench_74_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 42648777000000.0*x_0/(x_1*(x_2 + 3389.5))
     prepared: 42648777000000.0*v1/(v2*(v3 + 3389.5))
     sources:
@@ -13883,6 +14109,7 @@ expressions:
       dummies: 1
   phybench_75_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_0/(x_0*x_1/89875517873681764 + 1)
     prepared: v1/(v1*v2/89875517873681764 + 1)
     sources:
@@ -13931,6 +14158,7 @@ expressions:
       dummies: 0
   phybench_75_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_0/(x_0*x_1/89875517873681764 + 1)
     prepared: v1/(v1*v2/89875517873681764 + 1)
     sources:
@@ -13979,6 +14207,7 @@ expressions:
       dummies: 0
   phybench_75_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_0/(x_0*x_1/89875517873681764 + 1)
     prepared: v1/(v1*v2/89875517873681764 + 1)
     sources:
@@ -14027,6 +14256,7 @@ expressions:
       dummies: 0
   phybench_76_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: -5.42494239600754*sqrt(x_0*sin(x_1))
     prepared: -5.42494239600754*sqrt(v1*sin(v2))
     sources:
@@ -14077,6 +14307,7 @@ expressions:
       dummies: 1
   phybench_76_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: -5.42494239600754*sqrt(x_0*sin(x_1))
     prepared: -5.42494239600754*sqrt(v1*sin(v2))
     sources:
@@ -14125,6 +14356,7 @@ expressions:
       dummies: 0
   phybench_76_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: -5.42494239600754*sqrt(x_0*sin(x_1))
     prepared: -5.42494239600754*sqrt(v1*sin(v2))
     sources:
@@ -14173,6 +14405,7 @@ expressions:
       dummies: 0
   phybench_77_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_0*(-x_0/x_1 + 2)
     prepared: v1*(-v1/v2 + 2)
     sources:
@@ -14221,6 +14454,7 @@ expressions:
       dummies: 0
   phybench_77_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_0*(-x_0/x_1 + 2)
     prepared: v1*(-v1/v2 + 2)
     sources:
@@ -14271,6 +14505,7 @@ expressions:
       dummies: 1
   phybench_77_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_0*(-x_0/x_1 + 2)
     prepared: v1*(-v1/v2 + 2)
     sources:
@@ -14319,6 +14554,7 @@ expressions:
       dummies: 0
   phybench_78_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: -6371000.0 + 6371000.0/sqrt(x_0*(x_1 + 1) - x_1)
     prepared: -6371000.0 + 6371000.0/sqrt(v1*(v2 + 1) - v2)
     sources:
@@ -14367,6 +14603,7 @@ expressions:
       dummies: 0
   phybench_78_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: -6371000.0 + 6371000.0/sqrt(x_0*(x_1 + 1) - x_1)
     prepared: -6371000.0 + 6371000.0/sqrt(v1*(v2 + 1) - v2)
     sources:
@@ -14415,6 +14652,7 @@ expressions:
       dummies: 0
   phybench_78_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: -6371000.0 + 6371000.0/sqrt(x_0*(x_1 + 1) - x_1)
     prepared: -6371000.0 + 6371000.0/sqrt(v1*(v2 + 1) - v2)
     sources:
@@ -14465,6 +14703,7 @@ expressions:
       dummies: 1
   phybench_79_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 2*pi*sqrt((2.0e-7*pi*x_2*x_3*x_4**2*(-x_0/sqrt(x_0**2 + x_1**2) + 1)/x_5 - x_6)/((x_0**2 + x_1**2)**(3/2)*(9.81*x_0*(6.0e-7*pi*x_2*x_3*x_4**2/x_5
       - 3*x_6)/(x_0**2 + x_1**2)**(5/2) - 1.962e-6*pi*x_2*x_3*x_4**2*(3*x_0**2 - x_1**2)/(x_5*(x_0**2 + x_1**2)**3))))
     prepared: 2*pi*sqrt((2.0e-7*pi*v3*v4*v5**2*(-v1/sqrt(v1**2 + v2**2) + 1)/v6 - v7)/((v1**2 + v2**2)**(3/2)*(9.81*v1*(6.0e-7*pi*v3*v4*v5**2/v6
@@ -14549,6 +14788,7 @@ expressions:
       dummies: 1
   phybench_79_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 2*pi*sqrt((2.0e-7*pi*x_2*x_3*x_4**2*(-x_0/sqrt(x_0**2 + x_1**2) + 1)/x_5 - x_6)/((x_0**2 + x_1**2)**(3/2)*(9.81*x_0*(6.0e-7*pi*x_2*x_3*x_4**2/x_5
       - 3*x_6)/(x_0**2 + x_1**2)**(5/2) - 1.962e-6*pi*x_2*x_3*x_4**2*(3*x_0**2 - x_1**2)/(x_5*(x_0**2 + x_1**2)**3))))
     prepared: 2*pi*sqrt((2.0e-7*pi*v3*v4*v5**2*(-v1/sqrt(v1**2 + v2**2) + 1)/v6 - v7)/((v1**2 + v2**2)**(3/2)*(9.81*v1*(6.0e-7*pi*v3*v4*v5**2/v6
@@ -14631,6 +14871,7 @@ expressions:
       dummies: 0
   phybench_79_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 2*pi*sqrt((2.0e-7*pi*x_2*x_3*x_4**2*(-x_0/sqrt(x_0**2 + x_1**2) + 1)/x_5 - x_6)/((x_0**2 + x_1**2)**(3/2)*(9.81*x_0*(6.0e-7*pi*x_2*x_3*x_4**2/x_5
       - 3*x_6)/(x_0**2 + x_1**2)**(5/2) - 1.962e-6*pi*x_2*x_3*x_4**2*(3*x_0**2 - x_1**2)/(x_5*(x_0**2 + x_1**2)**3))))
     prepared: 2*pi*sqrt((2.0e-7*pi*v3*v4*v5**2*(-v1/sqrt(v1**2 + v2**2) + 1)/v6 - v7)/((v1**2 + v2**2)**(3/2)*(9.81*v1*(6.0e-7*pi*v3*v4*v5**2/v6
@@ -14715,6 +14956,7 @@ expressions:
       dummies: 1
   phybench_80_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_0*x_1*(x_2*x_3/(x_2*x_4 + x_3*x_5) + (-x_2*x_3/(x_2*x_4 + x_3*x_5) - x_6*x_7*(x_2*x_4 + x_3*x_5)/(x_4*x_6 + x_5*x_7)**2
       + (x_2*x_7 + x_3*x_6)/(x_4*x_6 + x_5*x_7))*exp(x_8*(-x_2*x_4 - x_3*x_5)/(x_4*x_6 + x_5*x_7)))
     prepared: v1*v2*(v3*v4/(v3*v5 + v4*v6) + (-v3*v4/(v3*v5 + v4*v6) - v7*v8*(v3*v5 + v4*v6)/(v5*v7 + v6*v8)**2 + (v3*v8 +
@@ -14813,6 +15055,7 @@ expressions:
       dummies: 1
   phybench_80_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_0*x_1*(x_2*x_3/(x_2*x_4 + x_3*x_5) + (-x_2*x_3/(x_2*x_4 + x_3*x_5) - x_6*x_7*(x_2*x_4 + x_3*x_5)/(x_4*x_6 + x_5*x_7)**2
       + (x_2*x_7 + x_3*x_6)/(x_4*x_6 + x_5*x_7))*exp(x_8*(-x_2*x_4 - x_3*x_5)/(x_4*x_6 + x_5*x_7)))
     prepared: v1*v2*(v3*v4/(v3*v5 + v4*v6) + (-v3*v4/(v3*v5 + v4*v6) - v7*v8*(v3*v5 + v4*v6)/(v5*v7 + v6*v8)**2 + (v3*v8 +
@@ -14909,6 +15152,7 @@ expressions:
       dummies: 0
   phybench_80_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_0*x_1*(x_2*x_3/(x_2*x_4 + x_3*x_5) + (-x_2*x_3/(x_2*x_4 + x_3*x_5) - x_6*x_7*(x_2*x_4 + x_3*x_5)/(x_4*x_6 + x_5*x_7)**2
       + (x_2*x_7 + x_3*x_6)/(x_4*x_6 + x_5*x_7))*exp(x_8*(-x_2*x_4 - x_3*x_5)/(x_4*x_6 + x_5*x_7)))
     prepared: v1*v2*(v3*v4/(v3*v5 + v4*v6) + (-v3*v4/(v3*v5 + v4*v6) - v7*v8*(v3*v5 + v4*v6)/(v5*v7 + v6*v8)**2 + (v3*v8 +
@@ -15005,6 +15249,7 @@ expressions:
       dummies: 0
   phybench_81_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 64*x_0*x_1**2*x_2/(3*x_3)
     prepared: 64*v1*v2**2*v3/(3*v4)
     sources:
@@ -15066,6 +15311,7 @@ expressions:
       dummies: 0
   phybench_81_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 64*x_0*x_1**2*x_2/(3*x_3)
     prepared: 64*v1*v2**2*v3/(3*v4)
     sources:
@@ -15127,6 +15373,7 @@ expressions:
       dummies: 0
   phybench_81_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 64*x_0*x_1**2*x_2/(3*x_3)
     prepared: 64*v1*v2**2*v3/(3*v4)
     sources:
@@ -15188,6 +15435,7 @@ expressions:
       dummies: 0
   phybench_82_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_0*x_1*sqrt(x_2**2/x_3**4 - (x_2**2 - 1)/x_3**2)
     prepared: v1*v2*sqrt(v3**2/v4**4 - (v3**2 - 1)/v4**2)
     sources:
@@ -15249,6 +15497,7 @@ expressions:
       dummies: 0
   phybench_82_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_0*x_1*sqrt(x_2**2/x_3**4 - (x_2**2 - 1)/x_3**2)
     prepared: v1*v2*sqrt(v3**2/v4**4 - (v3**2 - 1)/v4**2)
     sources:
@@ -15312,6 +15561,7 @@ expressions:
       dummies: 1
   phybench_82_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_0*x_1*sqrt(x_2**2/x_3**4 - (x_2**2 - 1)/x_3**2)
     prepared: v1*v2*sqrt(v3**2/v4**4 - (v3**2 - 1)/v4**2)
     sources:
@@ -15375,6 +15625,7 @@ expressions:
       dummies: 1
   phybench_83_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: sqrt(2*x_0*(x_2 + x_1**2/x_0**2)/(x_0*x_1 - x_1**2) - 2*x_1/x_0**2)
     prepared: sqrt(2*v1*(v3 + v2**2/v1**2)/(v1*v2 - v2**2) - 2*v2/v1**2)
     sources:
@@ -15433,6 +15684,7 @@ expressions:
       dummies: 1
   phybench_83_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: sqrt(2*x_0*(x_2 + x_1**2/x_0**2)/(x_0*x_1 - x_1**2) - 2*x_1/x_0**2)
     prepared: sqrt(2*v1*(v3 + v2**2/v1**2)/(v1*v2 - v2**2) - 2*v2/v1**2)
     sources:
@@ -15489,6 +15741,7 @@ expressions:
       dummies: 0
   phybench_83_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: sqrt(2*x_0*(x_2 + x_1**2/x_0**2)/(x_0*x_1 - x_1**2) - 2*x_1/x_0**2)
     prepared: sqrt(2*v1*(v3 + v2**2/v1**2)/(v1*v2 - v2**2) - 2*v2/v1**2)
     sources:
@@ -15545,6 +15798,7 @@ expressions:
       dummies: 0
   phybench_84_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_0**2*x_1*x_2*x_3/(2*x_4)
     prepared: v1**2*v2*v3*v4/(2*v5)
     sources:
@@ -15613,6 +15867,7 @@ expressions:
       dummies: 1
   phybench_84_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_0**2*x_1*x_2*x_3/(2*x_4)
     prepared: v1**2*v2*v3*v4/(2*v5)
     sources:
@@ -15679,6 +15934,7 @@ expressions:
       dummies: 0
   phybench_84_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_0**2*x_1*x_2*x_3/(2*x_4)
     prepared: v1**2*v2*v3*v4/(2*v5)
     sources:
@@ -15745,6 +16001,7 @@ expressions:
       dummies: 0
   phybench_85_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 105.70819324641045*log((x_0*x_1*x_2*(x_3-x_4)**2)/(x_5*(1 - x_3**2)*sqrt(1 - x_4**2)))
     prepared: 105.70819324641045*log((v1*v2*v3*(v4-v5)**2)/(v6*(1 - v4**2)*sqrt(1 - v5**2)))
     sources:
@@ -15822,6 +16079,7 @@ expressions:
       dummies: 0
   phybench_85_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 105.70819324641045*log((x_0*x_1*x_2*(x_3-x_4)**2)/(x_5*(1 - x_3**2)*sqrt(1 - x_4**2)))
     prepared: 105.70819324641045*log((v1*v2*v3*(v4-v5)**2)/(v6*(1 - v4**2)*sqrt(1 - v5**2)))
     sources:
@@ -15899,6 +16157,7 @@ expressions:
       dummies: 0
   phybench_85_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 105.70819324641045*log((x_0*x_1*x_2*(x_3-x_4)**2)/(x_5*(1 - x_3**2)*sqrt(1 - x_4**2)))
     prepared: 105.70819324641045*log((v1*v2*v3*(v4-v5)**2)/(v6*(1 - v4**2)*sqrt(1 - v5**2)))
     sources:
@@ -15976,6 +16235,7 @@ expressions:
       dummies: 0
   phybench_86_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 5.17743375e-23*x_0**(1/5)*sqrt(x_1)
     prepared: 5.17743375e-23*v1**(1/5)*sqrt(v2)
     sources:
@@ -16024,6 +16284,7 @@ expressions:
       dummies: 0
   phybench_86_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 5.17743375e-23*x_0**(1/5)*sqrt(x_1)
     prepared: 5.17743375e-23*v1**(1/5)*sqrt(v2)
     sources:
@@ -16074,6 +16335,7 @@ expressions:
       dummies: 1
   phybench_86_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 5.17743375e-23*x_0**(1/5)*sqrt(x_1)
     prepared: 5.17743375e-23*v1**(1/5)*sqrt(v2)
     sources:
@@ -16124,6 +16386,7 @@ expressions:
       dummies: 1
   phybench_87_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_0*(1 - cos(x_1))
     prepared: v1*(1 - cos(v2))
     sources:
@@ -16174,6 +16437,7 @@ expressions:
       dummies: 1
   phybench_87_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_0*(1 - cos(x_1))
     prepared: v1*(1 - cos(v2))
     sources:
@@ -16222,6 +16486,7 @@ expressions:
       dummies: 0
   phybench_87_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: x_0*(1 - cos(x_1))
     prepared: v1*(1 - cos(v2))
     sources:
@@ -16270,6 +16535,7 @@ expressions:
       dummies: 0
   phybench_88_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 1.3859292911256331*sqrt(x_0*x_1/(x_2*x_3*x_4**3))
     prepared: 1.3859292911256331*sqrt(v1*v2/(v3*v4*v5**3))
     sources:
@@ -16339,6 +16605,7 @@ expressions:
       dummies: 1
   phybench_88_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 1.3859292911256331*sqrt(x_0*x_1/(x_2*x_3*x_4**3))
     prepared: 1.3859292911256331*sqrt(v1*v2/(v3*v4*v5**3))
     sources:
@@ -16406,6 +16673,7 @@ expressions:
       dummies: 0
   phybench_88_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 1.3859292911256331*sqrt(x_0*x_1/(x_2*x_3*x_4**3))
     prepared: 1.3859292911256331*sqrt(v1*v2/(v3*v4*v5**3))
     sources:
@@ -16473,6 +16741,7 @@ expressions:
       dummies: 0
   phybench_89_alpha0:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 3.3261899999999997e-06*(x_0*x_1**4)/(x_2*(1e-10*x_1**2*x_4**2 + (x_3**2-x_1**2)**2))
     prepared: 3.3261899999999997e-06*(v1*v2**4)/(v3*(1e-10*v2**2*v5**2 + (v4**2-v2**2)**2))
     sources:
@@ -16542,6 +16811,7 @@ expressions:
       dummies: 1
   phybench_89_alpha0.5:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 3.3261899999999997e-06*(x_0*x_1**4)/(x_2*(1e-10*x_1**2*x_4**2 + (x_3**2-x_1**2)**2))
     prepared: 3.3261899999999997e-06*(v1*v2**4)/(v3*(1e-10*v2**2*v5**2 + (v4**2-v2**2)**2))
     sources:
@@ -16611,6 +16881,7 @@ expressions:
       dummies: 1
   phybench_89_alpha1:
     subset: "phybench"
+    problem_type: "scientific"
     raw: 3.3261899999999997e-06*(x_0*x_1**4)/(x_2*(1e-10*x_1**2*x_4**2 + (x_3**2-x_1**2)**2))
     prepared: 3.3261899999999997e-06*(v1*v2**4)/(v3*(1e-10*v2**2*v5**2 + (v4**2-v2**2)**2))
     sources:

@@ -3,10 +3,11 @@ metadata:
   display_name: "kan-toy-functions*"
   version: 2
   benchmark: "kan"
-  tags: {"origin": "classic benchmark", "tags": ["srbf-modified"]}
+  tags: {"tags": ["srbf-modified"]}
   license: "CC BY 4.0 (Liu et al. 2024, KAN, arXiv:2404.19756) + MIT (KindXiaoming/pykan)"
   citation: {"paper": {"short": "Liu et al. 2025", "title": "KAN: Kolmogorov-Arnold Networks", "venue": "ICLR 2025", "url": "https://arxiv.org/abs/2404.19756"}}
   srbf_changes: [{"kind": "filled", "problems": 3, "text": "For three of the five functions no input range is published; srbf uses U[-1, 1], the default of the authors' generator (pykan's create_dataset)."}]
+  problem_types: {"handcrafted": 5}
   description: KAN toy functions
   sources:
   - https://arxiv.org/abs/2404.19756
@@ -32,6 +33,7 @@ metadata:
 expressions:
   kan-1:
     subset: "toy"
+    problem_type: "handcrafted"
     raw: besselj(0, 20*x)
     prepared: besselj(0, 20*v1)
     n_variables: 1
@@ -52,6 +54,7 @@ expressions:
       finite_fraction: 1.0
   kan-2:
     subset: "toy"
+    problem_type: "handcrafted"
     raw: exp(sin(pi*x) + y**2)
     prepared: exp(sin(pi*v1) + v2**2)
     n_variables: 2
@@ -81,6 +84,7 @@ expressions:
       finite_fraction: 1.0
   kan-3:
     subset: "toy"
+    problem_type: "handcrafted"
     raw: x*y
     prepared: v1*v2
     n_variables: 2
@@ -110,6 +114,7 @@ expressions:
       finite_fraction: 1.0
   kan-4:
     subset: "toy"
+    problem_type: "handcrafted"
     raw: exp((sin(pi*x1/2)**2 + sin(pi*x2/2)**2 + sin(pi*x3/2)**2 + sin(pi*x4/2)**2 + sin(pi*x5/2)**2 + sin(pi*x6/2)**2 +
       sin(pi*x7/2)**2 + sin(pi*x8/2)**2 + sin(pi*x9/2)**2 + sin(pi*x10/2)**2 + sin(pi*x11/2)**2 + sin(pi*x12/2)**2 + sin(pi*x13/2)**2
       + sin(pi*x14/2)**2 + sin(pi*x15/2)**2 + sin(pi*x16/2)**2 + sin(pi*x17/2)**2 + sin(pi*x18/2)**2 + sin(pi*x19/2)**2 +
@@ -1051,6 +1056,7 @@ expressions:
       finite_fraction: 1.0
   kan-5:
     subset: "toy"
+    problem_type: "handcrafted"
     raw: exp((sin(pi*(x1**2 + x2**2)) + sin(pi*(x3**2 + x4**2)))/2)
     prepared: exp((sin(pi*(v1**2 + v2**2)) + sin(pi*(v3**2 + v4**2)))/2)
     n_variables: 4

@@ -2,11 +2,12 @@ metadata:
   name: eql-pendulum-vector-field
   version: 2
   benchmark: "eql"
-  tags: {"origin": "science formula", "tags": ["extrapolation", "several tests", "dummy inputs"]}
+  tags: {"tags": ["extrapolation", "several tests", "dummy inputs"]}
   license: "facts only: formulas and ranges cited from Martius & Lampert 2016 (arXiv:1610.02995); no upstream license"
   citation: {"paper": {"short": "Martius & Lampert 2016", "title": "Extrapolation and learning equations", "venue": "arXiv preprint (ICLR 2017 submission, OpenReview BkgRp0FYe)", "url": "https://arxiv.org/abs/1610.02995"}}
   srbf_changes: []
   problem_flags: {"trivial": ["eql-pendulum-y1", "eql-pendulum-y1.extrap-near", "eql-pendulum-y1.extrap-far"]}
+  problem_types: {"scientific": 6}
   description: EQL pendulum vector field
   sources:
   - https://arxiv.org/abs/1610.02995v1
@@ -29,6 +30,7 @@ metadata:
 expressions:
   eql-pendulum-y1:
     subset: "pendulum-vector-field"
+    problem_type: "scientific"
     raw: x2/9.81
     prepared: v2/9.81
     n_variables: 2
@@ -58,6 +60,7 @@ expressions:
       finite_fraction: 1.0
   eql-pendulum-y1.extrap-near:
     subset: "pendulum-vector-field"
+    problem_type: "scientific"
     raw: x2/9.81
     prepared: v2/9.81
     n_variables: 2
@@ -107,6 +110,7 @@ expressions:
       finite_fraction: 1.0
   eql-pendulum-y1.extrap-far:
     subset: "pendulum-vector-field"
+    problem_type: "scientific"
     raw: x2/9.81
     prepared: v2/9.81
     n_variables: 2
@@ -156,6 +160,7 @@ expressions:
       finite_fraction: 1.0
   eql-pendulum-y2:
     subset: "pendulum-vector-field"
+    problem_type: "scientific"
     raw: -sin(x1)
     prepared: -sin(v1)
     n_variables: 2
@@ -185,6 +190,7 @@ expressions:
       finite_fraction: 1.0
   eql-pendulum-y2.extrap-near:
     subset: "pendulum-vector-field"
+    problem_type: "scientific"
     raw: -sin(x1)
     prepared: -sin(v1)
     n_variables: 2
@@ -234,6 +240,7 @@ expressions:
       finite_fraction: 1.0
   eql-pendulum-y2.extrap-far:
     subset: "pendulum-vector-field"
+    problem_type: "scientific"
     raw: -sin(x1)
     prepared: -sin(v1)
     n_variables: 2

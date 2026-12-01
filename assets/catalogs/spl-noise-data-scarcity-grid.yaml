@@ -2,10 +2,11 @@ metadata:
   name: spl-noise-data-scarcity-grid
   version: 1
   benchmark: "spl-noise-data-scarcity-grid"
-  tags: {"origin": "classic benchmark", "tags": []}
+  tags: {"tags": []}
   license: "facts only: one formula and its range from Sun et al. 2023 (Symbolic Physics Learner, ICLR, arXiv:2205.13134v2, a CC BY-SA 4.0 paper)"
   citation: {"paper": {"short": "Sun et al. 2023", "title": "Symbolic Physics Learner: Discovering governing equations via Monte Carlo tree search", "venue": "ICLR 2023", "url": "https://arxiv.org/abs/2205.13134"}}
   srbf_changes: []
+  problem_types: {"handcrafted": 1}
   description: SPL noise/data-scarcity grid
   sources:
   - https://arxiv.org/abs/2205.13134v2
@@ -26,6 +27,7 @@ metadata:
 expressions:
   spl-noise-scarcity-cubic:
     subset: "spl-noise-data-scarcity-grid"
+    problem_type: "handcrafted"
     raw: 0.3*x**3 + 0.5*x**2 + 2*x
     prepared: 0.3*v1**3 + 0.5*v1**2 + 2*v1
     n_variables: 1

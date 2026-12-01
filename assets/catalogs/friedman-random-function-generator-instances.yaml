@@ -2,10 +2,11 @@ metadata:
   name: friedman-random-function-generator-instances
   version: 2
   benchmark: "friedman-random-function-generator-instances"
-  tags: {"origin": "generated formulas", "tags": ["dummy inputs"]}
+  tags: {"tags": ["dummy inputs"]}
   license: "facts only: 12 random-function instances generated with HeuristicLab's FriedmanRandomFunction provider (GPL-3.0 code, not copied; Friedman 2001, Ann. Stat. 29:1189)"
   citation: {"paper": {"short": "Friedman 2001", "title": "Greedy function approximation: A gradient boosting machine.", "venue": "The Annals of Statistics 29(5):1189-1232", "url": "https://doi.org/10.1214/aos/1013203451"}, "data": {"short": "GitHub heal-research/HeuristicLab@ecf4b5c", "title": "HeuristicLab v3.3.16 FriedmanRandomFunction instance provider (GPL-3.0)", "url": "https://github.com/heal-research/HeuristicLab/tree/ecf4b5c9ed412464fa967d981db3f9b0cfb8b378/HeuristicLab.Problems.Instances.DataAnalysis/3.3/Regression/Friedman"}}
   srbf_changes: []
+  problem_types: {"synthetic": 12}
   description: Friedman random-function generator instances (HeuristicLab)
   sources:
   - https://github.com/heal-research/HeuristicLab/blob/ecf4b5c9ed412464fa967d981db3f9b0cfb8b378/HeuristicLab.Problems.Instances.DataAnalysis/3.3/Regression/Friedman/FriedmanRandomFunction.cs
@@ -31,6 +32,7 @@ metadata:
 expressions:
   friedman-random-10d-1pct:
     subset: "friedman-random-function-generator-instances"
+    problem_type: "synthetic"
     raw: 0.3056889112897314*((X010 + 0.014680500012718367)*(0.3365871391804208*(X010 + 0.014680500012718367) + 0.20536010049660597*(X007
       - 0.8516595725499629) - 0.1830435567880453*(X008 - 0.9201055339412909) - 0.12442502352282425*(X005 - 0.5971933692128213))
       + (X007 - 0.8516595725499629)*(0.20536010049660597*(X010 + 0.014680500012718367) + 0.18525971111167283*(X007 - 0.8516595725499629)
@@ -239,6 +241,7 @@ expressions:
       finite_fraction: 1.0
   friedman-random-10d-5pct:
     subset: "friedman-random-function-generator-instances"
+    problem_type: "synthetic"
     raw: 0.4717468356048038*((X002 - 0.5022216455216508)*(0.7415756330955656*(X002 - 0.5022216455216508) + 0.3906105772481747*(X009
       - 0.9702321975347139) + 0.1506426014688375*(X003 + 0.4998394423801529)) + (X009 - 0.9702321975347139)*(0.3906105772481747*(X002
       - 0.5022216455216508) + 0.36439358975407143*(X009 - 0.9702321975347139) - 0.038907861588082876*(X003 + 0.4998394423801529))
@@ -443,6 +446,7 @@ expressions:
       finite_fraction: 1.0
   friedman-random-10d-10pct:
     subset: "friedman-random-function-generator-instances"
+    problem_type: "synthetic"
     raw: -0.27904388672749914*((X005 + 0.12589462433765797)*(0.0059968427021083875*(X005 + 0.12589462433765797) - 0.058956532178121135*(X008
       + 0.32413386595139904)) + (X008 + 0.32413386595139904)*(-0.058956532178121135*(X005 + 0.12589462433765797) + 0.9965031572978912*(X008
       + 0.32413386595139904))) + 0.44023434774004033*((X010 + 0.9083632884303607)*(0.0807395078798723*(X010 + 0.9083632884303607)
@@ -709,6 +713,7 @@ expressions:
       finite_fraction: 1.0
   friedman-random-25d-1pct:
     subset: "friedman-random-function-generator-instances"
+    problem_type: "synthetic"
     raw: -0.8605493884859454*((X023 + 0.4620533425292739)*(0.8348799646849496*(X023 + 0.4620533425292739) + 0.3707325304910795*(X004
       - 0.16104917413591346)) + (X004 - 0.16104917413591346)*(0.3707325304910795*(X023 + 0.4620533425292739) + 0.16762003531505024*(X004
       - 0.16104917413591346))) - 0.04034707710435015*((X004 + 0.5958071708101753)*(0.5535217791378886*(X004 + 0.5958071708101753)
@@ -975,6 +980,7 @@ expressions:
       finite_fraction: 1.0
   friedman-random-25d-5pct:
     subset: "friedman-random-function-generator-instances"
+    problem_type: "synthetic"
     raw: -0.4724031389096015*(1.0*(X001 - 0.698285140491149)**2) + 0.5376028693493249*((X013 - 0.8919697899473731)*(0.018211525038838883*(X013
       - 0.8919697899473731) - 0.12419901049201543*(X025 + 0.1138085964442066)) + (X025 + 0.1138085964442066)*(-0.12419901049201543*(X013
       - 0.8919697899473731) + 0.9842884749611609*(X025 + 0.1138085964442066))) - 0.7432678860000332*((X002 + 0.9669455075515523)*(0.031146252624200954*(X002
@@ -1324,6 +1330,7 @@ expressions:
       finite_fraction: 1.0
   friedman-random-25d-10pct:
     subset: "friedman-random-function-generator-instances"
+    problem_type: "synthetic"
     raw: 0.5796845039017682*(1.0*(X021 + 0.15260875429272747)**2) + 0.32977189192781453*((X009 + 0.45114614687544297)*(0.1503338375622003*(X009
       + 0.45114614687544297) - 0.35441417782014284*(X016 + 0.6046901646157705)) + (X016 + 0.6046901646157705)*(-0.35441417782014284*(X009
       + 0.45114614687544297) + 0.8521661624378*(X016 + 0.6046901646157705))) - 0.864154278037067*((X007 + 0.8363350978358766)*(0.3382699497920345*(X007
@@ -1718,6 +1725,7 @@ expressions:
       finite_fraction: 1.0
   friedman-random-50d-1pct:
     subset: "friedman-random-function-generator-instances"
+    problem_type: "synthetic"
     raw: 0.06690390956267467*((X017 - 0.9980612191010834)*(0.9027198415140301*(X017 - 0.9980612191010834) - 0.24996712073088573*(X018
       - 0.5047033942051815) + 0.08325294314089379*(X001 + 0.23148797656343145)) + (X018 - 0.5047033942051815)*(-0.24996712073088573*(X017
       - 0.9980612191010834) + 0.23575333739554688*(X018 - 0.5047033942051815) - 0.11187724792147108*(X001 + 0.23148797656343145))
@@ -2210,6 +2218,7 @@ expressions:
       finite_fraction: 1.0
   friedman-random-50d-5pct:
     subset: "friedman-random-function-generator-instances"
+    problem_type: "synthetic"
     raw: 0.4925644825425437*((X022 - 0.9598118816885775)*(0.17651758955269203*(X022 - 0.9598118816885775) - 0.288565796897161*(X045
       - 0.7936793557643351) - 0.24276390887443833*(X006 + 0.040298889519333025)) + (X045 - 0.7936793557643351)*(-0.288565796897161*(X022
       - 0.9598118816885775) + 0.5335356724668949*(X045 - 0.7936793557643351) + 0.3701928807092657*(X006 + 0.040298889519333025))
@@ -2714,6 +2723,7 @@ expressions:
       finite_fraction: 1.0
   friedman-random-50d-10pct:
     subset: "friedman-random-function-generator-instances"
+    problem_type: "synthetic"
     raw: -0.9321067893094725*((X008 - 0.7694099726839521)*(0.965611622435268*(X008 - 0.7694099726839521) - 0.1244003120177126*(X019
       + 0.42619308838142533) - 0.12440331308995184*(X013 + 0.7619727101595928)) + (X019 + 0.42619308838142533)*(-0.1244003120177126*(X008
       - 0.7694099726839521) + 0.024320605187297728*(X019 + 0.42619308838142533) + 0.037433073934256295*(X013 + 0.7619727101595928))
@@ -3296,6 +3306,7 @@ expressions:
       finite_fraction: 1.0
   friedman-random-100d-1pct:
     subset: "friedman-random-function-generator-instances"
+    problem_type: "synthetic"
     raw: 0.6410599474021554*(1.0*(X046 - 0.5406102222575597)**2) - 0.8055861881552535*((X081 + 0.9548506172040585)*(0.527359686537999*(X081
       + 0.9548506172040585) - 0.4549828849487205*(X020 + 0.06269406063929162) + 0.0846243725204942*(X061 - 0.6308435886411274))
       + (X020 + 0.06269406063929162)*(-0.4549828849487205*(X081 + 0.9548506172040585) + 0.41291145972197324*(X020 + 0.06269406063929162)
@@ -4149,6 +4160,7 @@ expressions:
       finite_fraction: 1.0
   friedman-random-100d-5pct:
     subset: "friedman-random-function-generator-instances"
+    problem_type: "synthetic"
     raw: 0.30106026230562444*((X093 + 0.8371451859928276)*(0.08198680561779437*(X093 + 0.8371451859928276) - 0.21145922964415664*(X044
       - 0.16325077325592718) - 0.12655070716384992*(X003 + 0.4594372011390673)) + (X044 - 0.16325077325592718)*(-0.21145922964415664*(X093
       + 0.8371451859928276) + 0.7570526820940175*(X044 - 0.16325077325592718) + 0.35907779668331546*(X003 + 0.4594372011390673))
@@ -5102,6 +5114,7 @@ expressions:
       finite_fraction: 1.0
   friedman-random-100d-10pct:
     subset: "friedman-random-function-generator-instances"
+    problem_type: "synthetic"
     raw: 0.15999103469037124*((X090 + 0.013937426452702129)*(0.13302745155680784*(X090 + 0.013937426452702129) - 0.33639815296460973*(X040
       - 0.2595775462713936)) + (X040 - 0.2595775462713936)*(-0.33639815296460973*(X090 + 0.013937426452702129) + 0.8694725484431922*(X040
       - 0.2595775462713936))) - 0.07958020298668567*((X014 + 0.5833849522427137)*(0.6076178970518764*(X014 + 0.5833849522427137)

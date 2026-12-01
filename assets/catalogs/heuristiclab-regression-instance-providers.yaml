@@ -3,11 +3,12 @@ metadata:
   display_name: "heuristiclab-regression-instance-providers*"
   version: 2
   benchmark: "heuristiclab"
-  tags: {"origin": "classic benchmark", "tags": ["dummy inputs", "srbf-modified"]}
+  tags: {"tags": ["dummy inputs", "srbf-modified"]}
   license: "facts only: formulas cited from the defining authors and instances generated with HeuristicLab's providers (heal-research/HeuristicLab, GPL-3.0 code, not copied)"
   citation: {"paper": {"short": "Wagner et al. 2014", "title": "Architecture and Design of the HeuristicLab Optimization Environment", "venue": "Advanced Methods and Applications in Computational Intelligence, Topics in Intelligent Engineering and Informatics 6, Springer", "url": "https://doi.org/10.1007/978-3-319-01436-4_10"}, "data": {"short": "GitHub heal-research/HeuristicLab@c57538b", "title": "HeuristicLab regression instance providers (GPL-3.0)", "url": "https://github.com/heal-research/HeuristicLab/tree/c57538bf4bf4e944e75bcac0468c33ec5a27d4bf/HeuristicLab.Problems.Instances.DataAnalysis/3.3/Regression"}}
   srbf_changes: [{"kind": "part", "problems": 363, "text": "srbf runs 13 of HeuristicLab's 376 problems here and 1 in its pinned-points set: 164 are run in other srbf sets (Keijzer, Korns, Nguyen, Vladislavleva, Feynman, ...), the 88 generated instances have no published formula, the 94 PennML datasets are run in SRBench, the 14 real-world and Miba datasets are in 'HeuristicLab regression instances (real-world data)', AircraftMaximumLift has inputs without a range, and the piecewise Breiman-I instance is left out (srbf poses formulas as their authors wrote them, and SimpliPy cannot read a piecewise definition)."}]
   srbf_notes: ["Follows the defining publication: Keijzer-5, Korns-7, Korns-13, Vladislavleva-7, Poly-10 and Friedman-I/II: HeuristicLab's code agrees with the defining authors (later copies differ).", "Follows the compilation's own code or data: Korns-14 uses HeuristicLab's sign, 22 + 4.2((cos x0 - tan x1)(tanh x2 / sin x3)) (KornsFunctionFourteen.cs); Korns (2011) prints 22 - 4.2(...).", "Follows the compilation's own code or data: Korns-15 draws X2 on [0, 50], as HeuristicLab's code does to avoid NaN (KornsFunctionFifteen.cs); Korns (2011) uses [-50, 50].", "Follows the compilation's own code or data: AircraftLift uses HeuristicLab's corrected sign, C_La (alpha - alpha0) with alpha0 = -2 (commit 50af0024); Chen et al.'s appendix prints alpha - 2."]
+  problem_types: {"scientific": 4, "handcrafted": 9}
   description: HeuristicLab regression instance providers
   sources:
   - https://github.com/heal-research/HeuristicLab
@@ -41,6 +42,7 @@ metadata:
 expressions:
   Keijzer-5:
     subset: "instances"
+    problem_type: "handcrafted"
     raw: 30*x*z/((x - 10)*y**2)
     prepared: 30*v1*v3/((v1 - 10)*v2**2)
     n_variables: 3
@@ -79,6 +81,7 @@ expressions:
       finite_fraction: 1.0
   Korns-7:
     subset: "instances"
+    problem_type: "handcrafted"
     raw: 213.80940889 - (213.80940889*exp(-0.54723748542*x0))
     prepared: 213.80940889 - (213.80940889*exp(-0.54723748542*v1))
     n_variables: 5
@@ -135,6 +138,7 @@ expressions:
       finite_fraction: 1.0
   Korns-13:
     subset: "instances"
+    problem_type: "handcrafted"
     raw: 32.0 - (3.0*((tan(x0)/tan(x1))*(tan(x2)/tan(x3))))
     prepared: 32.0 - (3.0*((tan(v1)/tan(v2))*(tan(v3)/tan(v4))))
     n_variables: 5
@@ -191,6 +195,7 @@ expressions:
       finite_fraction: 1.0
   Korns-14:
     subset: "instances"
+    problem_type: "handcrafted"
     raw: 22.0 + (4.2*((cos(x0)-tan(x1))*(tanh(x2)/sin(x3))))
     prepared: 22.0 + (4.2*((cos(v1)-tan(v2))*(tanh(v3)/sin(v4))))
     n_variables: 5
@@ -247,6 +252,7 @@ expressions:
       finite_fraction: 1.0
   Korns-15:
     subset: "instances"
+    problem_type: "handcrafted"
     raw: 12.0 - (6.0*((tan(x0)/exp(x1))*(log(x2)-tan(x3))))
     prepared: 12.0 - (6.0*((tan(v1)/exp(v2))*(log(v3)-tan(v4))))
     n_variables: 5
@@ -303,6 +309,7 @@ expressions:
       finite_fraction: 1.0
   Vladislavleva-7:
     subset: "instances"
+    problem_type: "handcrafted"
     raw: (x1 - 3)*(x2 - 3) + 2*sin((x1 - 4)*(x2 - 4))
     prepared: (v1 - 3)*(v2 - 3) + 2*sin((v1 - 4)*(v2 - 4))
     n_variables: 2
@@ -350,6 +357,7 @@ expressions:
       finite_fraction: 1.0
   Poly-10:
     subset: "instances"
+    problem_type: "handcrafted"
     raw: x1*x2 + x3*x4 + x5*x6 + x1*x7*x9 + x3*x6*x10
     prepared: v1*v2 + v3*v4 + v5*v6 + v1*v7*v9 + v3*v6*v10
     n_variables: 10
@@ -451,6 +459,7 @@ expressions:
       finite_fraction: 1.0
   Friedman-I:
     subset: "instances"
+    problem_type: "handcrafted"
     raw: 0.1*exp(4*x1) + 4/(1 + exp(-20*(x2 - 1/2))) + 3*x3 + 2*x4 + x5
     prepared: 0.1*exp(4*v1) + 4/(1 + exp(-20*(v2 - 1/2))) + 3*v3 + 2*v4 + v5
     n_variables: 10
@@ -552,6 +561,7 @@ expressions:
       finite_fraction: 1.0
   Friedman-II:
     subset: "instances"
+    problem_type: "handcrafted"
     raw: 10*sin(pi*x1*x2) + 20*(x3 - 1/2)**2 + 10*x4 + 5*x5
     prepared: 10*sin(pi*v1*v2) + 20*(v3 - 1/2)**2 + 10*v4 + 5*v5
     n_variables: 10
@@ -653,6 +663,7 @@ expressions:
       finite_fraction: 1.0
   RocketFuelFlow:
     subset: "instances"
+    problem_type: "scientific"
     raw: 4*10**3*x1*x2/sqrt(x3)
     prepared: 4*10**3*v1*v2/sqrt(v3)
     n_variables: 3
@@ -691,6 +702,7 @@ expressions:
       finite_fraction: 1.0
   AircraftLift:
     subset: "instances"
+    problem_type: "scientific"
     raw: x1*(x2 + 2) + x3*x4*x5/x6
     prepared: v1*(v2 + 2) + v3*v4*v5/v6
     n_variables: 6
@@ -756,6 +768,7 @@ expressions:
       finite_fraction: 1.0
   FluidDynamics:
     subset: "instances"
+    problem_type: "scientific"
     raw: x1*x2*x5*(1 - x4**2/x5**2) + 1/(2*pi)*x3*log(x5/x4)
     prepared: v1*v2*v5*(1 - v4**2/v5**2) + 1/(2*pi)*v3*log(v5/v4)
     n_variables: 5
@@ -812,6 +825,7 @@ expressions:
       finite_fraction: 1.0
   SheetBendingProcess:
     subset: "instances"
+    problem_type: "scientific"
     raw: 210000/(210000 + h)*(sigma_y*t**2/(wR*Rt*t) + h*t**3/(3*(Rt*t)*(wR*Rt*t)) - 4*sigma_y**3*(Rt*t)**2/(3*(wR*Rt*t)*210000**2))*(1
       + 4*t/(wR*Rt*t))
     prepared: 210000/(210000 + v1)*(v2*v3**2/(v5*v4*v3) + v1*v3**3/(3*(v4*v3)*(v5*v4*v3)) - 4*v2**3*(v4*v3)**2/(3*(v5*v4*v3)*210000**2))*(1

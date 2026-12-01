@@ -3,10 +3,11 @@ metadata:
   display_name: "pysr-empiricalbench-formulas*"
   version: 2
   benchmark: "pysr-empiricalbench"
-  tags: {"origin": "science formula", "tags": ["srbf-modified"]}
+  tags: {"tags": ["srbf-modified"]}
   license: "MIT (MilesCranmer/pysr_paper)"
   citation: {"paper": {"short": "Cranmer 2023", "title": "Interpretable Machine Learning for Science with PySR and SymbolicRegression.jl", "venue": "arXiv preprint arXiv:2305.01582", "url": "https://arxiv.org/abs/2305.01582"}, "data": {"short": "GitHub MilesCranmer/pysr_paper@b306874", "title": "pysr_paper equations.yml (MIT)", "url": "https://github.com/MilesCranmer/pysr_paper/blob/b30687433fb32d3b9784fbedb1480d947dc46fc0/src/data/empirical_bench/equations.yml"}}
   srbf_changes: [{"kind": "part", "problems": 4, "text": "srbf runs the 5 formula problems here; the authors' 4 measured-data problems are in 'PySR EmpiricalBench data'."}]
+  problem_types: {"scientific": 5}
   description: PySR EmpiricalBench
   sources:
   - https://arxiv.org/abs/2305.01582
@@ -34,6 +35,7 @@ metadata:
 expressions:
   newton:
     subset: "formulas"
+    problem_type: "scientific"
     raw: 6.67408e-11*m1*m2/r**2
     prepared: log(6.67408e-11*v2*v3/v1**2)
     n_variables: 3
@@ -73,6 +75,7 @@ expressions:
       finite_fraction: 1.0
   planck:
     subset: "formulas"
+    problem_type: "scientific"
     raw: 2*6.62607004e-34*nu**3/(299792458**2)*(1/(exp(6.62607004e-34*nu/(1.38064852e-23*T)) - 1))
     prepared: log(2*6.62607004e-34*v1**3/(299792458**2)*(1/(exp(6.62607004e-34*v1/(1.38064852e-23*v2)) - 1)))
     n_variables: 2
@@ -104,6 +107,7 @@ expressions:
       finite_fraction: 0.9721
   schechter:
     subset: "formulas"
+    problem_type: "scientific"
     raw: (0.002/2.5e8)*(L/2.5e8)**(-1.20)*exp(-L/2.5e8)
     prepared: log((0.002/2.5e8)*(v1/2.5e8)**(-1.20)*exp(-v1/2.5e8))
     n_variables: 1
@@ -125,6 +129,7 @@ expressions:
       finite_fraction: 1.0
   ideal_gas:
     subset: "formulas"
+    problem_type: "scientific"
     raw: n*8.314*T/V
     prepared: log(v1*8.314*v2/v3)
     n_variables: 3
@@ -164,6 +169,7 @@ expressions:
       finite_fraction: 1.0
   rydberg:
     subset: "formulas"
+    problem_type: "scientific"
     raw: 1/(1.097e7*(1/n_1**2 - 1/n_2**2))
     prepared: log(1/(1.097e7*(1/v1**2 - 1/v2**2)))
     n_variables: 2

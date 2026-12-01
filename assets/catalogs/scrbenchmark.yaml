@@ -3,11 +3,12 @@ metadata:
   display_name: "scrbenchmark*"
   version: 2
   benchmark: "scrbenchmark"
-  tags: {"origin": "science formula", "tags": ["srbf-modified"]}
+  tags: {"tags": ["srbf-modified"]}
   license: "MIT (prescriptiveanalytics/SCR-Benchmarks; SRSD laws: omron-sinicx/srsd-benchmark, MIT)"
   citation: {"paper": {"short": "Bachinger et al. 2025", "title": "SCRBenchmark: A Benchmarking Library for Shape-Constrained Regression", "venue": "Proceedings of the Genetic and Evolutionary Computation Conference Companion (GECCO '25 Companion), pp. 2505-2513", "url": "https://doi.org/10.1145/3712255.3734280"}, "data": {"short": "GitHub prescriptiveanalytics/SCR-Benchmarks@2869bd5", "title": "SCR-Benchmarks (MIT)", "url": "https://github.com/prescriptiveanalytics/SCR-Benchmarks/tree/2869bd564ff5eaa859577f02504752411bed817f"}}
   srbf_changes: [{"kind": "changed", "problems": 15, "text": "srbf uses neither the shape constraints that define this benchmark nor its fixed validation sets (uniform over each input's range); it tests on new points from the training distribution."}, {"kind": "changed", "problems": 30, "text": "The named physical constants are priced as numbers: c = 2.99792458e8, G = 6.67430e-11, g = 9.80665 and alpha = 7.2973525693e-3, the values of the FastSRB laws srbf copies; a method recovers each as a fitted constant."}]
   problem_flags: {"trivial": ["FeynmanICh15Eq3t", "FeynmanIIICh4Eq33", "FeynmanBonus15", "FeynmanICh29Eq4", "FeynmanICh34Eq27", "FeynmanIIICh12Eq43"]}
+  problem_types: {"scientific": 120}
   description: SCRBenchmark (shape-constrained regression on SRSD-Feynman; Bachinger, Werth, Zenisek, Haider & de Franca,
     GECCO 2025 Companion)
   sources:
@@ -41,6 +42,7 @@ metadata:
 expressions:
   FeynmanICh9Eq18:
     subset: "hard"
+    problem_type: "scientific"
     raw: 6.67430e-11*m1*m2/((x2 - x1)**2 + (y2 - y1)**2 + (z2 - z1)**2)
     prepared: 6.67430e-11*v1*v2/((v3 - v4)**2 + (v5 - v6)**2 + (v7 - v8)**2)
     n_variables: 8
@@ -130,6 +132,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanICh12Eq11:
     subset: "remainder"
+    problem_type: "scientific"
     raw: q*(Ef + B*v*sin(theta))
     prepared: v1*(v2 + v3*v4*sin(v5))
     n_variables: 5
@@ -187,6 +190,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanICh26Eq2:
     subset: "remainder"
+    problem_type: "scientific"
     raw: sin(theta1)/sin(theta2)
     prepared: sin(v1)/sin(v2)
     n_variables: 2
@@ -216,6 +220,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanICh27Eq6:
     subset: "remainder"
+    problem_type: "scientific"
     raw: 1/(1/d1 + n/d2)
     prepared: 1/(1/v1 + v2/v3)
     n_variables: 3
@@ -254,6 +259,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanICh29Eq16:
     subset: "hard"
+    problem_type: "scientific"
     raw: sqrt(x1**2 + x2**2 + 2*x1*x2*cos(theta1 - theta2))
     prepared: sqrt(v1**2 + v2**2 + 2*v1*v2*cos(v3 - v4))
     n_variables: 4
@@ -301,6 +307,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanICh30Eq5:
     subset: "remainder"
+    problem_type: "scientific"
     raw: lambd/(n*sin(theta))
     prepared: v1/(v2*sin(v3))
     n_variables: 3
@@ -437,6 +444,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanICh38Eq12:
     subset: "remainder"
+    problem_type: "scientific"
     raw: 4*pi*8.854e-12*(6.626e-34/(2*pi))**2/(m*q**2)
     prepared: 4*pi*8.854e-12*(6.626e-34/(2*pi))**2/(v1*v2**2)
     n_variables: 2
@@ -467,6 +475,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanICh44Eq4:
     subset: "hard"
+    problem_type: "scientific"
     raw: n*1.380649e-23*T*log(V2/V1)
     prepared: v1*1.380649e-23*v2*log(v3/v4)
     n_variables: 4
@@ -514,6 +523,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanIIICh9Eq52:
     subset: "hard"
+    problem_type: "scientific"
     raw: (p_d*Ef*t/(6.626e-34/(2*pi)))**2*sin((omega - omega_0)*t/2)**2/((omega - omega_0)*t/2)**2
     prepared: (v1*v2*v3/(6.626e-34/(2*pi)))**2*sin((v4 - v5)*v3/2)**2/((v4 - v5)*v3/2)**2
     n_variables: 5
@@ -572,6 +582,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanIIICh15Eq27:
     subset: "remainder"
+    problem_type: "scientific"
     raw: 2*pi*alpha/(n*d)
     prepared: 2*pi*v1/(v2*v3)
     n_variables: 3
@@ -905,6 +916,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanIIICh21Eq20:
     subset: "hard"
+    problem_type: "scientific"
     raw: -rho_c_0*q*A_vec/m
     prepared: -v1*v2*v3/v4
     n_variables: 4
@@ -955,6 +967,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanBonus7:
     subset: "remainder"
+    problem_type: "scientific"
     raw: sqrt(8*pi*6.67430e-11*rho/3 - alpha*2.99792458e8**2/d**2)
     prepared: sqrt(8*pi*6.67430e-11*v1/3 - v2*2.99792458e8**2/v3**2)
     n_variables: 3
@@ -995,6 +1008,7 @@ expressions:
       finite_fraction: 0.6631
   FeynmanBonus10:
     subset: "hard"
+    problem_type: "scientific"
     raw: (cos(theta2) - v/2.99792458e8)/(1 - v/2.99792458e8*cos(theta2))
     prepared: (cos(v1) - v2/2.99792458e8)/(1 - v2/2.99792458e8*cos(v1))
     n_variables: 2
@@ -1024,6 +1038,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanBonus13:
     subset: "hard"
+    problem_type: "scientific"
     raw: 1/(4*pi*8.854e-12)*q/sqrt(r**2 + d**2 - 2*r*d*cos(alpha))
     prepared: 1/(4*pi*8.854e-12)*v1/sqrt(v2**2 + v3**2 - 2*v2*v3*cos(v4))
     n_variables: 4
@@ -1072,6 +1087,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanBonus19:
     subset: "hard"
+    problem_type: "scientific"
     raw: -1/(8*pi*6.67430e-11)*(2.99792458e8**4*k_f/r**2 + H_G**2*2.99792458e8**2*(1 - 2*alpha))
     prepared: -1/(8*pi*6.67430e-11)*(2.99792458e8**4*v1/v2**2 + v3**2*2.99792458e8**2*(1 - 2*v4))
     n_variables: 4
@@ -1123,6 +1139,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanICh6Eq20a:
     subset: "hard"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -1171,6 +1188,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanICh6Eq20:
     subset: "hard"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -1240,6 +1258,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanICh6Eq20b:
     subset: "hard"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -1318,6 +1337,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanICh15Eq3t:
     subset: "hard"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -1396,6 +1416,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanICh15Eq3x:
     subset: "hard"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -1474,6 +1495,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanICh30Eq3:
     subset: "hard"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -1556,6 +1578,7 @@ expressions:
       same_as: fastsrb:I.30.3
   FeynmanICh32Eq17:
     subset: "hard"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -1652,6 +1675,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanICh34Eq14:
     subset: "hard"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -1716,6 +1740,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanICh37Eq4:
     subset: "hard"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -1790,6 +1815,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanICh39Eq22:
     subset: "hard"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -1863,6 +1889,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanICh40Eq1:
     subset: "hard"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -1956,6 +1983,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanICh50Eq26:
     subset: "hard"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -2044,6 +2072,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanIICh6Eq15a:
     subset: "hard"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -2148,6 +2177,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanIICh6Eq15b:
     subset: "hard"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -2222,6 +2252,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanIICh11Eq17:
     subset: "hard"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -2325,6 +2356,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanIICh11Eq20:
     subset: "hard"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -2413,6 +2445,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanIICh11Eq27:
     subset: "hard"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -2486,6 +2519,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanIICh11Eq28:
     subset: "hard"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -2544,6 +2578,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanIICh13Eq23:
     subset: "hard"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -2608,6 +2643,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanIICh13Eq34:
     subset: "hard"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -2672,6 +2708,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanIICh35Eq18:
     subset: "hard"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -2760,6 +2797,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanIICh35Eq21:
     subset: "hard"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -2848,6 +2886,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanIICh36Eq38:
     subset: "hard"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -2956,6 +2995,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanIIICh4Eq33:
     subset: "hard"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -3015,6 +3055,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanIIICh10Eq19:
     subset: "hard"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -3102,6 +3143,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanBonus2:
     subset: "hard"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -3223,6 +3265,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanBonus3:
     subset: "hard"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -3314,6 +3357,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanBonus5:
     subset: "hard"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -3402,6 +3446,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanBonus6:
     subset: "hard"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -3543,6 +3588,7 @@ expressions:
       same_as: fastsrb:B6
   FeynmanBonus9:
     subset: "hard"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -3627,6 +3673,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanBonus11:
     subset: "hard"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -3715,6 +3762,7 @@ expressions:
       same_as: fastsrb:B11
   FeynmanBonus12:
     subset: "hard"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -3821,6 +3869,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanBonus14:
     subset: "hard"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -3927,6 +3976,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanBonus15:
     subset: "hard"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -4007,6 +4057,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanBonus16:
     subset: "hard"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -4115,6 +4166,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanBonus17:
     subset: "hard"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -4235,6 +4287,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanBonus20:
     subset: "hard"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -4317,6 +4370,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanICh8Eq14:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -4405,6 +4459,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanICh10Eq7:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -4469,6 +4524,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanICh11Eq19:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -4586,6 +4642,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanICh12Eq1:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -4643,6 +4700,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanICh12Eq2:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -4716,6 +4774,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanICh12Eq4:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -4774,6 +4833,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanICh12Eq5:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -4831,6 +4891,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanICh13Eq4:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -4920,6 +4981,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanICh13Eq12:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -5014,6 +5076,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanICh14Eq3:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -5076,6 +5139,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanICh14Eq4:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -5133,6 +5197,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanICh15Eq10:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -5197,6 +5262,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanICh16Eq6:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -5260,6 +5326,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanICh18Eq4:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -5350,6 +5417,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanICh18Eq12:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -5422,6 +5490,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanICh18Eq16:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -5509,6 +5578,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanICh24Eq6:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -5601,6 +5671,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanICh25Eq13:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -5659,6 +5730,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanICh29Eq4:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -5706,6 +5778,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanICh32Eq5:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -5770,6 +5843,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanICh34Eq10:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -5834,6 +5908,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanICh34Eq8:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -5922,6 +5997,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanICh34Eq27:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -5964,6 +6040,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanICh39Eq10:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -6021,6 +6098,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanICh39Eq11:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -6094,6 +6172,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanICh41Eq16:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -6159,6 +6238,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanICh43Eq16:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -6247,6 +6327,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanICh43Eq31:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -6304,6 +6385,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanICh43Eq43:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -6379,6 +6461,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanICh47Eq23:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -6454,6 +6537,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanICh48Eq2:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -6517,6 +6601,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanIICh2Eq42:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -6620,6 +6705,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanIICh3Eq24:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -6679,6 +6765,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanIICh4Eq23:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -6737,6 +6824,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanIICh6Eq11:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -6810,6 +6898,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanIICh8Eq7:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -6868,6 +6957,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanIICh8Eq31:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -6911,6 +7001,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanIICh10Eq9:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -6969,6 +7060,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanIICh11Eq3:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -7075,6 +7167,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanIICh13Eq17:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -7138,6 +7231,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanIICh15Eq4:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -7211,6 +7305,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanIICh15Eq5:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -7284,6 +7379,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanIICh21Eq32:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -7367,6 +7463,7 @@ expressions:
     - (-(v1)/(v2*((-3.711322364871929e-19*v3)-1.1126264541953286e-10)))
   FeynmanIICh24Eq17:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -7432,6 +7529,7 @@ expressions:
       finite_fraction: 0.1344
   FeynmanIICh27Eq16:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -7479,6 +7577,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanIICh27Eq18:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -7521,6 +7620,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanIICh34Eq2a:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -7594,6 +7694,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanIICh34Eq2:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -7667,6 +7768,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanIICh34Eq11:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -7756,6 +7858,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanIICh34Eq29a:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -7814,6 +7917,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanIICh34Eq29b:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -7886,6 +7990,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanIICh37Eq1:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -7958,6 +8063,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanIICh38Eq3:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -8047,6 +8153,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanIICh38Eq14:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -8109,6 +8216,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanIIICh4Eq32:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -8168,6 +8276,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanIIICh7Eq38:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -8225,6 +8334,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanIIICh8Eq54:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -8282,6 +8392,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanIIICh12Eq43:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -8325,6 +8436,7 @@ expressions:
       same_as: fastsrb:III.12.43
   FeynmanIIICh13Eq18:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -8397,6 +8509,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanIIICh14Eq14:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -8485,6 +8598,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanIIICh15Eq12:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -8557,6 +8671,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanIIICh15Eq14:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -8616,6 +8731,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanIIICh17Eq37:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -8688,6 +8804,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanIIICh19Eq51:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -8762,6 +8879,7 @@ expressions:
       same_as: fastsrb:III.19.51
   FeynmanBonus1:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -8860,6 +8978,7 @@ expressions:
       same_as: fastsrb:B1
   FeynmanBonus4:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -8966,6 +9085,7 @@ expressions:
       finite_fraction: 0.5074
   FeynmanBonus8:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024
@@ -9030,6 +9150,7 @@ expressions:
       finite_fraction: 1.0
   FeynmanBonus18:
     subset: "remainder"
+    problem_type: "scientific"
     sources:
     - Feynman lectures, Feynman Symbolic Regression Benchmark
     - variable sampling ranges from Matsubara et at. 2024

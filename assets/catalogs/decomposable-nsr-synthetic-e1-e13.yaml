@@ -3,11 +3,12 @@ metadata:
   display_name: "decomposable-nsr-synthetic-e1-e13*"
   version: 2
   benchmark: "decomposable-nsr-synthetic-e1-e13"
-  tags: {"origin": "classic benchmark", "tags": ["extrapolation", "several tests", "srbf-modified"]}
+  tags: {"tags": ["extrapolation", "several tests", "srbf-modified"]}
   license: "MIT (NISL-MSU/MultiSetSR; Morales & Sheppard 2026, arXiv:2511.04124)"
   citation: {"paper": {"short": "Morales & Sheppard 2024", "title": "Univariate Skeleton Prediction in Multivariate Systems Using Transformers", "venue": "Machine Learning and Knowledge Discovery in Databases. Research Track and Demo Track, Lecture Notes in Computer Science, pp. 107-125 (ECML PKDD 2024)", "url": "https://doi.org/10.1007/978-3-031-70371-3_7"}, "data": {"short": "GitHub NISL-MSU/MultiSetSR@d5ba2ec", "title": "MultiSetSR GenerateDatasets.py (E1-E9, CS1-CS4)", "url": "https://github.com/NISL-MSU/MultiSetSR/blob/d5ba2ecb6f5a82054d957e9b8c6842e3d6d92831/src/EquationLearning/Data/GenerateDatasets.py"}}
   srbf_changes: [{"kind": "part", "problems": 2, "text": "srbf runs 12 of the 13 functions, each with its interpolation and extrapolation test; E8 is the Pagie function and is run in srbf's Pagie and Neat sets, where its extrapolation test is not used."}]
   srbf_notes: ["Paper and code differ: Where the paper's printed ranges differ from the authors' generator (E2, E3, E9, E10), srbf follows the generator, which produced the published results."]
+  problem_types: {"handcrafted": 24}
   description: Decomposable NSR synthetic E1-E13
   sources:
   - https://arxiv.org/abs/2511.04124
@@ -30,6 +31,7 @@ metadata:
 expressions:
   E1:
     subset: "interp"
+    problem_type: "handcrafted"
     raw: (3.0375*x0*x1 + 5.5*sin(9/4*(x0 - 2/3)*(x1 - 2/3)))/5
     prepared: (3.0375*v1*v2 + 5.5*sin(9/4*(v1 - 2/3)*(v2 - 2/3)))/5
     n_variables: 2
@@ -61,6 +63,7 @@ expressions:
       finite_fraction: 1.0
   E1.extrap:
     subset: "extrap"
+    problem_type: "handcrafted"
     raw: (3.0375*x0*x1 + 5.5*sin(9/4*(x0 - 2/3)*(x1 - 2/3)))/5
     prepared: (3.0375*v1*v2 + 5.5*sin(9/4*(v1 - 2/3)*(v2 - 2/3)))/5
     n_variables: 2
@@ -122,6 +125,7 @@ expressions:
       finite_fraction: 1.0
   E2:
     subset: "interp"
+    problem_type: "handcrafted"
     raw: 5.5 + (1 - x0/4)**2 + sqrt(x1 + 10)*sin(x2/5)
     prepared: 5.5 + (1 - v1/4)**2 + sqrt(v2 + 10)*sin(v3/5)
     n_variables: 3
@@ -163,6 +167,7 @@ expressions:
       finite_fraction: 1.0
   E2.extrap:
     subset: "extrap"
+    problem_type: "handcrafted"
     raw: 5.5 + (1 - x0/4)**2 + sqrt(x1 + 10)*sin(x2/5)
     prepared: 5.5 + (1 - v1/4)**2 + sqrt(v2 + 10)*sin(v3/5)
     n_variables: 3
@@ -246,6 +251,7 @@ expressions:
       finite_fraction: 1.0
   E3:
     subset: "interp"
+    problem_type: "handcrafted"
     raw: (1.5*exp(1.5*x0) + 5*cos(3*x1))/10
     prepared: (1.5*exp(1.5*v1) + 5*cos(3*v2))/10
     n_variables: 2
@@ -277,6 +283,7 @@ expressions:
       finite_fraction: 1.0
   E3.extrap:
     subset: "extrap"
+    problem_type: "handcrafted"
     raw: (1.5*exp(1.5*x0) + 5*cos(3*x1))/10
     prepared: (1.5*exp(1.5*v1) + 5*cos(3*v2))/10
     n_variables: 2
@@ -338,6 +345,7 @@ expressions:
       finite_fraction: 1.0
   E4:
     subset: "interp"
+    problem_type: "handcrafted"
     raw: ((1 - x0)**2 + (1 - x2)**2 + 100*(x1 - x0**2)**2 + 100*(x3 - x2**2)**2)/10000
     prepared: ((1 - v1)**2 + (1 - v3)**2 + 100*(v2 - v1**2)**2 + 100*(v4 - v3**2)**2)/10000
     n_variables: 4
@@ -389,6 +397,7 @@ expressions:
       finite_fraction: 1.0
   E4.extrap:
     subset: "extrap"
+    problem_type: "handcrafted"
     raw: ((1 - x0)**2 + (1 - x2)**2 + 100*(x1 - x0**2)**2 + 100*(x3 - x2**2)**2)/10000
     prepared: ((1 - v1)**2 + (1 - v3)**2 + 100*(v2 - v1**2)**2 + 100*(v4 - v3**2)**2)/10000
     n_variables: 4
@@ -494,6 +503,7 @@ expressions:
       finite_fraction: 1.0
   E5:
     subset: "interp"
+    problem_type: "handcrafted"
     raw: sin(x0 + x1*x2) + exp(1.2*x3)
     prepared: sin(v1 + v2*v3) + exp(1.2*v4)
     n_variables: 4
@@ -545,6 +555,7 @@ expressions:
       finite_fraction: 1.0
   E5.extrap:
     subset: "extrap"
+    problem_type: "handcrafted"
     raw: sin(x0 + x1*x2) + exp(1.2*x3)
     prepared: sin(v1 + v2*v3) + exp(1.2*v4)
     n_variables: 4
@@ -650,6 +661,7 @@ expressions:
       finite_fraction: 1.0
   E6:
     subset: "interp"
+    problem_type: "handcrafted"
     raw: tanh(x0/2) + Abs(x1)*cos(x2**2/5)
     prepared: tanh(v1/2) + Abs(v2)*cos(v3**2/5)
     n_variables: 3
@@ -691,6 +703,7 @@ expressions:
       finite_fraction: 1.0
   E6.extrap:
     subset: "extrap"
+    problem_type: "handcrafted"
     raw: tanh(x0/2) + Abs(x1)*cos(x2**2/5)
     prepared: tanh(v1/2) + Abs(v2)*cos(v3**2/5)
     n_variables: 3
@@ -774,6 +787,7 @@ expressions:
       finite_fraction: 1.0
   E7:
     subset: "interp"
+    problem_type: "handcrafted"
     raw: (1 - x1**2)/(sin(2*pi*x0) + 1.5)
     prepared: (1 - v2**2)/(sin(2*pi*v1) + 1.5)
     n_variables: 2
@@ -805,6 +819,7 @@ expressions:
       finite_fraction: 1.0
   E7.extrap:
     subset: "extrap"
+    problem_type: "handcrafted"
     raw: (1 - x1**2)/(sin(2*pi*x0) + 1.5)
     prepared: (1 - v2**2)/(sin(2*pi*v1) + 1.5)
     n_variables: 2
@@ -866,6 +881,7 @@ expressions:
       finite_fraction: 1.0
   E9:
     subset: "interp"
+    problem_type: "handcrafted"
     raw: log(2*x1 + 1) - log(4*x0**2 + 1)
     prepared: log(2*v2 + 1) - log(4*v1**2 + 1)
     n_variables: 2
@@ -897,6 +913,7 @@ expressions:
       finite_fraction: 1.0
   E9.extrap:
     subset: "extrap"
+    problem_type: "handcrafted"
     raw: log(2*x1 + 1) - log(4*x0**2 + 1)
     prepared: log(2*v2 + 1) - log(4*v1**2 + 1)
     n_variables: 2
@@ -952,6 +969,7 @@ expressions:
       finite_fraction: 1.0
   E10:
     subset: "interp"
+    problem_type: "handcrafted"
     raw: sin(x0*exp(x1))
     prepared: sin(v1*exp(v2))
     n_variables: 2
@@ -1082,6 +1100,7 @@ expressions:
       finite_fraction: 1.0
   E10.extrap:
     subset: "extrap"
+    problem_type: "handcrafted"
     raw: sin(x0*exp(x1))
     prepared: sin(v1*exp(v2))
     n_variables: 2
@@ -1242,6 +1261,7 @@ expressions:
       finite_fraction: 1.0
   E11:
     subset: "interp"
+    problem_type: "handcrafted"
     raw: x0*log(x1**4)
     prepared: v1*log(v2**4)
     n_variables: 2
@@ -1273,6 +1293,7 @@ expressions:
       finite_fraction: 1.0
   E11.extrap:
     subset: "extrap"
+    problem_type: "handcrafted"
     raw: x0*log(x1**4)
     prepared: v1*log(v2**4)
     n_variables: 2
@@ -1334,6 +1355,7 @@ expressions:
       finite_fraction: 1.0
   E12:
     subset: "interp"
+    problem_type: "handcrafted"
     raw: 1 + x0*sin(1/x1)
     prepared: 1 + v1*sin(1/v2)
     n_variables: 2
@@ -1365,6 +1387,7 @@ expressions:
       finite_fraction: 1.0
   E12.extrap:
     subset: "extrap"
+    problem_type: "handcrafted"
     raw: 1 + x0*sin(1/x1)
     prepared: 1 + v1*sin(1/v2)
     n_variables: 2
@@ -1426,6 +1449,7 @@ expressions:
       finite_fraction: 1.0
   E13:
     subset: "interp"
+    problem_type: "handcrafted"
     raw: sqrt(x0)*log(x1**2)
     prepared: sqrt(v1)*log(v2**2)
     n_variables: 2
@@ -1457,6 +1481,7 @@ expressions:
       finite_fraction: 1.0
   E13.extrap:
     subset: "extrap"
+    problem_type: "handcrafted"
     raw: sqrt(x0)*log(x1**2)
     prepared: sqrt(v1)*log(v2**2)
     n_variables: 2

@@ -3,11 +3,12 @@ metadata:
   display_name: "physo-astrophysical-case-studies*"
   version: 2
   benchmark: "physo"
-  tags: {"origin": "science formula", "tags": ["srbf-modified"]}
+  tags: {"tags": ["srbf-modified"]}
   license: "CC BY 4.0 (Tenachi et al. 2023, ApJ 959:99, arXiv:2303.03192, Appendices A-B) + MIT (WassimTenachi/PhySO)"
   citation: {"paper": {"short": "Tenachi et al. 2023", "title": "Deep Symbolic Regression for Physics Guided by Units Constraints: Toward the Automated Discovery of Physical Laws", "venue": "The Astrophysical Journal 959(2):99", "url": "https://doi.org/10.3847/1538-4357/ad014c"}}
   srbf_changes: [{"kind": "part", "problems": 3, "text": "srbf runs 9 of the 12 problems here; the NFW profile and the expansion law are in 'PhySO astrophysics', and the Pantheon supernova task fits a function through an integral, not y = f(x)."}]
   srbf_notes: ["Paper and code differ: Wave interference fixes E2 = 3.5, as the authors' script does (the constant the demo discovers); the paper's Table 10 lists E2 as an input on [1, 5].", "Paper and code differ: The black-body photon count uses h = 6.123, as the authors' script does; the paper prints h = 6.626."]
+  problem_types: {"scientific": 9}
   description: PhySO astrophysical case studies
   sources:
   - https://arxiv.org/abs/2303.03192
@@ -30,6 +31,7 @@ metadata:
 expressions:
   relativistic-energy:
     subset: "astrophysical-case-studies"
+    problem_type: "scientific"
     raw: m*10**2/sqrt(1 - v**2/10**2)
     prepared: v1*10**2/sqrt(1 - v2**2/10**2)
     n_variables: 2
@@ -59,6 +61,7 @@ expressions:
       finite_fraction: 1.0
   isochrone-action:
     subset: "astrophysical-case-studies"
+    problem_type: "scientific"
     raw: 0.467/sqrt(-2*E0) - (1/2)*(L + (1/2)*sqrt(L**2 - 4*0.467*1.234))
     prepared: 0.467/sqrt(-2*v2) - (1/2)*(v1 + (1/2)*sqrt(v1**2 - 4*0.467*1.234))
     n_variables: 2
@@ -88,6 +91,7 @@ expressions:
       finite_fraction: 1.0
   damped-harmonic-oscillator:
     subset: "astrophysical-case-studies"
+    problem_type: "scientific"
     raw: exp(-0.101*t)*cos(0.784*t + 0.997)
     prepared: exp(-0.101*v1)*cos(0.784*v1 + 0.997)
     n_variables: 1
@@ -108,6 +112,7 @@ expressions:
       finite_fraction: 1.0
   classical-gravity:
     subset: "astrophysical-case-studies"
+    problem_type: "scientific"
     raw: 1.184*m1*m2/r**2
     prepared: 1.184*v1*v2/v3**2
     n_variables: 3
@@ -146,6 +151,7 @@ expressions:
       finite_fraction: 1.0
   appb-ideal-gas-law:
     subset: "constants-of-nature"
+    problem_type: "scientific"
     raw: n*8.314*T/V
     prepared: v1*8.314*v2/v3
     n_variables: 3
@@ -184,6 +190,7 @@ expressions:
       finite_fraction: 1.0
   appb-terminal-velocity:
     subset: "constants-of-nature"
+    problem_type: "scientific"
     raw: sqrt(2*m*9.807/(rho*A*0.470))
     prepared: sqrt(2*v1*9.807/(v2*v3*0.470))
     n_variables: 3
@@ -222,6 +229,7 @@ expressions:
       finite_fraction: 1.0
   appb-classical-gravity:
     subset: "constants-of-nature"
+    problem_type: "scientific"
     raw: 6.674*m1*m2/r**2
     prepared: 6.674*v1*v2/v3**2
     n_variables: 3
@@ -260,6 +268,7 @@ expressions:
       finite_fraction: 1.0
   appb-black-body-photon-count:
     subset: "constants-of-nature"
+    problem_type: "scientific"
     raw: 1/(exp(6.123*nu/(1.123*T)) - 1)
     prepared: 1/(exp(6.123*v1/(1.123*v2)) - 1)
     n_variables: 2
@@ -289,6 +298,7 @@ expressions:
       finite_fraction: 1.0
   appb-wave-interference:
     subset: "constants-of-nature"
+    problem_type: "scientific"
     raw: E_1 + 3.5 + 2*sqrt(3.5*E_1)*cos(dPhi)
     prepared: v1 + 3.5 + 2*sqrt(3.5*v1)*cos(v2)
     n_variables: 2

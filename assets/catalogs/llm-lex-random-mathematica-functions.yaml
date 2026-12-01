@@ -3,10 +3,11 @@ metadata:
   display_name: "llm-lex-random-mathematica-functions*"
   version: 2
   benchmark: "llm-lex-random-mathematica-functions"
-  tags: {"origin": "classic benchmark", "tags": ["srbf-modified"]}
+  tags: {"tags": ["srbf-modified"]}
   license: "CC BY 4.0 (Harvey et al. 2025, arXiv:2505.07956; Mach. Learn.: Sci. Technol. 7:045040)"
   citation: {"paper": {"short": "Harvey et al. 2026", "title": "Symbolic regression with multimodal large language models and Kolmogorov–Arnold networks", "venue": "Machine Learning: Science and Technology 7(4):045040", "url": "https://doi.org/10.1088/2632-2153/ae8b73"}}
   srbf_changes: [{"kind": "part", "problems": 20, "text": "srbf runs 3 of the 23 functions here (the multivariate examples); the 20 univariate functions, which use a fixed grid, are in its pinned-points set."}]
+  problem_types: {"scientific": 1, "handcrafted": 2}
   description: LLM-LEx random Mathematica functions
   sources:
   - https://arxiv.org/abs/2505.07956
@@ -33,6 +34,7 @@ metadata:
 expressions:
   kanlex-ex1:
     subset: "llm-lex-random-mathematica-functions"
+    problem_type: "handcrafted"
     raw: exp(sin(pi*x) + y**2)
     prepared: exp(sin(pi*v1) + v2**2)
     n_variables: 2
@@ -62,6 +64,7 @@ expressions:
       finite_fraction: 1.0
   kanlex-ex2:
     subset: "llm-lex-random-mathematica-functions"
+    problem_type: "handcrafted"
     raw: x*y
     prepared: v1*v2
     n_variables: 2
@@ -91,6 +94,7 @@ expressions:
       finite_fraction: 1.0
   kanlex-ex3:
     subset: "llm-lex-random-mathematica-functions"
+    problem_type: "scientific"
     raw: x*y/z
     prepared: v1*v2/v3
     n_variables: 3
