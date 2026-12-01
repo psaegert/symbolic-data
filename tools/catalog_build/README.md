@@ -52,7 +52,9 @@ own generator, and the release catalogs' corrections. Run them from the reposito
    version.
 7. `python tools/catalog_build/count_release.py` — the release's problem, subset and benchmark counts (the curated
    catalogs and the data build), with what the rules and the license pass leave out. `overlap.py` then measures, per
-   catalog, the problems whose law srbf also runs in another benchmark and the identical ones (`tags/overlap.json`).
+   catalog, the problems whose law srbf also runs in another benchmark and the identical ones (`tags/overlap.json`):
+   laws are compared on their exact values (80-digit arithmetic, constants as written) and checked on each problem's
+   own inputs, so SI constants written as numbers and formulas undefined at the probe points merge no laws.
 8. `python tools/catalog_build/render_draws.py --out <root> --jobs 8` — the release's frozen draws
    (`symbolic_data.draws`, docs/draws.md): every problem of every release catalog drawn once (ERBench SynEq and OEIS
    on their frozen 1,024), for srbf to read. Run it after the catalogs and the engine are final; `symbolic-data

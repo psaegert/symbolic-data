@@ -17,6 +17,24 @@ All notable changes to `symbolic-data` are documented here. The format follows
   `holdout_family: legacy` in that config** (legacy stays byte-identical; a config that names its key is unaffected). Any other value, an empty one included, raises `ValueError`. A catalog pickled before
   the key existed still unpickles as `legacy`. docs/holdout.md explains both keys.
 
+### Fixed
+
+- **The overlap measurement merged different laws** (`tools/catalog_build/overlap.py`, `tags/overlap.json`). Its
+  fingerprint evaluated each formula in float64 at probe points in [0.15, 0.85] and compared 9 digits, which cannot
+  see a term that SI constants written as numbers make tiny (m v and m v/sqrt(1 - v^2/c^2) with c = 2.99792458e8 keyed
+  alike), sees every Boltzmann factor with kB = 1.380649e-23 as 0, and gave every formula undefined at the probe
+  points one shared key. A law is now decided by its exact values: the formula as SimpliPy reads it, evaluated in
+  80-digit arithmetic (mpmath) with its constants as written, compared on 40 significant digits; formulas whose keys
+  agree are one law only if they also agree on each problem's own inputs (8 rows of its declared distributions at
+  which its formula has a value, a data problem's fitting rows), and a formula undefined at every probe point is a law
+  of its own unless they do. Of the old key's law groups, 12 split: 24 pairs of formula texts by their exact values
+  (the SI-constant cases, among them all 16 false merges a canonical-skeleton control found, and a Saha-type law
+  against its derivative), 43,591 in the one old key of formulas undefined at the probe points; 448 formula texts (556
+  problems) change law. Re-measured: same law in another benchmark 1,689 (11.8 %) -> 1,236 (8.7 %), identical there
+  527 (3.7 %) -> 497 (3.5 %), identical within their catalog 834 -> 497. tests/test_overlap_exact.py: m v against
+  relativistic momentum, two Boltzmann factors, a merge checked on the problems' own inputs, and formulas undefined at
+  the probe points.
+
 ### Changed (SimpliPy 0.15)
 
 - **Requires SimpliPy 0.15** (`simplipy>=0.15,<0.16`). SimpliPy 0.15 refuses every pre-0.15 rule file, so the

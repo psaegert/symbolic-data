@@ -149,6 +149,21 @@ says where it sits:
 `tools/catalog_build/catalog_tags.py apply` writes the benchmark and every problem's subset; `count_release.py` counts
 benchmarks, subsets, catalogs and problems.
 
+## Overlap between benchmarks
+
+Every compilation is kept whole as published and every copy is fitted on its own, so some laws appear in several
+benchmarks. `tools/catalog_build/overlap.py` measures it (`tools/catalog_build/tags/overlap.json`, per catalog): of the
+release's 14,261 problems, 1,236 (8.7 %) pose a law another benchmark also poses (the same function of the inputs up to
+renaming them, its constants included), 497 (3.5 %) are identical there (the same law on the same input distributions,
+or the same rows), and 497 are identical to another problem of their own catalog.
+
+A law is told apart by its exact values: the formula as SimpliPy reads it, evaluated in 80-digit arithmetic with its
+constants as written, compared on 40 significant digits at fixed probe points; formulas that agree there are one law
+only if they also agree on each problem's own inputs, where the benchmark poses it. Float64 at the probe points could
+not tell, e.g., m v from m v/sqrt(1 - v^2/c^2) with c = 2.99792458e8, saw every Boltzmann factor with kB = 1.380649e-23
+as 0, and merged all formulas undefined on the probe points; the earlier figures (11.8 %, 3.7 %, 834) counted those
+merges.
+
 ## Problem types
 
 srbf's headline averages four problem types equally (ruled 2026-12-01). Every problem of the release has one:
