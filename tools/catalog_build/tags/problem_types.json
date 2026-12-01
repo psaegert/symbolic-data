@@ -3,7 +3,7 @@
  "version": 1,
  "date": "2026-12-01",
  "types": {
-  "synthetic": "formulas produced by a procedure, e.g. sampled from a generator or grammar, enumerated, or written or varied by a language model",
+  "synthetic": "formulas produced by a procedure (e.g. sampled from a generator or grammar, or enumerated). A formula written by a language model is typed like any other formula: by its authors' statement, and as scientific where it is a known law.",
   "scientific": "known laws and formulas from science, engineering or mathematics, including integer sequences, densities and special functions used as a known object",
   "handcrafted": "functions designed by hand to test symbolic regression, genetic programming or learning methods",
   "measured": "data without a known closed-form target, whether real measurements or simulator output"
@@ -2974,7 +2974,7 @@
    "quote": "Similarly, we prompt the LLM to generate a list of diverse novel synthetic terms for a given scientific problem … After sampling from the generated known and synthetic terms and combining them into a complete mathematical expression",
    "source": "Shojaee et al. 2025 (LLM-SRBench), arXiv:2504.10415v2, Sec. 2.2 \"LSR-Synth\", steps 3-4",
    "access": "full text",
-   "rationale": "Known terms plus LLM-written synthetic terms, combined by sampling: written by a language model and a procedure.",
+   "rationale": "Synthetic on the authors' own statement: they generate \"novel synthetic terms\" and combine them with known terms by sampling.",
    "problems": 36
   },
   {
@@ -2987,7 +2987,7 @@
    "quote": "Similarly, we prompt the LLM to generate a list of diverse novel synthetic terms for a given scientific problem … After sampling from the generated known and synthetic terms and combining them into a complete mathematical expression",
    "source": "Shojaee et al. 2025 (LLM-SRBench), arXiv:2504.10415v2, Sec. 2.2 \"LSR-Synth\", steps 3-4",
    "access": "full text",
-   "rationale": "Known terms plus LLM-written synthetic terms, combined by sampling: written by a language model and a procedure.",
+   "rationale": "Synthetic on the authors' own statement: they generate \"novel synthetic terms\" and combine them with known terms by sampling.",
    "problems": 36
   },
   {
@@ -3000,7 +3000,7 @@
    "quote": "Similarly, we prompt the LLM to generate a list of diverse novel synthetic terms for a given scientific problem … After sampling from the generated known and synthetic terms and combining them into a complete mathematical expression",
    "source": "Shojaee et al. 2025 (LLM-SRBench), arXiv:2504.10415v2, Sec. 2.2 \"LSR-Synth\", steps 3-4",
    "access": "full text",
-   "rationale": "Known terms plus LLM-written synthetic terms, combined by sampling: written by a language model and a procedure.",
+   "rationale": "Synthetic on the authors' own statement: they generate \"novel synthetic terms\" and combine them with known terms by sampling.",
    "problems": 24
   },
   {
@@ -3013,7 +3013,7 @@
    "quote": "Similarly, we prompt the LLM to generate a list of diverse novel synthetic terms for a given scientific problem … After sampling from the generated known and synthetic terms and combining them into a complete mathematical expression",
    "source": "Shojaee et al. 2025 (LLM-SRBench), arXiv:2504.10415v2, Sec. 2.2 \"LSR-Synth\", steps 3-4",
    "access": "full text",
-   "rationale": "Known terms plus LLM-written synthetic terms, combined by sampling: written by a language model and a procedure.",
+   "rationale": "Synthetic on the authors' own statement: they generate \"novel synthetic terms\" and combine them with known terms by sampling.",
    "problems": 24
   },
   {
@@ -3026,7 +3026,7 @@
    "quote": "Similarly, we prompt the LLM to generate a list of diverse novel synthetic terms for a given scientific problem … After sampling from the generated known and synthetic terms and combining them into a complete mathematical expression",
    "source": "Shojaee et al. 2025 (LLM-SRBench), arXiv:2504.10415v2, Sec. 2.2 \"LSR-Synth\", steps 3-4",
    "access": "full text",
-   "rationale": "Known terms plus LLM-written synthetic terms, combined by sampling: written by a language model and a procedure.",
+   "rationale": "Synthetic on the authors' own statement: they generate \"novel synthetic terms\" and combine them with known terms by sampling.",
    "problems": 44
   },
   {
@@ -3039,7 +3039,7 @@
    "quote": "Similarly, we prompt the LLM to generate a list of diverse novel synthetic terms for a given scientific problem … After sampling from the generated known and synthetic terms and combining them into a complete mathematical expression",
    "source": "Shojaee et al. 2025 (LLM-SRBench), arXiv:2504.10415v2, Sec. 2.2 \"LSR-Synth\", steps 3-4",
    "access": "full text",
-   "rationale": "Known terms plus LLM-written synthetic terms, combined by sampling: written by a language model and a procedure.",
+   "rationale": "Synthetic on the authors' own statement: they generate \"novel synthetic terms\" and combine them with known terms by sampling.",
    "problems": 44
   },
   {
@@ -3052,7 +3052,7 @@
    "quote": "Similarly, we prompt the LLM to generate a list of diverse novel synthetic terms for a given scientific problem … After sampling from the generated known and synthetic terms and combining them into a complete mathematical expression",
    "source": "Shojaee et al. 2025 (LLM-SRBench), arXiv:2504.10415v2, Sec. 2.2 \"LSR-Synth\", steps 3-4",
    "access": "full text",
-   "rationale": "Known terms plus LLM-written synthetic terms, combined by sampling: written by a language model and a procedure.",
+   "rationale": "Synthetic on the authors' own statement: they generate \"novel synthetic terms\" and combine them with known terms by sampling.",
    "problems": 25
   },
   {
@@ -3065,7 +3065,7 @@
    "quote": "Similarly, we prompt the LLM to generate a list of diverse novel synthetic terms for a given scientific problem … After sampling from the generated known and synthetic terms and combining them into a complete mathematical expression",
    "source": "Shojaee et al. 2025 (LLM-SRBench), arXiv:2504.10415v2, Sec. 2.2 \"LSR-Synth\", steps 3-4",
    "access": "full text",
-   "rationale": "Known terms plus LLM-written synthetic terms, combined by sampling: written by a language model and a procedure.",
+   "rationale": "Synthetic on the authors' own statement: they generate \"novel synthetic terms\" and combine them with known terms by sampling.",
    "problems": 25
   },
   {
@@ -3338,7 +3338,7 @@
    "quote": "A set of 264,000 synthetic formulas were generated by an LLM (OpenLLaMA2-3B) that had been fine-tuned using real physics formulas from the Feynman Symbolic Regression Database (FSReD)",
    "source": "Ying et al. 2025, arXiv:2503.07994v3, Sec. 2 \"Results\", Overview of PhyE2E",
    "access": "full text",
-   "rationale": "Formulas written by a fine-tuned language model (test split).",
+   "rationale": "Synthetic on the authors' own statement: \"synthetic formulas were generated by an LLM\" (the catalog holds their test split).",
    "problems": 600
   },
   {
