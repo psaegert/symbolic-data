@@ -5,6 +5,8 @@ All notable changes to `symbolic-data` are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-03
+
 ### Changed
 
 - **Behaviour change: the holdout family key defaults to `precise`** (`holdout_family`, owner ruling 2026-11-28;
