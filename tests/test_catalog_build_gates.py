@@ -38,8 +38,8 @@ def test_the_gate_refuses_a_prepared_formula_that_lost_its_parentheses():
 def test_the_erbench_formula_as_written_passes_the_gate():
     E = _module("build_erbench_catalogs")
     prepared = E.prepared_of(RAW)
-    # the two-argument logarithm by its definition, everything else as ERBench writes it
-    assert prepared == "(log(v1*(1 - v2)/(v2*(1 - v1)))/log(10))/(log(v3)/log(10))"
+    # the two-argument logarithm base first (SimpliPy's logn), everything else as ERBench writes it
+    assert prepared == "logn(10, v1*(1 - v2)/(v2*(1 - v1)))/logn(10, v3)"
     result = G.gate("erbench-eponymous", "eponymous_191_alpha0", RAW, ["x_0", "x_1", "x_2"], prepared, BOX)
     assert result["ok"] and result["checked"] > 100
 

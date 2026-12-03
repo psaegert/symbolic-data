@@ -8,12 +8,13 @@ The renames are
 * an input's name -> its catalog key (``x`` -> ``v1``); a value the benchmark draws per run -> its parameter name;
 * a named constant -> its number (``G`` -> ``6.6743e-11``; the catalog carries a star and a note saying so);
 * sympy's spellings SimpliPy reads otherwise: ``E`` (Euler's number) -> ``e``, ``Symbol('I')`` -> the input ``I``;
-* two definitions SimpliPy has no head for, each the function's own definition: a two-argument logarithm
-  ``log(u, b)`` -> ``(log(u)/log(b))`` (``log(u, E)`` -> ``log(u)``), and the harmonic sum
+* sympy's argument order for the two-argument logarithm: ``log(u, b)`` -> ``logn(b, u)``, SimpliPy's defined
+  function with the base first as numpy's ``np.emath.logn(n, x)`` (``log(u, E)`` -> ``log(u)``, sympy's own reading);
+* a definition SimpliPy has no head for, the function's own definition: the harmonic sum
   ``Sum(1/i, (i, 1, n))`` -> ``harmonic(n)``.
 
 ``pi`` and ``e`` stay names. Function heads stay as the authors spell them: SimpliPy 0.15 reads the aliases (Abs, ln,
-arcsin, pow, div, ...) and the defined functions (sqrt, cot, acot, sec, csc, ...) at their own head, so a formula is
+arcsin, pow, div, ...) and the defined functions (sqrt, cot, acot, sec, csc, logn, ...) at their own head, so a formula is
 priced as written (a fraction costs its division, ``1/c`` stays a value, a decimal costs its value). A formula with a
 head SimpliPy cannot read (Piecewise, hyper, ...) or a name that is neither an input nor a known constant raises
 :class:`NotWritable`.
@@ -33,7 +34,7 @@ OPERATORS = frozenset({
     "besselj", "bessely", "besseli", "besselk"})
 ALIASES = frozenset({"Abs", "Max", "Min", "Mod", "arccos", "arccosh", "arcsin", "arcsinh", "arctan", "arctan2",
                      "arctanh", "ceiling", "div", "inverse", "iv", "jv", "kv", "ln", "power", "yv"})
-DEFINED = frozenset({"sqrt", "cot", "acot", "sec", "csc", "asec", "acsc"})
+DEFINED = frozenset({"sqrt", "cot", "acot", "sec", "csc", "asec", "acsc", "logn"})
 READABLE = OPERATORS | ALIASES | DEFINED
 # names that are values, not inputs: sympy's E is Euler's number (SimpliPy reads `e`); pi and e stay as written
 VALUES = {"pi": "pi", "e": "e", "E": "e"}
@@ -84,7 +85,7 @@ def _close(toks: list[tokenize.TokenInfo], i: int) -> tuple[int, list[int]]:
 
 
 def _logs(text: str) -> str:
-    """Every two-argument ``log(u, b)`` written by its definition: ``(log(u)/log(b))``, and ``log(u)`` for b = E."""
+    """Every two-argument ``log(u, b)`` written base first, ``logn(b, u)`` (SimpliPy 0.15), and ``log(u)`` for b = E."""
     while True:
         toks = _tokens(text)
         lines = _offsets(text)
@@ -107,7 +108,7 @@ def _logs(text: str) -> str:
         head = text[pos(toks[i]):pos(toks[i], False)]
         arg = text[pos(toks[i + 2]):pos(toks[comma - 1], False)]
         base = text[pos(toks[comma + 1]):pos(toks[end - 1], False)].strip()
-        new = f"{head}({arg})" if base == "E" else f"({head}({arg})/{head}({base}))"
+        new = f"{head}({arg})" if base == "E" else f"logn({base}, {arg})"
         text = text[:pos(toks[i])] + new + text[pos(toks[end], False):]
 
 
