@@ -1,7 +1,7 @@
 metadata:
   name: erbench-eponymous
   display_name: "erbench-eponymous*"
-  version: 3
+  version: 4
   benchmark: "erbench"
   tags: {"tags": ["extrapolation", "dummy inputs", "srbf-modified"]}
   description: ERBench Eponymous family (195 entries after deduplication; headline eval tier); one problem per formula and
@@ -678,7 +678,7 @@ expressions:
     subset: "eponymous"
     problem_type: "scientific"
     raw: x_0 + log(x_1/x_2, 10)
-    prepared: v1 + (log(v2/v3)/log(10))
+    prepared: v1 + logn(10, v2/v3)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -733,7 +733,7 @@ expressions:
     subset: "eponymous"
     problem_type: "scientific"
     raw: x_0 + log(x_1/x_2, 10)
-    prepared: v1 + (log(v2/v3)/log(10))
+    prepared: v1 + logn(10, v2/v3)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -790,7 +790,7 @@ expressions:
     subset: "eponymous"
     problem_type: "scientific"
     raw: x_0 + log(x_1/x_2, 10)
-    prepared: v1 + (log(v2/v3)/log(10))
+    prepared: v1 + logn(10, v2/v3)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -30441,7 +30441,7 @@ expressions:
     subset: "eponymous"
     problem_type: "scientific"
     raw: log(x_0*(1 - x_1)/(x_1*(1 - x_0)), 10)/log(x_2, 10)
-    prepared: (log(v1*(1 - v2)/(v2*(1 - v1)))/log(10))/(log(v3)/log(10))
+    prepared: logn(10, v1*(1 - v2)/(v2*(1 - v1)))/logn(10, v3)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -30500,7 +30500,7 @@ expressions:
     subset: "eponymous"
     problem_type: "scientific"
     raw: log(x_0*(1 - x_1)/(x_1*(1 - x_0)), 10)/log(x_2, 10)
-    prepared: (log(v1*(1 - v2)/(v2*(1 - v1)))/log(10))/(log(v3)/log(10))
+    prepared: logn(10, v1*(1 - v2)/(v2*(1 - v1)))/logn(10, v3)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -30559,7 +30559,7 @@ expressions:
     subset: "eponymous"
     problem_type: "scientific"
     raw: log(x_0*(1 - x_1)/(x_1*(1 - x_0)), 10)/log(x_2, 10)
-    prepared: (log(v1*(1 - v2)/(v2*(1 - v1)))/log(10))/(log(v3)/log(10))
+    prepared: logn(10, v1*(1 - v2)/(v2*(1 - v1)))/logn(10, v3)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -30616,7 +30616,7 @@ expressions:
     subset: "eponymous"
     problem_type: "scientific"
     raw: log(x_0*x_2/(x_1*x_3), 10)/log(x_4, 10)
-    prepared: (log(v1*v3/(v2*v4))/log(10))/(log(v5)/log(10))
+    prepared: logn(10, v1*v3/(v2*v4))/logn(10, v5)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -30683,7 +30683,7 @@ expressions:
     subset: "eponymous"
     problem_type: "scientific"
     raw: log(x_0*x_2/(x_1*x_3), 10)/log(x_4, 10)
-    prepared: (log(v1*v3/(v2*v4))/log(10))/(log(v5)/log(10))
+    prepared: logn(10, v1*v3/(v2*v4))/logn(10, v5)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -30750,7 +30750,7 @@ expressions:
     subset: "eponymous"
     problem_type: "scientific"
     raw: log(x_0*x_2/(x_1*x_3), 10)/log(x_4, 10)
-    prepared: (log(v1*v3/(v2*v4))/log(10))/(log(v5)/log(10))
+    prepared: logn(10, v1*v3/(v2*v4))/logn(10, v5)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -32409,7 +32409,7 @@ expressions:
     subset: "eponymous"
     problem_type: "scientific"
     raw: 1*log(x_0/x_1, 10)/(211/100)
-    prepared: 1*(log(v1/v2)/log(10))/(211/100)
+    prepared: 1*logn(10, v1/v2)/(211/100)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -32460,7 +32460,7 @@ expressions:
     subset: "eponymous"
     problem_type: "scientific"
     raw: 1*log(x_0/x_1, 10)/(211/100)
-    prepared: 1*(log(v1/v2)/log(10))/(211/100)
+    prepared: 1*logn(10, v1/v2)/(211/100)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -32511,7 +32511,7 @@ expressions:
     subset: "eponymous"
     problem_type: "scientific"
     raw: 1*log(x_0/x_1, 10)/(211/100)
-    prepared: 1*(log(v1/v2)/log(10))/(211/100)
+    prepared: 1*logn(10, v1/v2)/(211/100)
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -32560,7 +32560,7 @@ expressions:
     subset: "eponymous"
     problem_type: "scientific"
     raw: -1*1*log(x_0/x_1, 10)/227/50
-    prepared: -1*1*(log(v1/v2)/log(10))/227/50
+    prepared: -1*1*logn(10, v1/v2)/227/50
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -32609,7 +32609,7 @@ expressions:
     subset: "eponymous"
     problem_type: "scientific"
     raw: -1*1*log(x_0/x_1, 10)/227/50
-    prepared: -1*1*(log(v1/v2)/log(10))/227/50
+    prepared: -1*1*logn(10, v1/v2)/227/50
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark
@@ -32658,7 +32658,7 @@ expressions:
     subset: "eponymous"
     problem_type: "scientific"
     raw: -1*1*log(x_0/x_1, 10)/227/50
-    prepared: -1*1*(log(v1/v2)/log(10))/227/50
+    prepared: -1*1*logn(10, v1/v2)/227/50
     sources:
     - ERBench (Kahlmeyer, Voigt, Habeck & Giesen, arXiv:2606.09276)
     - HuggingFace dataset EquationDiscovery/Equation_Recovery_Benchmark

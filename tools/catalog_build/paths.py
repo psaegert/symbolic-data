@@ -136,7 +136,9 @@ VERSIONS = {
     # formulas as written (owner 2026-11-26/27): a prepared formula that changes takes its catalog one version above
     # the latest published or rendered one (tags/versions_in_use.json); written_catalogs.py and the builders
     "feynman": 3, "feynman-bonus": 3, "fastsrb": 4, "keijzer": 3, "korns": 3, "poly": 3, "srsd-dummy": 3,
-    "erbench-syneq": 3, "erbench-phybench": 3, "erbench-densities": 3, "erbench-eponymous": 3, "erbench-oeis": 3,
+    "erbench-syneq": 3, "erbench-phybench": 3, "erbench-densities": 3, "erbench-oeis": 3,
+    # sympy's log(u, b) as SimpliPy 0.15's logn(b, u) (2026-12-03): version 3 was read by a render with the old spelling
+    "erbench-eponymous": 4,
     # the 2026-11 formula catalogs whose prepared formulas changed (all read at version 1 by the frozen-draw renders)
     "ai-feynman-2-0-modular-equations": 2, "ai-feynman-database-100-main-equations": 2,
     "bms-synthetic-prior-expression-and-bessel-functions": 2, "chen-luo-jiang-block-building-test-cases": 2,

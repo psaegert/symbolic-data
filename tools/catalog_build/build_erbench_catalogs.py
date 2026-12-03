@@ -55,7 +55,7 @@ def dummies_of(catalog: str, eq_id: str) -> int:
 
 def prepared_of(raw: str) -> str:
     """ERBench's formula as written (as_written.py; owner 2026-11-26/27): ERBench's inputs x_0, x_1, ... renamed to
-    v1, v2, ..., its E to e, its two-argument logarithms written by their definition, nothing else changed."""
+    v1, v2, ..., its E to e, its two-argument logarithms log(u, b) as SimpliPy's logn(b, u), nothing else changed."""
     names = sorted(set(re.findall(r"\bx_(\d+)\b", raw)), key=int)
     return A.as_written(raw, {f"x_{i}": f"v{int(i) + 1}" for i in names})
 

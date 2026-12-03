@@ -51,7 +51,7 @@ def test_sympy_spellings_simplipy_reads_otherwise_are_renamed():
     assert A.as_written("-2*pi*Symbol('I')*U", {"I": "v1", "U": "v2"}) == "-2*pi*v1*v2"
     assert A.as_written("Sum(1/i, (i, 1, x))", {"x": "v1"}) == "harmonic(v1)"
     assert A.as_written("log(x_0/x_1, 10) + log(x_2, E)", {"x_0": "v1", "x_1": "v2", "x_2": "v3"}) == \
-        "(log(v1/v2)/log(10)) + log(v3)"
+        "logn(10, v1/v2) + log(v3)"
     assert A.as_written("Abs(x) + arcsin(x) + cot(x) + ln(x)", {"x": "v1"}) == "Abs(v1) + arcsin(v1) + cot(v1) + ln(v1)"
 
 

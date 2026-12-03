@@ -69,7 +69,7 @@ whole as published).
 
 Formulas as written (2026-11-26/27): a prepared formula is the authors' formula with 1:1 renames only (`as_written.py`:
 the inputs become v1..vN, a named constant its number, sympy's E and Symbol('I') what SimpliPy reads, a two-argument
-log and the harmonic sum their definitions; pi and e stay names; nothing is reordered, simplified, expanded or
+log(u, b) SimpliPy's logn(b, u) (base first, as numpy's), the harmonic sum its definition; pi and e stay names; nothing is reordered, simplified, expanded or
 folded). The formula builders, the data builders and `written_catalogs.py` write every formula this way; one that
 renames cannot write is reported, not rewritten. A formula that yields no usable data as written is dropped, and so is
 a small set that needs an operator SimpliPy lacks (`tags/dropped.json`, per problem where only some go; the builders

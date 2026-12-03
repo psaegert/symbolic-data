@@ -234,15 +234,16 @@ A curated catalog's `prepared` formula is its authors' formula (`raw`) with 1:1 
   the values PhySO's astrophysics mocks name, HEP LLM-SR's `alpha`, `s` and `(hbar c)^2`); the catalog's
   `srbf_changes` says so and its display name carries the star;
 - `pi` and `e` stay names; sympy's `E` is written `e`, and `Symbol('I')` is the input `I`;
-- a function SimpliPy has no head for is written by its definition: a two-argument `log(u, b)` as
-  `(log(u)/log(b))` (`log(u, E)` as `log(u)`), the harmonic sum `Sum(1/i, (i, 1, n))` as `harmonic(n)`. Pending: once
-  SimpliPy has a binary logarithm, ERBench's formulas take the authors' `log(u, b)` again; that changes how they are
-  priced, not their values or data.
+- sympy's two-argument `log(u, b)` is SimpliPy's `logn(b, u)`, the same logarithm with the base first as numpy's
+  `np.emath.logn(n, x)` (`log(u, E)` stays `log(u)`); ERBench's Eponymous formulas are the ones that use it, and
+  writing them this way changes how they are priced, not their values or data;
+- a function SimpliPy has no head for is written by its definition: the harmonic sum `Sum(1/i, (i, 1, n))` as
+  `harmonic(n)`.
 
 Nothing is reordered, simplified, expanded or folded: `(a + b)/5` stays `(a + b)/5`, Korns' `11*sqrt(7.23*x0*x3*x4)`
 keeps both numbers, and E2E's generated trees keep their structure. SimpliPy 0.15 reads the authors' function names
 as they write them (aliases such as `Abs`, `ln`, `arcsin`, `pow`, `div`; the defined functions `sqrt`, `cot`, `acot`,
-`sec`, `csc`), so a ground truth is priced as written. Where the authors fit a transform of the published law (PySR's
+`sec`, `csc`, `logn`), so a ground truth is priced as written. Where the authors fit a transform of the published law (PySR's
 EmpiricalBench fits `ln y`, ESR's mock data `H^2`), `prepared` is that target as written and the entry's `target` says
 so.
 
