@@ -77,7 +77,9 @@ def test_the_heads_left_as_written_are_the_heads_simplipy_reads(engine):
 def test_the_gate_evaluates_the_prepared_formula_as_simplipy_reads_it(engine):
     box = [(0.5, 2.0), (0.5, 2.0)]
     ok = G.compare("cot(x)*sqrt(y) + E**x", ["x", "y"], "cot(v1)*sqrt(v2) + e**v1", box, engine=engine)
-    assert ok["ok"] and ok["max_rel"] == 0.0
+    # sympy evaluates sqrt(y) and exp(x), SimpliPy rootn(y, 2) and e**x: the same values to a few ulps, not bit for bit
+    # (which ulp depends on the platform's math library); a misreading moves them by far more
+    assert ok["ok"] and ok["max_rel"] <= 4 * np.finfo(float).eps
     with pytest.raises(G.GateError):                                    # the inputs swapped: another law
         G.gate("cat", "p", "x/y", ["x", "y"], "v2/v1", box, engine=engine)
     with pytest.raises(G.GateError):                                    # 1/2*x is not 1/(2*x)
