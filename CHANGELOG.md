@@ -5,7 +5,175 @@ All notable changes to `symbolic-data` are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-03
+
+### Changed
+
+- **Behaviour change: the holdout family key defaults to `precise`** (`holdout_family`, owner ruling 2026-11-28;
+  `symbolic_data.generative.DEFAULT_HOLDOUT_FAMILY`). A generative catalog whose config names no `holdout_family`, and
+  a `LampleChartonCatalog(...)` / `from_dict(...)` call that passes none, now builds the precise holdout instead of the
+  legacy one: different draws are resampled, so a training corpus generated from an unchanged config differs. Leak
+  audit on the 29 production holdout pools, precise against legacy: canonical laws missed 3 -> 0, members with
+  redrawn constants 53 -> 0, affine wraps 1,660 -> 7; ordinary training draws held out 6.42% -> 2.80%; +4.7 ms per
+  draw. **To reproduce a model trained before this change from a catalog config that names no key, set
+  `holdout_family: legacy` in that config** (legacy stays byte-identical; a config that names its key is unaffected). Any other value, an empty one included, raises `ValueError`. A catalog pickled before
+  the key existed still unpickles as `legacy`. docs/holdout.md explains both keys.
+
+### Fixed
+
+- **The overlap measurement merged different laws** (`tools/catalog_build/overlap.py`, `tags/overlap.json`). Its
+  fingerprint evaluated each formula in float64 at probe points in [0.15, 0.85] and compared 9 digits, which cannot
+  see a term that SI constants written as numbers make tiny (m v and m v/sqrt(1 - v^2/c^2) with c = 2.99792458e8 keyed
+  alike), sees every Boltzmann factor with kB = 1.380649e-23 as 0, and gave every formula undefined at the probe
+  points one shared key. A law is now decided by its exact values: the formula as SimpliPy reads it, evaluated in
+  80-digit arithmetic (mpmath) with its constants as written, compared on 40 significant digits; formulas whose keys
+  agree are one law only if they also agree on each problem's own inputs (8 rows of its declared distributions at
+  which its formula has a value, a data problem's fitting rows), and a formula undefined at every probe point is a law
+  of its own unless they do. Of the old key's law groups, 12 split: 24 pairs of formula texts by their exact values
+  (the SI-constant cases, among them all 16 false merges a canonical-skeleton control found, and a Saha-type law
+  against its derivative), 43,591 in the one old key of formulas undefined at the probe points; 448 formula texts (556
+  problems) change law. Re-measured: same law in another benchmark 1,689 (11.8 %) -> 1,236 (8.7 %), identical there
+  527 (3.7 %) -> 497 (3.5 %), identical within their catalog 834 -> 497. tests/test_overlap_exact.py: m v against
+  relativistic momentum, two Boltzmann factors, a merge checked on the problems' own inputs, and formulas undefined at
+  the probe points.
+
+### Changed (SimpliPy 0.15)
+
+- **Requires SimpliPy 0.15.1** (`simplipy>=0.15.1,<0.16`; 0.15.1 finds the fittable constants of a formula written
+  with a defined function such as `sqrt` or `logn`, which 0.15.0 refused). SimpliPy 0.15 refuses every pre-0.15 rule file, so the
+  engine names move with it: the default engine (`load_engine`, `ProblemSource`), the test fixtures and the builders
+  use `acj-4-llm_0.15`, SimpliPy 0.15's default rule set (the length-4 analog of `acj-4`; the working names
+  `acj2-4-llm` / `acj2-5-4-llm` are retired); training catalogs name their own (T8.3: `acj-5-4-llm_0.15`). The
+  frozen draws compile their ground truth with `acj-4-llm_0.15` as well (`draws.DEFAULT_ENGINE`, was `acj-5-4-llm`).
+- **lample-charton-v24 and lample-charton-v24-bench are @2**: SimpliPy 0.15's engine, and the content changed on
+  main after @1 was published (publishing is forward-only).
+- **The holdout fold runs at SimpliPy 0.15's default effort** (`HOLDOUT_EFFORT = None`: the search runs until a round
+  finds nothing). 0.14's default and the old pin were effort 4; with 0.15's default the holdout canon is a fixpoint
+  that equals the generate path's target canonicalization again, so the fold's first-pass skip is free up to the
+  residuals SimpliPy documents (docs/formal.md, L6). Measured: 0 of 2,000 T8.1 draws change on a second call at None
+  (2 at effort 4), at the same cost as effort 4 within noise.
+- **The tagged target contract (A3) spells two forms differently under SimpliPy 0.15** (its canonical form, not
+  the rules): a negative power is the reciprocal of the positive power inside the product (`<mul> 1 <div> pow ...
+  </mul>` instead of `pow` with a negative exponent), and a negation is a `-1` coefficient in the product instead of
+  `neg inv`. Training targets built on 0.15 therefore differ from 0.14-built ones (flash-ansr T8.3 vs T8.1).
+- `explicit_constant_placeholders(..., convert_numbers_to_constant=False)` lost its keyword in 0.15; 0.15 never
+  converts numerals, so the five calls behave as before.
+- Two pinned tagged-canonical specimens (measured on 0.14) spell differently in 0.15's canonical form; they are a
+  strict xfail until they are re-pinned after SimpliPy's restructuring (phase D) or at the release mine (H).
+- **A ground truth keeps its `sqrt` as written when the engine defines it.** SimpliPy 0.15 configs may declare
+  defined functions (`defined_functions:`: `sqrt`, `cot`, `sec`, `csc`, `acot`, `asec`, `acsc`), which the engine
+  reads at their own head, prices as written and evaluates as their definition (`sqrt` as `rootn(u, 2)`).
+  `compile_expression`, and with it every catalog truth (`ProblemCatalog.realize`, the set-mode `ProblemSource`,
+  the catalog builders), now writes `sqrt u` as `rootn u 2` only for an engine that does not define `sqrt`
+  (`token_ops.spell_square_roots`, reading the engine's operators and defined functions through
+  `token_ops.written_arity`). With a defining engine a sqrt-bearing truth keeps `sqrt` in `expression`, has no
+  root-index `2` in `constants` and is one token shorter per root (`complexity`); its targets, `skeleton` and
+  `meta["prepared_normalized"]` are unchanged, bit for bit (a defined head evaluates through
+  `engine.to_realization`, as its definition). Engines without the section behave as before. Training generation (the skeleton pool, the training holdout, SymPy simplification)
+  still writes `rootn(u, 2)`: the generating vocabulary has no defined heads.
+
+- **Formulas as written** (owner rulings 2026-11-26/27; `tools/catalog_build/as_written.py`, docs/benchmarks.md). A
+  curated catalog's `prepared` formula is now its authors' formula with 1:1 renames only: the inputs become
+  `v1..vN`, a named constant its number (FastSRB's/SRSD's `c`, `G`, `g`, `alpha`; AI Hilbert's natural units; PhySO's
+  mock values; HEP LLM-SR's: each catalog says so in `srbf_changes` and carries the star), sympy's `E` and
+  `Symbol('I')` what SimpliPy reads, a two-argument `log(u, b)` `(log(u)/log(b))` and the harmonic sum `harmonic(n)`.
+  Nothing is reordered, simplified, expanded or folded; `pi` and `e` stay names (708 prepared formulas spelled pi as
+  digits, 104 still do: their authors write the digits). The formula builders' SymPy print path is gone, so is the per-run grouping of drawn values (`g1`, ...):
+  a drawn value keeps its own name. The data builders write their formulas the same way (Strogatz keeps `cot`), and
+  `written_catalogs.py` rewrites the release's hand-curated catalogs (Korns' 0-based family members from their
+  records, FastSRB's constants learned from its own prepared formulas). Measured against the previous catalogs, as
+  SimpliPy reads them: 4,948 prepared formulas in 67 catalogs change (571 only in how pi or e is spelled), and ERBench
+  SynEq and OEIS change only in spacing; every catalog whose prepared formulas changed is one version above the latest
+  published or rendered one (`paths.VERSIONS`, `tags/versions_in_use.json`). The pinned-points truths are compiled as written on SimpliPy 0.15 (Keijzer-8/9,
+  cp3-bench F8 and four LLM-Lex functions keep `sqrt` and their written constants; harmonic, erf and besselj
+  truths that 0.14 could not compile now exist). SymbolicGPT's three formulas with a square root of a negative
+  argument (sgpt-gen-d4-026, -157, -172) have no real value as written and are dropped; one SymbolicGPT bivariate
+  formula whose drawn constants make it real on some runs returns. Small sets that need an operator SimpliPy lacks
+  are dropped whole: AutoRA's pinned points (7 problems, prospect theory is piecewise; its benchmark goes) and
+  McDermott's simulated DyFor series (1). Each drop is in `tags/dropped.json` with its reason, and every
+  problem-level change of the rebuild (11 removed, 1 returned, 42 ground truths that now exist, 1 problem whose rows
+  changed) in the new `tags/problem_changes.json`, one row per problem (also in count_release.py's report). The
+  builders skip a dropped `-points` catalog. A two-argument log stays `(log(u)/log(b))` until SimpliPy has a binary
+  logarithm (pending; it changes pricing, not data).
+- **The formula gate evaluates the prepared formula as SimpliPy reads it** (`formula_gate.py`): sympy reads the raw
+  formula (unevaluated, so it keeps its evaluation order), SimpliPy's infix reader and realization the prepared one;
+  they must agree to 1e-8 relative, beyond the formula's own float noise (its change under input moves of 1e-12 and
+  1e-10, times ten) on at least 99% of the points. Pinned-points truths are gated against their rows.
+  `tests/test_as_written.py` checks every catalog: each prepared formula reads as its raw formula's tree with the raw
+  names renamed to inputs or numbers, and no catalog is below a published or rendered version.
+
 ### Added
+
+- **Problem types** (ruled 2026-12-01; docs/benchmarks.md "Problem types"). srbf's headline averages four types
+  equally: synthetic, scientific, handcrafted, measured. `tools/catalog_build/tags/problem_types.json` (version 1)
+  gives every release problem its type, one row per unit (benchmark, catalog, subset or problem) with its basis (the
+  authors' own statement, quoted with its source, for 14,075 problems; the evidence-based type for the 186 without
+  one), a rationale and its problem count; `tags/problem_types_release.json` lists every release problem with its type
+  (synthetic 10,164, scientific 3,087, handcrafted 696, measured 314). `catalog_tags.py apply` writes each problem's
+  `problem_type` (next to its `subset`, so a drawn problem has it in `problem.meta`) and each catalog's
+  `problem_types` counts (readable with `catalog_metadata`); count_release.py and the release list carry the counts.
+  **The type list replaces the earlier origin tags**: `origin`, `origin_source` and `origin_proposal` are gone from
+  tags.json, judged.json and every catalog's `tags` (now `{"tags": [...]}`). The catalogs' bytes change (a line per
+  problem and two metadata lines); their versions do not (metadata, like the other tags).
+- **`catalog_metadata(ref)`**: a catalog's metadata without its problems (a yaml's `metadata` block read up to its
+  expressions, a frozen npz's catalog record from its `_meta` member alone): milliseconds where loading a large
+  catalog takes seconds. Every release catalog's metadata now carries `benchmark`, the slug srbf averages by.
+- **The benchmark audit of 2026-11-27, in tools/catalog_build** (srbf's next release): what the rules leave out with
+  each reason (`tags/dropped.json`: y = f(x) on one data set; formulas as written); three added sets (the LLM-SR
+  oscillators, the Bayesian machine scientist's Rössler series, Brum et al.'s dynamical systems); compilations kept
+  whole as published (`residues_2026-11.json`) and their overlap measured (`overlap.py`, `tags/overlap.json`); the
+  rule for paper-vs-code conflicts with every instance listed (`tags/rule_applications.json`); stars derived from the
+  deviations; the tags "fit only" and "generator in-distribution" and per-problem flags; builder gates (a numeric
+  raw-vs-prepared check; a reference ground truth only with a stated reason and an FVU bound); and transcription
+  fixes (ERBench's two-argument log, HeuristicLab's AircraftLift, three cp3-bench formulas, PhySO's expansion law,
+  HEP LLM-SR's target). tools/catalog_build/README.md describes each step.
+
+- **Frozen draws** (`symbolic_data.draws`, `symbolic-data render-draws` / `verify-draws`, docs/draws.md). Every
+  problem of a catalog is drawn once and written to `<root>/<catalog>/repeat-<r>.npz` with a `manifest.json` of
+  sha256 sums, for every method, budget, shard and machine to read instead of drawing: a formula problem's fitting
+  and held-out points, its per-run values with the ground truth written with them, and a standard normal noise
+  vector per side (a noise level `s` gives `y + s * std(y) * noise`, the scalar noise of a `ProblemSource`); a data
+  problem's rows of one draw from its pools. Seeds derive from (seed root, catalog, problem id, repeat); one draw per
+  problem (repeat 1) by default, with the repeat index kept in the format. A second render writes the same bytes.
+  `tools/catalog_build/render_draws.py` renders the release's catalogs.
+- **Frozen draws: attempts, so that every draw lets its formula be recognized.** A problem's draw is chosen among
+  seeded attempts `k = 1, 2, ...` (attempt `k` from `sha256(seed root, catalog, id, repeat, k)`), which differ only in
+  what the benchmark leaves to chance. `CatalogDraws.draw(row, repeat, attempt)` is the interface an acceptance check
+  draws through, and `render(..., attempts=...)` / `render-draws --attempts` take an attempts document
+  (`symbolic-data/draw-attempts`) naming each checked problem's attempt and its `formula_inherent` flag; records carry
+  `attempt`, `checked` and `formula_inherent`, the manifest the per-catalog counts and the document's sha256 and rule.
+  symbolic-data does not judge (srbf does, `srbf.draw_acceptance`); docs/draws.md states the rule as a deviation from
+  every benchmark with random values. `render_draws.py --plan` writes the release's catalogs and frozen ids for the
+  check.
+- **`ProblemSource.draw(index, rng)`**: problem `index` of a finite catalog drawn from `rng` alone (an entry
+  realized, a data problem's pools drawn, a realized problem as stored), the unit the renderer seeds.
+- **`holdout_family`** (optional catalog key, `legacy` | `precise`; default `precise` since the change above): the
+  holdout FAMILY KEY. The legacy key masks every literal and folds every operator with a `<constant>` operand into its
+  other operand. Since pow/rootn carry their exponent as a literal (typed slots), that also strips exponents and root
+  indices, and it folds `c/X` into `X`: x^2, x^3, sqrt(x), c/(x+a), a*x+b and exp(c*x) all reduce to the core `x`, so
+  every 2-3 term univariate polynomial, every partial-fraction sum and every linear model shared a key with some
+  benchmark law.
+  `precise` keys a draw by the family its pipeline fits:
+  - fittable literals are masked by ROLE (simplipy's `mask_fittable`, the policy that prepares training targets);
+    exponents and root indices stay structure;
+  - the fold removes a constant only where it reparametrizes affinely (`X+c`, `c-X`, `c*X`, `X/c` -> `X`), maps
+    `c/X` -> `inv X` and `c^X` -> `exp X`, and treats additive term signs as spelling (a coefficient is free);
+  - one canonicalize-relabel-mask-fold pass over the constant-free prototype, so term order and variable labels no
+    longer depend on coefficient values (a pass that loses a variable is discarded);
+  - images are standardized over their finite entries with the non-finite ones keyed as a marker (the legacy layer
+    zeroes them first, which breaks invariance under `a*f + b` wherever an image is partly NaN);
+  - each law also registers the prototypes of two generic-coefficient members (an affine wrap and a seeded redraw of
+    its fittable literals), because the canonical form decides by value whether a coefficient factors out.
+
+  Measured on the 29 production holdout pools (6,660 law renderings) with three members per law with redrawn constants
+  and one random affine wrap: escaped laws in canonical form legacy 3 -> precise 0; redrawn members 53 -> 0; affine
+  wraps 1,660 -> 7. On 20,000 raw draws of a production training prior: held out 6.42% -> 2.80%; univariate
+  polynomials with >= 3 terms 100% -> 50% (6 draws), polynomials with >= 3 variable terms 30.5% -> 6.3%, sums of >= 3
+  terms of one motif 54.5% -> 3.0%. Cost: 11.7 vs 7.0 ms per probed draw, registration 199 vs 145 s for the 29 pools.
+  `legacy` is byte-identical to the key before; a catalog pickled before the key existed loads as legacy. A K-term sum
+  of one core with distinct inner constants (a/(x+b) + c/(x+d), sums of exponentials) is still held out wherever the
+  single core is a benchmark law: its standardized image equals the core's (the family contains the core by tying the
+  inner constants).
 
 - **Data catalogs: problems that hold pools of rows** (`symbolic_data.pools`). A frozen problem whose `meta` carries
   a `test_split` rule holds every row available for fitting (support arrays) and, for `"given"`, the authors' test

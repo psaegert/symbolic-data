@@ -345,7 +345,7 @@ def main() -> None:
             continue
         for eq_id in dropped:
             text = drop_entry(text, eq_id)
-        line = f"  dropped: {json.dumps(', '.join(dropped) + ': DSO repository sanity tests, not a benchmark (srbf ruling 2026-11-03)')}\n"
+        line = f"  dropped: {json.dumps(', '.join(dropped) + ': DSO repository sanity tests, not a benchmark')}\n"
         texts[catalog] = text if line in text else re.sub(r"(?m)^(  version: \d+\n)", lambda m: m.group(1) + line, text, count=1)
         changed.setdefault(catalog, []).extend(f"{i} dropped" for i in dropped)
     for catalog in TEST_CATALOGS:
@@ -375,7 +375,8 @@ def main() -> None:
             texts[catalog] = text
             changed.setdefault(catalog, []).append(f"authors' tests on {len(added)} entries")
     for catalog, text in texts.items():
-        text = set_version(text, RELEASED[catalog] + 1)
+        # the next published version, or the one paths.VERSIONS names above a version a render already read
+        text = set_version(text, max(RELEASED[catalog] + 1, B.paths.version_of(catalog)))
         if text == (root / f"{catalog}.yaml").read_text():
             print(f"{catalog}: unchanged (already patched)")
             continue

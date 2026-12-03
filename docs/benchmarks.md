@@ -35,6 +35,11 @@ for problem in source:                   # one Problem per expression
 To realize a *single* equation, filter the iteration by `problem.eq_id` (there is no per-id
 one-liner). The `eq_id` is the catalog key (`"I.9.18"`, `"Nguyen-5"`, `"II.38.3"`).
 
+A problem's ground truth (`problem.expression`) is the formula **as its catalog writes it**. A
+`sqrt` stays `sqrt` when the SimpliPy engine's config defines it (`defined_functions:`), and is
+written `rootn(u, 2)` otherwise; the targets and the skeleton are the same either way. See
+[Problem](sampling.md#problem).
+
 ## Resolving references
 
 `load_catalog(ref)` resolves **declarative** catalogs and **`.npz` frozen** catalogs only. `ref`
@@ -117,6 +122,144 @@ al. 2021, [deep-symbolic-optimization](https://github.com/dso-org/deep-symbolic-
 nguyen = load_catalog("nguyen")
 nguyen["Nguyen-5"].raw                    # 'sin(x1 ** 2) * cos(x1) - 1' on U[-1, 1]
 ```
+
+## Benchmark, subset, problem: the averaging levels
+
+srbf averages a method's scores with nested random effects: **benchmark > subset > problem**. The structure is fixed in
+advance from the benchmarks' own splits (or other obvious ones), never from measured variance. Every release catalog
+says where it sits:
+
+- **benchmark**: the catalog's metadata field `benchmark` (read it without loading the problems with
+  `symbolic_data.catalog_metadata(ref)`). Catalogs their authors present under one benchmark name share one slug: the
+  parts of ERBench, SOOSE's NC/WC/FC, NSRwH's four sets, the EQL experiments, the SRBench 2022 competition's tracks,
+  LLM-SR's problems, SRBench 2.0's and SRBench 2021's tracks, and so on; so do the license parts (`-restricted`,
+  `-share-alike`), the pinned points (`-points`) and the formula/data halves of one benchmark. The map is
+  `tools/catalog_build/tags/benchmarks.json`.
+- **subset**: every problem's `subset` (a yaml entry's `subset`, a frozen problem's `meta["subset"]`). It is
+  1. the catalog's part of the benchmark where the benchmark joins sibling catalogs (`parts` in benchmarks.json:
+     ERBench's `syneq`, `oeis`, ...; SOOSE's `nc`, `wc`, `fc`; LLM-SR's `bactgrow`, `stress-strain`, `oscillators`);
+  2. else the authors' own subset (FastSRB's and SRSD's difficulty tiers, GECCO's levels, LLM-SRBench's domains and
+     in- and out-of-domain tests, a compilation's own groups);
+  3. else the catalog's own name, one subset.
+
+  Where a part replaces an authors' finer subset (SOOSE's `iid`/`ood`, PhyE2E's difficulty levels), the finer one stays
+  as `subset_detail`.
+- **problem**: one problem of the catalog.
+
+`tools/catalog_build/catalog_tags.py apply` writes the benchmark and every problem's subset; `count_release.py` counts
+benchmarks, subsets, catalogs and problems.
+
+## Overlap between benchmarks
+
+Every compilation is kept whole as published and every copy is fitted on its own, so some laws appear in several
+benchmarks. `tools/catalog_build/overlap.py` measures it (`tools/catalog_build/tags/overlap.json`, per catalog): of the
+release's 14,261 problems, 1,236 (8.7 %) pose a law another benchmark also poses (the same function of the inputs up to
+renaming them, its constants included), 497 (3.5 %) are identical there (the same law on the same input distributions,
+or the same rows), and 497 are identical to another problem of their own catalog.
+
+A law is told apart by its exact values: the formula as SimpliPy reads it, evaluated in 80-digit arithmetic with its
+constants as written, compared on 40 significant digits at fixed probe points; formulas that agree there are one law
+only if they also agree on each problem's own inputs, where the benchmark poses it. Float64 at the probe points could
+not tell, e.g., m v from m v/sqrt(1 - v^2/c^2) with c = 2.99792458e8, saw every Boltzmann factor with kB = 1.380649e-23
+as 0, and merged all formulas undefined on the probe points; the earlier figures (11.8 %, 3.7 %, 834) counted those
+merges.
+
+## Problem types
+
+srbf's headline averages four problem types equally (ruled 2026-12-01). Every problem of the release has one:
+
+- **synthetic**: formulas produced by a procedure (e.g. sampled from a generator or grammar, or enumerated). A formula
+  written by a language model is typed like any other formula: by its authors' statement, and as scientific where it
+  is a known law;
+- **scientific**: known laws and formulas from science, engineering or mathematics, including integer sequences,
+  densities and special functions used as a known object;
+- **handcrafted**: functions designed by hand to test symbolic regression, genetic programming or learning methods;
+- **measured**: data without a known closed-form target, whether real measurements or simulator output.
+
+The decision rule:
+
+1. The benchmark authors' own statement decides where one exists (quoted with its location; for a compilation, the
+   original creator's statement beats the compiler's label). "Synthetic data" said of a single hand-designed function
+   is handcrafted.
+2. Otherwise the target decides (two independent evidence-based labelings): if the target is one closed-form
+   expression of the inputs, the type follows that formula's origin; only targets without one are measured.
+3. Benchmark names and labels such as "real-world" or "black-box" never decide.
+
+Borderline cases, ruled: RSRM's Gaussian CDF is scientific; PHYBench is scientific; BMS's Bessel problem is
+handcrafted (the authors test recovery on a function outside the operator set, not a law); GECCO's CPU data set is
+measured; the EQL double pendulum is scientific (its targets are the forward-kinematics formula of measured angles, and
+the catalog holds the exact truths).
+
+| type | problems | benchmarks |
+|---|---|---|
+| synthetic | 10,164 | 21 |
+| scientific | 3,087 | 32 |
+| handcrafted | 696 | 50 |
+| measured | 314 | 46 |
+| all | 14,261 | 112 |
+
+28 benchmarks (12 catalogs) hold problems of more than one type; a benchmark counts in each type by its problems
+there. The authors' own statement decides 14,075 problems; 186 have none and take the evidence-based type.
+LLM-SRBench's LSR-Synth and PhyE2E's generated formulas are synthetic on their authors' own statements ("novel
+synthetic terms"; "synthetic formulas were generated by an LLM"), and they stay entirely synthetic (ruled 2026-12-01)
+after a pre-registered check of whether any of their 729 distinct language-model-written formulas (600 PhyE2E, 129
+LSR-Synth) is a known scientific law. Matching each against every scientific formula of the release (the same
+canonical law, constants masked) found 70 PhyE2E matches and none in LSR-Synth. Two independent reviewers judged the 70
+matches mixed with 80 random non-matches, blind to which was which, on whether the formula, with its variables and
+units, is a known law (observed agreement 98 %, Cohen's kappa 0.66). The matching's precision was 3 of 70 (4.3 %, 95 %
+CI 1.5-11.9 %): most matches have a law's shape with the wrong quantities. Among the non-matches the reviewers found no
+law (0 of 80, 95 % upper bound 4.6 %). The three borderline formulas are all PhyE2E's and count as known laws only if
+numeric constants may differ: (1 + 2 pi) eps d (phye2e-112, read as a sphere's capacitance), E (1 - cos theta)
+(phye2e-241) and -n h/(2 pi) (phye2e-067, read as Bohr's quantisation). They stay synthetic: the authors call the set
+synthetic, the reading is lenient, and moving them would change no weight noticeably.
+
+The list is `tools/catalog_build/tags/problem_types.json` (versioned): one row per unit (a benchmark, or a catalog,
+subset or problem of it where the type is not uniform over the benchmark) with its type, its basis (`authors` or
+`evidence (no author statement)`), the authors' verbatim statement and its source, a one-line rationale and its
+problem count. A problem takes its most specific unit: its problem row, else its subset's, else its catalog's, else its
+benchmark's. `tools/catalog_build/tags/problem_types_release.json` lists every release problem with its type. Every
+catalog carries the types: each problem's `problem_type` (a yaml entry's field next to its `subset`, a frozen
+problem's `meta["problem_type"]`, so a drawn `Problem` has it in `problem.meta`), and each catalog's `problem_types`
+counts in its metadata (`symbolic_data.catalog_metadata(ref)`). The problem types replace the earlier per-catalog
+origin tag (generated formulas, science formula, classic benchmark, synthetic data, measured data), which is gone from
+the catalogs' `tags` and the tag files.
+
+## Formulas as written
+
+A curated catalog's `prepared` formula is its authors' formula (`raw`) with 1:1 renames only:
+
+- the inputs become `v1..vN`; a value the authors draw anew for every run keeps a name of its own (the entry's
+  `per_run` block), and `prepared` holds one reference draw of it;
+- a named constant becomes its number (FastSRB's and SRSD's `c`, `G`, `g` and `alpha`, AI Hilbert's natural units,
+  the values PhySO's astrophysics mocks name, HEP LLM-SR's `alpha`, `s` and `(hbar c)^2`); the catalog's
+  `srbf_changes` says so and its display name carries the star;
+- `pi` and `e` stay names; sympy's `E` is written `e`, and `Symbol('I')` is the input `I`;
+- sympy's two-argument `log(u, b)` is SimpliPy's `logn(b, u)`, the same logarithm with the base first as numpy's
+  `np.emath.logn(n, x)` (`log(u, E)` stays `log(u)`); ERBench's Eponymous formulas are the ones that use it, and
+  writing them this way changes how they are priced, not their values or data;
+- a function SimpliPy has no head for is written by its definition: the harmonic sum `Sum(1/i, (i, 1, n))` as
+  `harmonic(n)`.
+
+Nothing is reordered, simplified, expanded or folded: `(a + b)/5` stays `(a + b)/5`, Korns' `11*sqrt(7.23*x0*x3*x4)`
+keeps both numbers, and E2E's generated trees keep their structure. SimpliPy 0.15 reads the authors' function names
+as they write them (aliases such as `Abs`, `ln`, `arcsin`, `pow`, `div`; the defined functions `sqrt`, `cot`, `acot`,
+`sec`, `csc`, `logn`), so a ground truth is priced as written. Where the authors fit a transform of the published law (PySR's
+EmpiricalBench fits `ln y`, ESR's mock data `H^2`), `prepared` is that target as written and the entry's `target` says
+so.
+
+The original formula is used. A formula that renames cannot write (a `Piecewise`, a finite sum, the hypergeometric
+function) is never rewritten into something else, and a problem whose formula, as written, yields no usable data
+under srbf's sampling and its freezing rule is dropped (three SymbolicGPT formulas take the square root of a negative
+argument). A small set that needs an operator SimpliPy lacks is dropped whole (AutoRA's models and McDermott's
+simulated DyFor series, each with one piecewise formula); a large one loses only the problems that need it. Every
+drop is listed with its reason in `tools/catalog_build/tags/dropped.json`, and every problem-level change of the
+as-written rebuild (a problem removed or returned, a ground truth that now exists, rows that changed) in
+`tools/catalog_build/tags/problem_changes.json`, one row per problem; count_release.py and the release list carry both.
+
+The catalog builders check numerically that every prepared formula, read and evaluated by SimpliPy, computes the raw
+formula as sympy reads it on points of the entry's input ranges, and that every pinned-points truth computes its
+rows (`tools/catalog_build/formula_gate.py`); a difference stops the build unless
+`tools/catalog_build/tags/raw_vs_prepared_allowed.json` lists it with its reason.
 
 ## Provenance
 

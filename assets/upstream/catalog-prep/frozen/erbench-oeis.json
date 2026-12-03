@@ -2,7 +2,7 @@
  "set": "erbench-oeis",
  "name": "erbench-oeis (ERBench, formula x alpha)",
  "subset": "all",
- "source_file": "symbolic-data assets_sa/catalogs/erbench-oeis.yaml v2",
+ "source_file": "symbolic-data assets_sa/catalogs/erbench-oeis.yaml v3",
  "n_source": 10497,
  "k": 1024,
  "salt": "srbf-1024:erbench-oeis:all",

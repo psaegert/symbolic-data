@@ -34,11 +34,14 @@ from symbolic_data import data_problem
 from symbolic_data.catalog import ProblemCatalog
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import as_written  # noqa: E402  the authors' formula with 1:1 renames
 import paths  # noqa: E402  the survey's records
 from build_data_catalogs import split_members  # noqa: E402  the license pass's routing, shared with the data catalogs
 
 CACHE = paths.CACHE / "pmlb"
 SPLIT = {"random": 0.25}
+RULES = ("srbf data catalogs: the benchmark's rows as published, held as pools; srbf fits on at most 512 rows and tests on "
+         "at most 512 (a random 512 where the authors' test set is larger); a test split only where the authors give one")
 
 TRACKS = {
     # name: (survey set tag, display name, authors' split as published)
@@ -131,25 +134,6 @@ def _get(url: str) -> bytes:
         return resp.read()
 
 
-def rewrite_cot(text: str) -> str:
-    """cot(u) -> (1/tan(u)), exactly (srbf's operator list, 2026-10-21: cot needs no operator of its own)."""
-    out, i = [], 0
-    while True:
-        j = text.find("cot(", i)
-        if j < 0 or (j > 0 and (text[j - 1].isalnum() or text[j - 1] == "_")):
-            if j < 0:
-                return "".join(out) + text[i:]
-            out.append(text[i:j + 4])
-            i = j + 4
-            continue
-        depth, k = 1, j + 4
-        while depth:
-            depth += {"(": 1, ")": -1}.get(text[k], 0)
-            k += 1
-        out.append(text[i:j] + "(1/tan(" + rewrite_cot(text[j + 4:k - 1]) + "))")
-        i = k
-
-
 def strogatz_problem(name: str, engine) -> object:
     """One Strogatz problem: the states (x, y) and the rate of change, with the formula of its metadata.yaml."""
     import re
@@ -168,9 +152,9 @@ def strogatz_problem(name: str, engine) -> object:
     line = [ln.strip() for ln in meta_yaml["description"].splitlines() if re.match(r"^[xy]' *=", ln.strip())]
     if len(line) != 1:
         raise SystemExit(f"{name}: expected one formula line in metadata.yaml, got {line}")
-    formula = rewrite_cot(line[0].split("=", 1)[1].strip())
+    formula = line[0].split("=", 1)[1].strip()
     rename = {f: f"v{i + 1}" for i, f in enumerate(features)}
-    prepared = re.sub(r"\b(" + "|".join(map(re.escape, features)) + r")\b", lambda m: rename[m.group(1)], formula)
+    prepared = as_written.as_written(formula, rename)            # as written: SimpliPy 0.15 reads cot at its own head
     compiled = compile_expression(engine, name, prepared, {v: {} for v in rename.values()}, name="srbench-2021-strogatz")
     x = frame[features].to_numpy(dtype=np.float64)
     y = frame["target"].to_numpy(dtype=np.float64)
@@ -198,7 +182,7 @@ def build_strogatz(out: Path) -> dict:
     problems = [strogatz_problem(n, engine) for n in STROGATZ]
     meta = {"display_name": "SRBench 2021 Strogatz", "kind": "data", "test_split": SPLIT, "split_as_published": STROGATZ_SPLIT,
             "pmlb_commit": STROGATZ_COMMIT, "built_from": "build_srbench_catalogs.py",
-            "rules": "srbf data catalogs (2026-10-17): pools, <= 512 fitting + 512 test rows drawn per run"}
+            "rules": RULES, "test_splits": [json.dumps(SPLIT)], "built_with": paths.build_environment()}
     path = ProblemCatalog.from_problems(problems, name="srbench-2021-strogatz", version=1, meta=meta).save(out / "srbench-2021-strogatz.npz")
     return {"track": "srbench-2021-strogatz", "problems": len(problems), "rows": int(sum(p.x_support.shape[0] for p in problems)),
             "path": str(path), "bytes": os.path.getsize(path), "gt_kinds": sorted({p.gt_kind for p in problems})}
@@ -216,15 +200,16 @@ def build(track: str, out: Path) -> dict:
     # non-commercial terms or with no license in <track>-restricted, with their statement
     parts, left_out = split_members(problems, paths.licenses().get(track) or {})
     meta = {"display_name": display, "kind": "data", "test_split": SPLIT, "split_as_published": split_text,
-            "source_record": f"catalog-prep/sets/{tag}.json", "built_from": "build_srbench_catalogs.py",
-            "rules": "srbf data catalogs (2026-10-17): pools, <= 512 fitting + 512 test rows drawn per run"}
+            "built_from": "build_srbench_catalogs.py",
+            "rules": RULES, "test_splits": [json.dumps(SPLIT)], "built_with": paths.build_environment()}
     report = {"track": track, "left_out": left_out}
     for suffix, part in parts.items():
         (out / f"{track}{suffix}.npz").unlink(missing_ok=True)
         if part:
             label = {"": "", "-share-alike": " (share-alike)", "-restricted": " (restricted)"}[suffix]
+            flag = {"": {}, "-share-alike": {"share_alike": True}, "-restricted": {"restricted": True}}[suffix]
             path = ProblemCatalog.from_problems(part, name=track + suffix, version=1,
-                                                meta={**meta, "display_name": display + label}).save(out / f"{track}{suffix}.npz")
+                                                meta={**meta, **flag, "display_name": display + label}).save(out / f"{track}{suffix}.npz")
             report[track + suffix] = {"problems": len(part), "rows": int(sum(p.x_support.shape[0] for p in part)),
                                       "path": str(path), "bytes": os.path.getsize(path)}
     return report
@@ -235,10 +220,12 @@ def main() -> None:
     ap.add_argument("--out", default=str(paths.DATA_BUILD))
     ap.add_argument("--only", default=None)
     a = ap.parse_args()
+    env = paths.check_build_environment()
     out = Path(os.path.expanduser(a.out))
     out.mkdir(parents=True, exist_ok=True)
     tracks = a.only.split(",") if a.only else list(TRACKS) + ["srbench-2021-strogatz"]
     report = [build_strogatz(out) if t == "srbench-2021-strogatz" else build(t, out) for t in tracks]
+    report.append({"_environment": env})                  # the build manifest: what decided the bytes
     print(json.dumps(report, indent=1))
     (out / "build_srbench_report.json").write_text(json.dumps(report, indent=1))
 
