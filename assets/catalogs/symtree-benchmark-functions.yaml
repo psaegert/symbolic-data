@@ -1,12 +1,13 @@
 metadata:
   name: symtree-benchmark-functions
   display_name: "symtree-benchmark-functions*"
-  version: 1
+  version: 2
   benchmark: "symtree-benchmark-functions"
-  tags: {"origin": "classic benchmark", "tags": ["srbf-modified"]}
+  tags: {"tags": ["srbf-modified"]}
   license: "facts only: functions and ranges cited from de Franca 2018 (Inf. Sci. 442:18, arXiv:1801.01807) and the original Kattan et al. papers; no upstream license"
   citation: {"paper": {"short": "Olivetti de França 2018", "title": "A greedy search tree heuristic for symbolic regression", "venue": "Information Sciences 442-443:18-32", "url": "https://doi.org/10.1016/j.ins.2018.02.040"}}
   srbf_changes: [{"kind": "part", "problems": 901, "text": "srbf runs 16 of SymTree's 17 benchmark functions (F7 is run as Nguyen-7); the paper's 900 random polynomials were never published and their generator has no seed."}]
+  problem_types: {"handcrafted": 16}
   description: SymTree benchmark functions
   sources:
   - https://arxiv.org/abs/1801.01807
@@ -27,6 +28,7 @@ metadata:
 expressions:
   F1:
     subset: "symtree-benchmark-functions"
+    problem_type: "handcrafted"
     raw: x**3 + x**2 + 5*x
     prepared: v1**3 + v1**2 + 5*v1
     n_variables: 1
@@ -47,6 +49,7 @@ expressions:
       finite_fraction: 1.0
   F2:
     subset: "symtree-benchmark-functions"
+    problem_type: "handcrafted"
     raw: x**4 + x**3 + x**2 + x
     prepared: v1**4 + v1**3 + v1**2 + v1
     n_variables: 1
@@ -67,6 +70,7 @@ expressions:
       finite_fraction: 1.0
   F3:
     subset: "symtree-benchmark-functions"
+    problem_type: "handcrafted"
     raw: x**5 + x**4 + x**3 + x**2 + x
     prepared: v1**5 + v1**4 + v1**3 + v1**2 + v1
     n_variables: 1
@@ -87,6 +91,7 @@ expressions:
       finite_fraction: 1.0
   F4:
     subset: "symtree-benchmark-functions"
+    problem_type: "handcrafted"
     raw: x**6 + x**5 + x**4 + x**3 + x**2 + x
     prepared: v1**6 + v1**5 + v1**4 + v1**3 + v1**2 + v1
     n_variables: 1
@@ -107,6 +112,7 @@ expressions:
       finite_fraction: 1.0
   F5:
     subset: "symtree-benchmark-functions"
+    problem_type: "handcrafted"
     raw: sin(x**2)*cos(x) - 1
     prepared: sin(v1**2)*cos(v1) - 1
     n_variables: 1
@@ -127,8 +133,9 @@ expressions:
       finite_fraction: 1.0
   F6:
     subset: "symtree-benchmark-functions"
+    problem_type: "handcrafted"
     raw: sin(x) + sin(x + x**2)
-    prepared: sin(v1) + sin(v1**2 + v1)
+    prepared: sin(v1) + sin(v1 + v1**2)
     n_variables: 1
     vars:
       v1:
@@ -147,8 +154,9 @@ expressions:
       finite_fraction: 1.0
   F8:
     subset: "symtree-benchmark-functions"
+    problem_type: "handcrafted"
     raw: 5*sqrt(Abs(x))
-    prepared: 5*sqrt(abs(v1))
+    prepared: 5*sqrt(Abs(v1))
     n_variables: 1
     vars:
       v1:
@@ -167,6 +175,7 @@ expressions:
       finite_fraction: 1.0
   F9:
     subset: "symtree-benchmark-functions"
+    problem_type: "handcrafted"
     raw: sin(x) + sin(y**2)
     prepared: sin(v1) + sin(v2**2)
     n_variables: 2
@@ -196,6 +205,7 @@ expressions:
       finite_fraction: 1.0
   F10:
     subset: "symtree-benchmark-functions"
+    problem_type: "handcrafted"
     raw: 6*sin(x)*cos(y)
     prepared: 6*sin(v1)*cos(v2)
     n_variables: 2
@@ -225,8 +235,9 @@ expressions:
       finite_fraction: 1.0
   F11:
     subset: "symtree-benchmark-functions"
+    problem_type: "handcrafted"
     raw: 2 - 2.1*cos(9.8*x)*sin(1.3*w)
-    prepared: -2.1*sin(1.3*v2)*cos(9.8*v1) + 2
+    prepared: 2 - 2.1*cos(9.8*v1)*sin(1.3*v2)
     n_variables: 2
     vars:
       v1:
@@ -254,8 +265,9 @@ expressions:
       finite_fraction: 1.0
   F12:
     subset: "symtree-benchmark-functions"
+    problem_type: "handcrafted"
     raw: exp(-(x - 1)**2)/(1.2 + (y - 2.5)**2)
-    prepared: exp(-(v1 - 1)**2)/((v2 - 2.5)**2 + 1.2)
+    prepared: exp(-(v1 - 1)**2)/(1.2 + (v2 - 2.5)**2)
     n_variables: 2
     vars:
       v1:
@@ -283,8 +295,9 @@ expressions:
       finite_fraction: 1.0
   F13:
     subset: "symtree-benchmark-functions"
+    problem_type: "handcrafted"
     raw: 10/(5 + (x1 - 3)**2 + (x2 - 3)**2 + (x3 - 3)**2 + (x4 - 3)**2 + (x5 - 3)**2)
-    prepared: 10/((v1 - 3)**2 + (v2 - 3)**2 + (v3 - 3)**2 + (v4 - 3)**2 + (v5 - 3)**2 + 5)
+    prepared: 10/(5 + (v1 - 3)**2 + (v2 - 3)**2 + (v3 - 3)**2 + (v4 - 3)**2 + (v5 - 3)**2)
     n_variables: 5
     vars:
       v1:
@@ -339,6 +352,7 @@ expressions:
       finite_fraction: 1.0
   F14:
     subset: "symtree-benchmark-functions"
+    problem_type: "handcrafted"
     raw: x1*x2*x3*x4*x5
     prepared: v1*v2*v3*v4*v5
     n_variables: 5
@@ -395,6 +409,7 @@ expressions:
       finite_fraction: 1.0
   F15:
     subset: "symtree-benchmark-functions"
+    problem_type: "handcrafted"
     raw: x**6/(x**3 + x**2 + 1)
     prepared: v1**6/(v1**3 + v1**2 + 1)
     n_variables: 1
@@ -415,6 +430,7 @@ expressions:
       finite_fraction: 1.0
   F16:
     subset: "symtree-benchmark-functions"
+    problem_type: "handcrafted"
     raw: x/(1 - log(x**2 + x + 1))
     prepared: v1/(1 - log(v1**2 + v1 + 1))
     n_variables: 1
@@ -435,8 +451,9 @@ expressions:
       finite_fraction: 1.0
   F17:
     subset: "symtree-benchmark-functions"
+    problem_type: "handcrafted"
     raw: 100 + log(x**2) + 5*sqrt(Abs(x))
-    prepared: log(v1**2) + 5*sqrt(abs(v1)) + 100
+    prepared: 100 + log(v1**2) + 5*sqrt(Abs(v1))
     n_variables: 1
     vars:
       v1:

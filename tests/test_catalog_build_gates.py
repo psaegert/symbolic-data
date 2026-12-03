@@ -35,10 +35,11 @@ def test_the_gate_refuses_a_prepared_formula_that_lost_its_parentheses():
         G.gate("erbench-eponymous", "eponymous_191_alpha0", RAW, ["x_0", "x_1", "x_2"], BUGGY, BOX)
 
 
-def test_the_fixed_erbench_rewrite_passes_the_gate():
+def test_the_erbench_formula_as_written_passes_the_gate():
     E = _module("build_erbench_catalogs")
     prepared = E.prepared_of(RAW)
-    assert prepared == "(0.4342944819032518*log(v1*(1-v2)/(v2*(1-v1))))/(0.4342944819032518*log(v3))"
+    # the two-argument logarithm base first (SimpliPy's logn), everything else as ERBench writes it
+    assert prepared == "logn(10, v1*(1 - v2)/(v2*(1 - v1)))/logn(10, v3)"
     result = G.gate("erbench-eponymous", "eponymous_191_alpha0", RAW, ["x_0", "x_1", "x_2"], prepared, BOX)
     assert result["ok"] and result["checked"] > 100
 
@@ -67,7 +68,7 @@ def test_heuristiclab_aircraft_lift_has_the_authors_sign_and_hep_poses_the_autho
     hep = F.fixed({"set": "fresh-127", "id": "ee_mumu_angular_id", "formula": "alpha**2/(4*s)*(1 + cos_theta**2)",
                    "constants": {"alpha": 0.00755, "s": 1e6}})
     prepared = F.prepared_of(hep["formula"], ["cos_theta"], F.named_constants(hep))
-    value = eval(prepared.replace("v1", "0.0"))                                             # noqa: S307
+    value = eval(prepared.replace("v1", "0.0"), {"pi": np.pi})                              # noqa: S307
     assert value == pytest.approx(2 * np.pi * 0.3893793721e9 * 0.00755 ** 2 / 4e6, rel=1e-12)
     assert value == pytest.approx(0.0349, rel=2e-3)                                       # the authors' fitted 0.03492
 

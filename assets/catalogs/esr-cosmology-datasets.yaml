@@ -1,13 +1,14 @@
 metadata:
   name: esr-cosmology-datasets
   display_name: "esr-cosmology-datasets*"
-  version: 1
+  version: 2
   benchmark: "esr-cosmology"
-  tags: {"origin": "science formula", "tags": ["srbf-modified"]}
+  tags: {"tags": ["srbf-modified"]}
   license: "MIT (DeaglanBartlett/ESR; Bartlett, Desmond & Ferreira 2024, IEEE TEVC 28:950, arXiv:2211.11461)"
   citation: {"paper": {"short": "Bartlett et al. 2024", "title": "Exhaustive Symbolic Regression", "venue": "IEEE Transactions on Evolutionary Computation 28(4):950-964", "url": "https://doi.org/10.1109/TEVC.2023.3280250"}, "data": {"short": "GitHub DeaglanBartlett/ESR@23c3907", "title": "ESR examples/mock_cc.py (LCDM mock)", "url": "https://github.com/DeaglanBartlett/ESR/blob/23c3907a0fb08301d5e89fb666ae01bec0398faa/examples/mock_cc.py"}}
   srbf_changes: [{"kind": "part", "problems": 2, "text": "srbf runs 1 of the 3 ESR problems here (the mock problem); the cosmic-chronometer data are in 'ESR cosmology data', and the Pantheon+ task is not y = f(x)."}]
   srbf_notes: ["Paper and code differ: ESR's code fits H^2 as a function of x = 1 + z (likelihood.py), so srbf poses H^2; the paper speaks of H(z)."]
+  problem_types: {"scientific": 1}
   description: ESR cosmology datasets
   sources:
   - https://arxiv.org/abs/2211.11461
@@ -33,8 +34,9 @@ metadata:
 expressions:
   lcdm-mock-cc:
     subset: "mock"
+    problem_type: "scientific"
     raw: 67.4*sqrt(0.315*x**3 + 1 - 0.315)
-    prepared: 1430.9694*v1**3 + 3111.7906
+    prepared: 4542.76*(0.315*v1**3 + 1 - 0.315)
     n_variables: 1
     vars:
       v1:

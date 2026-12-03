@@ -1,23 +1,49 @@
 {
- "what": "every problem set of srbf's next release (181 catalogs in 113 benchmarks; names are the stable keys, a '*' goes only into display names; srbf averages by benchmark)",
- "branch": "symbolic-data feat/audit-fixes @ d91aa4e",
- "generated": "2026-11-28 (owner rulings: scope y = f(x) on one data set; formulas as written; additions LLM-SR oscillators, BMS Rössler, Brum et al.; compilations kept whole; averaging by benchmark)",
+ "what": "every problem set of srbf's next release (179 catalogs in 112 benchmarks; names are the stable keys, a '*' goes only into display names; srbf averages by benchmark)",
+ "branch": "symbolic-data feat/problem-types @ 537a068",
+ "generated": "2026-12-01 (owner rulings: four problem types; scope y = f(x) on one data set; formulas as written, 1:1 renames only, on SimpliPy 0.15; a formula without usable data as written and a small set needing an unsupported operator dropped; additions LLM-SR oscillators, BMS Rössler, Brum et al.; compilations kept whole; averaging by benchmark)",
  "totals": {
-  "sets": 181,
-  "benchmarks": 113,
-  "problems": 14271,
-  "problems_by_kind": {
-   "formula": 13198,
-   "data": 1073
+  "sets": 179,
+  "benchmarks": 112,
+  "problems": 14261,
+  "problem_types": {
+   "synthetic": {
+    "problems": 10164,
+    "benchmarks": 21
+   },
+   "scientific": {
+    "problems": 3087,
+    "benchmarks": 32
+   },
+   "handcrafted": {
+    "problems": 696,
+    "benchmarks": 50
+   },
+   "measured": {
+    "problems": 314,
+    "benchmarks": 46
+   }
   },
-  "subsets": 224,
+  "problems_by_kind": {
+   "formula": 13196,
+   "data": 1065
+  },
+  "subsets": 219,
   "sets_by_repo": {
-   "psaegert/symbolic-data-assets": 147,
+   "psaegert/symbolic-data-assets": 145,
    "psaegert/symbolic-data-assets-restricted": 29,
    "psaegert/symbolic-data-assets-sa": 5
   }
  },
  "left_out_by_rule": [
+  {
+   "catalog": "autora-synthetic-behavioural-science-models-points",
+   "name": "AutoRA synthetic behavioural-science models (pinned points)",
+   "problems": 7,
+   "members": null,
+   "kind": "formula as written",
+   "reason": "srbf poses every formula as its authors wrote it, in SimpliPy, its expression engine. One of the set's 7 formulas (prospect theory) is piecewise, which SimpliPy cannot read, and a small set that needs an operator SimpliPy lacks is left out whole."
+  },
   {
    "catalog": "breiman-i",
    "name": "breiman-i",
@@ -51,6 +77,14 @@
    "members": null,
    "kind": "scope",
    "reason": "srbf scores a method on y = f(x) fitted to ONE data set of points (published derivative tables included). This benchmark's task is not of that kind: conditional parametric symbolic regression: one global form with per-slice parameters, fitted over all slices of a curve type. Tasks of this kind are not in this release; they may come in a future version."
+  },
+  {
+   "catalog": "mcdermott-table-1-predictive-modelling-sets-points",
+   "name": "McDermott et al. predictive-modelling sets (pinned points)",
+   "problems": 1,
+   "members": null,
+   "kind": "formula as written",
+   "reason": "srbf poses every formula as its authors wrote it, in SimpliPy, its expression engine. Its one problem, the simulated DyFor series, is piecewise, which SimpliPy cannot read, and a small set that needs an operator SimpliPy lacks is left out whole; the benchmark's two other catalogs (the published McDermott et al. data) stay."
   },
   {
    "catalog": "multi-view-sr-synthetic-benchmarks",
@@ -154,6 +188,18 @@
    "reason": "srbf poses every formula as its authors wrote it, in SimpliPy, its expression engine. 36 of its 256 formulas are piecewise and 2 are finite sums, which SimpliPy cannot read, so the benchmark is left out."
   },
   {
+   "catalog": "symbolicgpt-test-sets",
+   "name": "SymbolicGPT test sets",
+   "problems": 3,
+   "members": [
+    "sgpt-gen-d4-026",
+    "sgpt-gen-d4-157",
+    "sgpt-gen-d4-172"
+   ],
+   "kind": "formula as written",
+   "reason": "srbf poses every formula as its authors wrote it, in SimpliPy, its expression engine, and leaves out a problem whose formula yields no usable data under srbf's sampling and freezing rule. These three formulas take the square root of a negative argument inside a cosine or an exponential, so as written they have no real value on the sampled inputs (an earlier SymPy rewrite had turned cos(i y) into cosh(y)); the set's other problems stay."
+  },
+  {
    "catalog": "syren-power-spectrum",
    "name": "syren matter power spectrum emulators",
    "problems": null,
@@ -188,11 +234,400 @@
    "reason": null
   }
  ],
+ "problem_changes": [
+  {
+   "catalog": "symbolicgpt-test-sets",
+   "id": "sgpt-gen-d4-026",
+   "kind": "removed",
+   "reason": "the formula as written takes the square root of a negative argument and has no real value on the sampled inputs; the earlier SymPy rewrite had turned cos(i y) into cosh(y) (tags/dropped.json)",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "symbolicgpt-test-sets",
+   "id": "sgpt-gen-d4-157",
+   "kind": "removed",
+   "reason": "the formula as written takes the square root of a negative argument and has no real value on the sampled inputs; the earlier SymPy rewrite had turned cos(i y) into cosh(y) (tags/dropped.json)",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "symbolicgpt-test-sets",
+   "id": "sgpt-gen-d4-172",
+   "kind": "removed",
+   "reason": "the formula as written takes the square root of a negative argument and has no real value on the sampled inputs; the earlier SymPy rewrite had turned cos(i y) into cosh(y) (tags/dropped.json)",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "autora-synthetic-behavioural-science-models-points",
+   "id": "weber_fechner_law",
+   "kind": "removed",
+   "reason": "its catalog is left out: a small set that needs an operator SimpliPy lacks (a piecewise formula) (tags/dropped.json)",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "autora-synthetic-behavioural-science-models-points",
+   "id": "stevens_power_law",
+   "kind": "removed",
+   "reason": "its catalog is left out: a small set that needs an operator SimpliPy lacks (a piecewise formula) (tags/dropped.json)",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "autora-synthetic-behavioural-science-models-points",
+   "id": "exp_learning",
+   "kind": "removed",
+   "reason": "its catalog is left out: a small set that needs an operator SimpliPy lacks (a piecewise formula) (tags/dropped.json)",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "autora-synthetic-behavioural-science-models-points",
+   "id": "luce_choice_ratio",
+   "kind": "removed",
+   "reason": "its catalog is left out: a small set that needs an operator SimpliPy lacks (a piecewise formula) (tags/dropped.json)",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "autora-synthetic-behavioural-science-models-points",
+   "id": "expected_value_theory",
+   "kind": "removed",
+   "reason": "its catalog is left out: a small set that needs an operator SimpliPy lacks (a piecewise formula) (tags/dropped.json)",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "autora-synthetic-behavioural-science-models-points",
+   "id": "prospect_theory",
+   "kind": "removed",
+   "reason": "its catalog is left out: a small set that needs an operator SimpliPy lacks (a piecewise formula) (tags/dropped.json)",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "autora-synthetic-behavioural-science-models-points",
+   "id": "task_switching",
+   "kind": "removed",
+   "reason": "its catalog is left out: a small set that needs an operator SimpliPy lacks (a piecewise formula) (tags/dropped.json)",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "mcdermott-table-1-predictive-modelling-sets-points",
+   "id": "dyfor-simulated",
+   "kind": "removed",
+   "reason": "its catalog is left out: a small set that needs an operator SimpliPy lacks (a piecewise formula) (tags/dropped.json)",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "symbolicgpt-bivariate-set",
+   "id": "symdiff-valv9-0361",
+   "kind": "returned",
+   "reason": "as written, log(c2 x2/(c3 x2)) is real on runs whose drawn c2 and c3 share a sign; the earlier SymPy rewrite cancelled x2 and wrote a complex constant for the reference draw, which read as no real value anywhere",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "bms-synthetic-prior-expression-and-bessel-functions-points",
+   "id": "bessel-J0-4-xmax2",
+   "kind": "truth-now-exists",
+   "reason": "the ground truth is compiled as written on SimpliPy 0.15, which reads the Bessel function J; SimpliPy 0.14 could not compile it, so the problem had rows and no ground truth",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "dso-benchmark-registry-points",
+   "id": "Neat-6",
+   "kind": "truth-now-exists",
+   "reason": "the ground truth is compiled as written on SimpliPy 0.15 (the registry writes the harmonic number harmonic(x), which 0.15 reads); SimpliPy 0.14 could not compile it, so the problem had rows and no ground truth",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gp-benchmarks-sr-table-points",
+   "id": "Keijzer-6",
+   "kind": "truth-now-exists",
+   "reason": "the ground truth is compiled as written on SimpliPy 0.15 (the authors' Sum(1/i, (i, 1, x)) is the harmonic number harmonic(x), which 0.15 reads); SimpliPy 0.14 could not compile it, so the problem had rows and no ground truth",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "heuristiclab-regression-instance-providers-points",
+   "id": "Keijzer-6",
+   "kind": "truth-now-exists",
+   "reason": "the ground truth is compiled as written on SimpliPy 0.15 (the authors' Sum(1/i, (i, 1, x)) is the harmonic number harmonic(x), which 0.15 reads); SimpliPy 0.14 could not compile it, so the problem had rows and no ground truth",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "keijzer-points",
+   "id": "Keijzer-6",
+   "kind": "truth-now-exists",
+   "reason": "the ground truth is compiled as written on SimpliPy 0.15 (the authors' Sum(1/i, (i, 1, x)) is the harmonic number harmonic(x), which 0.15 reads); SimpliPy 0.14 could not compile it, so the problem had rows and no ground truth",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "neat-points",
+   "id": "Neat-6",
+   "kind": "truth-now-exists",
+   "reason": "the ground truth is compiled as written on SimpliPy 0.15 (the authors' Sum(1/i, (i, 1, x)) is the harmonic number harmonic(x), which 0.15 reads); SimpliPy 0.14 could not compile it, so the problem had rows and no ground truth",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "rsrm-gaussian-cdf-extrapolation-test-points",
+   "id": "Curve-1",
+   "kind": "truth-now-exists",
+   "reason": "the ground truth is compiled as written on SimpliPy 0.15, which reads the error function; SimpliPy 0.14 could not compile it, so the problem had rows and no ground truth",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "rsrm-gaussian-cdf-extrapolation-test-points",
+   "id": "Curve-2",
+   "kind": "truth-now-exists",
+   "reason": "the ground truth is compiled as written on SimpliPy 0.15, which reads the error function; SimpliPy 0.14 could not compile it, so the problem had rows and no ground truth",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "rsrm-gaussian-cdf-extrapolation-test-points",
+   "id": "Curve-3",
+   "kind": "truth-now-exists",
+   "reason": "the ground truth is compiled as written on SimpliPy 0.15, which reads the error function; SimpliPy 0.14 could not compile it, so the problem had rows and no ground truth",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "white-et-al-2013-proposed-sr-set-points",
+   "id": "Keijzer-6",
+   "kind": "truth-now-exists",
+   "reason": "the ground truth is compiled as written on SimpliPy 0.15 (the authors' Sum(1/i, (i, 1, x)) is the harmonic number harmonic(x), which 0.15 reads); SimpliPy 0.14 could not compile it, so the problem had rows and no ground truth",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "bms-synthetic-prior-expression-and-bessel-functions",
+   "id": "bessel-J0-4-xmax4",
+   "kind": "truth-now-exists",
+   "reason": "the formula compiles on SimpliPy 0.15, which reads the Bessel function J; the entry had waited for SimpliPy 0.15 (needs_simplipy) and is now realized with its ground truth",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "kan-toy-functions",
+   "id": "kan-1",
+   "kind": "truth-now-exists",
+   "reason": "the formula compiles on SimpliPy 0.15, which reads the Bessel function J; the entry had waited for SimpliPy 0.15 (needs_simplipy) and is now realized with its ground truth",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "2082_extrapolation_easy_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "3946_extrapolation_easy_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "5847_extrapolation_easy_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "6087_extrapolation_easy_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "6589_extrapolation_easy_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "7102_extrapolation_easy_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "7884_extrapolation_easy_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "8674_extrapolation_easy_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "9023_extrapolation_easy_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "9900_extrapolation_easy_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "2082_extrapolation_medium_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "3946_extrapolation_medium_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "5847_extrapolation_medium_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "6087_extrapolation_medium_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "6589_extrapolation_medium_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "7102_extrapolation_medium_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "7884_extrapolation_medium_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "8674_extrapolation_medium_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "9023_extrapolation_medium_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "9900_extrapolation_medium_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "2082_extrapolation_hard_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "3946_extrapolation_hard_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "5847_extrapolation_hard_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "6087_extrapolation_hard_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "6589_extrapolation_hard_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "7102_extrapolation_hard_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "7884_extrapolation_hard_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "8674_extrapolation_hard_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "9023_extrapolation_hard_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "9900_extrapolation_hard_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "keijzer-points",
+   "id": "Keijzer-8",
+   "kind": "rows-changed",
+   "reason": "3 of its 1,001 test targets move by one ulp: sqrt is evaluated as written (SimpliPy 0.15 defines sqrt) instead of as rootn(x, 2)",
+   "date": "2026-11-30"
+  }
+ ],
  "notes": [
   "formula and pinned-point catalogs are in git (assets/catalogs; assets_sa/catalogs for erbench-eponymous/-oeis);",
   "data catalogs are built into build/data-catalogs and published to Hugging Face only, each from the repo its 'repo' names;",
   "erbench-syneq and erbench-oeis are evaluated on their frozen 1,024 samples (assets/upstream/catalog-prep/frozen/);",
-  "the benchmark of each catalog: tools/catalog_build/tags/benchmarks.json (also in each catalog's metadata)."
+  "the benchmark of each catalog: tools/catalog_build/tags/benchmarks.json (also in each catalog's metadata);",
+  "the type of every problem (synthetic, scientific, handcrafted, measured; ruled 2026-12-01): tools/catalog_build/tags/problem_types.json, with each catalog's problem_types counts below and each problem's problem_type in its catalog; it replaces the earlier per-catalog origin tag;",
+  "every problem-level change of the formulas-as-written rebuild (removed, returned, truth-now-exists, rows-changed): problem_changes below, from tools/catalog_build/tags/problem_changes.json."
  ],
  "release": [
   {
@@ -208,8 +643,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "ai-descartes-real-data.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "measured": 6
+   },
    "tags": {
-    "origin": "measured data",
     "tags": [
      "no test split",
      "fit only"
@@ -222,7 +659,7 @@
    "display_name": "ai-feynman-2-0-modular-equations*",
    "benchmark": "ai-feynman-2-0-modular-equations",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 1,
    "subsets": {
     "ai-feynman-2-0-modular-equations": 1
@@ -230,8 +667,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "ai-feynman-2-0-modular-equations.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "handcrafted": 1
+   },
    "tags": {
-    "origin": "classic benchmark",
     "tags": [
      "srbf-modified"
     ]
@@ -243,7 +682,7 @@
    "display_name": "ai-feynman-database-100-main-equations*",
    "benchmark": "ai-feynman-database-100-main-equations",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 74,
    "subsets": {
     "ai-feynman-database-100-main-equations": 74
@@ -251,8 +690,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "ai-feynman-database-100-main-equations.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "scientific": 74
+   },
    "tags": {
-    "origin": "science formula",
     "tags": [
      "srbf-modified"
     ]
@@ -272,8 +713,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "ai-hilbert-problem-set.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "scientific": 9
+   },
    "tags": {
-    "origin": "science formula",
     "tags": [
      "srbf-modified"
     ]
@@ -293,8 +736,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "ai-hilbert-real-data.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "measured": 2
+   },
    "tags": {
-    "origin": "measured data",
     "tags": [
      "no test split",
      "fit only",
@@ -302,32 +747,6 @@
     ]
    },
    "license": "MIT (IBM/AI-Hilbert)"
-  },
-  {
-   "name": "autora-synthetic-behavioural-science-models-points",
-   "display_name": "AutoRA synthetic behavioural-science models (autora-synthetic: Weber-Fechner, Stevens power law, exponential learning, Luce choice ratio, expected value theory, prospect theory) (pinned points)*",
-   "benchmark": "autora-synthetic-behavioural-science-models",
-   "kind": "data",
-   "version": 2,
-   "problems": 7,
-   "subsets": {
-    "Psychophysics": 2,
-    "Psychology": 2,
-    "Economics": 2,
-    "Neuroscience": 1
-   },
-   "where": "symbolic-data assets/catalogs",
-   "file": "autora-synthetic-behavioural-science-models-points.npz",
-   "repo": "psaegert/symbolic-data-assets",
-   "tags": {
-    "origin": "science formula",
-    "tags": [
-     "no test split",
-     "fixed points",
-     "srbf-modified"
-    ]
-   },
-   "license": "MIT (AutoResearch/autora-synthetic)"
   },
   {
    "name": "black-hole-spiral-plane",
@@ -342,8 +761,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "black-hole-spiral-plane.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "measured": 1
+   },
    "tags": {
-    "origin": "measured data",
     "tags": [
      "no test split",
      "fit only"
@@ -364,8 +785,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "bms-real-data.npz",
    "repo": "psaegert/symbolic-data-assets-restricted",
+   "problem_types": {
+    "measured": 3
+   },
    "tags": {
-    "origin": "measured data",
     "tags": [
      "no test split",
      "fit only",
@@ -387,8 +810,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "bms-rossler.npz",
    "repo": "psaegert/symbolic-data-assets-restricted",
+   "problem_types": {
+    "scientific": 2
+   },
    "tags": {
-    "origin": "synthetic data",
     "tags": [
      "no test split",
      "noisy data",
@@ -402,7 +827,7 @@
    "display_name": "BMS synthetic prior expression and Bessel functions*",
    "benchmark": "bms",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 2,
    "subsets": {
     "synthetic": 2
@@ -410,8 +835,11 @@
    "where": "symbolic-data assets/catalogs",
    "file": "bms-synthetic-prior-expression-and-bessel-functions.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "synthetic": 1,
+    "handcrafted": 1
+   },
    "tags": {
-    "origin": "generated formulas",
     "tags": [
      "integer inputs",
      "srbf-modified"
@@ -432,8 +860,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "bms-synthetic-prior-expression-and-bessel-functions-points.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "handcrafted": 1
+   },
    "tags": {
-    "origin": "classic benchmark",
     "tags": [
      "extrapolation",
      "fixed points",
@@ -447,7 +877,7 @@
    "display_name": "chen-luo-jiang-block-building-test-cases*",
    "benchmark": "chen-luo-jiang-block-building-test-cases",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 13,
    "subsets": {
     "toy-cases": 10,
@@ -456,8 +886,11 @@
    "where": "symbolic-data assets/catalogs",
    "file": "chen-luo-jiang-block-building-test-cases.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "scientific": 3,
+    "handcrafted": 10
+   },
    "tags": {
-    "origin": "classic benchmark",
     "tags": [
      "srbf-modified"
     ]
@@ -477,8 +910,11 @@
    "where": "symbolic-data assets/catalogs",
    "file": "coevolved-fitness-predictors-test-problems-points.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "synthetic": 5,
+    "handcrafted": 3
+   },
    "tags": {
-    "origin": "classic benchmark",
     "tags": [
      "no test split",
      "fixed points",
@@ -500,8 +936,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "constant.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "handcrafted": 8
+   },
    "tags": {
-    "origin": "classic benchmark",
     "tags": [
      "srbf-modified"
     ]
@@ -521,8 +959,11 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "cp3-bench.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "scientific": 17,
+    "measured": 11
+   },
    "tags": {
-    "origin": "synthetic data",
     "tags": [
      "srbf-modified"
     ]
@@ -542,8 +983,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "cp3-bench-standard-tuning-datasets-points.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "handcrafted": 4
+   },
    "tags": {
-    "origin": "classic benchmark",
     "tags": [
      "no test split",
      "fixed points",
@@ -557,7 +1000,7 @@
    "display_name": "cvgp-trigonometric-control-variable-datasets*",
    "benchmark": "cvgp-trigonometric-control-variable-datasets",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 1024,
    "subsets": {
     "cvgp-trigonometric-control-variable-datasets": 1024
@@ -565,8 +1008,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "cvgp-trigonometric-control-variable-datasets.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "synthetic": 1024
+   },
    "tags": {
-    "origin": "generated formulas",
     "tags": [
      "dummy inputs",
      "srbf-modified"
@@ -579,7 +1024,7 @@
    "display_name": "ddrsr-simple-test-and-complex-test*",
    "benchmark": "ddrsr-simple-test-and-complex-test",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 20,
    "subsets": {
     "simple_test": 11,
@@ -588,8 +1033,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "ddrsr-simple-test-and-complex-test.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "handcrafted": 20
+   },
    "tags": {
-    "origin": "classic benchmark",
     "tags": [
      "srbf-modified"
     ]
@@ -601,7 +1048,7 @@
    "display_name": "decomposable-nsr-synthetic-e1-e13*",
    "benchmark": "decomposable-nsr-synthetic-e1-e13",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 24,
    "subsets": {
     "interp": 12,
@@ -610,8 +1057,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "decomposable-nsr-synthetic-e1-e13.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "handcrafted": 24
+   },
    "tags": {
-    "origin": "classic benchmark",
     "tags": [
      "extrapolation",
      "several tests",
@@ -633,8 +1082,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "dgsr-additional-feynman.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "scientific": 32
+   },
    "tags": {
-    "origin": "science formula",
     "tags": []
    },
    "license": "CC BY 4.0 (Holt et al. 2023, DGSR, arXiv:2401.00282, Table 35) + BSD-3-Clause (benchmarks.csv, DSO fork in samholt/DeepGenerativeSymbolicRegression)"
@@ -653,8 +1104,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "dgsr-feynman-d-2-d-5-subsets.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "scientific": 15
+   },
    "tags": {
-    "origin": "science formula",
     "tags": []
    },
    "license": "CC BY 4.0 (Holt et al. 2023, DGSR, arXiv:2401.00282) + BSD-3-Clause (benchmarks.csv, DSO fork in samholt/DeepGenerativeSymbolicRegression)"
@@ -664,7 +1117,7 @@
    "display_name": "dgsr-synthetic-d-12",
    "benchmark": "dgsr",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 7,
    "subsets": {
     "synthetic-d-12": 7
@@ -672,8 +1125,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "dgsr-synthetic-d-12.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "synthetic": 7
+   },
    "tags": {
-    "origin": "generated formulas",
     "tags": []
    },
    "license": "BSD-3-Clause (benchmarks.csv, DSO fork in samholt/DeepGenerativeSymbolicRegression; Holt et al. 2023, arXiv:2401.00282)"
@@ -691,8 +1146,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "dimensionless-learning.npz",
    "repo": "psaegert/symbolic-data-assets-sa",
+   "problem_types": {
+    "measured": 5
+   },
    "tags": {
-    "origin": "measured data",
     "tags": [
      "srbf-modified"
     ]
@@ -712,8 +1169,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "dow-chemical-evostar-2010.npz",
    "repo": "psaegert/symbolic-data-assets-restricted",
+   "problem_types": {
+    "measured": 1
+   },
    "tags": {
-    "origin": "measured data",
     "tags": []
    },
    "license": "no licence: Dow Chemical data (EvoStar 2010 SR competition, A. Kordon); not redistributable without permission"
@@ -731,8 +1190,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "dow-distillation-tower.npz",
    "repo": "psaegert/symbolic-data-assets-restricted",
+   "problem_types": {
+    "measured": 1
+   },
    "tags": {
-    "origin": "measured data",
     "tags": [
      "no test split",
      "fit only",
@@ -754,8 +1215,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "dow-emulator.npz",
    "repo": "psaegert/symbolic-data-assets-restricted",
+   "problem_types": {
+    "measured": 1
+   },
    "tags": {
-    "origin": "synthetic data",
     "tags": [
      "srbf-modified"
     ]
@@ -775,8 +1238,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "drsr-debcat.npz",
    "repo": "psaegert/symbolic-data-assets-restricted",
+   "problem_types": {
+    "measured": 2
+   },
    "tags": {
-    "origin": "measured data",
     "tags": [
      "no test split",
      "fit only",
@@ -798,8 +1263,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "dso-benchmark-registry.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "handcrafted": 4
+   },
    "tags": {
-    "origin": "classic benchmark",
     "tags": [
      "dummy inputs",
      "srbf-modified"
@@ -820,8 +1287,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "dso-benchmark-registry-points.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "handcrafted": 1
+   },
    "tags": {
-    "origin": "classic benchmark",
     "tags": [
      "extrapolation",
      "fixed points",
@@ -835,7 +1304,7 @@
    "display_name": "e2e-in-domain-synthetic-validation-set*",
    "benchmark": "e2e-in-domain-synthetic-validation-set",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 1024,
    "subsets": {
     "e2e-in-domain-synthetic-validation-set": 1024
@@ -843,8 +1312,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "e2e-in-domain-synthetic-validation-set.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "synthetic": 1024
+   },
    "tags": {
-    "origin": "generated formulas",
     "tags": [
      "generator in-distribution",
      "srbf-modified"
@@ -857,7 +1328,7 @@
    "display_name": "eql-cart-pendulum",
    "benchmark": "eql",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 8,
    "subsets": {
     "cart-pendulum": 8
@@ -865,8 +1336,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "eql-cart-pendulum.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "scientific": 8
+   },
    "tags": {
-    "origin": "science formula",
     "tags": [
      "extrapolation",
      "several tests",
@@ -888,8 +1361,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "eql-double-pendulum.npz",
    "repo": "psaegert/symbolic-data-assets-restricted",
+   "problem_types": {
+    "scientific": 4
+   },
    "tags": {
-    "origin": "measured data",
     "tags": [
      "extrapolation",
      "srbf-modified"
@@ -902,7 +1377,7 @@
    "display_name": "eql-formulas-f-1-f-4-and-division-formula",
    "benchmark": "eql",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 13,
    "subsets": {
     "formulas": 13
@@ -910,8 +1385,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "eql-formulas-f-1-f-4-and-division-formula.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "handcrafted": 13
+   },
    "tags": {
-    "origin": "classic benchmark",
     "tags": [
      "extrapolation",
      "several tests"
@@ -924,7 +1401,7 @@
    "display_name": "eql-pendulum-vector-field",
    "benchmark": "eql",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 6,
    "subsets": {
     "pendulum-vector-field": 6
@@ -932,8 +1409,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "eql-pendulum-vector-field.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "scientific": 6
+   },
    "tags": {
-    "origin": "science formula",
     "tags": [
      "extrapolation",
      "several tests",
@@ -947,7 +1426,7 @@
    "display_name": "EQL robotic-arm forward kinematics*",
    "benchmark": "eql",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 28,
    "subsets": {
     "robotic-arm": 28
@@ -955,8 +1434,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "eql-robotic-arm-forward-kinematics.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "scientific": 28
+   },
    "tags": {
-    "origin": "science formula",
     "tags": [
      "extrapolation",
      "several tests",
@@ -971,7 +1452,7 @@
    "display_name": "erbench-densities",
    "benchmark": "erbench",
    "kind": "formula",
-   "version": 2,
+   "version": 3,
    "problems": 99,
    "subsets": {
     "densities": 99
@@ -979,8 +1460,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "erbench-densities.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "scientific": 99
+   },
    "tags": {
-    "origin": "science formula",
     "tags": [
      "extrapolation",
      "dummy inputs"
@@ -1001,8 +1484,10 @@
    "where": "symbolic-data assets_sa/catalogs",
    "file": "erbench-eponymous.yaml",
    "repo": "psaegert/symbolic-data-assets-sa",
+   "problem_types": {
+    "scientific": 585
+   },
    "tags": {
-    "origin": "science formula",
     "tags": [
      "extrapolation",
      "dummy inputs",
@@ -1016,7 +1501,7 @@
    "display_name": "erbench-oeis*",
    "benchmark": "erbench",
    "kind": "formula",
-   "version": 2,
+   "version": 3,
    "problems": 1024,
    "subsets": {
     "oeis": 1024
@@ -1024,8 +1509,10 @@
    "where": "symbolic-data assets_sa/catalogs",
    "file": "erbench-oeis.yaml",
    "repo": "psaegert/symbolic-data-assets-sa",
+   "problem_types": {
+    "scientific": 1024
+   },
    "tags": {
-    "origin": "science formula",
     "tags": [
      "extrapolation",
      "dummy inputs",
@@ -1040,7 +1527,7 @@
    "display_name": "erbench-phybench",
    "benchmark": "erbench",
    "kind": "formula",
-   "version": 2,
+   "version": 3,
    "problems": 270,
    "subsets": {
     "phybench": 270
@@ -1048,8 +1535,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "erbench-phybench.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "scientific": 270
+   },
    "tags": {
-    "origin": "science formula",
     "tags": [
      "extrapolation",
      "dummy inputs"
@@ -1070,8 +1559,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "erbench-public-legacy-formulas.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "handcrafted": 5
+   },
    "tags": {
-    "origin": "classic benchmark",
     "tags": [
      "srbf-modified"
     ]
@@ -1083,7 +1574,7 @@
    "display_name": "erbench-syneq*",
    "benchmark": "erbench",
    "kind": "formula",
-   "version": 2,
+   "version": 3,
    "problems": 1024,
    "subsets": {
     "syneq": 1024
@@ -1091,8 +1582,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "erbench-syneq.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "synthetic": 1024
+   },
    "tags": {
-    "origin": "generated formulas",
     "tags": [
      "extrapolation",
      "dummy inputs",
@@ -1106,7 +1599,7 @@
    "display_name": "errless-synthetic-posterior-set",
    "benchmark": "errless-synthetic-posterior-set",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 7,
    "subsets": {
     "errless-synthetic-posterior-set": 7
@@ -1114,8 +1607,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "errless-synthetic-posterior-set.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "handcrafted": 7
+   },
    "tags": {
-    "origin": "classic benchmark",
     "tags": [
      "extrapolation"
     ]
@@ -1135,8 +1630,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "esr-cosmology.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "measured": 1
+   },
    "tags": {
-    "origin": "measured data",
     "tags": [
      "no test split",
      "fit only",
@@ -1150,7 +1647,7 @@
    "display_name": "esr-cosmology-datasets*",
    "benchmark": "esr-cosmology",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 1,
    "subsets": {
     "mock": 1
@@ -1158,8 +1655,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "esr-cosmology-datasets.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "scientific": 1
+   },
    "tags": {
-    "origin": "science formula",
     "tags": [
      "srbf-modified"
     ]
@@ -1179,8 +1678,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "evogp-uci.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "measured": 3
+   },
    "tags": {
-    "origin": "measured data",
     "tags": [
      "no test split",
      "fit only",
@@ -1207,8 +1708,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "evomo-sr-random-expression-datasets-p1-p4.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "synthetic": 8
+   },
    "tags": {
-    "origin": "generated formulas",
     "tags": [
      "extrapolation",
      "several tests",
@@ -1230,8 +1733,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "falling-balls.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "measured": 11
+   },
    "tags": {
-    "origin": "measured data",
     "tags": [
      "extrapolation"
     ]
@@ -1240,10 +1745,10 @@
   },
   {
    "name": "fastsrb",
-   "display_name": "fastsrb",
+   "display_name": "fastsrb*",
    "benchmark": "fastsrb",
    "kind": "formula",
-   "version": 3,
+   "version": 4,
    "problems": 120,
    "subsets": {
     "easy": 30,
@@ -1253,9 +1758,13 @@
    "where": "symbolic-data assets/catalogs",
    "file": "fastsrb.v2.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "scientific": 120
+   },
    "tags": {
-    "origin": "science formula",
-    "tags": []
+    "tags": [
+     "srbf-modified"
+    ]
    },
    "license": "MIT (viktmar/FastSRB; see THIRD_PARTY_LICENSES + upstream PR viktmar/FastSRB#1)"
   },
@@ -1264,7 +1773,7 @@
    "display_name": "feynman",
    "benchmark": "feynman",
    "kind": "formula",
-   "version": 2,
+   "version": 3,
    "problems": 100,
    "subsets": {
     "feynman": 100
@@ -1272,8 +1781,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "feynman.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "scientific": 100
+   },
    "tags": {
-    "origin": "science formula",
     "tags": []
    },
    "license": "facts only: formulas and ranges from the Feynman Symbolic Regression Database (Udrescu & Tegmark 2020); its data files are not redistributed"
@@ -1283,7 +1794,7 @@
    "display_name": "feynman-bonus",
    "benchmark": "feynman-bonus",
    "kind": "formula",
-   "version": 2,
+   "version": 3,
    "problems": 20,
    "subsets": {
     "feynman-bonus": 20
@@ -1291,8 +1802,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "feynman-bonus.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "scientific": 20
+   },
    "tags": {
-    "origin": "science formula",
     "tags": []
    },
    "license": "specs regenerated from the equation database (formulas + ranges = cited derived facts; original data files unlicensed and NOT redistributed); csv copy via PhySO (MIT)"
@@ -1310,8 +1823,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "ffx-cmos-ota.npz",
    "repo": "psaegert/symbolic-data-assets-restricted",
+   "problem_types": {
+    "measured": 6
+   },
    "tags": {
-    "origin": "synthetic data",
     "tags": []
    },
    "license": "no licence: FFX 2011 benchmark data (McConaghy 2011, GPTP IX) from trentmc/ffx2011-benchmarks; all rights reserved"
@@ -1329,8 +1844,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "ffx-high-dimensional-circuits.npz",
    "repo": "psaegert/symbolic-data-assets-restricted",
+   "problem_types": {
+    "measured": 12
+   },
    "tags": {
-    "origin": "synthetic data",
     "tags": [
      "srbf-modified"
     ]
@@ -1342,7 +1859,7 @@
    "display_name": "friedman-functions",
    "benchmark": "friedman-functions",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 4,
    "subsets": {
     "friedman-functions": 4
@@ -1350,8 +1867,11 @@
    "where": "symbolic-data assets/catalogs",
    "file": "friedman-functions.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "scientific": 2,
+    "handcrafted": 2
+   },
    "tags": {
-    "origin": "classic benchmark",
     "tags": [
      "dummy inputs"
     ]
@@ -1363,7 +1883,7 @@
    "display_name": "friedman-random-function-generator-instances",
    "benchmark": "friedman-random-function-generator-instances",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 12,
    "subsets": {
     "friedman-random-function-generator-instances": 12
@@ -1371,8 +1891,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "friedman-random-function-generator-instances.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "synthetic": 12
+   },
    "tags": {
-    "origin": "generated formulas",
     "tags": [
      "dummy inputs"
     ]
@@ -1392,8 +1914,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "gecco-2013-2017-real.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "measured": 14
+   },
    "tags": {
-    "origin": "measured data",
     "tags": [
      "srbf-modified"
     ]
@@ -1413,8 +1937,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "gecco-2013-2017-real-restricted.npz",
    "repo": "psaegert/symbolic-data-assets-restricted",
+   "problem_types": {
+    "measured": 3
+   },
    "tags": {
-    "origin": "measured data",
     "tags": [
      "srbf-modified"
     ]
@@ -1434,8 +1960,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "gecco-2013-2017-real-share-alike.npz",
    "repo": "psaegert/symbolic-data-assets-sa",
+   "problem_types": {
+    "measured": 1
+   },
    "tags": {
-    "origin": "measured data",
     "tags": [
      "srbf-modified"
     ]
@@ -1455,8 +1983,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "gecco-2022-covid-ny.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "measured": 3
+   },
    "tags": {
-    "origin": "measured data",
     "tags": []
    },
    "license": "CC BY 4.0 (Zenodo 10.5281/zenodo.6842176, SRBench 2022 competition, La Cava et al.)"
@@ -1474,8 +2004,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "gecco-2022-exact-rediscovery.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "handcrafted": 40
+   },
    "tags": {
-    "origin": "synthetic data",
     "tags": [
      "dummy inputs",
      "srbf-modified"
@@ -1496,8 +2028,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "gecco-2022-extrapolation.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "handcrafted": 30
+   },
    "tags": {
-    "origin": "synthetic data",
     "tags": [
      "extrapolation",
      "noisy data"
@@ -1518,8 +2052,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "gecco-2022-feature-selection.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "handcrafted": 30
+   },
    "tags": {
-    "origin": "synthetic data",
     "tags": [
      "dummy inputs",
      "noisy data"
@@ -1540,8 +2076,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "gecco-2022-local-optima.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "handcrafted": 30
+   },
    "tags": {
-    "origin": "synthetic data",
     "tags": [
      "dummy inputs",
      "srbf-modified"
@@ -1562,8 +2100,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "gecco-2022-noise.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "handcrafted": 40
+   },
    "tags": {
-    "origin": "synthetic data",
     "tags": [
      "noisy data",
      "srbf-modified"
@@ -1584,8 +2124,11 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "gecco-2023-performance.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "handcrafted": 2,
+    "measured": 1
+   },
    "tags": {
-    "origin": "synthetic data",
     "tags": [
      "dummy inputs",
      "noisy data",
@@ -1599,7 +2142,7 @@
    "display_name": "geobench",
    "benchmark": "geobench",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 71,
    "subsets": {
     "easy": 28,
@@ -1609,8 +2152,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "geobench.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "scientific": 71
+   },
    "tags": {
-    "origin": "science formula",
     "tags": []
    },
    "license": "facts only: geometric formulas and ranges cited from Xu et al. 2024 (GeoBench, OpenReview TqzNI4v9DT); no upstream license"
@@ -1620,7 +2165,7 @@
    "display_name": "gfn-sr-noisy-near-twin-set",
    "benchmark": "gfn-sr-noisy-near-twin-set",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 6,
    "subsets": {
     "gfn-sr-noisy-near-twin-set": 6
@@ -1628,8 +2173,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "gfn-sr-noisy-near-twin-set.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "handcrafted": 6
+   },
    "tags": {
-    "origin": "classic benchmark",
     "tags": []
    },
    "license": "CC BY 4.0 (Li, Marinescu & Musslick 2023, GFN-SR, arXiv:2312.00396)"
@@ -1650,8 +2197,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "gp-benchmarks-sr-table.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "handcrafted": 11
+   },
    "tags": {
-    "origin": "classic benchmark",
     "tags": [
      "dummy inputs",
      "srbf-modified"
@@ -1674,8 +2223,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "gp-benchmarks-sr-table-points.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "handcrafted": 3
+   },
    "tags": {
-    "origin": "classic benchmark",
     "tags": [
      "fixed points",
      "srbf-modified"
@@ -1696,8 +2247,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "gp-gomea-real-world.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "measured": 7
+   },
    "tags": {
-    "origin": "measured data",
     "tags": [
      "srbf-modified"
     ]
@@ -1717,8 +2270,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "gp-gomea-real-world-restricted.npz",
    "repo": "psaegert/symbolic-data-assets-restricted",
+   "problem_types": {
+    "measured": 3
+   },
    "tags": {
-    "origin": "measured data",
     "tags": [
      "srbf-modified"
     ]
@@ -1738,8 +2293,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "gplearn-diabetes.npz",
    "repo": "psaegert/symbolic-data-assets-restricted",
+   "problem_types": {
+    "measured": 1
+   },
    "tags": {
-    "origin": "measured data",
     "tags": [
      "srbf-modified"
     ]
@@ -1759,8 +2316,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "gplearn-documentation-examples.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "handcrafted": 1
+   },
    "tags": {
-    "origin": "classic benchmark",
     "tags": [
      "srbf-modified"
     ]
@@ -1780,8 +2339,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "gpu-lm-inner-constant-recovery-problems.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "handcrafted": 18
+   },
    "tags": {
-    "origin": "classic benchmark",
     "tags": []
    },
    "license": "facts only: formulas and ranges cited from the CuSR e3 corpus manifest (TensorConv/CuSR; arXiv:2609.03352); no upstream license"
@@ -1799,8 +2360,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "grammarvae-points.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "handcrafted": 1
+   },
    "tags": {
-    "origin": "classic benchmark",
     "tags": [
      "no test split",
      "fixed points"
@@ -1821,8 +2384,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "gsgp-real-world.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "measured": 7
+   },
    "tags": {
-    "origin": "measured data",
     "tags": []
    },
    "license": "CC BY 4.0 (UCI ML Repository: Airfoil Self-Noise, Concrete Compressive Strength, Parkinsons Telemonitoring, Concrete Slump Test; per-dataset DOIs) + MIT (DALabNOVA/slim QSAR tables; Archetti et al. 2007)"
@@ -1832,7 +2397,7 @@
    "display_name": "gsr-symset",
    "benchmark": "gsr-symset",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 17,
    "subsets": {
     "gsr-symset": 17
@@ -1840,8 +2405,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "gsr-symset.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "handcrafted": 17
+   },
    "tags": {
-    "origin": "classic benchmark",
     "tags": []
    },
    "license": "facts only: formulas and ranges cited from Tohme et al. 2023 (GSR, TMLR, arXiv:2205.15569), Table 20; no upstream license"
@@ -1859,8 +2426,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "hep-llm-sr-angular-distribution-problems.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "scientific": 2
+   },
    "tags": {
-    "origin": "science formula",
     "tags": [
      "extrapolation",
      "srbf-modified"
@@ -1873,7 +2442,7 @@
    "display_name": "heuristiclab-physics-instances",
    "benchmark": "heuristiclab",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 5,
    "subsets": {
     "physics": 5
@@ -1881,8 +2450,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "heuristiclab-physics-instances.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "scientific": 5
+   },
    "tags": {
-    "origin": "science formula",
     "tags": []
    },
    "license": "facts only: formulas and ranges cited from the HeuristicLab Physics instance provider (heal-research/HeuristicLab, GPL-3.0 code, not copied) and Chen et al. 2018 (arXiv:1706.02281)"
@@ -1900,8 +2471,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "heuristiclab-real-world.npz",
    "repo": "psaegert/symbolic-data-assets-restricted",
+   "problem_types": {
+    "measured": 14
+   },
    "tags": {
-    "origin": "measured data",
     "tags": [
      "srbf-modified"
     ]
@@ -1921,8 +2494,11 @@
    "where": "symbolic-data assets/catalogs",
    "file": "heuristiclab-regression-instance-providers.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "scientific": 4,
+    "handcrafted": 9
+   },
    "tags": {
-    "origin": "classic benchmark",
     "tags": [
      "dummy inputs",
      "srbf-modified"
@@ -1943,8 +2519,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "heuristiclab-regression-instance-providers-points.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "handcrafted": 1
+   },
    "tags": {
-    "origin": "classic benchmark",
     "tags": [
      "extrapolation",
      "fixed points",
@@ -1966,8 +2544,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "hierbosss-single-atom.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "measured": 1
+   },
    "tags": {
-    "origin": "synthetic data",
     "tags": [
      "srbf-modified"
     ]
@@ -1979,7 +2559,7 @@
    "display_name": "hierbosss-single-atom-catalysis-and-synthetic-polynomial*",
    "benchmark": "hierbosss",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 1,
    "subsets": {
     "simulated-example": 1
@@ -1987,8 +2567,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "hierbosss-single-atom-catalysis-and-synthetic-polynomial.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "handcrafted": 1
+   },
    "tags": {
-    "origin": "classic benchmark",
     "tags": [
      "srbf-modified"
     ]
@@ -2008,8 +2590,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "ideasearch-pdf.npz",
    "repo": "psaegert/symbolic-data-assets-restricted",
+   "problem_types": {
+    "measured": 6
+   },
    "tags": {
-    "origin": "synthetic data",
     "tags": [
      "extrapolation",
      "srbf-modified"
@@ -2032,8 +2616,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "jin.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "handcrafted": 18
+   },
    "tags": {
-    "origin": "classic benchmark",
     "tags": [
      "extrapolation",
      "several tests"
@@ -2054,8 +2640,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "kan-feynman-no-units-subset.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "scientific": 27
+   },
    "tags": {
-    "origin": "science formula",
     "tags": [
      "srbf-modified"
     ]
@@ -2067,7 +2655,7 @@
    "display_name": "kan-toy-functions*",
    "benchmark": "kan",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 5,
    "subsets": {
     "toy": 5
@@ -2075,8 +2663,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "kan-toy-functions.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "handcrafted": 5
+   },
    "tags": {
-    "origin": "classic benchmark",
     "tags": [
      "srbf-modified"
     ]
@@ -2088,7 +2678,7 @@
    "display_name": "keijzer*",
    "benchmark": "keijzer",
    "kind": "formula",
-   "version": 2,
+   "version": 3,
    "problems": 7,
    "subsets": {
     "keijzer": 7
@@ -2096,8 +2686,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "keijzer.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "handcrafted": 7
+   },
    "tags": {
-    "origin": "classic benchmark",
     "tags": [
      "srbf-modified"
     ]
@@ -2109,7 +2701,7 @@
    "display_name": "keijzer (pinned points)*",
    "benchmark": "keijzer",
    "kind": "data",
-   "version": 1,
+   "version": 2,
    "problems": 8,
    "subsets": {
     "keijzer": 8
@@ -2117,8 +2709,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "keijzer-points.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "handcrafted": 8
+   },
    "tags": {
-    "origin": "classic benchmark",
     "tags": [
      "fixed points",
      "srbf-modified"
@@ -2131,7 +2725,7 @@
    "display_name": "kim-et-al-eql-benchmark-functions*",
    "benchmark": "kim-et-al-eql-benchmark-functions",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 12,
    "subsets": {
     "kim-et-al-eql-benchmark-functions": 12
@@ -2139,8 +2733,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "kim-et-al-eql-benchmark-functions.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "handcrafted": 12
+   },
    "tags": {
-    "origin": "classic benchmark",
     "tags": [
      "extrapolation",
      "srbf-modified"
@@ -2153,7 +2749,7 @@
    "display_name": "knowledge-integration-newtonian-cases",
    "benchmark": "knowledge-integration-newtonian-cases",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 3,
    "subsets": {
     "knowledge-integration-newtonian-cases": 3
@@ -2161,8 +2757,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "knowledge-integration-newtonian-cases.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "scientific": 3
+   },
    "tags": {
-    "origin": "science formula",
     "tags": [
      "dummy inputs"
     ]
@@ -2174,7 +2772,7 @@
    "display_name": "korns",
    "benchmark": "korns",
    "kind": "formula",
-   "version": 2,
+   "version": 3,
    "problems": 15,
    "subsets": {
     "korns": 15
@@ -2182,8 +2780,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "korns.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "handcrafted": 15
+   },
    "tags": {
-    "origin": "classic benchmark",
     "tags": [
      "dummy inputs"
     ]
@@ -2203,8 +2803,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "koza.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "handcrafted": 2
+   },
    "tags": {
-    "origin": "classic benchmark",
     "tags": []
    },
    "license": "BSD-3-Clause (dso-org/deep-symbolic-optimization benchmarks.csv); formulas and ranges as in each benchmark's first publication (facts)"
@@ -2222,8 +2824,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "langlaw-perovskites.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "measured": 3
+   },
    "tags": {
-    "origin": "measured data",
     "tags": [
      "srbf-modified"
     ]
@@ -2243,8 +2847,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "langlaw-perovskites-restricted.npz",
    "repo": "psaegert/symbolic-data-assets-restricted",
+   "problem_types": {
+    "measured": 1
+   },
    "tags": {
-    "origin": "measured data",
     "tags": [
      "srbf-modified"
     ]
@@ -2264,8 +2870,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "lasr-bigbench.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "measured": 1
+   },
    "tags": {
-    "origin": "measured data",
     "tags": []
    },
    "license": "Apache-2.0 (trishullab/LibraryAugmentedSymbolicRegression.jl; derived from google/BIG-bench, Apache-2.0)"
@@ -2275,7 +2883,7 @@
    "display_name": "lasr-noisy-feynman-with-distractors*",
    "benchmark": "lasr",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 100,
    "subsets": {
     "noisy-feynman": 100
@@ -2283,8 +2891,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "lasr-noisy-feynman-with-distractors.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "scientific": 100
+   },
    "tags": {
-    "origin": "science formula",
     "tags": [
      "dummy inputs",
      "srbf-modified"
@@ -2297,7 +2907,7 @@
    "display_name": "lasr-synthetic-equations",
    "benchmark": "lasr",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 41,
    "subsets": {
     "synthetic": 41
@@ -2305,8 +2915,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "lasr-synthetic-equations.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "synthetic": 41
+   },
    "tags": {
-    "origin": "generated formulas",
     "tags": [
      "dummy inputs"
     ]
@@ -2326,8 +2938,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "livermore.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "handcrafted": 25
+   },
    "tags": {
-    "origin": "classic benchmark",
     "tags": [
      "srbf-modified"
     ]
@@ -2347,8 +2961,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "livermore2.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "synthetic": 150
+   },
    "tags": {
-    "origin": "classic benchmark",
     "tags": []
    },
    "license": "BSD-3-Clause (dso-org/deep-symbolic-optimization benchmarks.csv); formulas and ranges as in each benchmark's first publication (facts)"
@@ -2358,7 +2974,7 @@
    "display_name": "llm-lex-random-mathematica-functions*",
    "benchmark": "llm-lex-random-mathematica-functions",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 3,
    "subsets": {
     "llm-lex-random-mathematica-functions": 3
@@ -2366,8 +2982,11 @@
    "where": "symbolic-data assets/catalogs",
    "file": "llm-lex-random-mathematica-functions.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "scientific": 1,
+    "handcrafted": 2
+   },
    "tags": {
-    "origin": "classic benchmark",
     "tags": [
      "srbf-modified"
     ]
@@ -2387,8 +3006,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "llm-lex-random-mathematica-functions-points.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "synthetic": 20
+   },
    "tags": {
-    "origin": "generated formulas",
     "tags": [
      "no test split",
      "fixed points",
@@ -2411,8 +3032,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "llm-pysr-battery.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "measured": 2
+   },
    "tags": {
-    "origin": "measured data",
     "tags": [
      "several tests"
     ]
@@ -2432,8 +3055,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "llm-sr-bactgrow.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "handcrafted": 2
+   },
    "tags": {
-    "origin": "synthetic data",
     "tags": [
      "extrapolation",
      "several tests",
@@ -2455,8 +3080,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "llm-sr-oscillators.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "handcrafted": 4
+   },
    "tags": {
-    "origin": "synthetic data",
     "tags": [
      "extrapolation",
      "several tests",
@@ -2478,8 +3105,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "llm-sr-stress-strain.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "measured": 2
+   },
    "tags": {
-    "origin": "measured data",
     "tags": [
      "several tests",
      "srbf-modified"
@@ -2508,8 +3137,11 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "llm-srbench.npz",
    "repo": "psaegert/symbolic-data-assets-restricted",
+   "problem_types": {
+    "synthetic": 258,
+    "scientific": 111
+   },
    "tags": {
-    "origin": "synthetic data",
     "tags": [
      "several tests",
      "srbf-modified"
@@ -2530,8 +3162,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "materials-laws-multi-agent.npz",
    "repo": "psaegert/symbolic-data-assets-restricted",
+   "problem_types": {
+    "measured": 1
+   },
    "tags": {
-    "origin": "measured data",
     "tags": [
      "no test split",
      "fit only",
@@ -2553,8 +3187,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "mcdermott-predictive-modelling.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "measured": 3
+   },
    "tags": {
-    "origin": "measured data",
     "tags": [
      "srbf-modified"
     ]
@@ -2576,36 +3212,16 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "mcdermott-predictive-modelling-restricted.npz",
    "repo": "psaegert/symbolic-data-assets-restricted",
+   "problem_types": {
+    "measured": 3
+   },
    "tags": {
-    "origin": "measured data",
     "tags": [
      "several tests",
      "srbf-modified"
     ]
    },
    "license": "per problem: CC BY-NC 4.0 (SILSO, Royal Observatory of Belgium); none found"
-  },
-  {
-   "name": "mcdermott-table-1-predictive-modelling-sets-points",
-   "display_name": "McDermott Table 1 predictive-modelling sets (pinned points)*",
-   "benchmark": "mcdermott-predictive-modelling",
-   "kind": "data",
-   "version": 1,
-   "problems": 1,
-   "subsets": {
-    "dyfor": 1
-   },
-   "where": "symbolic-data assets/catalogs",
-   "file": "mcdermott-table-1-predictive-modelling-sets-points.npz",
-   "repo": "psaegert/symbolic-data-assets",
-   "tags": {
-    "origin": "classic benchmark",
-    "tags": [
-     "fixed points",
-     "srbf-modified"
-    ]
-   },
-   "license": "facts only: piecewise law and integer grid cited from the DyFor benchmark (Wagner, Michalewicz, Khouja & McGregor 2007, IEEE TEVC 11:433); no upstream license"
   },
   {
    "name": "meier",
@@ -2620,8 +3236,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "meier.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "handcrafted": 2
+   },
    "tags": {
-    "origin": "classic benchmark",
     "tags": [
      "srbf-modified"
     ]
@@ -2641,8 +3259,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "neat.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "handcrafted": 8
+   },
    "tags": {
-    "origin": "classic benchmark",
     "tags": [
      "srbf-modified"
     ]
@@ -2662,8 +3282,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "neat-points.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "handcrafted": 1
+   },
    "tags": {
-    "origin": "classic benchmark",
     "tags": [
      "extrapolation",
      "fixed points",
@@ -2685,8 +3307,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "nguyen.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "handcrafted": 12
+   },
    "tags": {
-    "origin": "classic benchmark",
     "tags": [
      "srbf-modified"
     ]
@@ -2706,8 +3330,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "nguyen-c-points.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "handcrafted": 2
+   },
    "tags": {
-    "origin": "classic benchmark",
     "tags": [
      "extrapolation",
      "fixed points",
@@ -2729,8 +3355,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "nikuradse.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "measured": 2
+   },
    "tags": {
-    "origin": "measured data",
     "tags": [
      "no test split",
      "fit only"
@@ -2751,8 +3379,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "nonic-points.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "handcrafted": 1
+   },
    "tags": {
-    "origin": "classic benchmark",
     "tags": [
      "fixed points",
      "srbf-modified"
@@ -2765,7 +3395,7 @@
    "display_name": "nsrwh-only-five-variables-nc*",
    "benchmark": "nsrwh",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 301,
    "subsets": {
     "only-five-variables-nc": 301
@@ -2773,8 +3403,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "nsrwh-only-five-variables-nc.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "synthetic": 301
+   },
    "tags": {
-    "origin": "generated formulas",
     "tags": [
      "extrapolation",
      "generator in-distribution",
@@ -2788,7 +3420,7 @@
    "display_name": "nsrwh-only-five-variables-wc",
    "benchmark": "nsrwh",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 301,
    "subsets": {
     "only-five-variables-wc": 301
@@ -2796,8 +3428,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "nsrwh-only-five-variables-wc.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "synthetic": 301
+   },
    "tags": {
-    "origin": "generated formulas",
     "tags": [
      "generator in-distribution"
     ]
@@ -2809,7 +3443,7 @@
    "display_name": "nsrwh-train-nc",
    "benchmark": "nsrwh",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 301,
    "subsets": {
     "train-nc": 301
@@ -2817,8 +3451,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "nsrwh-train-nc.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "synthetic": 301
+   },
    "tags": {
-    "origin": "generated formulas",
     "tags": [
      "extrapolation",
      "generator in-distribution"
@@ -2831,7 +3467,7 @@
    "display_name": "nsrwh-train-wc*",
    "benchmark": "nsrwh",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 299,
    "subsets": {
     "train-wc": 299
@@ -2839,8 +3475,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "nsrwh-train-wc.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "synthetic": 299
+   },
    "tags": {
-    "origin": "generated formulas",
     "tags": [
      "extrapolation",
      "generator in-distribution",
@@ -2862,8 +3500,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "nuclear-misr.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "measured": 1
+   },
    "tags": {
-    "origin": "measured data",
     "tags": [
      "srbf-modified"
     ]
@@ -2883,8 +3523,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "nuclear-misr-restricted.npz",
    "repo": "psaegert/symbolic-data-assets-restricted",
+   "problem_types": {
+    "measured": 1
+   },
    "tags": {
-    "origin": "measured data",
     "tags": [
      "srbf-modified"
     ]
@@ -2904,8 +3546,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "oxygen-ion-conductors.npz",
    "repo": "psaegert/symbolic-data-assets-restricted",
+   "problem_types": {
+    "measured": 2
+   },
    "tags": {
-    "origin": "measured data",
     "tags": [
      "srbf-modified"
     ]
@@ -2925,8 +3569,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "pagie-points.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "handcrafted": 1
+   },
    "tags": {
-    "origin": "classic benchmark",
     "tags": [
      "no test split",
      "fixed points",
@@ -2940,7 +3586,7 @@
    "display_name": "phye2e-llm-generated-synthetic-formulas",
    "benchmark": "phye2e",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 600,
    "subsets": {
     "synthetic": 600
@@ -2948,8 +3594,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "phye2e-llm-generated-synthetic-formulas.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "synthetic": 600
+   },
    "tags": {
-    "origin": "generated formulas",
     "tags": [
      "generator in-distribution"
     ]
@@ -2969,8 +3617,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "phye2e-space-physics.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "measured": 3
+   },
    "tags": {
-    "origin": "measured data",
     "tags": [
      "extrapolation",
      "srbf-modified"
@@ -2991,8 +3641,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "phye2e-space-physics-restricted.npz",
    "repo": "psaegert/symbolic-data-assets-restricted",
+   "problem_types": {
+    "measured": 1
+   },
    "tags": {
-    "origin": "measured data",
     "tags": [
      "extrapolation",
      "srbf-modified"
@@ -3013,8 +3665,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "physo-astro.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "scientific": 2
+   },
    "tags": {
-    "origin": "science formula",
     "tags": [
      "srbf-modified"
     ]
@@ -3035,8 +3689,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "physo-astrophysical-case-studies.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "scientific": 9
+   },
    "tags": {
-    "origin": "science formula",
     "tags": [
      "srbf-modified"
     ]
@@ -3048,7 +3704,7 @@
    "display_name": "poly",
    "benchmark": "poly",
    "kind": "formula",
-   "version": 2,
+   "version": 3,
    "problems": 6,
    "subsets": {
     "poly": 6
@@ -3056,8 +3712,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "poly.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "handcrafted": 6
+   },
    "tags": {
-    "origin": "classic benchmark",
     "tags": []
    },
    "license": "BSD-3-Clause (dso-org/deep-symbolic-optimization benchmarks.csv); formulas and ranges as in each benchmark's first publication (facts)"
@@ -3067,7 +3725,7 @@
    "display_name": "pse-high-dimensional-distractor-set",
    "benchmark": "pse-high-dimensional-distractor-set",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 20,
    "subsets": {
     "pse-high-dimensional-distractor-set": 20
@@ -3075,8 +3733,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "pse-high-dimensional-distractor-set.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "synthetic": 20
+   },
    "tags": {
-    "origin": "generated formulas",
     "tags": [
      "dummy inputs"
     ]
@@ -3096,8 +3756,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "pysr-empiricalbench.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "measured": 4
+   },
    "tags": {
-    "origin": "measured data",
     "tags": [
      "no test split",
      "fit only",
@@ -3111,7 +3773,7 @@
    "display_name": "pysr-empiricalbench-formulas*",
    "benchmark": "pysr-empiricalbench",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 5,
    "subsets": {
     "formulas": 5
@@ -3119,8 +3781,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "pysr-empiricalbench-formulas.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "scientific": 5
+   },
    "tags": {
-    "origin": "science formula",
     "tags": [
      "srbf-modified"
     ]
@@ -3140,8 +3804,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "r-rationals-points.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "handcrafted": 6
+   },
    "tags": {
-    "origin": "classic benchmark",
     "tags": [
      "fixed points",
      "srbf-modified"
@@ -3154,7 +3820,7 @@
    "display_name": "reproduction-bias-not-included-test-sets",
    "benchmark": "reproduction-bias-not-included-test-sets",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 300,
    "subsets": {
     "reproduction-bias-not-included-test-sets": 300
@@ -3162,8 +3828,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "reproduction-bias-not-included-test-sets.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "synthetic": 300
+   },
    "tags": {
-    "origin": "generated formulas",
     "tags": []
    },
    "license": "MIT (Shun-0922/Mem-Bias-NSR; Sato & Sato 2025, arXiv:2505.22081)"
@@ -3173,7 +3841,7 @@
    "display_name": "rils-rols-random-instances",
    "benchmark": "rils-rols-random-instances",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 235,
    "subsets": {
     "rils-rols-random-instances": 235
@@ -3181,8 +3849,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "rils-rols-random-instances.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "synthetic": 235
+   },
    "tags": {
-    "origin": "generated formulas",
     "tags": []
    },
    "license": "MIT (kartelj/rils-rols; Kartelj & Djukanovic 2023, J. Big Data 10:71)"
@@ -3202,8 +3872,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "rsrm-constant-optimization-benchmark.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "handcrafted": 97
+   },
    "tags": {
-    "origin": "classic benchmark",
     "tags": [
      "srbf-modified"
     ]
@@ -3223,8 +3895,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "rsrm-gaussian-cdf-extrapolation-test-points.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "scientific": 3
+   },
    "tags": {
-    "origin": "classic benchmark",
     "tags": [
      "extrapolation",
      "fixed points",
@@ -3246,8 +3920,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "scilaws-real.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "measured": 55
+   },
    "tags": {
-    "origin": "measured data",
     "tags": [
      "srbf-modified"
     ]
@@ -3267,8 +3943,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "scilaws-real-restricted.npz",
    "repo": "psaegert/symbolic-data-assets-restricted",
+   "problem_types": {
+    "measured": 6
+   },
    "tags": {
-    "origin": "measured data",
     "tags": [
      "extrapolation",
      "srbf-modified"
@@ -3289,8 +3967,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "scilaws-real-share-alike.npz",
    "repo": "psaegert/symbolic-data-assets-sa",
+   "problem_types": {
+    "measured": 4
+   },
    "tags": {
-    "origin": "measured data",
     "tags": [
      "extrapolation",
      "srbf-modified"
@@ -3303,7 +3983,7 @@
    "display_name": "scimed-settling-sphere-configurations*",
    "benchmark": "scimed-settling-sphere-configurations",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 4,
    "subsets": {
     "scimed-settling-sphere-configurations": 4
@@ -3311,8 +3991,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "scimed-settling-sphere-configurations.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "scientific": 4
+   },
    "tags": {
-    "origin": "science formula",
     "tags": [
      "dummy inputs",
      "srbf-modified"
@@ -3334,8 +4016,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "scrbenchmark.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "scientific": 120
+   },
    "tags": {
-    "origin": "science formula",
     "tags": [
      "srbf-modified"
     ]
@@ -3355,8 +4039,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "shadow-economies.npz",
    "repo": "psaegert/symbolic-data-assets-restricted",
+   "problem_types": {
+    "measured": 2
+   },
    "tags": {
-    "origin": "measured data",
     "tags": [
      "no test split",
      "fit only",
@@ -3378,8 +4064,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "shape-constrained-real-world.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "measured": 1
+   },
    "tags": {
-    "origin": "measured data",
     "tags": [
      "srbf-modified"
     ]
@@ -3399,8 +4087,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "shape-constrained-real-world-restricted.npz",
    "repo": "psaegert/symbolic-data-assets-restricted",
+   "problem_types": {
+    "measured": 3
+   },
    "tags": {
-    "origin": "measured data",
     "tags": [
      "srbf-modified"
     ]
@@ -3421,8 +4111,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "shape-constrained-sr-synthetic.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "scientific": 19
+   },
    "tags": {
-    "origin": "science formula",
     "tags": [
      "srbf-modified"
     ]
@@ -3442,8 +4134,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "sine-points.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "handcrafted": 1
+   },
    "tags": {
-    "origin": "classic benchmark",
     "tags": [
      "no test split",
      "fixed points"
@@ -3464,8 +4158,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "sisso-octet-binaries.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "measured": 1
+   },
    "tags": {
-    "origin": "synthetic data",
     "tags": [
      "srbf-modified"
     ]
@@ -3485,8 +4181,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "soose-fc.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "synthetic": 400
+   },
    "tags": {
-    "origin": "generated formulas",
     "tags": [
      "extrapolation",
      "several tests",
@@ -3508,8 +4206,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "soose-nc.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "synthetic": 400
+   },
    "tags": {
-    "origin": "generated formulas",
     "tags": [
      "extrapolation",
      "several tests",
@@ -3531,8 +4231,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "soose-wc.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "synthetic": 400
+   },
    "tags": {
-    "origin": "generated formulas",
     "tags": [
      "extrapolation",
      "several tests",
@@ -3554,8 +4256,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "sparc-radial-acceleration.npz",
    "repo": "psaegert/symbolic-data-assets-restricted",
+   "problem_types": {
+    "measured": 1
+   },
    "tags": {
-    "origin": "measured data",
     "tags": [
      "no test split",
      "fit only",
@@ -3577,8 +4281,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "spl-noise-data-scarcity-grid.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "handcrafted": 1
+   },
    "tags": {
-    "origin": "classic benchmark",
     "tags": []
    },
    "license": "facts only: one formula and its range from Sun et al. 2023 (Symbolic Physics Learner, ICLR, arXiv:2205.13134v2, a CC BY-SA 4.0 paper)"
@@ -3597,8 +4303,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "sr-dynamical-systems.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "scientific": 28
+   },
    "tags": {
-    "origin": "synthetic data",
     "tags": [
      "no test split",
      "srbf-modified"
@@ -3619,8 +4327,11 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "srbench-2.0-blackbox.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "handcrafted": 3,
+    "measured": 2
+   },
    "tags": {
-    "origin": "measured data",
     "tags": [
      "srbf-modified"
     ]
@@ -3640,8 +4351,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "srbench-2.0-blackbox-restricted.npz",
    "repo": "psaegert/symbolic-data-assets-restricted",
+   "problem_types": {
+    "measured": 7
+   },
    "tags": {
-    "origin": "measured data",
     "tags": [
      "srbf-modified"
     ]
@@ -3661,8 +4374,11 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "srbench-2.0-first-principles.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "scientific": 5,
+    "measured": 5
+   },
    "tags": {
-    "origin": "measured data",
     "tags": [
      "srbf-modified"
     ]
@@ -3682,8 +4398,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "srbench-2.0-first-principles-restricted.npz",
    "repo": "psaegert/symbolic-data-assets-restricted",
+   "problem_types": {
+    "measured": 2
+   },
    "tags": {
-    "origin": "measured data",
     "tags": [
      "noisy data",
      "srbf-modified"
@@ -3704,8 +4422,11 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "srbench-2021-blackbox.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "handcrafted": 66,
+    "measured": 18
+   },
    "tags": {
-    "origin": "synthetic data",
     "tags": [
      "srbf-modified"
     ]
@@ -3725,8 +4446,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "srbench-2021-blackbox-restricted.npz",
    "repo": "psaegert/symbolic-data-assets-restricted",
+   "problem_types": {
+    "measured": 38
+   },
    "tags": {
-    "origin": "synthetic data",
     "tags": [
      "srbf-modified"
     ]
@@ -3746,18 +4469,20 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "srbench-2021-strogatz.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "scientific": 14
+   },
    "tags": {
-    "origin": "synthetic data",
     "tags": []
    },
    "license": "MIT (PMLB)"
   },
   {
    "name": "srsd-dummy",
-   "display_name": "srsd-dummy",
+   "display_name": "srsd-dummy*",
    "benchmark": "srsd-dummy",
    "kind": "formula",
-   "version": 2,
+   "version": 3,
    "problems": 120,
    "subsets": {
     "easy": 30,
@@ -3767,10 +4492,13 @@
    "where": "symbolic-data assets/catalogs",
    "file": "srsd-dummy.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "scientific": 120
+   },
    "tags": {
-    "origin": "science formula",
     "tags": [
-     "dummy inputs"
+     "dummy inputs",
+     "srbf-modified"
     ]
    },
    "license": "MIT (base laws: viktmar/FastSRB; dummy recipe: omron-sinicx/srsd-benchmark) + CC BY 4.0 (dummy configuration: SRSD's Hugging Face datasets); see THIRD_PARTY_LICENSES"
@@ -3788,8 +4516,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "superconductor-tc.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "measured": 2
+   },
    "tags": {
-    "origin": "measured data",
     "tags": [
      "no test split",
      "fit only",
@@ -3803,7 +4533,7 @@
    "display_name": "sym-q-ai-feynman-with-drift-terms*",
    "benchmark": "sym-q-ai-feynman-with-drift-terms",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 15,
    "subsets": {
     "sym-q-ai-feynman-with-drift-terms": 15
@@ -3811,8 +4541,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "sym-q-ai-feynman-with-drift-terms.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "scientific": 15
+   },
    "tags": {
-    "origin": "science formula",
     "tags": [
      "srbf-modified"
     ]
@@ -3824,7 +4556,7 @@
    "display_name": "symantic-synthetic-set",
    "benchmark": "symantic-synthetic-set",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 10,
    "subsets": {
     "symantic-synthetic-set": 10
@@ -3832,8 +4564,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "symantic-synthetic-set.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "handcrafted": 10
+   },
    "tags": {
-    "origin": "classic benchmark",
     "tags": [
      "dummy inputs"
     ]
@@ -3853,8 +4587,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "symbolfit-lhc-spectra.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "measured": 5
+   },
    "tags": {
-    "origin": "measured data",
     "tags": []
    },
    "license": "MIT (hftsoi/symbolfit; spectra from HEPData records, CC0)"
@@ -3864,16 +4600,18 @@
    "display_name": "symbolicgpt-bivariate-set*",
    "benchmark": "symbolicgpt-bivariate-set",
    "kind": "formula",
-   "version": 1,
-   "problems": 1023,
+   "version": 2,
+   "problems": 1024,
    "subsets": {
-    "symbolicgpt-bivariate-set": 1023
+    "symbolicgpt-bivariate-set": 1024
    },
    "where": "symbolic-data assets/catalogs",
    "file": "symbolicgpt-bivariate-set.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "synthetic": 1024
+   },
    "tags": {
-    "origin": "generated formulas",
     "tags": [
      "generator in-distribution",
      "dummy inputs",
@@ -3887,16 +4625,18 @@
    "display_name": "symbolicgpt-test-sets*",
    "benchmark": "symbolicgpt-test-sets",
    "kind": "formula",
-   "version": 1,
-   "problems": 988,
+   "version": 2,
+   "problems": 985,
    "subsets": {
-    "symbolicgpt-test-sets": 988
+    "symbolicgpt-test-sets": 985
    },
    "where": "symbolic-data assets/catalogs",
    "file": "symbolicgpt-test-sets.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "synthetic": 985
+   },
    "tags": {
-    "origin": "generated formulas",
     "tags": [
      "extrapolation",
      "generator in-distribution",
@@ -3919,8 +4659,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "symbolicregression-com-toy-test-suite-1.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "handcrafted": 1
+   },
    "tags": {
-    "origin": "classic benchmark",
     "tags": [
      "extrapolation",
      "srbf-modified"
@@ -3933,7 +4675,7 @@
    "display_name": "symformer-in-domain-synthetic-evaluation*",
    "benchmark": "symformer-in-domain-synthetic-evaluation",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 1024,
    "subsets": {
     "symformer-in-domain-synthetic-evaluation": 1024
@@ -3941,8 +4683,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "symformer-in-domain-synthetic-evaluation.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "synthetic": 1024
+   },
    "tags": {
-    "origin": "generated formulas",
     "tags": [
      "generator in-distribution",
      "srbf-modified"
@@ -3955,7 +4699,7 @@
    "display_name": "symtree-benchmark-functions*",
    "benchmark": "symtree-benchmark-functions",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 16,
    "subsets": {
     "symtree-benchmark-functions": 16
@@ -3963,8 +4707,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "symtree-benchmark-functions.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "handcrafted": 16
+   },
    "tags": {
-    "origin": "classic benchmark",
     "tags": [
      "srbf-modified"
     ]
@@ -3985,8 +4731,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "tisr-air-density.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "measured": 3
+   },
    "tags": {
-    "origin": "synthetic data",
     "tags": [
      "no test split",
      "fit only"
@@ -4007,8 +4755,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "torchsisso-specific-energy.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "measured": 1
+   },
    "tags": {
-    "origin": "synthetic data",
     "tags": [
      "extrapolation",
      "srbf-modified"
@@ -4021,7 +4771,7 @@
    "display_name": "torchsisso-synthetic-expressions*",
    "benchmark": "torchsisso",
    "kind": "formula",
-   "version": 1,
+   "version": 2,
    "problems": 9,
    "subsets": {
     "synthetic": 9
@@ -4029,8 +4779,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "torchsisso-synthetic-expressions.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "handcrafted": 9
+   },
    "tags": {
-    "origin": "classic benchmark",
     "tags": [
      "srbf-modified"
     ]
@@ -4050,8 +4802,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "vladislavleva.yaml",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "handcrafted": 6
+   },
    "tags": {
-    "origin": "classic benchmark",
     "tags": [
      "extrapolation",
      "srbf-modified"
@@ -4072,8 +4826,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "vladislavleva-points.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "handcrafted": 2
+   },
    "tags": {
-    "origin": "classic benchmark",
     "tags": [
      "extrapolation",
      "fixed points",
@@ -4095,8 +4851,10 @@
    "where": "symbolic-data build/data-catalogs (Hugging Face only)",
    "file": "white-2013-proposed.npz",
    "repo": "psaegert/symbolic-data-assets-restricted",
+   "problem_types": {
+    "measured": 1
+   },
    "tags": {
-    "origin": "measured data",
     "tags": [
      "srbf-modified"
     ]
@@ -4116,8 +4874,10 @@
    "where": "symbolic-data assets/catalogs",
    "file": "white-et-al-2013-proposed-sr-set-points.npz",
    "repo": "psaegert/symbolic-data-assets",
+   "problem_types": {
+    "handcrafted": 1
+   },
    "tags": {
-    "origin": "classic benchmark",
     "tags": [
      "extrapolation",
      "fixed points",

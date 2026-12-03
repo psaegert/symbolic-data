@@ -11,8 +11,9 @@ srbf draws the points (512 + 512 per run) and sets the noise (srbf rulings 4 and
   in every srbf run (srbf ruling 2026-11-05, revising 9(6)): the entry's ``per_run`` block holds its distribution
   and the formula and inputs that use it (symbolic_data.catalog); ``prepared`` and ``vars`` hold one reference
   draw, seeded by the problem's identity, for readers that need only the formula's structure;
-* the formula is parsed with sympy and written in SimpliPy's infix: cot -> 1/tan, acot(u) -> atan(1/u), a Piecewise
-  -> its exact floor/Abs indicator form (piecewise.py), finite sums expanded.
+* the formula is the authors' formula as written, with 1:1 renames only (as_written.py; owner 2026-11-26/27): the
+  inputs become v1..vN, named constants their numbers, nothing is reordered, simplified, expanded or folded; a formula
+  SimpliPy cannot read by renames alone (Piecewise, hyper, ...) is reported, not rewritten.
 
 Inputs are the catalog-prep records (final_problems.json, kind F, sets outside release/). A problem this builder
 cannot encode yet is reported, not guessed (build_formula_report.json).
@@ -40,7 +41,7 @@ from sympy.parsing.sympy_parser import parse_expr
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import paths  # noqa: E402  the curated inputs (assets/upstream/catalog-prep) and the public-text filter
-import piecewise  # noqa: E402  the exact Piecewise -> floor/Abs rewrite
+import as_written  # noqa: E402  the authors' formula with 1:1 renames (owner 2026-11-26/27)
 import authors_tests  # noqa: E402  the authors' test sets (rulings 9(1), 9(7))
 import formula_gate  # noqa: E402  the numeric check that each prepared formula computes its raw formula
 
@@ -328,17 +329,6 @@ def baked_constants(p: dict[str, Any]) -> tuple[dict[str, float], dict[str, Any]
 
 
 # --------------------------------------------------------------------------------------------------------- formula
-def _rewrite(e: sympy.Expr) -> sympy.Expr:
-    """Forms SimpliPy has no operator for, written exactly with ones it has."""
-    if e.has(sympy.Piecewise):
-        e = piecewise.rewrite(e)
-    if e.has(sympy.Sum):
-        e = e.doit()
-    e = e.replace(sympy.cot, lambda u: 1 / sympy.tan(u))
-    e = e.replace(sympy.acot, lambda u: sympy.atan(1 / u))
-    return e
-
-
 def named_constants(p: dict[str, Any]) -> dict[str, float]:
     """Constants the formula names by a symbol and the record gives a number for (G = 1, alpha = 0.00755, ...)."""
     out = {}
@@ -355,74 +345,16 @@ def named_constants(p: dict[str, Any]) -> dict[str, float]:
     return out
 
 
-def prepared_of(formula: str, names: list[str], constants: dict[str, float], params: dict[str, str] | None = None,
-                signs: dict[str, str] | None = None, groups: dict[str, str] | None = None) -> str:
-    """The formula over v1..vN with the given constants, in SimpliPy's infix; ``params`` (values drawn per run, the
-    formula's name -> the name they take in the per-run formula) stay as names, read with the sign their range gives
-    them (``signs``: "positive", "nonnegative", ...), and the factors and terms that hold only them become one name
-    each, defined in ``groups`` (see :func:`_grouped`). Parsed WITHOUT evaluation, so the authors' structure reaches
-    SimpliPy as written (its simplification is the judge's, as for the release catalogs)."""
-    params, signs = params or {}, signs or {}
-
-    def read(real: bool) -> sympy.Expr:
-        local = {n: sympy.Symbol(n, real=True) if real and n in names else sympy.Symbol(n) for n in [*names, *constants]}
-        local.update({n: sympy.Symbol(t, **({signs[t]: True} if t in signs else {"real": True} if real else {}))
-                      for n, t in params.items()})
-        e = parse_expr(formula, local_dict=local, evaluate=False)
-        if constants:
-            e = e.xreplace({sympy.Symbol(k): sympy.Float(repr(v)) for k, v in constants.items()})
-        free = {s.name for s in e.free_symbols} - set(names) - set(params.values())
-        if free:
-            raise Unsupported(f"free symbols {sorted(free)} in {formula[:80]}")
-        return _rewrite(e)
-
-    def over_v(real: bool) -> sympy.Expr:
-        e = read(real)
-        if e.has(sympy.hyper):
-            raise Unsupported("the formula needs the hypergeometric function, which SimpliPy does not have")
-        return e.xreplace({sym: sympy.Symbol(f"v{names.index(sym.name) + 1}", **({"real": True} if real else {}))
-                           for sym in e.free_symbols if sym.name in names})
-    e = over_v(real=False)
-    if e.has(sympy.re, sympy.im, sympy.I):
-        # sympy takes a symbol to be complex and rewrites |exp(x)| as exp(re(x)): the inputs are real, so read them so
-        e = over_v(real=True)
-    s = _grouped(e, {sym for sym in e.free_symbols if sym.name in params.values()}, groups if groups is not None else {})
-    s = re.sub(r"\bAbs\(", "abs(", s)
-    s = re.sub(r"\bpi\b", repr(math.pi), s)
-    s = re.sub(r"\bE\b", repr(math.e), s)
-    return s
-
-
-def _grouped(e: sympy.Expr, params: set[sympy.Symbol], groups: dict[str, str]) -> str:
-    """``e`` printed with the factors of each product (and the terms of each sum) that hold only per-run values and
-    numbers replaced by one name, defined in ``groups`` as a per-run value computed from the drawn ones. A run's
-    formula then holds one number where the reference draw holds one (c2*v2/(c3*v1) -> g1*v2/v1 with g1 = c2/c3;
-    6.46*sqrt(m/(rho*A)) -> g1*sqrt(m/A) with g1 = 6.46/sqrt(rho)), which SimpliPy does not fold by itself. Without
-    ``params`` this is sympy's own print."""
-    found: dict[str, sympy.Expr] = {}
-
-    def walk(a: sympy.Expr) -> sympy.Expr:
-        if not a.args or a.free_symbols <= params:
-            return a
-        args = [walk(x) for x in a.args]
-        if isinstance(a, (sympy.Mul, sympy.Add)):
-            alone = [x for x in args if x.free_symbols <= params]
-            rest = [x for x in args if not x.free_symbols <= params]
-            if rest and any(x.free_symbols for x in alone) and not (len(alone) == 1 and alone[0].is_Symbol):
-                name = f"g{len(found) + 1}"
-                found[name] = a.func(*alone)
-                return a.func(sympy.Symbol(name), *rest, evaluate=False)
-            return a.func(*args, evaluate=False)
-        return a.func(*args)
-
-    taken = {sym.name for sym in e.free_symbols}
-    if any(f"g{k}" in taken for k in range(1, 100)):
-        raise Unsupported("a per-run value named like a group (g1, g2, ...)")
-    s = sympy.sstr(walk(e) if params else e, full_prec=False)
-    for name, group in found.items():
-        text = re.sub(r"\bAbs\(", "abs(", sympy.sstr(group, full_prec=False))
-        groups[name] = re.sub(r"\bE\b", repr(math.e), text)
-    return s
+def prepared_of(formula: str, names: list[str], constants: dict[str, float], params: dict[str, str] | None = None) -> str:
+    """The formula as the authors wrote it, over v1..vN (as_written.py): the inputs renamed, ``constants`` written as
+    their numbers, ``params`` (values drawn per run: the formula's name -> the name they take in the per-run formula)
+    renamed and kept as names. Nothing else changes; a formula renames cannot write raises Unsupported."""
+    renames = {**as_written.renamed_inputs(names), **(params or {})}
+    kept = set(renames) | set(as_written.VALUES)                       # pi and e stay names even where a record lists them
+    try:
+        return as_written.as_written(formula, renames, {k: v for k, v in constants.items() if k not in kept})
+    except as_written.NotWritable as exc:
+        raise Unsupported(str(exc)) from exc
 
 
 # ---------------------------------------------------------------------------------------- pinned points: data
@@ -475,6 +407,24 @@ def _numeric(formula: str, names: list[str], constants: dict[str, float]):
     e = e.doit() if e.has(sympy.Sum) else e
     harmonic = {"harmonic": lambda n: scipy.special.digamma(np.asarray(n, float) + 1) + np.euler_gamma}
     return sympy.lambdify([sympy.Symbol(n) for n in names], e, modules=[harmonic, "scipy", "numpy"])
+
+
+def points_gate(catalog: str, eq_id: str, compiled: dict[str, Any], x: np.ndarray, y: np.ndarray) -> None:
+    """A pinned-points truth must compute its rows (computed from the authors' formula by sympy): GateError if, where
+    both are finite, they differ by more than formula_gate.RTOL, unless tags/raw_vs_prepared_allowed.json lists it."""
+    from symbolic_data._evaluation import evaluate
+    with np.errstate(all="ignore"):
+        z = np.asarray(evaluate(compiled, {f"v{i + 1}": x[:, i] for i in range(x.shape[1])}), dtype=float)
+    z = np.broadcast_to(z.reshape(-1) if z.size == len(x) else z, (len(x),))
+    both = np.isfinite(y) & np.isfinite(z)
+    scale = np.maximum(np.abs(y[both]), np.abs(z[both]))
+    rel = np.abs(y[both] - z[both]) / np.where(scale > 0, scale, 1.0)
+    worst = float(rel.max()) if both.any() else float("nan")
+    GATE[eq_id] = {"checked": int(both.sum()), "max_rel": worst, "ok": bool(both.any() and worst <= formula_gate.RTOL)
+                   if both.any() else None}
+    if both.any() and worst > formula_gate.RTOL and (catalog, eq_id) not in formula_gate.allowed():
+        raise formula_gate.GateError(f"{catalog}:{eq_id}: the pinned-points truth differs from its rows (max relative "
+                                     f"difference {worst:.3g} on {int(both.sum())} points)")
 
 
 def points_problem(p: dict[str, Any], slug: str, display: str, engine) -> Any:
@@ -551,9 +501,12 @@ def points_problem(p: dict[str, Any], slug: str, display: str, engine) -> Any:
         compiled = compile_expression(engine, p["id"], prepared_of(p["formula"], names, constants),
                                       {f"v{i + 1}": {} for i in range(len(names))}, name=slug)
         gt.update(expression=compiled["expression"], skeleton=compiled["prefix"], constants=compiled["constants"])
-    except Exception as exc:                     # an operator the release SimpliPy lacks (harmonic, erf, ...)
+    except Exception as exc:                     # a formula SimpliPy cannot read as written (Piecewise, ...)
         gt = {"gt_kind": "none"}
+        compiled = None
         meta["formula_pending"] = {"formula": p["formula"], "error": f"{type(exc).__name__}: {exc}"[:200]}
+    if compiled is not None:                     # the gate: the truth as SimpliPy evaluates it computes the rows
+        points_gate(slug, p["id"], compiled, x, y)
     keep = np.isfinite(y)
     if not keep.all():                     # points where the formula is undefined: not a row of the problem
         meta["undefined_points_left_out"] = int((~keep).sum())
@@ -760,11 +713,8 @@ def entry_of(p: dict[str, Any], catalog: str = "") -> dict[str, Any]:
     if record:      # constants the authors draw per run: their distributions, and the formula over them
         as_param = {n: n if re.fullmatch(r"[A-Za-z_]\w*", n) and not re.fullmatch(r"v\d+", n) and n not in _RESERVED
                     else f"c_{n}" for n in record}            # FreeFall's v0 is not the target column v0
-        signs = {as_param[n]: s for n, r in record.items() if (s := _sign_of(*r["range"]))}
-        groups: dict[str, str] = {}
-        template = prepared_of(target, names, named, params=as_param, signs=signs, groups=groups)
-        run = {**run, "params": {**{as_param[n]: _uniform(*r["range"]) for n, r in record.items()}, **run.get("params", {}),
-                                 **{g: {"expr": text} for g, text in groups.items()}},
+        template = prepared_of(target, names, named, params=as_param)    # as written: each drawn value one name
+        run = {**run, "params": {**{as_param[n]: _uniform(*r["range"]) for n, r in record.items()}, **run.get("params", {})},
                "prepared": template}
     if run:
         entry["per_run"] = run
@@ -851,12 +801,6 @@ def real_anywhere(entry: dict[str, Any], n: int = 4096) -> bool:
     return bool((np.isfinite(y) & (y.imag == 0)).any())
 
 
-def _sign_of(lo: float, hi: float) -> str | None:
-    """The sign every value of [lo, hi] has, as a sympy assumption (a positive value leaves a root, as a number does)."""
-    return ("positive" if lo > 0 else "nonnegative" if lo == 0 else "negative" if hi < 0 else "nonpositive" if hi == 0
-            else None)
-
-
 # names a per-run value cannot take: the functions a derived input may use (symbolic_data.inputs)
 _RESERVED = {"pi", "e", "sqrt", "exp", "log", "log10", "sin", "cos", "tan", "arcsin", "arccos", "arctan", "sinh", "cosh",
              "tanh", "abs", "minimum", "maximum", "floor", "ceil"}
@@ -925,7 +869,7 @@ def check(entries: dict[str, dict[str, Any]], n: int, engine, skeleton_differs: 
 # grid has no stated step); Kusner et al. 2017: GrammarVAE-1 on 1,000 evenly spaced points of [-10, 10], no test. A
 # grid with several inputs is given per input and meshed. Const-Test-1/2 (DSO repository sanity tests) are dropped, not
 # moved.
-_K1 = "0.3*v1*sin(2*3.141592653589793*v1)"
+_K1 = "0.3*v1*sin(2*pi*v1)"
 GRAMMARVAE_1 = "1./3+v1+sin(((v1)**(2)))"
 _R = {"R1": "((((v1+1)**(3)))/(((v1)**(2))-v1+1))",
       "R2": "(((((v1)**(5))-3*((v1)**(3))+1))/((((v1)**(2))+1)))",
@@ -1006,6 +950,17 @@ def build_family_points(problems: list[dict[str, Any]], out: Path, engine) -> di
     return {c: [q.eq_id for q in v] for c, v in by_catalog.items()}
 
 
+# what catalog_tags.py writes into the entries after the build (subset levels): not part of a problem's definition
+_TAGGED = ("subset", "subset_detail")
+
+
+def _content(entry: dict[str, Any] | None) -> str:
+    """An entry's problem definition, for the version check (the tags catalog_tags.py adds left out)."""
+    if entry is None:
+        return ""
+    return json.dumps({k: v for k, v in entry.items() if k not in _TAGGED}, sort_keys=True, default=str)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(paths.CATALOGS), help="where the catalogs go (default: assets/catalogs)")
@@ -1060,6 +1015,8 @@ def main() -> None:
                     try:
                         pinned.append(points_problem(p, f"{slug}-points", points_display, engine))
                         continue
+                    except formula_gate.GateError:
+                        raise
                     except Exception as exc:
                         why = Unsupported(f"pinned grid: {type(exc).__name__}: {exc}"[:200])
                 skipped[p["id"]] = str(why)
@@ -1071,6 +1028,10 @@ def main() -> None:
         for key, entry in entries.items():                         # the compilation's own subsets, for every member
             if key in subset_of:
                 entry["subset"] = subset_of[key]
+        points_dropped = paths.dropped_whole(f"{slug}-points")      # a small set needing an operator SimpliPy lacks
+        if points_dropped:
+            (out / f"{slug}-points.npz").unlink(missing_ok=True)
+            pinned = []
         if pinned:
             from symbolic_data.catalog import ProblemCatalog
             modified = {"modified_by_srbf": MODIFIED_POINTS[tag]} if tag in MODIFIED_POINTS else {}
@@ -1087,6 +1048,16 @@ def main() -> None:
                 pending[eq_id] = failed.pop(eq_id)
             else:                    # no valid point on the authors' domain, or a formula that cannot be compiled
                 entries.pop(eq_id)
+        version_note = {}
+        target = out / f"{slug}.yaml"
+        if entries and target.exists():             # changed problems need a version above any published or rendered
+            before = paths.load_yaml(target).get("expressions") or {}
+            changed = sorted(k for k in set(before) | set(entries) if _content(before.get(k)) != _content(entries.get(k)))
+            if changed and paths.version_of(slug) <= paths.used_version(slug):
+                version_note = {"needs_version_above": paths.used_version(slug), "changed": changed[:20],
+                                "n_changed": len(changed)}
+                print(f"{tag:14s} {slug}: {len(changed)} entries change; paths.VERSIONS must name a version above "
+                      f"{paths.used_version(slug)}", flush=True)
         if entries:
             modified = {"display_name": f"{rec['name']}*", "modified_by_srbf": MODIFIED[tag]} if tag in MODIFIED else {}
             doc = {"metadata": {"name": slug, "version": paths.version_of(slug), "description": rec["name"], **modified, "sources": rec.get("sources"),
@@ -1099,12 +1070,13 @@ def main() -> None:
         unchecked = {k: r.get("error") or "no point where both formulas are finite" for k, r in GATE.items()
                      if k in built_ids and r.get("ok") is None}
         report[tag] = {"catalog": slug, "problems": len(by_set[tag]), "built": len(entries), "pinned_points": len(pinned),
+                       **({"pinned_points_dropped": paths.dropped()[f"{slug}-points"]["reason"]} if points_dropped else {}),
                        "raw_vs_prepared": {"checked": sum(1 for k, r in GATE.items() if k in built_ids and r.get("ok")),
                                            "allowed": {k: r["allowed"] for k, r in GATE.items() if r.get("allowed")},
                                            "unchecked": unchecked},
                        "skipped": skipped,
                        "check_failed": failed, "needs_simplipy_015": sorted(pending),
-                       **({"per_run_skeleton_differs": differs} if differs else {})}
+                       **({"per_run_skeleton_differs": differs} if differs else {}), **version_note}
         print(f"{tag:14s} {slug:50s} built {len(entries):5d}+{len(pinned)}/{len(by_set[tag]):5d} skipped {len(skipped):4d} "
               f"check-failed {len(failed):4d}" + (f" per-run skeleton differs {len(differs)}" if differs else ""), flush=True)
         report_path.write_text(json.dumps(report, indent=1) + "\n")

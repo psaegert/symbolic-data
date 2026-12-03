@@ -2,7 +2,7 @@
  "set": "release/erbench-syneq",
  "name": "erbench-syneq (ERBench, formula x alpha)",
  "subset": "all",
- "source_file": "symbolic-data assets/catalogs/erbench-syneq.yaml v2",
+ "source_file": "symbolic-data assets/catalogs/erbench-syneq.yaml v3",
  "n_source": 15903,
  "k": 1024,
  "salt": "srbf-1024:release/erbench-syneq:all",

@@ -14,8 +14,14 @@ own generator, and the release catalogs' corrections. Run them from the reposito
    and `--family-points` for the release catalogs' companion `-points` catalogs. Writes into `assets/catalogs` and a
    `build_formula_report.json` (what was built, skipped, and why).
 4. `python tools/build_srsd_dummy.py` — srsd-dummy on FastSRB's corrected laws with SRSD's published dummy columns.
+   Then `python tools/catalog_build/written_catalogs.py` — the release's hand-curated formula catalogs (the DSO,
+   Feynman, FastSRB, SRSD, SOOSE and PhySO transcriptions) with each prepared formula written as the authors wrote it
+   (below); it changes only `prepared` lines, gates each one and is idempotent.
 5. `python tools/catalog_build/catalog_tags.py flags ...`, `facts ...`, `merge ...`, `apply ...` — the catalog tags
-   (origin and what the catalog tests) and the catalog-level metadata srbf reads into every catalog: its `benchmark`
+   (what the catalog tests and what its data hold) and the catalog-level metadata srbf reads into every catalog: its
+   problem types (`problem_types.py`, `tags/problem_types.json`: synthetic, scientific, handcrafted or measured, ruled
+   2026-12-01; each problem's `problem_type` beside its `subset`, the catalog's `problem_types` counts; they replace
+   the earlier origin tag), its `benchmark`
    (`tags/benchmarks.json`: srbf averages by benchmark; the -restricted, -share-alike, -points parts and the formula/data
    halves of one benchmark share one slug), its `license`, `citation`, `srbf_changes` (`tags/deviations.json`; every
    deviation, running part of a benchmark included, earns the '*' and the srbf-modified tag), its
@@ -46,7 +52,9 @@ own generator, and the release catalogs' corrections. Run them from the reposito
    version.
 7. `python tools/catalog_build/count_release.py` — the release's problem, subset and benchmark counts (the curated
    catalogs and the data build), with what the rules and the license pass leave out. `overlap.py` then measures, per
-   catalog, the problems whose law srbf also runs in another benchmark and the identical ones (`tags/overlap.json`).
+   catalog, the problems whose law srbf also runs in another benchmark and the identical ones (`tags/overlap.json`):
+   laws are compared on their exact values (80-digit arithmetic, constants as written) and checked on each problem's
+   own inputs, so SI constants written as numbers and formulas undefined at the probe points merge no laws.
 8. `python tools/catalog_build/render_draws.py --out <root> --jobs 8` — the release's frozen draws
    (`symbolic_data.draws`, docs/draws.md): every problem of every release catalog drawn once (ERBench SynEq and OEIS
    on their frozen 1,024), for srbf to read. Run it after the catalogs and the engine are final; `symbolic-data
@@ -59,9 +67,20 @@ the Bayesian machine scientist's Rössler experiment, recovered from its supplem
 not hold yet, which build_formula_catalogs.py copies back from the identical srbf problem (every compilation is kept
 whole as published).
 
-Gates (2026-11-27 audit): every formula builder checks numerically that each entry's prepared formula computes the
-formula the authors wrote (`formula_gate.py`; an expected difference needs its row in `tags/raw_vs_prepared_allowed.json`
-with the reason), and stops otherwise; the data builder keeps a formula that misses its rows as a `reference` ground
+Formulas as written (2026-11-26/27): a prepared formula is the authors' formula with 1:1 renames only (`as_written.py`:
+the inputs become v1..vN, a named constant its number, sympy's E and Symbol('I') what SimpliPy reads, a two-argument
+log(u, b) SimpliPy's logn(b, u) (base first, as numpy's), the harmonic sum its definition; pi and e stay names; nothing is reordered, simplified, expanded or
+folded). The formula builders, the data builders and `written_catalogs.py` write every formula this way; one that
+renames cannot write is reported, not rewritten. A formula that yields no usable data as written is dropped, and so is
+a small set that needs an operator SimpliPy lacks (`tags/dropped.json`, per problem where only some go; the builders
+skip what it lists, a dropped `-points` catalog included). `tags/problem_changes.json` lists every problem-level change
+of the as-written rebuild (removed, returned, truth-now-exists, rows-changed), one row per problem. A catalog whose prepared formulas change gets a version above the
+latest published or rendered one (`paths.VERSIONS`, `tags/versions_in_use.json`).
+
+Gates (2026-11-27 audit): every formula builder checks numerically that each entry's prepared formula, as SimpliPy
+reads and evaluates it, computes the formula the authors wrote, as sympy reads it (`formula_gate.py`; pinned-points
+truths against their rows; an expected difference needs its row in `tags/raw_vs_prepared_allowed.json` with the
+reason), and stops otherwise; the data builder keeps a formula that misses its rows as a `reference` ground
 truth only with a stated reason and an FVU bound it meets (`tags/reference_laws.json`, or `gt_reason` and
 `gt_fvu_bound` in the record), and refuses it otherwise. Transcription fixes to the survey's records are explicit, each
 with its reason (`RECORD_FIXES` in build_formula_catalogs.py, `FORMULA_FIXES` in build_data_catalogs.py). What the

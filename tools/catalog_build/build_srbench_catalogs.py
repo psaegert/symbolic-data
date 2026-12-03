@@ -34,6 +34,7 @@ from symbolic_data import data_problem
 from symbolic_data.catalog import ProblemCatalog
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import as_written  # noqa: E402  the authors' formula with 1:1 renames
 import paths  # noqa: E402  the survey's records
 from build_data_catalogs import split_members  # noqa: E402  the license pass's routing, shared with the data catalogs
 
@@ -133,25 +134,6 @@ def _get(url: str) -> bytes:
         return resp.read()
 
 
-def rewrite_cot(text: str) -> str:
-    """cot(u) -> (1/tan(u)), exactly (srbf's operator list, 2026-10-21: cot needs no operator of its own)."""
-    out, i = [], 0
-    while True:
-        j = text.find("cot(", i)
-        if j < 0 or (j > 0 and (text[j - 1].isalnum() or text[j - 1] == "_")):
-            if j < 0:
-                return "".join(out) + text[i:]
-            out.append(text[i:j + 4])
-            i = j + 4
-            continue
-        depth, k = 1, j + 4
-        while depth:
-            depth += {"(": 1, ")": -1}.get(text[k], 0)
-            k += 1
-        out.append(text[i:j] + "(1/tan(" + rewrite_cot(text[j + 4:k - 1]) + "))")
-        i = k
-
-
 def strogatz_problem(name: str, engine) -> object:
     """One Strogatz problem: the states (x, y) and the rate of change, with the formula of its metadata.yaml."""
     import re
@@ -170,9 +152,9 @@ def strogatz_problem(name: str, engine) -> object:
     line = [ln.strip() for ln in meta_yaml["description"].splitlines() if re.match(r"^[xy]' *=", ln.strip())]
     if len(line) != 1:
         raise SystemExit(f"{name}: expected one formula line in metadata.yaml, got {line}")
-    formula = rewrite_cot(line[0].split("=", 1)[1].strip())
+    formula = line[0].split("=", 1)[1].strip()
     rename = {f: f"v{i + 1}" for i, f in enumerate(features)}
-    prepared = re.sub(r"\b(" + "|".join(map(re.escape, features)) + r")\b", lambda m: rename[m.group(1)], formula)
+    prepared = as_written.as_written(formula, rename)            # as written: SimpliPy 0.15 reads cot at its own head
     compiled = compile_expression(engine, name, prepared, {v: {} for v in rename.values()}, name="srbench-2021-strogatz")
     x = frame[features].to_numpy(dtype=np.float64)
     y = frame["target"].to_numpy(dtype=np.float64)

@@ -83,8 +83,10 @@ def _citation(name: str) -> dict[str, Any] | None:
 
 
 def described(md: dict[str, Any]) -> dict[str, Any]:
-    """What a list of the benchmarks shows next to a catalog: its benchmark, tags, description, sources and license."""
-    return {"benchmark": md.get("benchmark"), "tags": md.get("tags"), "description": md.get("description"),
+    """What a list of the benchmarks shows next to a catalog: its benchmark, tags, problem types, description, sources
+    and license."""
+    return {"benchmark": md.get("benchmark"), "tags": md.get("tags"), "problem_types": md.get("problem_types"),
+            "description": md.get("description"),
             "sources": md.get("sources") or [], "license": md.get("license"), "citation": md.get("citation"),
             "srbf_changes": md.get("srbf_changes"), "srbf_notes": md.get("srbf_notes"),
             "restricted": bool(md.get("restricted")), "share_alike": bool(md.get("share_alike")),
@@ -180,7 +182,8 @@ def main() -> None:
               "subsets_below_floor": [{"catalog": c, "subset": s, "problems": n} for c, s, n in small],
               "name_clashes": {n: [r["file"] for r in rows if r["name"] == n] for n in clash}, "empty_catalogs": empty,
               "superseded_in_symbolic_data": SUPERSEDED, "left_out_for_license": left_out,
-              "left_out_by_rule": left_out_by_rule(), "dropped_files_ignored": stale,
+              "left_out_by_rule": left_out_by_rule(), "problem_changes": paths.problem_changes(),
+              "dropped_files_ignored": stale,
               "rows": sorted(rows, key=lambda r: -r["problems"])}
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(json.dumps(report, indent=1))

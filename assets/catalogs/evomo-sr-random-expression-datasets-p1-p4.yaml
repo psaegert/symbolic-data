@@ -3,10 +3,11 @@ metadata:
   display_name: "evomo-sr-random-expression-datasets-p1-p4*"
   version: 1
   benchmark: "evomo-sr-random-expression-datasets-p1-p4"
-  tags: {"origin": "generated formulas", "tags": ["extrapolation", "several tests", "srbf-modified"]}
+  tags: {"tags": ["extrapolation", "several tests", "srbf-modified"]}
   license: "CC BY 4.0 (Rossetti et al. 2026, EvoMO-SR, arXiv:2609.36187, Table 3)"
   citation: {"paper": {"short": "Rossetti et al. 2026", "title": "EvoMO-SR: Multiobjective LLM-based Evolution of Symbolic Expressions with substructure guidance", "venue": "arXiv preprint arXiv:2609.36187", "url": "https://arxiv.org/abs/2609.36187"}, "data": {"short": "anonymous.4open.science EvoMO-SR-47B6 manifest.csv", "title": "EvoMO-SR anonymised code release, random_data/random_functions/manifest.csv", "url": "https://anonymous.4open.science/api/repo/EvoMO-SR-47B6/file/random_data/random_functions/manifest.csv"}}
   srbf_changes: [{"kind": "changed", "problems": 4, "text": "In the out-of-range test the authors move each input out of the box equally often; srbf picks the moved input at random for each point, which matches only on average."}, {"kind": "changed", "problems": 8, "text": "The authors place the inputs with a Latin-hypercube design; srbf draws each point independently from the same uniform marginals."}]
+  problem_types: {"synthetic": 8}
   description: EvoMO-SR random-expression datasets P1-P4
   sources:
   - https://arxiv.org/abs/2609.36187
@@ -32,6 +33,7 @@ metadata:
 expressions:
   P1:
     subset: "simple-id"
+    problem_type: "synthetic"
     raw: 1.883*sin(x1) + 1.61*cos(x0)
     prepared: 1.883*sin(v2) + 1.61*cos(v1)
     n_variables: 2
@@ -63,6 +65,7 @@ expressions:
       finite_fraction: 1.0
   P1.ood:
     subset: "simple-ood"
+    problem_type: "synthetic"
     raw: 1.883*sin(x1) + 1.61*cos(x0)
     prepared: 1.883*sin(v2) + 1.61*cos(v1)
     n_variables: 2
@@ -115,6 +118,7 @@ expressions:
       finite_fraction: 1.0
   P2:
     subset: "simple-id"
+    problem_type: "synthetic"
     raw: 1.1*x0**3 + 2.016*x0**2 - 1.694*x1
     prepared: 1.1*v1**3 + 2.016*v1**2 - 1.694*v2
     n_variables: 2
@@ -146,6 +150,7 @@ expressions:
       finite_fraction: 1.0
   P2.ood:
     subset: "simple-ood"
+    problem_type: "synthetic"
     raw: 1.1*x0**3 + 2.016*x0**2 - 1.694*x1
     prepared: 1.1*v1**3 + 2.016*v1**2 - 1.694*v2
     n_variables: 2
@@ -198,6 +203,7 @@ expressions:
       finite_fraction: 1.0
   P3:
     subset: "medium-id"
+    problem_type: "synthetic"
     raw: -1.951*x0**2 - 0.351*x1*sin(x1) + 2.365*x2**2 + 2.885
     prepared: -1.951*v1**2 - 0.351*v2*sin(v2) + 2.365*v3**2 + 2.885
     n_variables: 3
@@ -239,6 +245,7 @@ expressions:
       finite_fraction: 1.0
   P3.ood:
     subset: "medium-ood"
+    problem_type: "synthetic"
     raw: -1.951*x0**2 - 0.351*x1*sin(x1) + 2.365*x2**2 + 2.885
     prepared: -1.951*v1**2 - 0.351*v2*sin(v2) + 2.365*v3**2 + 2.885
     n_variables: 3
@@ -307,6 +314,7 @@ expressions:
       finite_fraction: 1.0
   P4:
     subset: "complex-id"
+    problem_type: "synthetic"
     raw: 1.903*x1**2 + 2.379*x1*x2 - 2.165*sin(x0) - 1.081*cos(x0) - 2.233*cos(x2) - 2.102
     prepared: 1.903*v2**2 + 2.379*v2*v3 - 2.165*sin(v1) - 1.081*cos(v1) - 2.233*cos(v3) - 2.102
     n_variables: 3
@@ -348,6 +356,7 @@ expressions:
       finite_fraction: 1.0
   P4.ood:
     subset: "complex-ood"
+    problem_type: "synthetic"
     raw: 1.903*x1**2 + 2.379*x1*x2 - 2.165*sin(x0) - 1.081*cos(x0) - 2.233*cos(x2) - 2.102
     prepared: 1.903*v2**2 + 2.379*v2*v3 - 2.165*sin(v1) - 1.081*cos(v1) - 2.233*cos(v3) - 2.102
     n_variables: 3

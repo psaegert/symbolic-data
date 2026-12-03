@@ -1,12 +1,13 @@
 metadata:
   name: ddrsr-simple-test-and-complex-test
   display_name: "ddrsr-simple-test-and-complex-test*"
-  version: 1
+  version: 2
   benchmark: "ddrsr-simple-test-and-complex-test"
-  tags: {"origin": "classic benchmark", "tags": ["srbf-modified"]}
+  tags: {"tags": ["srbf-modified"]}
   license: "facts only: formulas and ranges cited from Deng et al. 2026 (DDRSR, arXiv:2608.02628), Table 5; no upstream license"
   citation: {"paper": {"short": "Deng et al. 2026", "title": "Deep Divide-and-Reduce in Symbolic Regression", "venue": "arXiv preprint arXiv:2608.02628", "url": "https://arxiv.org/abs/2608.02628"}}
   srbf_changes: [{"kind": "filled", "problems": 20, "text": "The authors give only the range (0, 1) for every input, not how points are spread over it; srbf samples uniformly."}]
+  problem_types: {"handcrafted": 20}
   description: DDRSR simple_test and complex-test
   sources:
   - https://arxiv.org/abs/2608.02628
@@ -26,8 +27,9 @@ metadata:
 expressions:
   simple_test-1:
     subset: "simple_test"
+    problem_type: "handcrafted"
     raw: x1*x2+x2*x3
-    prepared: v1*v2 + v2*v3
+    prepared: v1*v2+v2*v3
     n_variables: 3
     vars:
       v1:
@@ -67,8 +69,9 @@ expressions:
       finite_fraction: 1.0
   simple_test-2:
     subset: "simple_test"
+    problem_type: "handcrafted"
     raw: sin(x1)*x2+x2*cos(x3)
-    prepared: v2*sin(v1) + v2*cos(v3)
+    prepared: sin(v1)*v2+v2*cos(v3)
     n_variables: 3
     vars:
       v1:
@@ -108,8 +111,9 @@ expressions:
       finite_fraction: 1.0
   simple_test-3:
     subset: "simple_test"
+    problem_type: "handcrafted"
     raw: sin(x1)*exp(x2)+x2*cos(x3)
-    prepared: v2*cos(v3) + exp(v2)*sin(v1)
+    prepared: sin(v1)*exp(v2)+v2*cos(v3)
     n_variables: 3
     vars:
       v1:
@@ -149,8 +153,9 @@ expressions:
       finite_fraction: 1.0
   simple_test-4:
     subset: "simple_test"
+    problem_type: "handcrafted"
     raw: (x1+x2)*(x2+x3)
-    prepared: (v1 + v2)*(v2 + v3)
+    prepared: (v1+v2)*(v2+v3)
     n_variables: 3
     vars:
       v1:
@@ -190,8 +195,9 @@ expressions:
       finite_fraction: 1.0
   simple_test-5:
     subset: "simple_test"
+    problem_type: "handcrafted"
     raw: (sin(x1)+x2)*(x2+cos(x3))
-    prepared: (v2 + sin(v1))*(v2 + cos(v3))
+    prepared: (sin(v1)+v2)*(v2+cos(v3))
     n_variables: 3
     vars:
       v1:
@@ -231,8 +237,9 @@ expressions:
       finite_fraction: 1.0
   simple_test-6:
     subset: "simple_test"
+    problem_type: "handcrafted"
     raw: (sin(x1)+exp(x2))*(x2+cos(x3))
-    prepared: (v2 + cos(v3))*(exp(v2) + sin(v1))
+    prepared: (sin(v1)+exp(v2))*(v2+cos(v3))
     n_variables: 3
     vars:
       v1:
@@ -272,6 +279,7 @@ expressions:
       finite_fraction: 1.0
   simple_test-7:
     subset: "simple_test"
+    problem_type: "handcrafted"
     raw: exp(x1*x2*x3)
     prepared: exp(v1*v2*v3)
     n_variables: 3
@@ -313,8 +321,9 @@ expressions:
       finite_fraction: 1.0
   simple_test-8:
     subset: "simple_test"
+    problem_type: "handcrafted"
     raw: log(x1+x2+x3)
-    prepared: log(v1 + v2 + v3)
+    prepared: log(v1+v2+v3)
     n_variables: 3
     vars:
       v1:
@@ -354,6 +363,7 @@ expressions:
       finite_fraction: 1.0
   simple_test-9:
     subset: "simple_test"
+    problem_type: "handcrafted"
     raw: sin(x1*x2*x3)
     prepared: sin(v1*v2*v3)
     n_variables: 3
@@ -395,8 +405,9 @@ expressions:
       finite_fraction: 1.0
   simple_test-10:
     subset: "simple_test"
+    problem_type: "handcrafted"
     raw: x1*x2*x3+1.2846
-    prepared: v1*v2*v3 + 1.2846
+    prepared: v1*v2*v3+1.2846
     n_variables: 3
     vars:
       v1:
@@ -436,8 +447,9 @@ expressions:
       finite_fraction: 1.0
   simple_test-11:
     subset: "simple_test"
+    problem_type: "handcrafted"
     raw: x1*x2*x3+x3*x4*x5+x1*x3*x5
-    prepared: v1*v2*v3 + v1*v3*v5 + v3*v4*v5
+    prepared: v1*v2*v3+v3*v4*v5+v1*v3*v5
     n_variables: 5
     vars:
       v1:
@@ -497,8 +509,9 @@ expressions:
       finite_fraction: 1.0
   complex-test1:
     subset: "complex-test"
+    problem_type: "handcrafted"
     raw: log(x1*x2*x3+x3*x4*x5+x1*x3*x5)
-    prepared: log(v1*v2*v3 + v1*v3*v5 + v3*v4*v5)
+    prepared: log(v1*v2*v3+v3*v4*v5+v1*v3*v5)
     n_variables: 5
     vars:
       v1:
@@ -558,8 +571,9 @@ expressions:
       finite_fraction: 1.0
   complex-test2:
     subset: "complex-test"
+    problem_type: "handcrafted"
     raw: exp(x1*x2*x3+x3*x4*x5+x1*x3*x5)
-    prepared: exp(v1*v2*v3 + v1*v3*v5 + v3*v4*v5)
+    prepared: exp(v1*v2*v3+v3*v4*v5+v1*v3*v5)
     n_variables: 5
     vars:
       v1:
@@ -619,8 +633,9 @@ expressions:
       finite_fraction: 1.0
   complex-test3:
     subset: "complex-test"
+    problem_type: "handcrafted"
     raw: x1*x2**2*(0.5*x3+1)/(2*(x4+1)*x5)+1.234
-    prepared: v1*v2**2*(0.5*v3 + 1)/(2*v5*(v4 + 1)) + 1.234
+    prepared: v1*v2**2*(0.5*v3+1)/(2*(v4+1)*v5)+1.234
     n_variables: 5
     vars:
       v1:
@@ -680,8 +695,9 @@ expressions:
       finite_fraction: 1.0
   complex-test4:
     subset: "complex-test"
+    problem_type: "handcrafted"
     raw: (x1+1.2*x2+1.4*x3)*(x3+1.2*x4+1.4*x5)
-    prepared: (v1 + 1.2*v2 + 1.4*v3)*(v3 + 1.2*v4 + 1.4*v5)
+    prepared: (v1+1.2*v2+1.4*v3)*(v3+1.2*v4+1.4*v5)
     n_variables: 5
     vars:
       v1:
@@ -741,8 +757,9 @@ expressions:
       finite_fraction: 1.0
   complex-test5:
     subset: "complex-test"
+    problem_type: "handcrafted"
     raw: sin(x1*(x2+1)*(x3-1)+x4*x5**2)
-    prepared: sin(v1*(v2 + 1)*(v3 - 1) + v4*v5**2)
+    prepared: sin(v1*(v2+1)*(v3-1)+v4*v5**2)
     n_variables: 5
     vars:
       v1:
@@ -802,8 +819,9 @@ expressions:
       finite_fraction: 1.0
   complex-test6:
     subset: "complex-test"
+    problem_type: "handcrafted"
     raw: sqrt(x1*x2**2+(x3+1.5*x4))/(x5**2*x6**3)+2.134
-    prepared: 2.134 + sqrt(v1*v2**2 + v3 + 1.5*v4)/(v5**2*v6**3)
+    prepared: sqrt(v1*v2**2+(v3+1.5*v4))/(v5**2*v6**3)+2.134
     n_variables: 6
     vars:
       v1:
@@ -873,8 +891,9 @@ expressions:
       finite_fraction: 1.0
   complex-test7:
     subset: "complex-test"
+    problem_type: "handcrafted"
     raw: (x1+0.5)*(x2-0.5)/(x3+2*x4)+(x1-0.5)*(x5-0.5*x6)/(x7*x8**2)
-    prepared: (v1 + 0.5)*(v2 - 0.5)/(v3 + 2*v4) + (v1 - 0.5)*(v5 - 0.5*v6)/(v7*v8**2)
+    prepared: (v1+0.5)*(v2-0.5)/(v3+2*v4)+(v1-0.5)*(v5-0.5*v6)/(v7*v8**2)
     n_variables: 8
     vars:
       v1:
@@ -964,8 +983,9 @@ expressions:
       finite_fraction: 1.0
   complex-test8:
     subset: "complex-test"
+    problem_type: "handcrafted"
     raw: (x9+1.5)*(x1-1.2)*(x2-1.4)/((x3-2*x4)**2+(x5-3*x6)**2+(x7-4*x8)**2)
-    prepared: (v1 - 1.2)*(v2 - 1.4)*(v9 + 1.5)/((v3 - 2*v4)**2 + (v5 - 3*v6)**2 + (v7 - 4*v8)**2)
+    prepared: (v9+1.5)*(v1-1.2)*(v2-1.4)/((v3-2*v4)**2+(v5-3*v6)**2+(v7-4*v8)**2)
     n_variables: 9
     vars:
       v1:
@@ -1065,8 +1085,9 @@ expressions:
       finite_fraction: 1.0
   complex-test9:
     subset: "complex-test"
+    problem_type: "handcrafted"
     raw: x1*x2*x3*x4*x5+x1*x3*x5*x7*x9+x5*x6*x7*x8*x9
-    prepared: v1*v2*v3*v4*v5 + v1*v3*v5*v7*v9 + v5*v6*v7*v8*v9
+    prepared: v1*v2*v3*v4*v5+v1*v3*v5*v7*v9+v5*v6*v7*v8*v9
     n_variables: 9
     vars:
       v1:

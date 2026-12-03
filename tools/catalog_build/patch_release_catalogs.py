@@ -375,7 +375,8 @@ def main() -> None:
             texts[catalog] = text
             changed.setdefault(catalog, []).append(f"authors' tests on {len(added)} entries")
     for catalog, text in texts.items():
-        text = set_version(text, RELEASED[catalog] + 1)
+        # the next published version, or the one paths.VERSIONS names above a version a render already read
+        text = set_version(text, max(RELEASED[catalog] + 1, B.paths.version_of(catalog)))
         if text == (root / f"{catalog}.yaml").read_text():
             print(f"{catalog}: unchanged (already patched)")
             continue

@@ -1,0 +1,449 @@
+{
+ "about": "The latest version of each catalog that is published on the Hugging Face assets repositories or was read by a frozen-draw render (2026-11-26/27). A catalog whose problems change gets a version above both (paths.VERSIONS); tests/test_as_written.py checks every catalog against this table.",
+ "catalogs": {
+  "ai-descartes": {
+   "published": 1,
+   "rendered": null
+  },
+  "ai-feynman-2-0-modular-equations": {
+   "published": null,
+   "rendered": 1
+  },
+  "ai-feynman-database-100-main-equations": {
+   "published": null,
+   "rendered": 1
+  },
+  "ai-hilbert-problem-set": {
+   "published": null,
+   "rendered": 1
+  },
+  "bench-nv25": {
+   "published": 1,
+   "rendered": null
+  },
+  "bms-synthetic-prior-expression-and-bessel-functions": {
+   "published": null,
+   "rendered": 1
+  },
+  "breiman-i": {
+   "published": null,
+   "rendered": 1
+  },
+  "chen-luo-jiang-block-building-test-cases": {
+   "published": null,
+   "rendered": 1
+  },
+  "constant": {
+   "published": 1,
+   "rendered": 2
+  },
+  "cp3-blackbox": {
+   "published": 1,
+   "rendered": null
+  },
+  "cp3-cosmo": {
+   "published": 1,
+   "rendered": null
+  },
+  "cvgp-trigonometric-control-variable-datasets": {
+   "published": null,
+   "rendered": 1
+  },
+  "ddrsr-simple-test-and-complex-test": {
+   "published": null,
+   "rendered": 1
+  },
+  "decomposable-nsr-synthetic-e1-e13": {
+   "published": null,
+   "rendered": 1
+  },
+  "dgsr-additional-feynman": {
+   "published": null,
+   "rendered": 1
+  },
+  "dgsr-feynman-d-2-d-5-subsets": {
+   "published": null,
+   "rendered": 1
+  },
+  "dgsr-synthetic-d-12": {
+   "published": null,
+   "rendered": 1
+  },
+  "dso-benchmark-registry": {
+   "published": null,
+   "rendered": 1
+  },
+  "e2e-in-domain-synthetic-validation-set": {
+   "published": null,
+   "rendered": 1
+  },
+  "eql-cart-pendulum": {
+   "published": null,
+   "rendered": 1
+  },
+  "eql-formulas-f-1-f-4-and-division-formula": {
+   "published": null,
+   "rendered": 1
+  },
+  "eql-pendulum-vector-field": {
+   "published": null,
+   "rendered": 1
+  },
+  "eql-robotic-arm-forward-kinematics": {
+   "published": null,
+   "rendered": 1
+  },
+  "erbench-densities": {
+   "published": 1,
+   "rendered": 2
+  },
+  "erbench-eponymous": {
+   "published": 1,
+   "rendered": 3
+  },
+  "erbench-oeis": {
+   "published": 1,
+   "rendered": 2
+  },
+  "erbench-phybench": {
+   "published": 1,
+   "rendered": 2
+  },
+  "erbench-public-legacy-formulas": {
+   "published": null,
+   "rendered": 1
+  },
+  "erbench-syneq": {
+   "published": 1,
+   "rendered": 2
+  },
+  "errless-synthetic-posterior-set": {
+   "published": null,
+   "rendered": 1
+  },
+  "esr-cosmology-datasets": {
+   "published": null,
+   "rendered": 1
+  },
+  "evomo-sr-random-expression-datasets-p1-p4": {
+   "published": null,
+   "rendered": 1
+  },
+  "fastsrb": {
+   "published": 2,
+   "rendered": 3
+  },
+  "feynman": {
+   "published": 1,
+   "rendered": 2
+  },
+  "feynman-bonus": {
+   "published": 1,
+   "rendered": 2
+  },
+  "first-principles": {
+   "published": 1,
+   "rendered": null
+  },
+  "friedman-functions": {
+   "published": null,
+   "rendered": 1
+  },
+  "friedman-random-function-generator-instances": {
+   "published": null,
+   "rendered": 1
+  },
+  "geobench": {
+   "published": null,
+   "rendered": 1
+  },
+  "gfn-sr-noisy-near-twin-set": {
+   "published": null,
+   "rendered": 1
+  },
+  "gp-benchmarks-sr-table": {
+   "published": null,
+   "rendered": 1
+  },
+  "gplearn-documentation-examples": {
+   "published": null,
+   "rendered": 1
+  },
+  "gpu-lm-inner-constant-recovery-problems": {
+   "published": null,
+   "rendered": 1
+  },
+  "grammarvae": {
+   "published": 1,
+   "rendered": null
+  },
+  "gsr-symset": {
+   "published": null,
+   "rendered": 1
+  },
+  "hep-llm-sr-angular-distribution-problems": {
+   "published": null,
+   "rendered": 1
+  },
+  "heuristiclab-physics-instances": {
+   "published": null,
+   "rendered": 1
+  },
+  "heuristiclab-regression-instance-providers": {
+   "published": null,
+   "rendered": 1
+  },
+  "hierbosss-single-atom-catalysis-and-synthetic-polynomial": {
+   "published": null,
+   "rendered": 1
+  },
+  "jin": {
+   "published": 1,
+   "rendered": 2
+  },
+  "kan-feynman-no-units-subset": {
+   "published": null,
+   "rendered": 1
+  },
+  "kan-toy-functions": {
+   "published": null,
+   "rendered": 1
+  },
+  "keijzer": {
+   "published": 1,
+   "rendered": 2
+  },
+  "keijzer-points": {
+   "published": null,
+   "rendered": 1
+  },
+  "kim-et-al-eql-benchmark-functions": {
+   "published": null,
+   "rendered": 1
+  },
+  "knowledge-integration-newtonian-cases": {
+   "published": null,
+   "rendered": 1
+  },
+  "korns": {
+   "published": 1,
+   "rendered": 2
+  },
+  "koza": {
+   "published": 1,
+   "rendered": 2
+  },
+  "lample-charton-v23": {
+   "published": 1,
+   "rendered": null
+  },
+  "lample-charton-v24": {
+   "published": 1,
+   "rendered": null
+  },
+  "lample-charton-v24-bench": {
+   "published": 1,
+   "rendered": null
+  },
+  "lasr-noisy-feynman-with-distractors": {
+   "published": null,
+   "rendered": 1
+  },
+  "lasr-synthetic-equations": {
+   "published": null,
+   "rendered": 1
+  },
+  "livermore": {
+   "published": 1,
+   "rendered": 2
+  },
+  "livermore2": {
+   "published": 1,
+   "rendered": 2
+  },
+  "llm-lex-random-mathematica-functions": {
+   "published": null,
+   "rendered": 1
+  },
+  "meier": {
+   "published": 1,
+   "rendered": 2
+  },
+  "multi-view-sr-synthetic-benchmarks": {
+   "published": null,
+   "rendered": 1
+  },
+  "neat": {
+   "published": 1,
+   "rendered": 2
+  },
+  "newtonbench": {
+   "published": null,
+   "rendered": 1
+  },
+  "nguyen": {
+   "published": 1,
+   "rendered": 2
+  },
+  "nonic": {
+   "published": 1,
+   "rendered": null
+  },
+  "nsrwh-only-five-variables-nc": {
+   "published": null,
+   "rendered": 1
+  },
+  "nsrwh-only-five-variables-wc": {
+   "published": null,
+   "rendered": 1
+  },
+  "nsrwh-train-nc": {
+   "published": null,
+   "rendered": 1
+  },
+  "nsrwh-train-wc": {
+   "published": null,
+   "rendered": 1
+  },
+  "occamnet-analytic-and-non-analytic-suites": {
+   "published": null,
+   "rendered": 1
+  },
+  "pagie": {
+   "published": 1,
+   "rendered": null
+  },
+  "phye2e-llm-generated-synthetic-formulas": {
+   "published": null,
+   "rendered": 1
+  },
+  "physo-astro": {
+   "published": 1,
+   "rendered": 2
+  },
+  "physo-astrophysical-case-studies": {
+   "published": null,
+   "rendered": 1
+  },
+  "physo-class": {
+   "published": 1,
+   "rendered": 2
+  },
+  "physo-streams": {
+   "published": 1,
+   "rendered": null
+  },
+  "poly": {
+   "published": 1,
+   "rendered": 2
+  },
+  "pse-high-dimensional-distractor-set": {
+   "published": null,
+   "rendered": 1
+  },
+  "pysr-empiricalbench-formulas": {
+   "published": null,
+   "rendered": 1
+  },
+  "r-rationals": {
+   "published": 1,
+   "rendered": null
+  },
+  "reproduction-bias-not-included-test-sets": {
+   "published": null,
+   "rendered": 1
+  },
+  "rils-rols-random-instances": {
+   "published": null,
+   "rendered": 1
+  },
+  "rsrm-constant-optimization-benchmark": {
+   "published": null,
+   "rendered": 1
+  },
+  "scimed-settling-sphere-configurations": {
+   "published": null,
+   "rendered": 1
+  },
+  "scrbenchmark": {
+   "published": null,
+   "rendered": 1
+  },
+  "shape-constrained-sr-synthetic": {
+   "published": null,
+   "rendered": 1
+  },
+  "sine": {
+   "published": 1,
+   "rendered": null
+  },
+  "soose-fc": {
+   "published": 1,
+   "rendered": 2
+  },
+  "soose-nc": {
+   "published": 1,
+   "rendered": 2
+  },
+  "soose-wc": {
+   "published": 1,
+   "rendered": 2
+  },
+  "spl-noise-data-scarcity-grid": {
+   "published": null,
+   "rendered": 1
+  },
+  "srbench2-blackbox": {
+   "published": 1,
+   "rendered": null
+  },
+  "srsd-dummy": {
+   "published": 1,
+   "rendered": 2
+  },
+  "surfacebench-explicit-surfaces": {
+   "published": null,
+   "rendered": 1
+  },
+  "sym-q-ai-feynman-with-drift-terms": {
+   "published": null,
+   "rendered": 1
+  },
+  "symantic-synthetic-set": {
+   "published": null,
+   "rendered": 1
+  },
+  "symbolicgpt-bivariate-set": {
+   "published": null,
+   "rendered": 1
+  },
+  "symbolicgpt-test-sets": {
+   "published": null,
+   "rendered": 1
+  },
+  "symbolicregression-com-toy-test-suite-1": {
+   "published": null,
+   "rendered": 1
+  },
+  "symformer-in-domain-synthetic-evaluation": {
+   "published": null,
+   "rendered": 1
+  },
+  "symtree-benchmark-functions": {
+   "published": null,
+   "rendered": 1
+  },
+  "torchsisso-synthetic-expressions": {
+   "published": null,
+   "rendered": 1
+  },
+  "v23-val": {
+   "published": 1,
+   "rendered": null
+  },
+  "vladislavleva": {
+   "published": 1,
+   "rendered": 2
+  }
+ }
+}

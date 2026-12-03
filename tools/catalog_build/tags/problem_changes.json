@@ -1,0 +1,396 @@
+{
+ "about": "Every problem-level change the formulas-as-written rebuild on SimpliPy 0.15 caused (2026-11-30): a problem removed from or returned to the release, a ground truth that exists where it did not, rows that changed. Prepared formulas rewritten as written are not listed one by one: the rule covers every catalog (tags/global_notes.json, 'formulas-as-written'). Drops with their reasons: tags/dropped.json.",
+ "kinds": {
+  "removed": "the problem leaves the release",
+  "returned": "the problem is back in the release",
+  "truth-now-exists": "the problem has a ground truth where it had none",
+  "rows-changed": "the problem's rows changed"
+ },
+ "rows": [
+  {
+   "catalog": "symbolicgpt-test-sets",
+   "id": "sgpt-gen-d4-026",
+   "kind": "removed",
+   "reason": "the formula as written takes the square root of a negative argument and has no real value on the sampled inputs; the earlier SymPy rewrite had turned cos(i y) into cosh(y) (tags/dropped.json)",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "symbolicgpt-test-sets",
+   "id": "sgpt-gen-d4-157",
+   "kind": "removed",
+   "reason": "the formula as written takes the square root of a negative argument and has no real value on the sampled inputs; the earlier SymPy rewrite had turned cos(i y) into cosh(y) (tags/dropped.json)",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "symbolicgpt-test-sets",
+   "id": "sgpt-gen-d4-172",
+   "kind": "removed",
+   "reason": "the formula as written takes the square root of a negative argument and has no real value on the sampled inputs; the earlier SymPy rewrite had turned cos(i y) into cosh(y) (tags/dropped.json)",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "autora-synthetic-behavioural-science-models-points",
+   "id": "weber_fechner_law",
+   "kind": "removed",
+   "reason": "its catalog is left out: a small set that needs an operator SimpliPy lacks (a piecewise formula) (tags/dropped.json)",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "autora-synthetic-behavioural-science-models-points",
+   "id": "stevens_power_law",
+   "kind": "removed",
+   "reason": "its catalog is left out: a small set that needs an operator SimpliPy lacks (a piecewise formula) (tags/dropped.json)",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "autora-synthetic-behavioural-science-models-points",
+   "id": "exp_learning",
+   "kind": "removed",
+   "reason": "its catalog is left out: a small set that needs an operator SimpliPy lacks (a piecewise formula) (tags/dropped.json)",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "autora-synthetic-behavioural-science-models-points",
+   "id": "luce_choice_ratio",
+   "kind": "removed",
+   "reason": "its catalog is left out: a small set that needs an operator SimpliPy lacks (a piecewise formula) (tags/dropped.json)",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "autora-synthetic-behavioural-science-models-points",
+   "id": "expected_value_theory",
+   "kind": "removed",
+   "reason": "its catalog is left out: a small set that needs an operator SimpliPy lacks (a piecewise formula) (tags/dropped.json)",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "autora-synthetic-behavioural-science-models-points",
+   "id": "prospect_theory",
+   "kind": "removed",
+   "reason": "its catalog is left out: a small set that needs an operator SimpliPy lacks (a piecewise formula) (tags/dropped.json)",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "autora-synthetic-behavioural-science-models-points",
+   "id": "task_switching",
+   "kind": "removed",
+   "reason": "its catalog is left out: a small set that needs an operator SimpliPy lacks (a piecewise formula) (tags/dropped.json)",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "mcdermott-table-1-predictive-modelling-sets-points",
+   "id": "dyfor-simulated",
+   "kind": "removed",
+   "reason": "its catalog is left out: a small set that needs an operator SimpliPy lacks (a piecewise formula) (tags/dropped.json)",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "symbolicgpt-bivariate-set",
+   "id": "symdiff-valv9-0361",
+   "kind": "returned",
+   "reason": "as written, log(c2 x2/(c3 x2)) is real on runs whose drawn c2 and c3 share a sign; the earlier SymPy rewrite cancelled x2 and wrote a complex constant for the reference draw, which read as no real value anywhere",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "bms-synthetic-prior-expression-and-bessel-functions-points",
+   "id": "bessel-J0-4-xmax2",
+   "kind": "truth-now-exists",
+   "reason": "the ground truth is compiled as written on SimpliPy 0.15, which reads the Bessel function J; SimpliPy 0.14 could not compile it, so the problem had rows and no ground truth",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "dso-benchmark-registry-points",
+   "id": "Neat-6",
+   "kind": "truth-now-exists",
+   "reason": "the ground truth is compiled as written on SimpliPy 0.15 (the registry writes the harmonic number harmonic(x), which 0.15 reads); SimpliPy 0.14 could not compile it, so the problem had rows and no ground truth",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gp-benchmarks-sr-table-points",
+   "id": "Keijzer-6",
+   "kind": "truth-now-exists",
+   "reason": "the ground truth is compiled as written on SimpliPy 0.15 (the authors' Sum(1/i, (i, 1, x)) is the harmonic number harmonic(x), which 0.15 reads); SimpliPy 0.14 could not compile it, so the problem had rows and no ground truth",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "heuristiclab-regression-instance-providers-points",
+   "id": "Keijzer-6",
+   "kind": "truth-now-exists",
+   "reason": "the ground truth is compiled as written on SimpliPy 0.15 (the authors' Sum(1/i, (i, 1, x)) is the harmonic number harmonic(x), which 0.15 reads); SimpliPy 0.14 could not compile it, so the problem had rows and no ground truth",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "keijzer-points",
+   "id": "Keijzer-6",
+   "kind": "truth-now-exists",
+   "reason": "the ground truth is compiled as written on SimpliPy 0.15 (the authors' Sum(1/i, (i, 1, x)) is the harmonic number harmonic(x), which 0.15 reads); SimpliPy 0.14 could not compile it, so the problem had rows and no ground truth",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "neat-points",
+   "id": "Neat-6",
+   "kind": "truth-now-exists",
+   "reason": "the ground truth is compiled as written on SimpliPy 0.15 (the authors' Sum(1/i, (i, 1, x)) is the harmonic number harmonic(x), which 0.15 reads); SimpliPy 0.14 could not compile it, so the problem had rows and no ground truth",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "rsrm-gaussian-cdf-extrapolation-test-points",
+   "id": "Curve-1",
+   "kind": "truth-now-exists",
+   "reason": "the ground truth is compiled as written on SimpliPy 0.15, which reads the error function; SimpliPy 0.14 could not compile it, so the problem had rows and no ground truth",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "rsrm-gaussian-cdf-extrapolation-test-points",
+   "id": "Curve-2",
+   "kind": "truth-now-exists",
+   "reason": "the ground truth is compiled as written on SimpliPy 0.15, which reads the error function; SimpliPy 0.14 could not compile it, so the problem had rows and no ground truth",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "rsrm-gaussian-cdf-extrapolation-test-points",
+   "id": "Curve-3",
+   "kind": "truth-now-exists",
+   "reason": "the ground truth is compiled as written on SimpliPy 0.15, which reads the error function; SimpliPy 0.14 could not compile it, so the problem had rows and no ground truth",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "white-et-al-2013-proposed-sr-set-points",
+   "id": "Keijzer-6",
+   "kind": "truth-now-exists",
+   "reason": "the ground truth is compiled as written on SimpliPy 0.15 (the authors' Sum(1/i, (i, 1, x)) is the harmonic number harmonic(x), which 0.15 reads); SimpliPy 0.14 could not compile it, so the problem had rows and no ground truth",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "bms-synthetic-prior-expression-and-bessel-functions",
+   "id": "bessel-J0-4-xmax4",
+   "kind": "truth-now-exists",
+   "reason": "the formula compiles on SimpliPy 0.15, which reads the Bessel function J; the entry had waited for SimpliPy 0.15 (needs_simplipy) and is now realized with its ground truth",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "kan-toy-functions",
+   "id": "kan-1",
+   "kind": "truth-now-exists",
+   "reason": "the formula compiles on SimpliPy 0.15, which reads the Bessel function J; the entry had waited for SimpliPy 0.15 (needs_simplipy) and is now realized with its ground truth",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "2082_extrapolation_easy_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "3946_extrapolation_easy_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "5847_extrapolation_easy_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "6087_extrapolation_easy_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "6589_extrapolation_easy_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "7102_extrapolation_easy_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "7884_extrapolation_easy_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "8674_extrapolation_easy_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "9023_extrapolation_easy_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "9900_extrapolation_easy_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "2082_extrapolation_medium_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "3946_extrapolation_medium_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "5847_extrapolation_medium_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "6087_extrapolation_medium_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "6589_extrapolation_medium_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "7102_extrapolation_medium_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "7884_extrapolation_medium_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "8674_extrapolation_medium_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "9023_extrapolation_medium_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "9900_extrapolation_medium_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "2082_extrapolation_hard_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "3946_extrapolation_hard_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "5847_extrapolation_hard_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "6087_extrapolation_hard_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "6589_extrapolation_hard_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "7102_extrapolation_hard_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "7884_extrapolation_hard_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "8674_extrapolation_hard_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "9023_extrapolation_hard_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "gecco-2022-extrapolation",
+   "id": "9900_extrapolation_hard_data",
+   "kind": "truth-now-exists",
+   "reason": "erf(0.22 x) + 0.17 sin(5.5 x) compiles on SimpliPy 0.15; a reference ground truth, the rows carrying the authors' noise (tags/reference_laws.json); before, black-box with the formula pending",
+   "date": "2026-11-30"
+  },
+  {
+   "catalog": "keijzer-points",
+   "id": "Keijzer-8",
+   "kind": "rows-changed",
+   "reason": "3 of its 1,001 test targets move by one ulp: sqrt is evaluated as written (SimpliPy 0.15 defines sqrt) instead of as rootn(x, 2)",
+   "date": "2026-11-30"
+  }
+ ]
+}

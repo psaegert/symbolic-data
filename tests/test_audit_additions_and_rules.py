@@ -129,11 +129,12 @@ def test_apply_writes_benchmark_star_notes_and_flags_and_removes_record_ids(tmp_
     path = _yaml(tmp_path)
     dev = {"changes": [{"kind": "filled", "problems": 1, "text": "x"}], "follows_first_publication": ["as Keijzer"],
            "paper_vs_code": ["the code's range"]}
-    row = {"origin": "classic benchmark", "tags": ["srbf-modified"], "benchmark": "toy-bench", "srbf_changes": dev["changes"],
+    row = {"tags": ["srbf-modified"], "benchmark": "toy-bench", "srbf_changes": dev["changes"],
            "srbf_notes": T.notes_of(dev), "star": T.starred_by(dev), "problem_flags": {"trivial": ["e"]}}
     T.apply_yaml(path, row, {})
     md = yaml.safe_load(path.read_text())["metadata"]
     assert md["benchmark"] == "toy-bench" and md["display_name"] == "toy*" and md["problem_flags"] == {"trivial": ["e"]}
+    assert md["tags"] == {"tags": ["srbf-modified"]}             # no origin: the problem types replace it (2026-12-01)
     assert md["srbf_notes"] == ["Follows the defining publication: as Keijzer", "Paper and code differ: the code's range"]
     assert "source_record" not in md and md["description"] == "a toy"
     T.apply_yaml(path, {**row, "star": False, "srbf_notes": [], "problem_flags": {}}, {})
@@ -148,8 +149,9 @@ def test_every_deviation_earns_a_star_running_part_of_a_benchmark_included():
 
 # ------------------------------------------------------------------------------------------------ the review round
 def test_a_catalog_whose_problems_changed_carries_its_bumped_version():
+    files = {"fastsrb": "fastsrb.v2"}                                     # fastsrb@1 stays as hosted in fastsrb.yaml
     for name, version in P.VERSIONS.items():
-        path = REPO / "assets/catalogs" / f"{name}.yaml"
+        path = REPO / "assets/catalogs" / f"{files.get(name, name)}.yaml"
         if path.exists():
             assert yaml.safe_load(path.read_text().split("\nexpressions:", 1)[0])["metadata"]["version"] == version, name
         elif (REPO / "assets/catalogs" / f"{name}.npz").exists():

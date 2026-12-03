@@ -368,7 +368,7 @@ def diff(candidate: dict, current_path: Path, fastsrb1_path: Path) -> tuple[str,
 
 # ------------------------------------------------------------------------------------------- 4. verify
 FUNCS = {"sqrt": np.sqrt, "cos": np.cos, "sin": np.sin, "exp": np.exp, "log": np.log, "tanh": np.tanh,
-         "cosh": np.cosh, "neg": np.negative, "abs": np.abs}
+         "cosh": np.cosh, "neg": np.negative, "abs": np.abs, "pi": np.pi}       # pi as written (2026-11)
 # Where SRSD's data generator (eq_func) is not its own ground truth (sympy_eq) -- the data follows eq_func.
 EQ_FUNC_FORMS = {
     "III.9.52": "(v1 * v2 * v3 / (6.626e-34 / (2 * 3.1415926535897))) ^ 2 * sin((v4 - v5) * v3 / 2) ^ 2 "
@@ -470,7 +470,7 @@ def main() -> None:
     ap.add_argument("--rederive", action="store_true", help="re-read the HF files even if the spec exists")
     ap.add_argument("--verify", action="store_true")
     ap.add_argument("--validate-loader", action="store_true")
-    ap.add_argument("--engine", default="acj-4")
+    ap.add_argument("--engine", default="acj-4-llm_0.15")
     args = ap.parse_args()
 
     spec_path = args.spec

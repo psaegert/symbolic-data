@@ -1,13 +1,14 @@
 metadata:
   name: kim-et-al-eql-benchmark-functions
   display_name: "kim-et-al-eql-benchmark-functions*"
-  version: 1
+  version: 2
   benchmark: "kim-et-al-eql-benchmark-functions"
-  tags: {"origin": "classic benchmark", "tags": ["extrapolation", "srbf-modified"]}
+  tags: {"tags": ["extrapolation", "srbf-modified"]}
   license: "MIT (samuelkim314/DeepSymReg) + CC BY 4.0 (Kim et al. 2020, IEEE TNNLS)"
   citation: {"paper": {"short": "Kim et al. 2021", "title": "Integration of Neural Network-Based Symbolic Regression in Deep Learning for Scientific Discovery", "venue": "IEEE Transactions on Neural Networks and Learning Systems 32(9):4166-4177", "url": "https://doi.org/10.1109/TNNLS.2020.3017010"}, "data": {"short": "GitHub samuelkim314/DeepSymReg@57bbe2e", "title": "DeepSymReg benchmark.py (no licence file)", "url": "https://github.com/samuelkim314/DeepSymReg/blob/57bbe2e2c7f0cd07dc34ed99c7dc75bdd1445d87/benchmark.py"}}
   srbf_changes: [{"kind": "part", "problems": 1, "text": "srbf runs 12 of the 13 functions: Kim-8 (exp(-x^2) on [-1, 1]) is run as Livermore-21, without Kim et al.'s extrapolation test."}]
   problem_flags: {"trivial": ["Kim-1"]}
+  problem_types: {"handcrafted": 12}
   description: Kim et al. EQL benchmark functions
   sources:
   - https://arxiv.org/abs/1912.04825
@@ -29,6 +30,7 @@ metadata:
 expressions:
   Kim-1:
     subset: "kim-et-al-eql-benchmark-functions"
+    problem_type: "handcrafted"
     raw: x
     prepared: v1
     n_variables: 1
@@ -60,6 +62,7 @@ expressions:
       finite_fraction: 1.0
   Kim-2:
     subset: "kim-et-al-eql-benchmark-functions"
+    problem_type: "handcrafted"
     raw: x**2
     prepared: v1**2
     n_variables: 1
@@ -91,6 +94,7 @@ expressions:
       finite_fraction: 1.0
   Kim-3:
     subset: "kim-et-al-eql-benchmark-functions"
+    problem_type: "handcrafted"
     raw: x**3
     prepared: v1**3
     n_variables: 1
@@ -122,8 +126,9 @@ expressions:
       finite_fraction: 1.0
   Kim-4:
     subset: "kim-et-al-eql-benchmark-functions"
+    problem_type: "handcrafted"
     raw: sin(2*pi*x)
-    prepared: sin(2*3.141592653589793*v1)
+    prepared: sin(2*pi*v1)
     n_variables: 1
     vars:
       v1:
@@ -153,6 +158,7 @@ expressions:
       finite_fraction: 1.0
   Kim-5:
     subset: "kim-et-al-eql-benchmark-functions"
+    problem_type: "handcrafted"
     raw: x*y
     prepared: v1*v2
     n_variables: 2
@@ -199,6 +205,7 @@ expressions:
       finite_fraction: 1.0
   Kim-6:
     subset: "kim-et-al-eql-benchmark-functions"
+    problem_type: "handcrafted"
     raw: 1/(1 + exp(-10*x))
     prepared: 1/(1 + exp(-10*v1))
     n_variables: 1
@@ -230,6 +237,7 @@ expressions:
       finite_fraction: 1.0
   Kim-7:
     subset: "kim-et-al-eql-benchmark-functions"
+    problem_type: "handcrafted"
     raw: x*y/2 + z/2
     prepared: v1*v2/2 + v3/2
     n_variables: 3
@@ -291,8 +299,9 @@ expressions:
       finite_fraction: 1.0
   Kim-9:
     subset: "kim-et-al-eql-benchmark-functions"
+    problem_type: "handcrafted"
     raw: x**2 + sin(2*pi*y)
-    prepared: v1**2 + sin(2*3.141592653589793*v2)
+    prepared: v1**2 + sin(2*pi*v2)
     n_variables: 2
     vars:
       v1:
@@ -337,6 +346,7 @@ expressions:
       finite_fraction: 1.0
   Kim-10:
     subset: "kim-et-al-eql-benchmark-functions"
+    problem_type: "handcrafted"
     raw: x**2 + y - 2*z
     prepared: v1**2 + v2 - 2*v3
     n_variables: 3
@@ -398,6 +408,7 @@ expressions:
       finite_fraction: 1.0
   Kim-11:
     subset: "kim-et-al-eql-benchmark-functions"
+    problem_type: "handcrafted"
     raw: exp(x)
     prepared: exp(v1)
     n_variables: 1
@@ -429,8 +440,9 @@ expressions:
       finite_fraction: 1.0
   Kim-12:
     subset: "kim-et-al-eql-benchmark-functions"
+    problem_type: "handcrafted"
     raw: sin(2*pi*x) + sin(4*pi*y)
-    prepared: sin(2*3.141592653589793*v1) + sin(4*3.141592653589793*v2)
+    prepared: sin(2*pi*v1) + sin(4*pi*v2)
     n_variables: 2
     vars:
       v1:
@@ -475,6 +487,7 @@ expressions:
       finite_fraction: 1.0
   Kim-13:
     subset: "kim-et-al-eql-benchmark-functions"
+    problem_type: "handcrafted"
     raw: (x1 + x2*x3)**3
     prepared: (v1 + v2*v3)**3
     n_variables: 3

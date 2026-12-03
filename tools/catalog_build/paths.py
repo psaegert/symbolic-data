@@ -131,11 +131,52 @@ VERSIONS = {
     "autora-synthetic-behavioural-science-models-points": 2, "cp3-bench-standard-tuning-datasets-points": 2,
     # data catalogs whose problems changed (cp3-bench's three corrected formulas; PhyE2E's plasma datasets left out)
     "cp3-bench": 2, "phye2e-space-physics": 2,
+    # PhySO's expansion law on x = 1 + z (the audit); its formula as written (below) keeps this version
+    "physo-astro": 3,
+    # formulas as written (owner 2026-11-26/27): a prepared formula that changes takes its catalog one version above
+    # the latest published or rendered one (tags/versions_in_use.json); written_catalogs.py and the builders
+    "feynman": 3, "feynman-bonus": 3, "fastsrb": 4, "keijzer": 3, "korns": 3, "poly": 3, "srsd-dummy": 3,
+    "erbench-syneq": 3, "erbench-phybench": 3, "erbench-densities": 3, "erbench-oeis": 3,
+    # sympy's log(u, b) as SimpliPy 0.15's logn(b, u) (2026-12-03): version 3 was read by a render with the old spelling
+    "erbench-eponymous": 4,
+    # the 2026-11 formula catalogs whose prepared formulas changed (all read at version 1 by the frozen-draw renders)
+    "ai-feynman-2-0-modular-equations": 2, "ai-feynman-database-100-main-equations": 2,
+    "bms-synthetic-prior-expression-and-bessel-functions": 2, "chen-luo-jiang-block-building-test-cases": 2,
+    "cvgp-trigonometric-control-variable-datasets": 2, "ddrsr-simple-test-and-complex-test": 2,
+    "decomposable-nsr-synthetic-e1-e13": 2, "dgsr-synthetic-d-12": 2, "e2e-in-domain-synthetic-validation-set": 2,
+    "eql-cart-pendulum": 2, "eql-formulas-f-1-f-4-and-division-formula": 2, "eql-pendulum-vector-field": 2,
+    "eql-robotic-arm-forward-kinematics": 2, "errless-synthetic-posterior-set": 2, "esr-cosmology-datasets": 2,
+    "friedman-functions": 2, "friedman-random-function-generator-instances": 2, "geobench": 2,
+    "gfn-sr-noisy-near-twin-set": 2, "gsr-symset": 2, "heuristiclab-physics-instances": 2,
+    "hierbosss-single-atom-catalysis-and-synthetic-polynomial": 2, "kan-toy-functions": 2,
+    "kim-et-al-eql-benchmark-functions": 2, "knowledge-integration-newtonian-cases": 2,
+    "lasr-noisy-feynman-with-distractors": 2, "lasr-synthetic-equations": 2, "llm-lex-random-mathematica-functions": 2,
+    "nsrwh-only-five-variables-nc": 2, "nsrwh-only-five-variables-wc": 2, "nsrwh-train-nc": 2, "nsrwh-train-wc": 2,
+    "phye2e-llm-generated-synthetic-formulas": 2, "pse-high-dimensional-distractor-set": 2,
+    "pysr-empiricalbench-formulas": 2, "reproduction-bias-not-included-test-sets": 2, "rils-rols-random-instances": 2,
+    "scimed-settling-sphere-configurations": 2, "sym-q-ai-feynman-with-drift-terms": 2, "symantic-synthetic-set": 2,
+    "symbolicgpt-bivariate-set": 2, "symbolicgpt-test-sets": 2, "symformer-in-domain-synthetic-evaluation": 2,
+    "symtree-benchmark-functions": 2, "torchsisso-synthetic-expressions": 2,
+    "keijzer-points": 2,
 }
 
 
 def version_of(catalog: str) -> int:
     return VERSIONS.get(catalog, 1)
+
+
+def used_version(catalog: str) -> int:
+    """The latest version of ``catalog`` that is published or was read by a frozen-draw render (tags/versions_in_use.json);
+    0 for a catalog never published or rendered. A catalog whose problems change needs a version above it."""
+    row = versions_in_use().get(catalog) or {}
+    return max(int(row.get("published") or 0), int(row.get("rendered") or 0))
+
+
+@lru_cache(maxsize=1)
+def versions_in_use() -> dict[str, dict[str, int | None]]:
+    """catalog -> its latest ``published`` version (Hugging Face) and latest ``rendered`` one (frozen-draw renders)."""
+    with open(Path(__file__).resolve().parent / "tags" / "versions_in_use.json", encoding="utf-8") as fh:
+        return json.load(fh)["catalogs"]
 
 
 # The environment the data catalogs are built in: CSV parsing differs between pandas versions in the last digit, so a
@@ -171,9 +212,22 @@ def check_build_environment() -> dict[str, str]:
 def dropped() -> dict[str, dict[str, Any]]:
     """What srbf's release leaves out by rule (tags/dropped.json), by catalog: the whole catalog (``members`` null) or
     the listed problems of it, each with its public ``reason`` (scope: y = f(x) on one data set, 2026-11-27; formulas as
-    their authors wrote them, 2026-11-26). The builders skip what it names, and count_release lists it."""
+    their authors wrote them, 2026-11-26; a formula that yields no usable data as written, and a small set that needs an
+    operator SimpliPy lacks, 2026-11-30). The builders skip what it names, and count_release lists it."""
     with open(Path(__file__).resolve().parent / "tags" / "dropped.json", encoding="utf-8") as fh:
-        return {r["catalog"]: r for r in json.load(fh)}
+        rows = json.load(fh)
+    out = {r["catalog"]: r for r in rows}
+    if len(out) != len(rows):
+        raise ValueError("tags/dropped.json: one row per catalog (list a catalog's dropped problems in its members)")
+    return out
+
+
+@lru_cache(maxsize=1)
+def problem_changes() -> list[dict[str, Any]]:
+    """Every problem-level change of the formulas-as-written rebuild (tags/problem_changes.json): catalog, problem id,
+    kind (removed, returned, truth-now-exists, rows-changed), reason and date."""
+    with open(Path(__file__).resolve().parent / "tags" / "problem_changes.json", encoding="utf-8") as fh:
+        return json.load(fh)["rows"]
 
 
 def _dropped_row(catalog: str) -> dict[str, Any]:

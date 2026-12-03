@@ -1,11 +1,12 @@
 metadata:
   name: keijzer
   display_name: "keijzer*"
-  version: 2
+  version: 3
   benchmark: "keijzer"
-  tags: {"origin": "classic benchmark", "tags": ["srbf-modified"]}
+  tags: {"tags": ["srbf-modified"]}
   srbf_changes: [{"kind": "part", "problems": 8, "text": "srbf runs 7 of Keijzer's 15 problems here; the 8 that train on fixed points are in 'Keijzer (fixed points)'."}]
   srbf_notes: ["Follows the defining publication: Keijzer-5 samples its denominator variable on [1, 2] as Keijzer (2003) defines it; later copies swapped two input ranges."]
+  problem_types: {"handcrafted": 7}
   license: "BSD-3-Clause (dso-org/deep-symbolic-optimization benchmarks.csv); formulas and ranges as in each benchmark's first publication (facts)"
   citation: {"paper": {"short": "Keijzer 2003", "title": "Improving Symbolic Regression with Interval Arithmetic and Linear Scaling", "venue": "Genetic Programming, Lecture Notes in Computer Science, pp. 70-82", "url": "https://doi.org/10.1007/3-540-36599-0_7"}, "data": {"short": "GitHub dso-org/deep-symbolic-optimization@2069d4e", "title": "DSO benchmark registry benchmarks.csv (uDSR release 2069d4e, BSD-3-Clause)", "url": "https://github.com/dso-org/deep-symbolic-optimization/blob/2069d4eda47b0fd6d3e66e0ade9605cd9574b87c/dso/dso/task/regression/benchmarks.csv"}}
   companion: "keijzer-points: Keijzer-1, Keijzer-2, Keijzer-3, Keijzer-4, Keijzer-6, Keijzer-7, Keijzer-8, Keijzer-9, the authors pinned points (a data catalog)"
@@ -30,8 +31,9 @@ metadata:
 expressions:
   Keijzer-5:
     subset: "keijzer"
+    problem_type: "handcrafted"
     raw: 30*x*z/((x - 10)*y**2)
-    prepared: 30*v1*v3/(v2**2*(v1 - 10))
+    prepared: 30*v1*v3/((v1 - 10)*v2**2)
     n_variables: 3
     sources:
     - Keijzer 2003 (EuroGP), interval arithmetic + linear scaling
@@ -69,6 +71,7 @@ expressions:
       finite_fraction: 1.0
   Keijzer-10:
     subset: "keijzer"
+    problem_type: "handcrafted"
     raw: pow(x1,x2)
     prepared: ((v1)**(v2))
     n_variables: 2
@@ -134,6 +137,7 @@ expressions:
       defines regular sampling in t'
   Keijzer-11:
     subset: "keijzer"
+    problem_type: "handcrafted"
     raw: x1*x2+sin((x1-1)*(x2-1))
     prepared: v1*v2+sin((v1-1)*(v2-1))
     n_variables: 2
@@ -199,6 +203,7 @@ expressions:
       defines regular sampling in t'
   Keijzer-12:
     subset: "keijzer"
+    problem_type: "handcrafted"
     raw: pow(x1,4)-pow(x1,3)+div(pow(x2,2),2)-x2
     prepared: ((v1)**(4))-((v1)**(3))+((((v2)**(2)))/(2))-v2
     n_variables: 2
@@ -264,6 +269,7 @@ expressions:
       defines regular sampling in t'
   Keijzer-13:
     subset: "keijzer"
+    problem_type: "handcrafted"
     raw: 6*sin(x1)*cos(x2)
     prepared: 6*sin(v1)*cos(v2)
     n_variables: 2
@@ -329,6 +335,7 @@ expressions:
       defines regular sampling in t'
   Keijzer-14:
     subset: "keijzer"
+    problem_type: "handcrafted"
     raw: div(8,2+pow(x1,2)+pow(x2,2))
     prepared: ((8)/(2+((v1)**(2))+((v2)**(2))))
     n_variables: 2
@@ -394,6 +401,7 @@ expressions:
       defines regular sampling in t'
   Keijzer-15:
     subset: "keijzer"
+    problem_type: "handcrafted"
     raw: div(pow(x1,3),5)+div(pow(x2,3),2)-x2-x1
     prepared: ((((v1)**(3)))/(5))+((((v2)**(3)))/(2))-v2-v1
     n_variables: 2
