@@ -37,7 +37,8 @@ All notable changes to `symbolic-data` are documented here. The format follows
 
 ### Changed (SimpliPy 0.15)
 
-- **Requires SimpliPy 0.15** (`simplipy>=0.15,<0.16`). SimpliPy 0.15 refuses every pre-0.15 rule file, so the
+- **Requires SimpliPy 0.15.1** (`simplipy>=0.15.1,<0.16`; 0.15.1 finds the fittable constants of a formula written
+  with a defined function such as `sqrt` or `logn`, which 0.15.0 refused). SimpliPy 0.15 refuses every pre-0.15 rule file, so the
   engine names move with it: the default engine (`load_engine`, `ProblemSource`), the test fixtures and the builders
   use `acj-4-llm_0.15`, SimpliPy 0.15's default rule set (the length-4 analog of `acj-4`; the working names
   `acj2-4-llm` / `acj2-5-4-llm` are retired); training catalogs name their own (T8.3: `acj-5-4-llm_0.15`). The
