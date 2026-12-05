@@ -138,7 +138,6 @@ def test_each_repo_publishes_exactly_what_the_license_pass_routes_to_it():
     assert not set(tables["main"]) & set(tables["restricted"]) and not set(tables["main"]) & set(tables["sa"])
 
 
-
 def test_no_catalog_the_release_drops_whole_is_published():
     """tags/dropped.json is the public drop list: a catalog dropped whole is in none of the three repos' tables."""
     drops = json.loads((TOOLS / "catalog_build" / "tags" / "dropped.json").read_text(encoding="utf-8"))
@@ -158,6 +157,7 @@ def test_every_catalog_published_from_the_repository_is_in_it():
             files = multi[name]["versions"].values() if name in multi else [filename]
             missing += [f"{tool.__name__}: {f}" for f in files if not (base / f).is_file()]
     assert not missing, missing
+
 
 @pytest.mark.parametrize("route, shareable", [("yes, restricted repo", pc.SHAREABLE),
                                               ("yes", ("yes, restricted repo",)),
