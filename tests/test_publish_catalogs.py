@@ -259,3 +259,18 @@ def test_restricted_data_carry_their_statement_and_stay_in_the_restricted_repo(r
     _built(repo, "esr-cosmology", [{"eq_id": "e", "meta": {"terms": "non-commercial use only", "statement": "..."}}])
     with pytest.raises(SystemExit, match=r"'esr-cosmology': \['e: restricted data \(non-commercial use only\)'\]"):
         _publish_built(repo, monkeypatch, ["esr-cosmology"])
+
+
+def test_every_card_link_is_an_absolute_https_url():
+    # Hugging Face validates a card's YAML before every commit and refuses a relative license_link with a 400 ("must be a
+    # valid https URL"); the restricted card's `license_link: THIRD_PARTY_NOTICES.md` stopped its first publish there.
+    import yaml
+    cards = sorted((TOOLS.parent / "assets").glob("hf_card*/README.md"))
+    assert len(cards) >= 2
+    for card in cards:
+        text = card.read_text(encoding="utf-8")
+        assert text.startswith("---\n"), card
+        meta = yaml.safe_load(text.split("---\n", 2)[1]) or {}
+        for key in ("license_link",):
+            if key in meta:
+                assert str(meta[key]).startswith("https://"), f"{card.relative_to(TOOLS.parent)}: {key} = {meta[key]!r}"
