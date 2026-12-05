@@ -1,7 +1,7 @@
 ---
 license: other
 license_name: per-dataset-terms
-license_link: THIRD_PARTY_NOTICES.md
+license_link: https://huggingface.co/datasets/psaegert/symbolic-data-assets-restricted/blob/main/THIRD_PARTY_NOTICES.md
 ---
 
 # symbolic-data assets (restricted data)
