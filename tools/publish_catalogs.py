@@ -132,7 +132,7 @@ CATALOGS = {
     "ai-feynman-2-0-modular-equations": ("ai-feynman-2-0-modular-equations.yaml", 1, "problem_catalog"),
     "ai-feynman-database-100-main-equations": ("ai-feynman-database-100-main-equations.yaml", 74, "problem_catalog"),
     "ai-hilbert-problem-set": ("ai-hilbert-problem-set.yaml", 9, "problem_catalog"),
-    "autora-synthetic-behavioural-science-models-points": ("autora-synthetic-behavioural-science-models-points.npz", 7, "problem_catalog"),
+    # autora-synthetic-behavioural-science-models-points: dropped whole 2026-11-30 (tags/dropped.json), never hosted
     "bms-synthetic-prior-expression-and-bessel-functions": ("bms-synthetic-prior-expression-and-bessel-functions.yaml", 2, "problem_catalog"),
     "bms-synthetic-prior-expression-and-bessel-functions-points": ("bms-synthetic-prior-expression-and-bessel-functions-points.npz", 1, "problem_catalog"),
     "chen-luo-jiang-block-building-test-cases": ("chen-luo-jiang-block-building-test-cases.yaml", 13, "problem_catalog"),
@@ -178,7 +178,7 @@ CATALOGS = {
     "lasr-synthetic-equations": ("lasr-synthetic-equations.yaml", 41, "problem_catalog"),
     "llm-lex-random-mathematica-functions": ("llm-lex-random-mathematica-functions.yaml", 3, "problem_catalog"),
     "llm-lex-random-mathematica-functions-points": ("llm-lex-random-mathematica-functions-points.npz", 20, "problem_catalog"),
-    "mcdermott-table-1-predictive-modelling-sets-points": ("mcdermott-table-1-predictive-modelling-sets-points.npz", 1, "problem_catalog"),
+    # mcdermott-table-1-predictive-modelling-sets-points: dropped whole 2026-11-30 (tags/dropped.json), never hosted
     "neat-points": ("neat-points.npz", 1, "problem_catalog"),
     "nguyen-c-points": ("nguyen-c-points.npz", 1, "problem_catalog"),
     "nonic-points": ("nonic-points.npz", 1, "problem_catalog"),

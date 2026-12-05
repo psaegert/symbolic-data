@@ -138,6 +138,27 @@ def test_each_repo_publishes_exactly_what_the_license_pass_routes_to_it():
     assert not set(tables["main"]) & set(tables["restricted"]) and not set(tables["main"]) & set(tables["sa"])
 
 
+def test_no_catalog_the_release_drops_whole_is_published():
+    """tags/dropped.json is the public drop list: a catalog dropped whole is in none of the three repos' tables."""
+    drops = json.loads((TOOLS / "catalog_build" / "tags" / "dropped.json").read_text(encoding="utf-8"))
+    whole = {d["catalog"] for d in drops if d["members"] is None}
+    tables = {**pc.CATALOGS, **pc.DATA_CATALOGS, **sa.CATALOGS, **sa.DATA_CATALOGS, **restricted.DATA_CATALOGS}
+    assert not whole & set(tables), sorted(whole & set(tables))
+
+
+def test_every_catalog_published_from_the_repository_is_in_it():
+    """The catalogs published from git (not the data catalogs, which are built) exist at this commit, every version."""
+    missing = []
+    for tool, base in ((pc, Path(pc.DATA_DIR)), (sa, Path(sa.SA_DIR))):
+        multi = getattr(tool, "MULTI_VERSION", {})
+        for name, (filename, *_) in tool.CATALOGS.items():
+            if name in tool.DATA_CATALOGS:
+                continue
+            files = multi[name]["versions"].values() if name in multi else [filename]
+            missing += [f"{tool.__name__}: {f}" for f in files if not (base / f).is_file()]
+    assert not missing, missing
+
+
 @pytest.mark.parametrize("route, shareable", [("yes, restricted repo", pc.SHAREABLE),
                                               ("yes", ("yes, restricted repo",)),
                                               ("yes, share-alike repo", ("yes, restricted repo",))])
