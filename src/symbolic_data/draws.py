@@ -77,7 +77,7 @@ DEFAULT_SEED_ROOT = "symbolic-data/frozen-draws/1"
 #: One draw per problem; the repeat index stays in the layout, so that a later render can add repeats.
 DEFAULT_REPEATS = (1,)
 #: The engine the ground truth is compiled with (srbf's suite engine).
-DEFAULT_ENGINE = "acj-4-llm_0.15"
+DEFAULT_ENGINE = "acj-4-llm_0.16"
 
 _CORE = ("x_support", "y_support", "x_validation", "y_validation")
 _NOISE = ("noise_support", "noise_validation")

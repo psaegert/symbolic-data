@@ -44,7 +44,7 @@ from symbolic_data.errors import NoValidSampleFoundError
 from symbolic_data.catalog import Catalog, ProblemCatalog, RealizedExpression
 
 # The rewrite strength the holdout family quotient runs at. `permissive` is the most capable
-# canonicalizer available. The effort is SimpliPy 0.15's default, `None`: the search runs until a round
+# canonicalizer available. The effort is SimpliPy's default (0.15 and 0.16), `None`: the search runs until a round
 # finds nothing, so the canon is a fixpoint (a second call returns it unchanged, up to the residuals SimpliPy
 # documents: docs/formal.md, L6) and equals what the generate path's target canonicalization produces, which
 # lets the fold skip its first pass (_skeleton_is_holdout_canonical). Keeping None explicit (rather than reading
@@ -52,8 +52,9 @@ from symbolic_data.catalog import Catalog, ProblemCatalog, RealizedExpression
 # Measured by the SimpliPy session (2026-11-05, 2,000 T8.1 draws, permissive): 0 draws change on a second call
 # at None (2 at effort 4), at the same cost as effort 4 within noise. Under 0.14 the default and this pin were effort 4; measured then on
 # 300 real v24 draws, permissive/effort=4 cost 0.94 ms per prototype (faster than effort 0, 1.24 ms) and
-# the full simplify-then-mask fold 1.85 ms, ~2% of the 96 ms/instance generation budget. Re-measure on
-# 0.15's released rules.
+# the full simplify-then-mask fold 1.85 ms, ~2% of the 96 ms/instance generation budget. Re-measured on 0.16
+# (2026-12-11, acj-4-llm_0.16, 2,000 lample-charton-v24 draws with permissive target canonicalization): 0 draws
+# change on a second call at None.
 HOLDOUT_SIMPLIFY_MODE = "permissive"
 HOLDOUT_EFFORT: int | None = None
 
@@ -329,7 +330,7 @@ class LampleChartonCatalog(GenerativeCatalog):
             holdout_pools: Sequence["LampleChartonCatalog | str"] | None = None,
             allow_nan: bool = False,
             simplify: bool | str = True,
-            simplify_mode: str = 'f64',
+            simplify_mode: str = 'strict',
             name: str = "lample_charton",
             decontaminate: bool = True,
             holdout_family: str = DEFAULT_HOLDOUT_FAMILY) -> None:
@@ -416,7 +417,7 @@ class LampleChartonCatalog(GenerativeCatalog):
         # simplified skeleton (target == data by construction), so every licensed
         # rewrite -- including the permissive corpus tier -- is sound here; the mode
         # is a corpus-design choice, never a soundness one. Explicit because the
-        # 0.14 migration silently inherited Mode.f64 at this site when `mode`
+        # 0.14 migration silently inherited Mode.f64 (now Mode.strict) at this site when `mode`
         # became a per-call argument (the intent was the corpus tier).
         self.simplify_mode = simplify_mode
 
@@ -468,7 +469,7 @@ class LampleChartonCatalog(GenerativeCatalog):
 
         # `simplipy_engine_modes` (optional; needs simplipy >= 0.14.2): the lazy-loading
         # profile handed to `SimpliPyEngine.load(modes=...)`. The corpus worker profile is
-        # ['f64', 'permissive'] -- f64 is the engine's always-eager construction substrate and
+        # ['strict', 'permissive'] -- strict is the engine's always-eager construction substrate and
         # permissive carries both the target canon and the holdout family key -- and a SPAWNED
         # worker inherits the lean profile through pickle. Any deferred mode still loads
         # additively on first use, so the key can never change an output, only memory and
@@ -496,7 +497,7 @@ class LampleChartonCatalog(GenerativeCatalog):
             holdout_pools=config_.get("holdout_pools", []),
             allow_nan=config_.get("allow_nan", False),
             simplify=config_.get("simplify", True),
-            simplify_mode=config_.get("simplify_mode", "f64"),
+            simplify_mode=config_.get("simplify_mode", "strict"),
             name=config_.get("name", "lample_charton"),
             decontaminate=config_.get("decontaminate", True),
             holdout_family=config_.get("holdout_family", DEFAULT_HOLDOUT_FAMILY),

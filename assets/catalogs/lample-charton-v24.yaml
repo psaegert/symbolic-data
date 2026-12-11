@@ -22,11 +22,12 @@
 # mult_k/div_k carried now arrive through the literal prior instead.
 metadata:
   # @2: SimpliPy 0.15's engine, and the content changes made on main after @1 was published.
-  version: 2
+  # @3: SimpliPy 0.16's engine (0.16 refuses @2's acj-4-llm_0.15).
+  version: 3
 type: lample_charton
 name: lample-charton-v24
 license: MIT
-simplipy_engine: acj-4-llm_0.15  # SimpliPy 0.15 (was acj-4, which 0.15 refuses)
+simplipy_engine: acj-4-llm_0.16  # SimpliPy 0.16 (was acj-4-llm_0.15, which 0.16 refuses)
 
 sample_strategy:
   n_operator_distribution: length_exponential

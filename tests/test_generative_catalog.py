@@ -17,7 +17,7 @@ def test_simplify_mode_reaches_the_target_canonicalization(monkeypatch):
     cfg = dict(yaml.safe_load(open(ref)))
     # The reference run config names a pre-0.15 engine, whose rule files SimpliPy 0.15 refuses; the
     # test is about the config reaching the engine, not about which engine it is.
-    cfg["simplipy_engine"] = "acj-4-llm_0.15"
+    cfg["simplipy_engine"] = "acj-4-llm_0.16"
     cfg["holdout_pools"] = []
     cfg["simplify_mode"] = "permissive"
     cat = LampleChartonCatalog.from_config(cfg)
@@ -56,7 +56,7 @@ def test_simplipy_engine_modes_reaches_the_loader(monkeypatch):
     cfg = dict(yaml.safe_load(open(ref)))
     # The reference run config names a pre-0.15 engine, whose rule files SimpliPy 0.15 refuses; the
     # test is about the config reaching the engine, not about which engine it is.
-    cfg["simplipy_engine"] = "acj-4-llm_0.15"
+    cfg["simplipy_engine"] = "acj-4-llm_0.16"
     cfg["holdout_pools"] = []
 
     seen: list[dict] = []
@@ -69,9 +69,9 @@ def test_simplipy_engine_modes_reaches_the_loader(monkeypatch):
 
     monkeypatch.setattr(generative.SimpliPyEngine, "load", staticmethod(spy))
 
-    cfg["simplipy_engine_modes"] = ["f64", "permissive"]
+    cfg["simplipy_engine_modes"] = ["strict", "permissive"]
     generative.LampleChartonCatalog.from_config(dict(cfg))
-    assert seen and seen[-1].get("modes") == ("f64", "permissive")
+    assert seen and seen[-1].get("modes") == ("strict", "permissive")
 
     cfg.pop("simplipy_engine_modes")
     generative.LampleChartonCatalog.from_config(dict(cfg))
@@ -97,7 +97,7 @@ def test_the_fold_skip_is_provably_free(monkeypatch, holdout_family):
     cfg = dict(yaml.safe_load(open(ref)))
     # The reference run config names a pre-0.15 engine, whose rule files SimpliPy 0.15 refuses; the
     # test is about the config reaching the engine, not about which engine it is.
-    cfg["simplipy_engine"] = "acj-4-llm_0.15"
+    cfg["simplipy_engine"] = "acj-4-llm_0.16"
     cfg["holdout_pools"] = []
     cfg["simplify_mode"] = "permissive"
     cfg["holdout_family"] = holdout_family    # the reference config predates the key: name it
@@ -153,7 +153,7 @@ def test_the_fold_skip_key_is_identical_on_canonical_inputs(holdout_family):
     cfg = dict(yaml.safe_load(open(ref)))
     # The reference run config names a pre-0.15 engine, whose rule files SimpliPy 0.15 refuses; the
     # test is about the config reaching the engine, not about which engine it is.
-    cfg["simplipy_engine"] = "acj-4-llm_0.15"
+    cfg["simplipy_engine"] = "acj-4-llm_0.16"
     cfg["holdout_pools"] = []
     cfg["simplify_mode"] = "permissive"
     cfg["holdout_family"] = holdout_family    # the reference config predates the key: name it

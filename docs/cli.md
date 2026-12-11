@@ -75,7 +75,7 @@ symbolic-data render-draws ./assets/catalogs/nguyen.yaml ./assets/catalogs/keijz
 | `--n-support`, `--n-validation` | fitting and held-out points per formula problem; the most fitting and test rows of a data problem (default 512 each). |
 | `--ids CATALOG=FILE` | render only these problems of a catalog (a JSON list of ids, or a mapping with an `ids` list); repeatable. |
 | `--seed-root` | the string every problem's seed is derived from. |
-| `--simplipy-engine` | the engine the ground truth is compiled with (default `acj-4-llm_0.15`). |
+| `--simplipy-engine` | the engine the ground truth is compiled with (default `acj-4-llm_0.16`). |
 | `--attempts` | an attempts document (`symbolic-data/draw-attempts`, see [Frozen draws](draws.md#acceptance-a-draw-on-which-the-formula-can-be-recognized)): the attempt each listed problem keeps. |
 | `--jobs` | catalogs rendered at once. |
 | `--update` | add catalogs to a root that already holds draws (same settings and attempts). |

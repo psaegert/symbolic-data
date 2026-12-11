@@ -26,7 +26,7 @@ import re
 import tokenize
 from typing import Mapping
 
-# The heads SimpliPy 0.15 reads (acj-4-llm_0.15's operators, their aliases and the config's defined functions);
+# The heads SimpliPy 0.16 reads (acj-4-llm_0.16's operators, their aliases and the config's defined functions);
 # tests/test_as_written.py checks the set against the engine.
 OPERATORS = frozenset({
     "abs", "inv", "neg", "pow", "rootn", "sin", "cos", "tan", "asin", "acos", "atan", "sinh", "cosh", "tanh", "asinh",

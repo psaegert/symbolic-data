@@ -32,7 +32,7 @@ def cfg():
 
 @pytest.fixture(scope="module")
 def engine(cfg):
-    return SimpliPyEngine.load(cfg.get("simplipy_engine", "acj-4-llm_0.15"), install=True)
+    return SimpliPyEngine.load(cfg.get("simplipy_engine", "acj-4-llm_0.16"), install=True)
 
 
 def make_sampler(engine, cfg, families=None, profiles=None):

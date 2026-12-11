@@ -13,13 +13,13 @@ from symbolic_data.draws import (ATTEMPTS_FORMAT, FORMAT, MANIFEST, CatalogDraws
 from symbolic_data.source import _inject_noise
 
 UNIT = {"sample_range": [1.0, 2.0], "sample_type": ["uni", "pos"]}
-SETTINGS = DrawsSettings(n_support=16, n_validation=8, simplipy_engine="acj-4-llm_0.15")
+SETTINGS = DrawsSettings(n_support=16, n_validation=8, simplipy_engine="acj-4-llm_0.16")
 
 
 @pytest.fixture(scope="module")
 def engine():
     from simplipy import SimpliPyEngine
-    return SimpliPyEngine.load("acj-4-llm_0.15", install=True)
+    return SimpliPyEngine.load("acj-4-llm_0.16", install=True)
 
 
 @pytest.fixture
@@ -65,7 +65,7 @@ def test_a_render_writes_one_draw_per_problem_and_a_manifest(formula_catalog, tm
     manifest = render([formula_catalog], tmp_path / "draws", SETTINGS, log=lambda _: None)
     entry = manifest["catalogs"]["toy"]
     assert manifest["format"] == FORMAT and manifest["repeats"] == [1] and list(entry["files"]) == ["1"]
-    assert manifest["settings"]["n_support"] == 16 and manifest["settings"]["simplipy_engine"] == "acj-4-llm_0.15"
+    assert manifest["settings"]["n_support"] == 16 and manifest["settings"]["simplipy_engine"] == "acj-4-llm_0.16"
     assert entry["version"] == 3 and entry["problems"] == 3 and entry["kinds"] == {"formula": 3}
     assert entry["source_sha256"] == sha256_file(formula_catalog) and entry["source"] == "toy.yaml"
     for repeat in ("1",):
@@ -107,7 +107,7 @@ def test_the_per_run_values_are_frozen_with_the_rows(formula_catalog, tmp_path):
 def test_a_further_repeat_is_a_draw_of_its_own(formula_catalog, data_catalog, tmp_path):
     """The format keeps a repeat index: a render that asks for repeat 2 adds an independent draw beside repeat 1."""
     manifest = render([formula_catalog, data_catalog], tmp_path, DrawsSettings(n_support=16, n_validation=8, repeats=(1, 2),
-                                                                               simplipy_engine="acj-4-llm_0.15"), log=lambda _: None)
+                                                                               simplipy_engine="acj-4-llm_0.16"), log=lambda _: None)
     assert manifest["repeats"] == [1, 2] and list(manifest["catalogs"]["toy"]["files"]) == ["1", "2"]
     one, two = (read_meta(tmp_path / f"toy/repeat-{r}.npz")["problems"][2] for r in (1, 2))
     assert one["meta"]["per_run_values"] != two["meta"]["per_run_values"]
@@ -199,7 +199,7 @@ def test_a_placeholder_is_recorded_without_arrays(tmp_path):
     path = tmp_path / "bad.yaml"
     path.write_text(yaml.safe_dump(doc), encoding="utf-8")
     manifest = render([str(path)], tmp_path / "draws", DrawsSettings(n_support=4, n_validation=2, max_trials=2,
-                                                                     simplipy_engine="acj-4-llm_0.15"), log=lambda _: None)
+                                                                     simplipy_engine="acj-4-llm_0.16"), log=lambda _: None)
     assert manifest["catalogs"]["bad"]["placeholders"] == {"1": 1}
     record = read_meta(tmp_path / "draws/bad/repeat-1.npz")["problems"][0]
     assert record["is_placeholder"] and record["placeholder_reason"] and _arrays(tmp_path / "draws/bad/repeat-1.npz", 0) == {}
@@ -235,7 +235,7 @@ def test_a_rendered_root_is_refused_unless_updated_with_its_settings(formula_cat
     with pytest.raises(FileExistsError):
         render([data_catalog], tmp_path, SETTINGS, log=lambda _: None)
     with pytest.raises(ValueError, match="settings"):
-        render([data_catalog], tmp_path, DrawsSettings(n_support=32, n_validation=8, simplipy_engine="acj-4-llm_0.15"),
+        render([data_catalog], tmp_path, DrawsSettings(n_support=32, n_validation=8, simplipy_engine="acj-4-llm_0.16"),
                update=True, log=lambda _: None)
     manifest = render([data_catalog], tmp_path, SETTINGS, update=True, log=lambda _: None)
     assert sorted(manifest["catalogs"]) == ["toy", "toy-data"] and verify(tmp_path) == []
@@ -282,7 +282,7 @@ def test_the_cli_renders_and_verifies(formula_catalog, tmp_path, capsys):
     ids.write_text(json.dumps({"ids": ["a", "c"]}), encoding="utf-8")
     root = tmp_path / "draws"
     main(["render-draws", formula_catalog, "-o", str(root), "--n-support", "16", "--n-validation", "8",
-          "--simplipy-engine", "acj-4-llm_0.15", "--ids", f"toy={ids}"])
+          "--simplipy-engine", "acj-4-llm_0.16", "--ids", f"toy={ids}"])
     manifest = json.loads((root / MANIFEST).read_text())
     assert manifest["repeats"] == [1] and manifest["catalogs"]["toy"]["problems"] == 2
     main(["verify-draws", str(root), formula_catalog, "--ids", f"toy={ids}"])
@@ -357,9 +357,9 @@ def test_an_attempts_document_that_does_not_fit_is_refused(formula_catalog, data
     with pytest.raises(ValueError, match="not in the attempts document"):
         render([data_catalog], tmp_path / "a", SETTINGS, attempts=good, log=lambda _: None)
     with pytest.raises(ValueError, match="other settings"):
-        load_attempts(good, DrawsSettings(n_support=32, n_validation=8, simplipy_engine="acj-4-llm_0.15"))
+        load_attempts(good, DrawsSettings(n_support=32, n_validation=8, simplipy_engine="acj-4-llm_0.16"))
     with pytest.raises(ValueError, match="no repeat"):
-        load_attempts(good, DrawsSettings(n_support=16, n_validation=8, repeats=(1, 2), simplipy_engine="acj-4-llm_0.15"))
+        load_attempts(good, DrawsSettings(n_support=16, n_validation=8, repeats=(1, 2), simplipy_engine="acj-4-llm_0.16"))
     with pytest.raises(ValueError, match="draw-attempts"):
         load_attempts({**good, "format": "other"}, SETTINGS)
     stale = {**good, "catalogs": {"toy": {"source_sha256": "0" * 64, "attempts": {"1": {}}}}}
@@ -374,5 +374,5 @@ def test_the_cli_renders_with_an_attempts_document(formula_catalog, tmp_path):
     path = tmp_path / "attempts.json"
     path.write_text(json.dumps(_attempts(formula_catalog, {"b": {"attempt": 2, "formula_inherent": False}})), encoding="utf-8")
     main(["render-draws", formula_catalog, "-o", str(tmp_path / "draws"), "--n-support", "16", "--n-validation", "8",
-          "--simplipy-engine", "acj-4-llm_0.15", "--attempts", str(path)])
+          "--simplipy-engine", "acj-4-llm_0.16", "--attempts", str(path)])
     assert [r["attempt"] for r in read_meta(tmp_path / "draws/toy/repeat-1.npz")["problems"]] == [1, 2, 1]
