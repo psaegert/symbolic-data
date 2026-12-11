@@ -6,7 +6,7 @@ evaluates it as its definition (``sqrt`` as ``rootn(u, 2)``). A truth compiled w
 with an engine whose config defines nothing, the square root is written ``rootn(u, 2)`` as before. The skeleton and
 the targets are the same either way. Training generation is unchanged: it writes the generating vocabulary.
 
-The two engines below are the small test engine (acj-4-llm_0.15, its rules unchanged), with and without the section.
+The two engines below are the small test engine (acj-4-llm_0.16, its rules unchanged), with and without the section.
 """
 from __future__ import annotations
 
@@ -41,7 +41,7 @@ def _engine_config(tmp_path_factory, defined: bool) -> str:
     """A copy of the small test engine whose config carries the section (``defined``) or not; its config path."""
     from simplipy import asset_manager
 
-    source = Path(asset_manager.get_path("acj-4-llm_0.15", install=True)).parent
+    source = Path(asset_manager.get_path("acj-4-llm_0.16", install=True)).parent
     target = tmp_path_factory.mktemp("defined" if defined else "undefined") / "engine"
     shutil.copytree(source, target)
     config = yaml.safe_load((target / "config.yaml").read_text())

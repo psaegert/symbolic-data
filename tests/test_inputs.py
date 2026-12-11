@@ -13,7 +13,7 @@ from symbolic_data.source import ProblemSource
 @pytest.fixture(scope="module")
 def engine():
     from simplipy import SimpliPyEngine
-    return SimpliPyEngine.load("acj-4-llm_0.15", install=True)
+    return SimpliPyEngine.load("acj-4-llm_0.16", install=True)
 
 
 def _catalog(entry: dict) -> ProblemCatalog:

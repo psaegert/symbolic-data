@@ -5,6 +5,21 @@ All notable changes to `symbolic-data` are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed (SimpliPy 0.16)
+
+- **Requires SimpliPy 0.16** (`simplipy>=0.16,<0.17`). SimpliPy 0.16 refuses 0.15's rule files, so the default
+  engine (`load_engine`, `ProblemSource`), the builders and the test fixtures use `acj-4-llm_0.16`.
+- **The default simplify mode is `strict`**, SimpliPy 0.16's name for the mode 0.15 called `f64`
+  (`LampleChartonCatalog(simplify_mode=...)` and the `simplify_mode` config key). 0.16 refuses `f64`, so a config that
+  names it must say `strict`.
+- **Numbers are one token.** Under SimpliPy 0.16 a canonical form writes every number as one token, in both dialects:
+  a generated skeleton or tagged canonical keeps `1.4` and `3/2` whole, where 0.15 wrote `<mul> 7 <div> 5 </mul>`.
+  The pinned tagged-canonical specimens are re-measured on 0.16; each matches its input numerically.
+- **lample-charton-v24 and lample-charton-v24-bench are @3**: SimpliPy 0.16's engine. @2, which is published, names
+  `acj-4-llm_0.15`, which 0.16 refuses.
+- The holdout fold's first-pass skip still holds on 0.16: of 2,000 lample-charton-v24 draws with permissive target
+  canonicalization, none changes on a second simplify at the fold's mode and effort.
+
 ## [0.19.0] - 2026-12-03
 
 ### Changed
