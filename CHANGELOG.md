@@ -3,7 +3,7 @@
 All notable changes to `symbolic-data` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and the project adheres to semantic versioning.
 
-## [Unreleased]
+## [0.20.0] - 2026-12-11
 
 ### Changed (SimpliPy 0.16)
 
@@ -15,8 +15,10 @@ All notable changes to `symbolic-data` are documented here. The format follows
 - **Numbers are one token.** Under SimpliPy 0.16 a canonical form writes every number as one token, in both dialects:
   a generated skeleton or tagged canonical keeps `1.4` and `3/2` whole, where 0.15 wrote `<mul> 7 <div> 5 </mul>`.
   The pinned tagged-canonical specimens are re-measured on 0.16; each matches its input numerically.
-- **lample-charton-v24 and lample-charton-v24-bench are @3**: SimpliPy 0.16's engine. @2, which is published, names
-  `acj-4-llm_0.15`, which 0.16 refuses.
+- **lample-charton-v24 and lample-charton-v24-bench are @3**: SimpliPy 0.16's engine. @2 names `acj-4-llm_0.15`,
+  which 0.16 refuses. A bare catalog name resolves to the newest hosted version, so once @3 is hosted, a symbolic-data
+  0.19 install (SimpliPy 0.15) that loads `lample-charton-v24` by name gets @3, whose engine SimpliPy 0.15 refuses.
+  Such an install names the version it can read: `lample-charton-v24@2` (likewise `lample-charton-v24-bench@2`).
 - The holdout fold's first-pass skip still holds on 0.16: of 2,000 lample-charton-v24 draws with permissive target
   canonicalization, none changes on a second simplify at the fold's mode and effort.
 
