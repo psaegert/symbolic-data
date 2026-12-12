@@ -3,7 +3,7 @@
 All notable changes to `symbolic-data` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and the project adheres to semantic versioning.
 
-## [0.21.0] - Unreleased
+## [0.21.0] - 2026-12-12
 
 ### Added (structure x shape noise model)
 
