@@ -1,5 +1,5 @@
-"""How much of each release catalog srbf also runs in another benchmark (owner 2026-11-27: every compilation is kept
-whole as published and every copy is fitted on its own; the overlap is measured and shown).
+"""How much of each release catalog srbf also runs in another benchmark. Every compilation is kept whole as published
+and every copy is fitted on its own; the overlap is measured and shown.
 
 Per catalog, over the problems the release runs (count_release.py's rules):
 
@@ -15,9 +15,9 @@ over every assignment of the points' coordinates to its inputs (up to 5 inputs; 
 values compared on 40 significant digits. Two spellings of one law agree there to far more digits; two laws differ
 wherever any term of either is visible, which is what float64 at 9 digits cannot promise for laws written with SI
 constants as numbers: v/sqrt(1 - v^2/c^2) with c = 2.99792458e8 differs from v by 1e-18 of its value on [0.15, 0.85],
-and exp(-E/(kB T)) with kB = 1.380649e-23 underflows to 0 for every E and T, so float64 merged such laws (fixed
-2026-12-01). Two cases stay out of the probe points' reach: a term below 1e-40 of the value at every probe point, and a
-formula undefined at all of them (sqrt(1 - 1/x^2) on [0.15, 0.85]). So formulas whose keys agree are one law only where
+and exp(-E/(kB T)) with kB = 1.380649e-23 underflows to 0 for every E and T, so the float64 fingerprint used before
+0.19.0 merged such laws. Two cases stay out of the probe points' reach: a term below 1e-40 of the value at every probe
+point, and a formula undefined at all of them (sqrt(1 - 1/x^2) on [0.15, 0.85]). So formulas whose keys agree are one law only where
 they also agree on each problem's own inputs, the scale at which its benchmark poses it: 8 rows of its declared
 distributions at which its formula has a value (the first of 64 drawn), a data problem's fitting rows. There a term the
 probe points cannot show (1/(exp(x) + exp(-x)) next to exp(-x) at x = E/(kB T) ~ 1e22) is visible. Where no such row

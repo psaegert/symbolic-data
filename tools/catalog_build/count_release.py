@@ -1,6 +1,6 @@
-"""The next srbf release's problem count, read from the catalogs srbf will run.
+"""The problem count of an srbf release, read from the catalogs it runs.
 
-The totals come from the built catalogs and their frozen subsamples (srbf ruling 2026-11-04). The release is:
+The totals come from the built catalogs and their frozen subsamples. The release is:
 
 - the curated catalogs in assets/catalogs and assets_sa/catalogs (YAML and the pinned-point .npz companions) except the
   generative ones, FastSRB at its default version, and ERBench SynEq and OEIS at their frozen 1,024;
@@ -11,9 +11,9 @@ The totals come from the built catalogs and their frozen subsamples (srbf ruling
 
 A problem's subset is its entry's ``subset`` (catalog_tags.py apply writes it for every problem: the catalog's part of
 its benchmark, else the authors' subset, else the catalog; docs/benchmarks.md), else release_subsets.json's tiers
-(FastSRB, SRSD), else the catalog. Subsets with fewer than 20 problems in a catalog with several subsets are listed (the
-floor was lifted 2026-11-04: a benchmark keeps the subsets its authors define). Benchmarks and subsets are also counted
-across catalogs (``benchmark_subsets``: the distinct (benchmark, subset) pairs).
+(FastSRB, SRSD), else the catalog. Subsets with fewer than 20 problems in a catalog with several subsets are listed and
+stay in: a benchmark keeps the subsets its authors define. Benchmarks and subsets are also counted across catalogs
+(``benchmark_subsets``: the distinct (benchmark, subset) pairs).
 
     count_release.py [--symbolic-data <repo>] [--catalogs <locally built data catalogs>] [--out <json>]
 """
