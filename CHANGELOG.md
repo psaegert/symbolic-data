@@ -83,11 +83,11 @@ All notable changes to `symbolic-data` are documented here. The format follows
 
 ### Changed
 
-- **Behaviour change: the holdout family key defaults to `precise`** (`holdout_family`, owner ruling 2026-11-28;
+- **Behaviour change: the holdout family key defaults to `precise`** (`holdout_family`,
   `symbolic_data.generative.DEFAULT_HOLDOUT_FAMILY`). A generative catalog whose config names no `holdout_family`, and
   a `LampleChartonCatalog(...)` / `from_dict(...)` call that passes none, now builds the precise holdout instead of the
-  legacy one: different draws are resampled, so a training corpus generated from an unchanged config differs. Leak
-  audit on the 29 production holdout pools, precise against legacy: canonical laws missed 3 -> 0, members with
+  legacy one: different draws are resampled, so a training corpus generated from an unchanged config differs. Leaks
+  measured on the 29 holdout pools of a training configuration, precise against legacy: canonical laws missed 3 -> 0, members with
   redrawn constants 53 -> 0, affine wraps 1,660 -> 7; ordinary training draws held out 6.42% -> 2.80%; +4.7 ms per
   draw. **To reproduce a model trained before this change from a catalog config that names no key, set
   `holdout_family: legacy` in that config** (legacy stays byte-identical; a config that names its key is unaffected). Any other value, an empty one included, raises `ValueError`. A catalog pickled before
@@ -117,23 +117,23 @@ All notable changes to `symbolic-data` are documented here. The format follows
   with a defined function such as `sqrt` or `logn`, which 0.15.0 refused). SimpliPy 0.15 refuses every pre-0.15 rule file, so the
   engine names move with it: the default engine (`load_engine`, `ProblemSource`), the test fixtures and the builders
   use `acj-4-llm_0.15`, SimpliPy 0.15's default rule set (the length-4 analog of `acj-4`; the working names
-  `acj2-4-llm` / `acj2-5-4-llm` are retired); training catalogs name their own (T8.3: `acj-5-4-llm_0.15`). The
+  `acj2-4-llm` / `acj2-5-4-llm` are retired); training catalogs name their own (for example `acj-5-4-llm_0.15`). The
   frozen draws compile their ground truth with `acj-4-llm_0.15` as well (`draws.DEFAULT_ENGINE`, was `acj-5-4-llm`).
 - **lample-charton-v24 and lample-charton-v24-bench are @2**: SimpliPy 0.15's engine, and the content changed on
   main after @1 was published (publishing is forward-only).
 - **The holdout fold runs at SimpliPy 0.15's default effort** (`HOLDOUT_EFFORT = None`: the search runs until a round
   finds nothing). 0.14's default and the old pin were effort 4; with 0.15's default the holdout canon is a fixpoint
   that equals the generate path's target canonicalization again, so the fold's first-pass skip is free up to the
-  residuals SimpliPy documents (docs/formal.md, L6). Measured: 0 of 2,000 T8.1 draws change on a second call at None
+  residuals SimpliPy documents (docs/formal.md, L6). Measured: 0 of 2,000 draws of a training prior change on a second call at None
   (2 at effort 4), at the same cost as effort 4 within noise.
-- **The tagged target contract (A3) spells two forms differently under SimpliPy 0.15** (its canonical form, not
+- **The tagged target contract spells two forms differently under SimpliPy 0.15** (its canonical form, not
   the rules): a negative power is the reciprocal of the positive power inside the product (`<mul> 1 <div> pow ...
   </mul>` instead of `pow` with a negative exponent), and a negation is a `-1` coefficient in the product instead of
-  `neg inv`. Training targets built on 0.15 therefore differ from 0.14-built ones (flash-ansr T8.3 vs T8.1).
+  `neg inv`. Training targets built on SimpliPy 0.15 therefore differ from 0.14-built ones.
 - `explicit_constant_placeholders(..., convert_numbers_to_constant=False)` lost its keyword in 0.15; 0.15 never
   converts numerals, so the five calls behave as before.
 - Two pinned tagged-canonical specimens (measured on 0.14) spell differently in 0.15's canonical form; they are a
-  strict xfail until they are re-pinned after SimpliPy's restructuring (phase D) or at the release mine (H).
+  strict xfail until they are re-pinned after SimpliPy's restructuring or at a later release.
 - **A ground truth keeps its `sqrt` as written when the engine defines it.** SimpliPy 0.15 configs may declare
   defined functions (`defined_functions:`: `sqrt`, `cot`, `sec`, `csc`, `acot`, `asec`, `acsc`), which the engine
   reads at their own head, prices as written and evaluates as their definition (`sqrt` as `rootn(u, 2)`).
@@ -146,7 +146,7 @@ All notable changes to `symbolic-data` are documented here. The format follows
   `engine.to_realization`, as its definition). Engines without the section behave as before. Training generation (the skeleton pool, the training holdout, SymPy simplification)
   still writes `rootn(u, 2)`: the generating vocabulary has no defined heads.
 
-- **Formulas as written** (owner rulings 2026-11-26/27; `tools/catalog_build/as_written.py`, docs/benchmarks.md). A
+- **Formulas as written** (`tools/catalog_build/as_written.py`, docs/benchmarks.md). A
   curated catalog's `prepared` formula is now its authors' formula with 1:1 renames only: the inputs become
   `v1..vN`, a named constant its number (FastSRB's/SRSD's `c`, `G`, `g`, `alpha`; AI Hilbert's natural units; PhySO's
   mock values; HEP LLM-SR's: each catalog says so in `srbf_changes` and carries the star), sympy's `E` and
@@ -178,7 +178,7 @@ All notable changes to `symbolic-data` are documented here. The format follows
 
 ### Added
 
-- **Problem types** (ruled 2026-12-01; docs/benchmarks.md "Problem types"). srbf's headline averages four types
+- **Problem types** (docs/benchmarks.md "Problem types"): four types, so that a headline score can weight them
   equally: synthetic, scientific, handcrafted, measured. `tools/catalog_build/tags/problem_types.json` (version 1)
   gives every release problem its type, one row per unit (benchmark, catalog, subset or problem) with its basis (the
   authors' own statement, quoted with its source, for 14,075 problems; the evidence-based type for the 186 without
@@ -191,8 +191,8 @@ All notable changes to `symbolic-data` are documented here. The format follows
   problem and two metadata lines); their versions do not (metadata, like the other tags).
 - **`catalog_metadata(ref)`**: a catalog's metadata without its problems (a yaml's `metadata` block read up to its
   expressions, a frozen npz's catalog record from its `_meta` member alone): milliseconds where loading a large
-  catalog takes seconds. Every release catalog's metadata now carries `benchmark`, the slug srbf averages by.
-- **The benchmark audit of 2026-11-27, in tools/catalog_build** (srbf's next release): what the rules leave out with
+  catalog takes seconds. Every release catalog's metadata now carries `benchmark`, the slug scores are averaged by.
+- **The benchmark audit, in tools/catalog_build**: what the rules leave out with
   each reason (`tags/dropped.json`: y = f(x) on one data set; formulas as written); three added sets (the LLM-SR
   oscillators, the Bayesian machine scientist's Rössler series, Brum et al.'s dynamical systems); compilations kept
   whole as published (`residues_2026-11.json`) and their overlap measured (`overlap.py`, `tags/overlap.json`); the
@@ -216,7 +216,7 @@ All notable changes to `symbolic-data` are documented here. The format follows
   draws through, and `render(..., attempts=...)` / `render-draws --attempts` take an attempts document
   (`symbolic-data/draw-attempts`) naming each checked problem's attempt and its `formula_inherent` flag; records carry
   `attempt`, `checked` and `formula_inherent`, the manifest the per-catalog counts and the document's sha256 and rule.
-  symbolic-data does not judge (srbf does, `srbf.draw_acceptance`); docs/draws.md states the rule as a deviation from
+  symbolic-data does not judge (the evaluation harness does); docs/draws.md states the rule as a deviation from
   every benchmark with random values. `render_draws.py --plan` writes the release's catalogs and frozen ids for the
   check.
 - **`ProblemSource.draw(index, rng)`**: problem `index` of a finite catalog drawn from `rng` alone (an entry
@@ -318,23 +318,23 @@ All notable changes to `symbolic-data` are documented here. The format follows
   sample from its operator subset (`operators` is a list under the catalog's `operator_weights`, or a
   `{op: weight}` mapping with profile-local weights), and the unary/binary tree recursion runs on
   the profile's weight mass per arity class instead of the fixed `(1, 1)` multiplicities, so a
-  profile without unary operators grows binary-only trees. Motivation, measured on the v25.0-T4
+  profile without unary operators grows binary-only trees. Motivation, measured on a training
   prior: the per-node draw dilutes every expression -- 89% of delivered skeletons contain a
   transcendental and 0.9% are single-class, against 45% and 19% for the 656 benchmark laws.
   Without the key the sampler is byte-identical (regression fixture
   `tests/fixtures/skeleton_sampler_legacy.json`).
 - **`n_unique_variables_prior`** (optional catalog key): a per-expression prior on the number
   of distinct leaf symbols, truncated to `[1, min(leaves, n_variables)]`. The legacy draw is
-  uniform up to the leaf count, so long expressions use most available variables (T4 prior: 49%
+  uniform up to the leaf count, so long expressions use most available variables (a training prior: 49%
   of delivered skeletons use 6+ distinct variables vs 12% of the benchmark laws). Absent = legacy.
 - **`operator_families`** (optional catalog key, mutually exclusive with `operator_profiles`):
   per-expression operator families with one independent coin each --
   `{name?, p, operators}`, where `p = 1` marks the always-present base (arithmetic). Every
   present family carries the same total weight as the base, uniform within the family, so the
   unary/binary balance is derived rather than tuned; the number of families in an expression is
-  fixed per expression whatever its length. Owner ruling 2026-09-02: priors follow elegant,
+  fixed per expression whatever its length. By design, priors follow elegant,
   accurate ideas and are only minimally shaped by the benchmark distribution -- the coins
-  (pow/root 0.30, trig 0.20, exp/log 0.20, hyperbolic 0.10 in v25.0-T6) are heuristic and
+  (pow/root 0.30, trig 0.20, exp/log 0.20, hyperbolic 0.10 in a training configuration) are heuristic and
   rounded to 5%. Every operator the catalog weights above zero must belong to a family (an
   omission is an error, never a silent drop). Absent = legacy (no RNG consumed).
 
@@ -342,7 +342,7 @@ All notable changes to `symbolic-data` are documented here. The format follows
 
 - **Cancellation artefacts are rejected.** A drawn skeleton whose simplification removes every
   variable it was sampled with (`x - x`, `x / x`) is resampled instead of delivered. Measured on
-  the T6 prior: 5% of simplified skeletons, delivered as constant functions (mostly the bare `0`)
+  a training prior: 5% of simplified skeletons, delivered as constant functions (mostly the bare `0`)
   on 2.7% of training instances. A skeleton drawn without variables (the constant slot alone)
   is a deliberate constant law and still passes.
 
@@ -357,9 +357,8 @@ All notable changes to `symbolic-data` are documented here. The format follows
   the generate call site sets, and only when `simplify_mode` equals the holdout canon;
   registration and foreign probes are untouched, so the family key cannot drift by
   construction (golden test: same seed -> identical skeletons, constants and prototypes).
-  Measured on 300 real v25.0-T3 draws: **18.52 -> 25.82 problems/s (+39%)**.
-- **`tagged_canonical` takes the consumer's target canon** (`mode=`, owner ruling
-  2026-08-31): a corpus whose prefix targets are permissive-canonical is
+  Measured on 300 real draws of a training configuration: **18.52 -> 25.82 problems/s (+39%)**.
+- **`tagged_canonical` takes the consumer's target canon** (`mode=`): a corpus whose prefix targets are permissive-canonical is
   permissive-canonical in the tagged dialect too. `None` (default) keeps the engine-default
   call byte-identical, so nothing changes without the consumer asking.
 
@@ -418,7 +417,7 @@ All notable changes to `symbolic-data` are documented here. The format follows
   artifacts, so neither may canonicalize through the engine's AC state.
   `masking.mask_values_keep_structure` becomes `mask_fittable`. Engine defaults, v24 catalogs
   and test fixtures pin `acj-4`. simplipy pin: `>=0.14.1,<0.15`.
-- **The holdout is ONE family key, used identically by both sides.** The adversarial audit
+- **The holdout is ONE family key, used identically by both sides.** An adversarial review
   reproduced seven leak classes -- worst, 64 of fastsrb's 120 laws never registered at all, and
   the literal-affine family of every registered law trained. `holdout_family_prototype`
   (literals masked -> engine AC-canonicalization -> variable relabeling to a fixpoint ->
@@ -427,7 +426,7 @@ All notable changes to `symbolic-data` are documented here. The format follows
   declarative pool that drops ANY law raises with the law list instead of warning; holdout
   images are standardized before rounding, with a positive log-scale grid for half-domain
   respellings. fastsrb registers 120/120 laws as 79 canonical families (was 56 laws as 33
-  spellings); over-rejection 0.30% at 2.9 ms/probe, all 13 audit leak probes rejected.
+  spellings); over-rejection 0.30% at 2.9 ms/probe, all 13 of the review's leak probes rejected.
 - **The holdout fold simplifies BEFORE masking, at permissive/effort=4.** Mask-first replaced
   every literal with a symbolic `<constant>`, so the AC core could not do exact rational
   arithmetic: `x + x == 2x`, `x * x == x^2` and `2(x+1) == 2x+2` each split one family into two
@@ -755,7 +754,7 @@ problems become first-class citizens alongside synthetic ones.
 
 ## [0.10.0] - 2026-07-01
 
-Post-release audit round (deferred tiers C + D): one breaking API harmonization plus internal
+Post-release audit round: one breaking API harmonization plus internal
 performance/clarity work. No behavior change to sampling, decontamination, or ground-truth values.
 
 ### Changed
