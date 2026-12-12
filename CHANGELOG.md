@@ -48,17 +48,26 @@ All notable changes to `symbolic-data` are documented here. The format follows
 - **`Abs`, `logn`, `cot` and `acot` in token lists** (`symbolic_data.token_ops.desugar_sqrt`): rewritten to exact
   identities over the engine's operators when the engine lacks them (`Abs(u)` as `abs(u)`, `logn(b, u)` as
   `log(u) / log(b)`, `cot(u)` as `inv(tan(u))`, `acot(u)` as `atan(inv(u))`), as SymPy-printed pool files write them.
-  An alias that is one of the engine's operators is kept as written. No catalog's ground truth changes: with `acj-4-llm_0.16` the
-  compile path reads `Abs` as `abs` and keeps `logn`, `cot` and `acot` as defined functions. The rewrite applies when
-  a catalog is registered as a holdout pool: a declarative catalog with one of these heads in a formula (for example
-  `erbench-syneq`, `erbench-eponymous`, `symtree-benchmark-functions`) now registers, where 0.20.0 raised
-  `ValueError`.
+  An alias that is one of the engine's operators is kept as written. No catalog's ground truth changes: with
+  `acj-4-llm_0.16` the compile path reads `Abs` as `abs` and keeps `logn`, `cot` and `acot` as defined functions. The
+  rewrite applies when a catalog is registered as a holdout pool: a declarative catalog with one of these heads in a
+  formula (for example `erbench-syneq`, `erbench-eponymous`, `symtree-benchmark-functions`) now registers, where
+  0.20.0 raised `ValueError`. A frozen catalog registers its stored skeleton, which already reads `abs`, so its
+  holdout keys do not change.
+
+### Docs
+
+- **docs/noise.md**: the structure x shape noise spec (structures, composed floor, shapes, errors in x, error bars,
+  outliers), every key and its default, a worked example that the test suite checks against its own spec, and the
+  `Problem` fields the noise fills. docs/sampling.md links it and no longer says that inputs are never noised.
 
 ### Changed
 
 - Comments, docstrings and docs state the properties they describe in place of internal development notes, and give
-  the release that made a behaviour change in place of its date. `design/0.4.0-versioned-benchmarks.md`, an
-  unreferenced pre-0.4.0 draft superseded by docs/, is removed. No code changes.
+  the release that made a behaviour change in place of its date; the same holds for the catalog builders' comments
+  and docstrings in tools/catalog_build. Past changelog entries are reworded the same way, every fact kept.
+  `design/0.4.0-versioned-benchmarks.md`, an unreferenced pre-0.4.0 draft superseded by docs/, is removed. No code
+  changes.
 
 ## [0.20.0] - 2026-12-11
 

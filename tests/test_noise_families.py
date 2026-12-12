@@ -345,3 +345,19 @@ def test_bars_quoted_from_the_reading_do_not_give_the_clean_value_away():
     np.testing.assert_allclose(err[:, 0], level * np.abs(obs), rtol=1e-5)
     recovered = (err[:, 0] + err[:, 1]) / (2 * level)          # |v| that the bar width encodes
     assert np.median(np.abs(recovered - y[:, 0])) > 0.3 * np.median(np.abs(obs - y[:, 0]))
+
+
+def test_the_worked_example_in_the_docs_is_this_spec_and_draws():
+    import re
+
+    import yaml
+    page = (Path(__file__).resolve().parent.parent / "docs" / "noise.md").read_text(encoding="utf-8")
+    blocks = [yaml.safe_load(b) for b in re.findall(r"```yaml\n(.*?)```", page, flags=re.S)]
+    assert len(blocks) == 1 and blocks[0]["sampling"]["noise"] == FULL
+    spec = NoiseSpec.parse(blocks[0]["sampling"]["noise"])
+    rng = np.random.default_rng(3)
+    x = rng.uniform(1.0, 2.0, (60, 3))
+    for _ in range(50):
+        res = apply_noise_full(spec, np.sin(x[:40, :1]) + 2.0, np.sin(x[40:, :1]) + 2.0, rng,
+                               x_support=x[:40], x_validation=x[40:])
+        assert res is not None and res.y_support_noisy.shape == (40, 1)

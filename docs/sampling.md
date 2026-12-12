@@ -91,7 +91,7 @@ source = ProblemSource({
     "sampling": {
         "n_support": 100,        # support points per problem
         "n_validation": 100,     # held-out validation points (default: equal to n_support)
-        "noise": 0.0,            # additive Gaussian on y only, scaled by noise * std(y)
+        "noise": 0.0,            # additive Gaussian on y, scaled by noise * std(y); a mapping: see noise.md
         "problems_per_expression": 1,
         "method": "iterate",     # iterate | random_without_replacement | random_with_replacement
                                  #   (generative default: "procedural")
@@ -149,15 +149,17 @@ A `Problem` is one model-agnostic symbolic-regression problem. It is produced by
 | `x_validation`, `y_validation` | the held-out validation set |
 | `y_support_noisy`, `y_validation_noisy` | noised targets (identical copies when `noise` is 0) |
 | `noise` | the realized noise applied (provenance) |
+| `x_support_noisy`, `y_err_support`, `x_err_support`, `outlier_mask_support` (and their `_validation` twins) | observed inputs, error bars and outlier marks under a noise mapping ([Noise model](noise.md)); `None` otherwise |
 | `eq_id` | catalog id, when set-sourced (`None` for generated) |
 | `meta` | source-specific provenance (units, moniker, source, ...) |
 | `is_placeholder`, `placeholder_reason` | set when the source could not fill a slot |
 
 Conventions baked in:
 
-- Noise is on the **target `y` only** (measurement noise); `X` is never noised. Both the clean `y_*`
-  (for ground-truth evaluation, e.g. FVU) and `y_*_noisy` (what a model fits) are kept; when the
-  noise spec is null/zero, `y_*_noisy` is the same array.
+- Noise is on the **target `y`** (measurement noise), and on the inputs only under a noise spec's `x`
+  block ([Noise model](noise.md)): then `x_*_noisy` holds the observed inputs and `x_*` the clean
+  ones. Both the clean `y_*` (for ground-truth evaluation, e.g. FVU) and `y_*_noisy` (what a model
+  fits) are kept; when the noise spec is null/zero, `y_*_noisy` is the same array.
 - A catalog formula's **ground truth is kept as written**: `expression` and `constants` are the
   formula as the catalog writes it, read but not simplified. A square root stays `sqrt` when the
   SimpliPy engine's config defines it (its `defined_functions:` section, SimpliPy 0.15), and is

@@ -43,6 +43,7 @@ markdown_extensions:
 nav:
   - Home: index.md
   - Sampling data: sampling.md
+  - Noise model: noise.md
   - Benchmarks: benchmarks.md
   - Frozen draws: draws.md
   - Command-line interface: cli.md
