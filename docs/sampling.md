@@ -145,7 +145,7 @@ A `Problem` is one model-agnostic symbolic-regression problem. It is produced by
 | `constants` | the realized constant literals |
 | `variables` / `n_variables_used` | pool variable names (X column order) / count used in the skeleton |
 | `complexity` | token length of the substituted expression |
-| `x_support`, `y_support` | the support set (`float32`) |
+| `x_support`, `y_support` | the support set (`float64`; a frozen `.npz` catalog that records no `storage_dtype` keeps the `float32` it was stored at, see `ProblemCatalog.storage_dtype`) |
 | `x_validation`, `y_validation` | the held-out validation set |
 | `y_support_noisy`, `y_validation_noisy` | noised targets (identical copies when `noise` is 0) |
 | `noise` | the realized noise applied (provenance) |

@@ -60,13 +60,16 @@ All notable changes to `symbolic-data` are documented here. The format follows
 - **docs/noise.md**: the structure x shape noise spec (structures, composed floor, shapes, errors in x, error bars,
   outliers), every key and its default, a worked example that the test suite checks against its own spec, and the
   `Problem` fields the noise fills. docs/sampling.md links it and no longer says that inputs are never noised.
+- **docs/sampling.md** gives the support arrays' width as `float64` (`symbolic_data.numeric.STORAGE_DTYPE`) in place
+  of `float32`; a frozen `.npz` catalog that records no `storage_dtype` keeps the `float32` it was stored at.
 
 ### Changed
 
 - Comments, docstrings and docs state the properties they describe in place of internal development notes, and give
   the release that made a behaviour change in place of its date; the same holds for the catalog builders' comments
-  and docstrings in tools/catalog_build. Past changelog entries are reworded the same way, every fact kept.
-  `design/0.4.0-versioned-benchmarks.md`, an unreferenced pre-0.4.0 draft superseded by docs/, is removed. No code
+  and docstrings in tools/catalog_build (count_release.py's report quotes its reworded docstring in its `rule` field;
+  overlap.py's `rule`, and so tags/overlap.json, is unchanged). Past changelog entries and the audit notes are
+  reworded the same way, every fact kept. `design/0.4.0-versioned-benchmarks.md`, an unreferenced pre-0.4.0 draft superseded by docs/, is removed. No code
   changes.
 
 ## [0.20.0] - 2026-12-11
