@@ -175,7 +175,7 @@ def test_frozen_roundtrip_carries_masks(engine, tmp_path):
 
 # ---------------------------------------------------------------------------
 # Named distributions, the neighbour ruler, coherent signs, conditioned counts
-# (the 2026-08-27 prior; see the module docstring for the provenance of each number)
+# (the named-family prior; see the noise module docstring for the provenance of each number)
 # ---------------------------------------------------------------------------
 
 RULED_2026 = {

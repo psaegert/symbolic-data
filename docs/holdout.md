@@ -48,7 +48,7 @@ so the output-affine family `a*f + b` shares one key. The prototype is chosen by
 
 | key | literals masked | fold | images |
 |---|---|---|---|
-| `precise` (default since 2026-11-28) | fittable literals only (by role); exponents and root indices are structure | affine reparametrizations only (`X+c`, `c*X`, `X/c` -> `X`; `c/X` -> `inv X`; `c^X` -> `exp X`); additive term signs are spelling; one pass over the constant-free prototype | standardized over the finite entries |
+| `precise` (default since 0.19.0) | fittable literals only (by role); exponents and root indices are structure | affine reparametrizations only (`X+c`, `c*X`, `X/c` -> `X`; `c/X` -> `inv X`; `c^X` -> `exp X`); additive term signs are spelling; one pass over the constant-free prototype | standardized over the finite entries |
 | `legacy` | every literal, exponents and root indices included | every operator with a constant operand collapses to its other operand (`x^2`, `c/(x+a)` and `a*x+b` all become `x`) | non-finite entries zeroed, then standardized |
 
 Under `precise` each law additionally registers the prototypes of its sign variants and of two generic-coefficient
@@ -57,7 +57,7 @@ members (an affine wrap and a seeded redraw of its constants).
 ```yaml
 type: lample_charton
 holdout_pools: [fastsrb, feynman]
-holdout_family: precise   # the default; `legacy` reproduces a catalog built before 2026-11-28
+holdout_family: precise   # the default; `legacy` reproduces a catalog built before 0.19.0
 ```
 
 Any other value is an error.
@@ -87,7 +87,7 @@ takes 199 s instead of 145 s.
 ### Reproducing a catalog built before the change
 
 The key is baked into a training corpus: which draws were resampled depends on it. A catalog config that names no
-key and was used before 2026-11-28 was built with `legacy`. To regenerate such a model's data or audit its holdout,
+key and was used before 0.19.0 was built with `legacy`. To regenerate such a model's data or audit its holdout,
 set `holdout_family: legacy` explicitly in its catalog config; the same config without the key now gets `precise`.
 A config that already names its key is unaffected. A catalog pickled before the key existed unpickles as `legacy`.
 

@@ -125,7 +125,7 @@ restricted = _load("publish_catalogs_restricted", TOOLS / "publish_catalogs_rest
 
 
 def test_each_repo_publishes_exactly_what_the_license_pass_routes_to_it():
-    # owner 2026-11-09: licensed data in the main repo, share-alike and copyleft in the share-alike repo, data under
+    # the routing: licensed data in the main repo, share-alike and copyleft in the share-alike repo, data under
     # non-commercial terms or with no license in the restricted repo
     passed = pc.license_pass()
     tables = {"main": {**pc.CATALOGS, **pc.DATA_CATALOGS}, "sa": {**sa.CATALOGS, **sa.DATA_CATALOGS},

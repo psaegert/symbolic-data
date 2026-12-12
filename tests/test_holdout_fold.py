@@ -1,10 +1,10 @@
-"""The 2026-08-27 holdout fold: simplify BEFORE masking, at permissive/effort=4, with the
+"""The holdout fold: simplify BEFORE masking, at permissive/effort=4, with the
 '__unevaluable__' sentinel retired.
 
 Each case is a family the OLD mask-then-simplify order split into two prototypes, so a
 generated draw of one spelling escaped a holdout registered under the other.
 
-These cases were written for the legacy family key; since 2026-11-28 the default is the precise key, and every case
+These cases were written for the legacy family key; since 0.19.0 the default is the precise key, and every case
 here holds under both, so the catalog fixture names each key explicitly and the module runs once per key.
 """
 import os
@@ -68,9 +68,9 @@ def test_subfamily_is_not_merged(catalog):
     if catalog.holdout_family == "precise" and _canon_nests_the_quadratic(catalog) and square == expanded:
         # SimpliPy 0.15's development canon (checked on 0593d63) writes x^2 + a*x + b nested, as x*(x + a) + b. The precise
         # fold removes the shift inside the product, so the quadratic keys as x*x = x^2 and joins the square's family: a
-        # containment merged (over-rejection, the doctrine's direction), not a leak. The 0.14 canon expands and keeps the two
-        # apart. The owner's 2026-11-22 ruling (no Horner nesting in the canon) should restore that on the released rules, so
-        # the check stays live: it is an expected failure only while the engine nests.
+        # containment merged (over-rejection, the safe direction), not a leak. The 0.14 canon expands and keeps the two
+        # apart, and so does a canon without Horner nesting, so the check stays live: it is an expected failure only while
+        # the engine nests.
         pytest.xfail("the engine's canon nests x^2 + a*x + b as x*(x + a) + b; precise folds it onto x^2")
     assert square != expanded
 
@@ -105,7 +105,7 @@ def test_prototype_is_idempotent(catalog):
         assert catalog.holdout_family_prototype(once) == once
 
 
-# --- the power spelling (2026-09-03) -------------------------------------------------------------
+# --- the power spelling --------------------------------------------------------------------------
 # infix_to_prefix spells powers as ``**``; the engine's simplify rejects that token, and the
 # registration side used to swallow the error and register the prototype of the RAW spelling.
 # A sampler draw of the same law arrives AC-canonical, so the two prototypes differed wherever

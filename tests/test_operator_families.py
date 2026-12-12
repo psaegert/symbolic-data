@@ -1,4 +1,4 @@
-"""Per-expression operator FAMILIES: one independent coin per family (owner ruling 2026-09-02)."""
+"""Per-expression operator FAMILIES: one independent coin per family."""
 from pathlib import Path
 
 import numpy as np

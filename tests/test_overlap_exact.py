@@ -1,5 +1,5 @@
 """The overlap measurement tells laws apart by their expressions, not by float64 values that underflow or saturate
-(tools/catalog_build/overlap.py, fixed 2026-12-01): SI constants written as numbers hide whole terms at the probe points
+(tools/catalog_build/overlap.py, fixed in 0.19.0): SI constants written as numbers hide whole terms at the probe points
 in float64; 80-digit arithmetic shows them, and a merge is checked on each problem's own inputs."""
 import importlib.util
 import sys

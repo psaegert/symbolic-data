@@ -212,20 +212,20 @@ def tagged_canonical(engine: SimpliPyEngine, expression: Sequence[str],
     This is ``simplify`` OPERATING IN the tagged dialect (dialect-preserving in
     simplipy >= 0.14), NOT a spelling conversion of the prefix-dialect canonical form.
     The two are different normal forms: measured over the curated catalogs
-    (2026-08-22), 796 of 3,628 expressions canonicalize differently between the
+    before SimpliPy 0.16, 796 of 3,628 expressions canonicalize differently between the
     dialects -- then, exact-rational literal spellings (``1.4`` became ``<mul> 7 <div> 5
     </mul>``; since SimpliPy 0.16 a number is one token in both dialects) and negation
-    distributed into bag sections. Under SimpliPy 0.16 (measured 2026-12-11) a negative power is
+    distributed into bag sections. Under SimpliPy 0.16 a negative power is
     the reciprocal of the positive power inside the product (``(1+2*v1)**(-3/2)`` is ``<mul> <div>
     pow <add> ... </add> 3/2 </mul>``), and ``exp(-(1+v1)**(-1))`` keeps ``neg`` in front of the
-    reciprocal (``exp neg <mul> <div> <add> v1 1 </add> </mul>``). The v24 target contract (A3) names the
-    tagged canonical, so the consumer must simplify IN the tagged dialect; converting
+    reciprocal (``exp neg <mul> <div> <add> v1 1 </add> </mul>``). A consumer whose target is the
+    tagged canonical must therefore simplify IN the tagged dialect; converting
     the prefix canonical yields a different (equal-valued, differently-spelled) form.
 
-    ``mode`` is the consumer's target-canon choice (owner ruling 2026-08-31: the tagged
-    canonicalization follows the SAME configured canon as the prefix target -- a corpus
-    whose targets are permissive-canonical is permissive-canonical in the tagged dialect
-    too). ``None`` keeps the engine's default mode, byte-identical to the historical call.
+    ``mode`` is the consumer's target-canon choice: the tagged canonicalization follows
+    the SAME configured canon as the prefix target (a corpus whose targets are
+    permissive-canonical is permissive-canonical in the tagged dialect too). ``None``
+    keeps the engine's default mode, byte-identical to the historical call.
     """
     if mode is None:
         return list(engine.simplify(engine.to_tagged(list(expression))))

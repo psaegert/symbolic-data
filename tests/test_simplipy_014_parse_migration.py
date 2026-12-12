@@ -1,6 +1,6 @@
 """simplipy 0.14 removed ``SimpliPyEngine.parse``. Its replacement per the 0.14
 migration table is ``read_infix`` -- the SAME raw reader under the name that states its
-contract ("renamed from ``parse``", simplipy ruling 2026-08-18): TOLERANT of unknown
+contract ("renamed from ``parse``"): TOLERANT of unknown
 vocabulary and SPELLING-PRESERVING. Both call sites are MIGRATED
 (``_evaluation.compile_expression`` and ``generative._sympy_simplify_skeleton``), and
 these tests pin the migration's acceptance criteria GREEN over the same frozen corpora
@@ -126,7 +126,7 @@ def test_evaluation_site_concrete_ground_truth_is_preserved(engine: SimpliPyEngi
     compiled = compile_expression(engine, 'Constant-2', entry['prepared'], entry['vars'])
     assert compiled['constants'] == [2.0, 0.75]
 
-    # the former constant:Const-Test-1 (dropped from the catalog 2026-11; the parse probe stays)
+    # the former constant:Const-Test-1 (dropped from the catalog; the parse probe stays)
     entry = {'prepared': '3.14159265358979323846*v1*v1', 'vars': {'v1': {'name': 'x1'}}}
     compiled = compile_expression(engine, 'Const-Test-1', entry['prepared'], entry['vars'])
     assert compiled['constants'] == [3.141592653589793]

@@ -1,4 +1,4 @@
-"""The public GenerativeCatalog contract (the direct-use API flash-ansr + srbf baselines depend on)."""
+"""The public GenerativeCatalog contract (the direct-use API training pipelines and evaluation baselines depend on)."""
 import os
 import warnings
 
@@ -36,7 +36,7 @@ def test_sample_skeleton_direct(catalog):
 
 
 def test_clear_holdouts_is_callable(catalog):
-    catalog.clear_holdouts()  # srbf baselines call this; must not raise
+    catalog.clear_holdouts()  # evaluation baselines call this; must not raise
     assert catalog.holdout_pools == []
 
 
@@ -170,7 +170,7 @@ def test_register_holdout_pool_frozen_sqrt_spelling_desugars(tmp_path):
     # Canonical benchmark artifacts (fastsrb) spell the square root as `sqrt`, which the
     # generation-2 vocabulary does not contain (`rootn` carries it). Pre-fix, the prototype
     # derivation passed the alien token through: build_catalog crashed in prefix_to_infix
-    # ("too many operands remain" -- the T13 pilot launch, 2026-08-22), and any candidate
+    # ("too many operands remain"), and any candidate
     # that survived would register a sqrt-shaped prototype no generated skeleton can match.
     from symbolic_data import Problem, ProblemCatalog
 

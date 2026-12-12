@@ -80,7 +80,7 @@ def test_simplipy_engine_modes_reaches_the_loader(monkeypatch):
 
 @pytest.mark.parametrize("holdout_family", ["legacy", "precise"])
 def test_the_fold_skip_is_provably_free(monkeypatch, holdout_family):
-    """S1 (task #92): when the target canon IS the holdout canon, the fold's opening
+    """When the target canon IS the holdout canon, the fold's opening
     canonicalization is skipped. Golden proof: same seed => byte-identical skeletons
     and identical family prototypes, with exactly one fewer simplify per holdout check."""
     import os

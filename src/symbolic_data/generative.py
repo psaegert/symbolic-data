@@ -49,16 +49,16 @@ from symbolic_data.catalog import Catalog, ProblemCatalog, RealizedExpression
 # documents: docs/formal.md, L6) and equals what the generate path's target canonicalization produces, which
 # lets the fold skip its first pass (_skeleton_is_holdout_canonical). Keeping None explicit (rather than reading
 # SimpliPy's default) means a future change of that default turns the skip off instead of skipping wrongly.
-# Measured by the SimpliPy session (2026-11-05, 2,000 T8.1 draws, permissive): 0 draws change on a second call
+# Measured on 2,000 draws of a training prior (permissive): 0 draws change on a second call
 # at None (2 at effort 4), at the same cost as effort 4 within noise. Under 0.14 the default and this pin were effort 4; measured then on
-# 300 real v24 draws, permissive/effort=4 cost 0.94 ms per prototype (faster than effort 0, 1.24 ms) and
+# 300 training-prior draws, permissive/effort=4 cost 0.94 ms per prototype (faster than effort 0, 1.24 ms) and
 # the full simplify-then-mask fold 1.85 ms, ~2% of the 96 ms/instance generation budget. Re-measured on 0.16
-# (2026-12-11, acj-4-llm_0.16, 2,000 lample-charton-v24 draws with permissive target canonicalization): 0 draws
+# (acj-4-llm_0.16, 2,000 lample-charton-v24 draws with permissive target canonicalization): 0 draws
 # change on a second call at None.
 HOLDOUT_SIMPLIFY_MODE = "permissive"
 HOLDOUT_EFFORT: int | None = None
 
-# The registration-side SIGN CLOSURE (2026-11-05). A held-out law leaves its fittable constants free, so every sign
+# The registration-side SIGN CLOSURE. A held-out law leaves its fittable constants free, so every sign
 # of one is inside its family -- but the canonical form writes a constant's sign into STRUCTURE (-c*x/(...) becomes
 # c*x/(-...)), so a sign variant can land on another prototype AND another image (the image layer evaluates with
 # fixed constant fills). Measured over the 29 production holdout pools: 2.3% of laws (simplipy 0.14.7) and 4.3% (0.15) had
@@ -67,7 +67,7 @@ HOLDOUT_EFFORT: int | None = None
 # each single flip plus seeded random patterns up to that many. The probe side is unchanged: one lookup per draw.
 HOLDOUT_SIGN_PATTERNS = 63
 
-# The holdout FAMILY KEY (catalog key `holdout_family`, 2026-11-20). "legacy" is the key every catalog used through
+# The holdout FAMILY KEY (catalog key `holdout_family`). "legacy" is the key every catalog used through
 # 0.19: all literals masked, then every operator that has a <constant> operand folded into its other operand. Since
 # pow/rootn carry their exponent as a literal (typed slots), that fold also strips exponents and root indices, and it
 # folds c/X into X: x^2, x^3, sqrt(x), c/(x+a), a*x+b and exp(c*x) all reduce to the core x, so every 2-3 term
@@ -79,7 +79,7 @@ HOLDOUT_SIGN_PATTERNS = 63
 # it is an affine reparametrization of its operand (X+c, c-X, c*X, X/c -> X), maps c/X to inv(X) and c^X to exp(X),
 # and leaves pow(X, 2) alone.
 HOLDOUT_FAMILIES = ("legacy", "precise")
-# The key a catalog gets when it names none (2026-11-28: "precise", previously "legacy"). Leak audit of precise against
+# The key a catalog gets when it names none ("precise" since 0.19.0, previously "legacy"). Leak audit of precise against
 # legacy on the 29 production holdout pools: canonical laws missed 3 -> 0, redrawn family members 53 -> 0, affine wraps
 # 1,660 -> 7, while the share of ordinary draws held out falls 6.42% -> 2.80% (+4.7 ms per draw). "legacy" stays
 # selectable by name: a model trained before this change is reproduced by setting `holdout_family: legacy` in its
@@ -106,7 +106,7 @@ def _call_expression(expression_callable, *args):
     np.exp/sinh/cosh(arbitrary-precision int) raise TypeError, the int-to-f64
     boundary raises OverflowError) returns NaN instead of killing the producer --
     the same contract as compilation.safe_f, applied at the DIRECT call sites
-    (three worker deaths on 2026-08-24 came through these, not through safe_f)."""
+    (three observed worker crashes came through these, not through safe_f)."""
     try:
         return expression_callable(*args)
     except (TypeError, OverflowError):
@@ -185,7 +185,7 @@ def _constantify_skeleton(skeleton: list[str]) -> list[str]:
 def _relabel_variables_first_occurrence(tokens: list[str]) -> list[str]:
     """Relabel x<i> variables to x1, x2, ... in order of first appearance. Together with
     engine canonicalization this makes the holdout family key invariant under variable
-    RENUMBERING (audit L3): x2/x1 and x1/x2 spell the same family member."""
+    RENUMBERING: x2/x1 and x1/x2 spell the same family member."""
     mapping: dict[str, str] = {}
     out: list[str] = []
     for token in tokens:
@@ -582,7 +582,7 @@ class LampleChartonCatalog(GenerativeCatalog):
             Whether to simplify sampled skeletons.
         holdout_family : {"legacy", "precise"}, optional
             The holdout family key (see ``HOLDOUT_FAMILIES``); default ``DEFAULT_HOLDOUT_FAMILY`` ("precise").
-            Pass "legacy" to reproduce a catalog built before 2026-11-28.
+            Pass "legacy" to reproduce a catalog built before 0.19.0.
 
         Returns
         -------
@@ -727,7 +727,7 @@ class LampleChartonCatalog(GenerativeCatalog):
         variable_count = n_variables if n_variables is not None else self.n_variables
         no_constant_expression = self.holdout_family_prototype(skeleton, assume_canonical=assume_canonical)
         if no_constant_expression is None:
-            return True    # cannot canonicalize -> fail closed (ruled doctrine)
+            return True    # cannot canonicalize -> fail closed (by design)
 
         if code is None:
             try:
@@ -788,9 +788,9 @@ class LampleChartonCatalog(GenerativeCatalog):
     def holdout_family_prototype(self, tokens: list[str] | tuple[str, ...],
                                  assume_canonical: bool = False, strict: bool = False) -> list[str] | None:
         """THE holdout family key -- registration and probing both call exactly this
-        function, so a fold-order asymmetry between the two sides (audit L2) cannot
-        exist by construction. The quotient is deliberately aggressive, per the ruled
-        doctrine (families, not spellings; over-rejection over contamination):
+        function, so a fold-order asymmetry between the two sides cannot
+        exist by construction. The quotient is deliberately aggressive, by design
+        (families, not spellings; over-rejection over contamination):
 
           engine canonicalization FIRST, on the raw literals
               (simplipy AC-canon, Mode.permissive at HOLDOUT_EFFORT)
@@ -799,7 +799,7 @@ class LampleChartonCatalog(GenerativeCatalog):
               fixpoint (renumbered twins; each pass re-masks)
           constants folded out    (get_structural_prototype)
 
-        SIMPLIFY BEFORE MASKING (2026-08-27). Masking first replaces every literal with a
+        SIMPLIFY BEFORE MASKING. Masking first replaces every literal with a
         symbolic ``<constant>``, which stops the AC core doing exact rational arithmetic --
         so the mask-first order could not collect like terms or distribute. Measured on the
         pairs below, simplify-first strictly dominates it:
@@ -825,12 +825,12 @@ class LampleChartonCatalog(GenerativeCatalog):
 
         Returns None only for token lists normalize_skeleton cannot read; the probe
         side treats that as held out (fail-closed)."""
-        # POWER SPELLING (2026-09-03). infix_to_prefix spells a power as ``**`` (``^`` in
+        # POWER SPELLING. infix_to_prefix spells a power as ``**`` (``^`` in
         # some curated sources); the engine's simplify rejects that token as malformed. Before
         # this rewrite the registration side swallowed the error below and registered the
         # prototype of the RAW spelling, while the sampler delivers the AC-canonical one --
         # 584 of the 1,602 power-bearing holdout laws were not held out in canonical form
-        # (fastsrb 14/120, feynman 10/100, feynman-bonus 14/20). The L1 audit fix made these
+        # (fastsrb 14/120, feynman 10/100, feynman-bonus 14/20). The compat arity table made these
         # laws register (the fold walk no longer treats ``**`` as a leaf); this makes them
         # register CANONICALIZED.
         tokens = ["pow" if token in ("**", "^") else token for token in tokens]
@@ -850,7 +850,7 @@ class LampleChartonCatalog(GenerativeCatalog):
         # the call below (HOLDOUT_SIMPLIFY_MODE at HOLDOUT_EFFORT) -- on the generate path
         # the target canonicalization at the sampling site IS that call, run moments
         # earlier. simplify is idempotent, so skipping the re-run cannot change the key;
-        # it removes ~21% of generation wall time (measured 2026-08-31, task #92 S1).
+        # it removes ~21% of generation wall time.
         # The masking step and the fold are the only places the two keys differ (HOLDOUT_FAMILIES): legacy masks
         # every literal and folds every constant-bearing operator; precise masks by role and folds by operator.
         precise = self.holdout_family == "precise"
@@ -932,7 +932,7 @@ class LampleChartonCatalog(GenerativeCatalog):
             The canonical form writes a coefficient's sign into structure (``- A * 3 B``), and a coefficient is free,
             so a draw c1*x^6 + c2*x^5 - c3*x^4 + ... is in the family of x^6 + x^5 + x^4 + ...; the sign closure
             covers laws with explicit constants, this covers the implicit unit coefficients. It merges coefficient-
-            free sign variants (x1 - x2 with x1 + x2): over-rejection, the doctrine's direction.
+            free sign variants (x1 - x2 with x1 + x2): over-rejection, the safe direction.
         """
         engine = self.simplipy_engine
         arity_of = engine.operator_arity_compat
@@ -1243,7 +1243,7 @@ class LampleChartonCatalog(GenerativeCatalog):
                         # operator_arity_compat: `**` (infix_to_prefix's power spelling)
                         # lives only in the compat table; the plain table made the walk
                         # treat it as a leaf and EVERY power-bearing law silently vanished
-                        # from both holdout layers (audit L1: 64 of fastsrb's 120).
+                        # from both holdout layers (64 of fastsrb's 120).
                         candidate = desugar_sqrt(candidate, self.simplipy_engine.operator_arity_compat)
                     except ValueError:
                         continue
@@ -1285,8 +1285,8 @@ class LampleChartonCatalog(GenerativeCatalog):
                 items.extend((prototype, self.simplipy_engine, self.variables, self.n_variables, sign_variant)
                              for prototype, sign_variant in prototypes)
             if dropped:
-                # A law that fails to register is a law that silently TRAINS. The audit
-                # found 64 of fastsrb's 120 in that state behind a bare `continue`; a
+                # A law that fails to register is a law that silently TRAINS. 64 of
+                # fastsrb's 120 were once in that state behind a bare `continue`; a
                 # partial holdout pool is a config error, never a warning.
                 raise ValueError(
                     f"holdout pool {holdout_pool_obj.name!r}: {len(dropped)} of {n_entries} "
@@ -1322,9 +1322,9 @@ class LampleChartonCatalog(GenerativeCatalog):
             # part -- the numeric evaluation -- in its own catch_warnings, and it raises its
             # coverage-degradation diagnostics AS RuntimeWarning immediately after. A filter at
             # this call site therefore mutes exactly the warnings the callee exists to raise:
-            # measured 2026-08-27, erbench-syneq raised 10 "unevaluable sentinel on every probe
-            # grid" warnings and this caller saw 0. That is the silent-loss state the audit
-            # calls indistinguishable from full coverage.
+            # erbench-syneq raised 10 "unevaluable sentinel on every probe grid" warnings and
+            # this caller saw 0 (measured), a silent loss indistinguishable from full
+            # coverage.
             self.holdout_manager.register_skeleton(
                 no_constant_expression,
                 compiled_fn,
@@ -1420,7 +1420,7 @@ class LampleChartonCatalog(GenerativeCatalog):
 
         The reuse branch of ``sample_skeleton`` never re-checks its fixed set, so a
         skeleton loaded from ``skeletons.pkl`` (or frozen inline) before a pool grew --
-        or contaminated at build time -- streamed into training unchecked (audit L7).
+        or contaminated at build time -- streamed into training unchecked.
         Purging at registration and load time keeps the reuse branch's no-check
         fast path honest instead of taxing every draw."""
         skeletons = getattr(self, "skeletons", None)
@@ -1615,7 +1615,7 @@ class LampleChartonCatalog(GenerativeCatalog):
                     if any(forbidden_token in skeleton for forbidden_token in ['float("inf")', 'float("-inf")', 'float("nan")']):
                         raise NoValidSampleFoundError(f"Skeleton contains forbidden tokens: {skeleton}")
                     # A cancellation artefact (`x - x`, `x / x`): simplification removed every
-                    # variable the draw placed. Measured on the T6 prior: 5% of simplified
+                    # variable the draw placed. Measured on a training prior: 5% of simplified
                     # skeletons, delivered as constant functions (mostly `0`) on 2.7% of
                     # training instances. A skeleton drawn WITHOUT variables (the constant
                     # slot alone) is a deliberate constant law and passes.

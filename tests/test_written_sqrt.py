@@ -201,7 +201,7 @@ def test_training_skeletons_never_carry_a_defined_head(defining_config):
 @pytest.mark.parametrize("holdout_family, prototype", [("legacy", ("x1",)), ("precise", ("rootn", "x1", "2"))])
 def test_the_training_holdout_writes_rootn_with_a_defining_engine(defining_config, tmp_path, holdout_family, prototype):
     """A frozen truth that keeps sqrt (written with a defining engine) is held out in the generating vocabulary. The
-    legacy family key strips the root index (sqrt x -> x); the precise key, the default since 2026-11-28, keeps it."""
+    legacy family key strips the root index (sqrt x -> x); the precise key, the default since 0.19.0, keeps it."""
     x = np.linspace(0.5, 2.5, 16)
     problem = Problem.from_data(x, np.sqrt(x), expression=["sqrt", "x1"], eq_id="rooted",
                                 meta={"alternate_renderings": ["sqrt(v1)"]})

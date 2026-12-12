@@ -103,7 +103,7 @@ def test_frozen_generative_ref_infers_set_mode():
 
 def test_frozen_set_iteration_is_BOUNDED():
     # Regression: a frozen generative catalog in set mode must iterate its fixed skeleton set ONCE and
-    # TERMINATE (each skeleton once) -- not stream unbounded. Otherwise list(source) / srbf val eval
+    # TERMINATE (each skeleton once) -- not stream unbounded. Otherwise list(source) / a validation run
     # would hang despite a finite size_hint.
     spec = _frozen_spec([["sin", "x1"], ["+", "x1", "x2"], ["cos", "x2"]], name="bounded")
     src = ProblemSource({"catalog": spec, "sampling": {"n_support": 8, "n_validation": 0, "noise": 0.0}})

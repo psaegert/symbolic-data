@@ -19,7 +19,7 @@ def _local(name: str) -> ProblemCatalog:
 
 CURATED_VERSIONS = {"keijzer": 3, "korns": 3, "nguyen": 2, "poly": 3, "vladislavleva": 2, "fastsrb.v2": 4, "neat": 2,
                     "jin": 2, "soose-nc": 2, "soose-wc": 2, "soose-fc": 2, "constant": 2,
-                    "feynman": 3}   # feynman: catalog tags (2026-11); keijzer, korns, poly, fastsrb, feynman: formulas as written
+                    "feynman": 3}   # feynman: catalog tags; keijzer, korns, poly, fastsrb, feynman: formulas as written
 
 
 @pytest.mark.parametrize("name,count", CURATED_COUNTS.items())
@@ -27,7 +27,7 @@ def test_load_curated_catalog_counts_and_metadata(name, count):
     cat = _local(name)
     assert isinstance(cat, ProblemCatalog)
     assert cat.name == name
-    assert cat.version == CURATED_VERSIONS.get(name, 1)   # bumped where the 2026-10-05 source audit fixed an entry
+    assert cat.version == CURATED_VERSIONS.get(name, 1)   # bumped where a source audit fixed an entry
     assert cat.source == "local"
     assert len(cat) == count
     assert len(list(cat.iter_expressions())) == count

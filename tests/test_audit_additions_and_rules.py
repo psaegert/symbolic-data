@@ -1,5 +1,5 @@
-"""The 2026-11-27 audit's rulings in the catalog builders (tools/catalog_build): compilations kept whole (residue
-members copied from the identical srbf problem), the rule for paper-vs-code conflicts (follow what produced the authors'
+"""The catalog builders' rules (tools/catalog_build): compilations kept whole (residue members copied from the
+identical problem already in the release), the rule for paper-vs-code conflicts (follow what produced the authors'
 published results), the added sets (LLM-SR oscillators, BMS Rössler, Brum et al.), the overlap fingerprint, the problem
 flags, and the metadata catalog_tags.py writes (stars from the deviations, notes, flags)."""
 import importlib.util
@@ -134,7 +134,7 @@ def test_apply_writes_benchmark_star_notes_and_flags_and_removes_record_ids(tmp_
     T.apply_yaml(path, row, {})
     md = yaml.safe_load(path.read_text())["metadata"]
     assert md["benchmark"] == "toy-bench" and md["display_name"] == "toy*" and md["problem_flags"] == {"trivial": ["e"]}
-    assert md["tags"] == {"tags": ["srbf-modified"]}             # no origin: the problem types replace it (2026-12-01)
+    assert md["tags"] == {"tags": ["srbf-modified"]}             # no origin: the problem types replace it
     assert md["srbf_notes"] == ["Follows the defining publication: as Keijzer", "Paper and code differ: the code's range"]
     assert "source_record" not in md and md["description"] == "a toy"
     T.apply_yaml(path, {**row, "star": False, "srbf_notes": [], "problem_flags": {}}, {})

@@ -113,7 +113,7 @@ class SkeletonSampler:
         self.typed_slots = self._validate_typed_slots(typed_slots or {})
         # Per-expression prior on the number of distinct leaf symbols (variables + the constant
         # slot). The legacy draw is UNIFORM up to the leaf count, so long expressions use most
-        # of the available variables: measured on the T4 prior, 49% of delivered skeletons use
+        # of the available variables: measured on a training prior, 49% of delivered skeletons use
         # >= 6 distinct variables (31% use 8+) against 12% (1%) of the benchmark laws. The prior
         # is drawn per expression and truncated to [1, min(leaves, n_variables)]; `None` keeps
         # the legacy uniform draw (byte-identical).
@@ -121,7 +121,7 @@ class SkeletonSampler:
                                          if n_unique_variables_prior is not None else None)
 
         self._n_leaves = 1
-        # The SHAPE dial (owner design 2026-09-03): the unary multiplicity the tree recursion
+        # The SHAPE dial: the unary multiplicity the tree recursion
         # sees, against binary = leaf = 1. 1.0 is the legacy uniform shape; 0.5 halves the
         # mass of "apply a function" against the four arithmetic combinations at every node.
         # Orthogonal to the catalog weights, which decide WHICH function or operator fills a
@@ -160,7 +160,7 @@ class SkeletonSampler:
             self._n_unary_operators,
             self._n_binary_operators,
         )
-        # Per-EXPRESSION operator profiles (2026-09-02, measured on the T4 prior): the per-node
+        # Per-EXPRESSION operator profiles (measured on a training prior): the per-node
         # draw dilutes every expression -- with p_trans ~ 0.23 per draw and unary draws 82%
         # transcendental, 89% of delivered skeletons contain a transcendental and 0.9% are
         # single-class, against 45% / 19% for the benchmark laws. A profile is drawn ONCE per
@@ -173,7 +173,7 @@ class SkeletonSampler:
         self._profile_probs = (np.array([p['weight'] for p in self._profiles], dtype=np.float64)
                                / sum(p['weight'] for p in self._profiles)) if self._profiles else None
         self._active_profile: dict[str, Any] | None = None
-        # Per-EXPRESSION operator FAMILIES (owner ruling 2026-09-02): one independent coin per
+        # Per-EXPRESSION operator FAMILIES: one independent coin per
         # family decides whether the family is available in this expression; a family with
         # p = 1 is always present (the arithmetic base). Every present family carries the same
         # total weight as the base, uniform within the family, so the arity balance is derived,
@@ -185,7 +185,7 @@ class SkeletonSampler:
         self._families = self._validate_families(operator_families)
         self._family_profiles: dict[tuple[int, ...], dict[str, Any]] = {}
         self._max_operators = max_operators
-        # DEPTH PRIOR (owner design 2026-09-03): a unary node in F -- every unary-effective
+        # DEPTH PRIOR: a unary node in F -- every unary-effective
         # operator except the transparent ones, default neg/inv -- at CHAIN depth c (consecutive
         # F-ancestors directly above it, transparent operators looked through, any binary node
         # resets to 0) carries weight unary_mass * nesting_decay^c; transparent unaries carry
@@ -229,11 +229,11 @@ class SkeletonSampler:
                     raise ValueError(f'alternation_decay must lie in (0, 1], got {alternation_decay!r}')
                 cls_of = {'+': 'A', '-': 'A', '*': 'M', '/': 'M'}
                 self._nesting.update({'delta': delta, 'bin_class': [cls_of.get(op, op) for op in self.binary_operators]})
-            # COHERENCE PRIOR (owner request 2026-11-03, for T8.3): which function fills a counted unary
+            # COHERENCE PRIOR: which function fills a counted unary
             # node. Real formulas speak one family of functions at a time -- among the Wikidata defining
             # formulas with two or more function nodes, two of them share a family 85 % of the time against
             # 30 % for labels drawn independently from the same shares, while the independent per-node draw
-            # gives 17 % (2026-11-03). The labels of one expression are a Dirichlet-multinomial (Polya urn)
+            # gives 17 %. The labels of one expression are a Dirichlet-multinomial (Polya urn)
             # draw: the k-th function node takes family f with probability
             #     (alpha * pi_f + n_f) / (alpha + k - 1),
             # pi_f the family's share of the operator weights, n_f the nodes already in f; inside a family
@@ -426,7 +426,7 @@ class SkeletonSampler:
         base_mass = float(sum(self.operator_weights.get(op, 0) for f in base for op in f['operators']))
         if base_mass <= 0:
             raise ValueError('operator_families: the base families carry zero operator_weight')
-        # No operator is dropped by omission (owner ruling 2026-09-02): every operator the
+        # No operator is dropped by omission: every operator the
         # catalog weights above zero must belong to some family, or it would never be drawn.
         covered = {op for f in out for op in f['operators']}
         uncovered = sorted(op for op, w in self.operator_weights.items() if w > 0 and op in known and op not in covered)

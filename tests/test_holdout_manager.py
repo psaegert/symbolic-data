@@ -96,7 +96,7 @@ def test_default_grid_is_deterministic():
 
 
 def test_hash_layer_matches_renamed_and_literal_skeletons():
-    """Mirror of the flash-ansr bug-2 fix: renames and literals must not defeat the hash layer."""
+    """Mirror of a flash-ansr fix: renames and literals must not defeat the hash layer."""
     from symbolic_data._generate.holdout import HoldoutManager
 
     manager = HoldoutManager(n_variables=2, allow_nan=False)
@@ -107,7 +107,7 @@ def test_hash_layer_matches_renamed_and_literal_skeletons():
 
 def test_unevaluable_candidate_keys_to_the_sentinel_and_never_matches():
     """A lambdify-folded arbitrary-precision int makes numpy ufuncs raise TypeError
-    (np.exp(bigint) killed a streaming worker live, 2026-08-24). The evaluation keys
+    (np.exp(bigint) has killed a streaming worker). The evaluation keys
     such a candidate to a sentinel instead of propagating -- it can only over-reject,
     never crash the producer."""
     import numpy as np
@@ -136,8 +136,8 @@ def test_unevaluable_candidate_keys_to_the_sentinel_and_never_matches():
 def test_safe_f_returns_nan_on_ufunc_refusal():
     """The single choke point: every evaluation path flows through safe_f, and a
     bigint the ufunc refuses becomes an all-NaN vector (the universal reject
-    signal), never an exception (np.sinh(bigint) killed a T16 worker through the
-    data sampler after the holdout-only guard, 2026-08-24)."""
+    signal), never an exception (np.sinh(bigint) has killed a training worker through
+    the data sampler after the holdout-only guard)."""
     import numpy as np
     from symbolic_data.compilation import safe_f
 
@@ -152,7 +152,7 @@ def test_safe_f_returns_nan_on_ufunc_refusal():
 
 def test_direct_expression_calls_survive_ufunc_refusal():
     """The box search and data evaluation call the lambdified function DIRECTLY --
-    not through safe_f -- and killed workers three times on 2026-08-24 (exp, sinh,
+    not through safe_f -- and have killed workers three times (exp, sinh,
     cosh of lambdify-folded bigints). The direct-call guard returns NaN there."""
     import numpy as np
     from symbolic_data.generative import _call_expression

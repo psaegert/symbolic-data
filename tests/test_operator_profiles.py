@@ -1,4 +1,4 @@
-"""Per-expression operator profiles (2026-09-02): a profile is drawn once per expression, nodes
+"""Per-expression operator profiles: a profile is drawn once per expression, nodes
 sample from its operator subset, and the unary/binary tree recursion runs on the profile's
 weight mass per arity class. The legacy sampler (no `operator_profiles`) must stay byte-identical."""
 import json

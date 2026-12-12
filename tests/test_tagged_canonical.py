@@ -1,6 +1,6 @@
 """``tagged_canonical`` is simplify IN the tagged dialect -- a different normal form
 from the prefix-dialect canonical, not a respelling of it. Specimens below are
-measured engine output (acj-4-llm_0.16, simplipy 0.16.0, 2026-12-11), pinned; each was checked against its input
+measured engine output (acj-4-llm_0.16, simplipy 0.16.0), pinned; each was checked against its input
 numerically. Since 0.16 a number is one token in both dialects (``1.4`` and ``3/2`` stay whole, where 0.14 and 0.15
 wrote ``<mul> 7 <div> 5 </mul>``), and a negative power is the reciprocal of the positive power inside the product;
 re-measure when a SimpliPy release changes the canonical form."""

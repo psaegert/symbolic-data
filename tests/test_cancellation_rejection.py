@@ -1,4 +1,4 @@
-"""sample_skeleton rejects cancellation artefacts (owner ruling 2026-09-02): a draw whose
+"""sample_skeleton rejects cancellation artefacts: a draw whose
 simplification removes every variable it placed is resampled; a draw made without variables
 (the constant slot alone) is a deliberate constant law and passes."""
 import os

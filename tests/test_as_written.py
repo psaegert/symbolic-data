@@ -1,4 +1,4 @@
-"""Formulas as written (owner rulings 2026-11-26/27; tools/catalog_build/as_written.py): a catalog's prepared formula is
+"""Formulas as written (tools/catalog_build/as_written.py): a catalog's prepared formula is
 the authors' formula with 1:1 renames only, pi and e stay names, named constants become numbers, and every prepared
 formula computes its raw formula as SimpliPy reads it (formula_gate)."""
 import importlib.util
@@ -162,7 +162,7 @@ def _problems(catalog: str):
 
 def test_every_problem_level_change_is_recorded_and_holds():
     """tags/problem_changes.json: each removed problem is gone and its drop is listed with a reason (tags/dropped.json),
-    each returned problem is back, each truth that now exists exists; every drop of 2026-11-30 is listed per problem."""
+    each returned problem is back, each truth that now exists exists; every drop of the as-written rebuild is listed per problem."""
     rows = P.problem_changes()
     kinds = {"removed", "returned", "truth-now-exists", "rows-changed"}
     dropped = P.dropped()

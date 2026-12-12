@@ -5,8 +5,7 @@ points afresh on every pass. **Frozen draws** fix that draw ahead of time: every
 written to disk with a manifest of sha256 sums, and an evaluation reads it instead of sampling. Every method, budget,
 shard and machine that reads the same render evaluates on the same data, bit for bit.
 
-symbolic-data renders (`symbolic-data render-draws`, `symbolic_data.draws`); an evaluation harness reads. srbf
-reads them through `data_source.draws` and refuses absent or mismatched draws (see its documentation).
+symbolic-data renders (`symbolic-data render-draws`, `symbolic_data.draws`); an evaluation harness reads.
 
 ## What one draw holds
 
@@ -40,14 +39,14 @@ them, where the benchmark's authors draw them unconditionally.
 - Only what the authors leave to chance differs between attempts: input points, random constants, per-run values.
   The formula and its fixed constants never change.
 - The attempts come in a fixed order, attempt `k` from its own seed (below). The rule that accepts an attempt is the
-  evaluation harness's, not symbolic-data's: srbf accepts the first attempt on which (a) every target is finite and
-  the FVU is defined on the fitting and on the held-out points, and at some restart (b) srbf's oracle (the ground
-  truth with its constants refitted, restart by restart from seeded starting values, at most 1,024 restarts, stopping
-  at the first that passes) reaches numeric recovery on the held-out points and (c) srbf's judge recognizes that
-  restart's refitted formula symbolically (`srbf.draw_acceptance`). An attempt fails only when no restart passes
-  both, and the document records the kind of each failed attempt (`failures`: `not_finite`, `fvu_undefined`,
-  `no_prediction`, `numeric` or `symbolic`, the first check it failed; `time` when the attempt reached srbf's CPU-time
-  cap per attempt, `srbf.headline.T_MAX`, before any restart passed).
+  evaluation harness's, not symbolic-data's. The rule used for the release accepts the first attempt on which (a)
+  every target is finite and the FVU is defined on the fitting and on the held-out points, and at some restart (b)
+  an oracle (the ground truth with its constants refitted, restart by restart from seeded starting values, at most
+  1,024 restarts, stopping at the first that passes) reaches numeric recovery on the held-out points and (c) a
+  symbolic judge recognizes that restart's refitted formula. An attempt fails only when no restart passes both, and
+  the document records the kind of each failed attempt (`failures`: `not_finite`, `fvu_undefined`, `no_prediction`,
+  `numeric` or `symbolic`, the first check it failed; `time` when the attempt reached the harness's CPU-time cap per
+  attempt before any restart passed).
 - When no attempt within `max_trials` is accepted, the problem keeps attempt 1 and is flagged `formula_inherent`:
   what defeats recovery is the formula (or the method), not the luck of the draw.
 - Formulas that are constants by construction (skeleton `<constant>`), data problems and stored problems are not
@@ -132,7 +131,7 @@ bytes: a render is reproducible when that passes.
 Formula evaluation may differ in the last bits between SimpliPy versions and machines, which is why a render is made
 once and read everywhere rather than redrawn from the seeds. The release's draws are rendered by
 `tools/catalog_build/render_draws.py` once the catalogs and the engine are final; on one machine with 8 workers the
-13,418 formula problems of srbf's release take about 3 minutes and 0.8 GB (float64, one draw each).
+13,418 formula problems of the release take about 3 minutes and 0.8 GB (float64, one draw each).
 
 From Python:
 

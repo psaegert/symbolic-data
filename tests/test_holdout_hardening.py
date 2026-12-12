@@ -1,8 +1,8 @@
-"""Regression tests for the 2026-08-25 holdout hardening (adversarial-audit findings).
+"""Regression tests for the holdout hardening.
 
-Every case here is a REPRODUCED leak from the audit: an expression that entered
-training while its family was declared held out. The ruled doctrine: over-rejection
-over contamination; families, not spellings.
+Every case here is a REPRODUCED leak: an expression that entered training while its
+family was declared held out. The design rule: over-rejection over contamination;
+families, not spellings.
 """
 import os
 import warnings
@@ -17,7 +17,7 @@ from symbolic_data.generative import LampleChartonCatalog
 @pytest.fixture(scope="module", params=["legacy", "precise"])
 def fastsrb_catalog(request):
     """Written against the legacy family key; every regression holds under the precise key (the default since
-    2026-11-28) too, so the module runs once per key, each named explicitly."""
+    0.19.0) too, so the module runs once per key, each named explicitly."""
     cfg_path = os.path.join(os.path.dirname(__file__), "..", "configs", "test", "catalog_train.yaml")
     config = yaml.safe_load(open(cfg_path, encoding="utf-8"))
     config["holdout_pools"] = ["fastsrb"]
@@ -28,7 +28,7 @@ def fastsrb_catalog(request):
 
 
 def test_full_pool_registers_or_raises(fastsrb_catalog):
-    # Audit L1: 64 of fastsrb's 120 power-bearing laws silently vanished behind a bare
+    # L1: 64 of fastsrb's 120 power-bearing laws once silently vanished behind a bare
     # `continue` (`**` missing from the plain arity table). Registration now either
     # covers the whole pool or raises; the quotiented family count must reflect all
     # 120 laws, not the 33 families of the power-free half.
@@ -61,7 +61,7 @@ def test_family_members_are_held_out(fastsrb_catalog, name, tokens):
 
 def test_ordinary_draws_mostly_pass(fastsrb_catalog):
     # The conservative direction must stay affordable: measured 0.30% rejection on
-    # 1000 ordinary draws of the v24.0-T16 config at hardening time, ~5% on THIS
+    # 1000 ordinary draws of a production training config at hardening time, ~5% on THIS
     # simpler test-config prior (more of its mass genuinely falls in fastsrb
     # families). Bound well above baseline so only a collision-class regression
     # (the const-key and nonfinite-mean classes added +7-8 points) fails.

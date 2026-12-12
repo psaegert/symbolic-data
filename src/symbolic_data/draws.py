@@ -23,9 +23,9 @@ What one draw holds:
 and one for the noise vectors. Only what the benchmark leaves to chance differs between attempts (input points,
 random constants, per-run values); the formula and its fixed constants never change. Which attempt a problem keeps
 is decided outside this module and handed to :func:`render` as an *attempts document*
-(``symbolic-data/draw-attempts``): srbf keeps the first attempt on which the problem's own formula, refitted, is
-recognized, and attempt 1 with the flag ``formula_inherent`` when no attempt within ``max_trials`` is (srbf's
-``srbf.draw_acceptance``). A problem the document does not list keeps attempt 1. :class:`CatalogDraws` is the
+(``symbolic-data/draw-attempts``): a consumer may keep the first attempt on which the problem's own formula,
+refitted, is recognized, and attempt 1 with the flag ``formula_inherent`` when no attempt within ``max_trials``
+is. A problem the document does not list keeps attempt 1. :class:`CatalogDraws` is the
 interface both sides share: the catalog's problems and attempt ``k`` of each, drawn exactly as the render draws it.
 A rerun with the same software and the same attempts writes the same bytes, and a problem's draw does not depend on
 the other problems of its catalog, on their order or on which ones are rendered.
@@ -76,7 +76,7 @@ MANIFEST = "manifest.json"
 DEFAULT_SEED_ROOT = "symbolic-data/frozen-draws/1"
 #: One draw per problem; the repeat index stays in the layout, so that a later render can add repeats.
 DEFAULT_REPEATS = (1,)
-#: The engine the ground truth is compiled with (srbf's suite engine).
+#: The engine the ground truth is compiled with (the suite engine).
 DEFAULT_ENGINE = "acj-4-llm_0.16"
 
 _CORE = ("x_support", "y_support", "x_validation", "y_validation")

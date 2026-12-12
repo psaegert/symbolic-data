@@ -30,8 +30,8 @@ pinned explicitly, never defaulted):
 ``rate`` and ``magnitude`` accept either a named family -- ``uniform``, ``loguniform``,
 ``beta`` (a, b), ``lognormal`` (median, sigma) -- or the legacy ``[lo, hi]`` pair, which
 means Uniform for a rate and LogUniform for a magnitude. ``scale``, ``sign`` and
-``min_count`` are optional and default to the pre-2026-08-27 behaviour, so a config
-written before then still produces byte-identical data.
+``min_count`` are optional and default to the behaviour before 0.16.0, which added them,
+so a config written before then still produces byte-identical data.
 
 The ``scale`` choice is the consequential one. ``mad`` measures kappa against
 ``1.4826 * MAD(y)`` -- the spread of the SIGNAL -- which makes an outlier's difficulty an
@@ -40,7 +40,7 @@ problems, and a median displacement of roughly 3,000 residual sigma, where the r
 statistics literature places outliers at 1-25). ``neighbour`` measures it against what the
 nearest neighbour in x fails to predict: it recovers the observation-noise scale when noise
 dominates, and stays finite and meaningful on clean data, where it reports how much y moves
-between adjacent points. Priors chosen 2026-08-26/27 from Kennedy et al. (2017) and
+between adjacent points. Priors chosen from Kennedy et al. (2017) and
 Oztuerk & Karabatsos (2017) for the rate, Hogg, Bovy & Lang (2010) for a log-scaled
 magnitude, and Hoeting, Raftery & Madigan (1996) for the at-least-one convention.
 
@@ -104,7 +104,7 @@ class Distribution:
 def _distribution(raw: Any, key: str, *, legacy: str) -> Distribution:
     """Parse a prior given either as ``{name: ..., ...}`` or as a legacy ``[lo, hi]`` pair.
 
-    The pair form is what every config written before 2026-08-27 uses; it maps onto
+    The pair form is what every config written before 0.16.0 uses; it maps onto
     ``legacy`` (uniform for rates, log-uniform for magnitudes) so those configs keep
     producing byte-identical data. New configs should name the family explicitly.
     """

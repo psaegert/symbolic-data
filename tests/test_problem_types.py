@@ -1,4 +1,4 @@
-"""srbf's four problem types (ruled 2026-12-01; tools/catalog_build/problem_types.py, tags/problem_types.json): the
+"""The release's four problem types (tools/catalog_build/problem_types.py, tags/problem_types.json): the
 list covers every release problem exactly once, its expansion is the per-problem list, and every catalog carries the
 types (each problem's ``problem_type``, each catalog's ``problem_types``)."""
 import importlib.util

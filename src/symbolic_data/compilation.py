@@ -10,7 +10,7 @@ def safe_f(f: Callable, X: np.ndarray, constants: np.ndarray | None = None) -> n
     An evaluation numpy refuses outright returns an all-NaN vector instead of
     raising: lambdify folds pure-integer subtrees into arbitrary-precision Python
     ints, and ufuncs raise TypeError on them (OverflowError on the int-to-f64
-    boundary). Seen live twice on 2026-08-24 -- np.exp(bigint) through the holdout
+    boundary). Seen twice in practice -- np.exp(bigint) through the holdout
     check and np.sinh(bigint) through the data sampler, each killing a streaming
     worker. NaN is exactly the signal every caller already rejects on (box
     resampling, allow_nan gates, the holdout sentinel), so the pathological

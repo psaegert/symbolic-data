@@ -1,4 +1,4 @@
-"""The registration-side sign closure (2026-11-05): a held-out law's family leaves its fittable constants free, so a
+"""The registration-side sign closure: a held-out law's family leaves its fittable constants free, so a
 law registered with one sign of a constant must also hold out the variant with the other sign -- even where the
 canonical form writes that sign into structure (here a sum becomes a difference)."""
 import os
@@ -146,7 +146,7 @@ def test_any_leaf_that_is_not_a_literal_is_a_variable():
 
 
 def test_the_variant_is_held_out_under_the_default_key():
-    """A config without `holdout_family` gets the precise key (2026-11-28), which holds the law and its sign variant
+    """A config without `holdout_family` gets the precise key (since 0.19.0), which holds the law and its sign variant
     out as well."""
     cfg_path = os.path.join(os.path.dirname(__file__), "..", "configs", "test", "catalog_train.yaml")
     config = yaml.safe_load(open(cfg_path, encoding="utf-8"))

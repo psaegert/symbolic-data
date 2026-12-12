@@ -34,7 +34,7 @@ def _default_extra_grids() -> tuple[np.ndarray, ...]:
     """A second, positive log-scale probe grid. Half-domain respellings of a held-out law
     (exp(log(x)), sqrt(x)^2) agree with it exactly where BOTH are defined; a grid that
     lives inside that shared domain makes their images collide with the law's instead of
-    being pushed apart by the NaN->0 fill on the mixed-sign grid (audit L4, 2026-08-25)."""
+    being pushed apart by the NaN->0 fill on the mixed-sign grid."""
     rng = np.random.default_rng(_DEFAULT_HOLDOUT_GRID_SEED + 1)
     positive_X = 10.0 ** rng.uniform(-3, 1, (512, 100))
     return (positive_X,)
@@ -45,7 +45,7 @@ def _default_constant_fills() -> np.ndarray:
     """Extra per-slot constant fills for parametric (constant-bearing) skeletons: a pair
     equivalent only under PERMUTING its constant slots images differently under one fill
     but identically under some transposed fill; matching on ANY fill closes that gap
-    (audit L8) at zero cost for the constant-free catalog path."""
+    at zero cost for the constant-free catalog path."""
     rng = np.random.default_rng(_DEFAULT_HOLDOUT_GRID_SEED + 2)
     return rng.uniform(-10, 10, (3, 100))
 
@@ -200,9 +200,9 @@ class HoldoutManager:
         Each image is standardized (mean 0, std 1, leading-sign canonical) before the
         4-dp rounding: a held-out law's whole output-affine family (a*f + b, either
         sign of a) shares one key, and large-magnitude laws stop failing the ABSOLUTE
-        4-dp tolerance on f64 associativity noise (audit L6). A constant image
+        4-dp tolerance on f64 associativity noise. A constant image
         standardizes to zeros -- every constant law shares one key, over-rejection in
-        the ruled direction. All-NaN / unevaluable images key to a per-grid sentinel
+        the safe direction. All-NaN / unevaluable images key to a per-grid sentinel
         that matches only other unevaluable images: fail-closed, never a leak.
         """
         variable_count = n_variables if n_variables is not None else self.n_variables

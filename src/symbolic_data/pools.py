@@ -6,7 +6,7 @@ every row available for fitting (the ``support`` arrays) and, when the authors g
 
 * ``"given"``: the validation arrays are the authors' test rows;
 * ``"none"``: the authors give no test split or procedure, so there is no test: the validation arrays are empty and
-  stay empty ("if people fail to tell us what to test on, we don't", owner 2026-10-17);
+  stay empty (no test the authors did not define);
 * ``{"random": f}``: the authors' procedure is a random split with a test fraction ``f`` (SRBench's 75/25 is
   ``{"random": 0.25}``); the support arrays hold all rows and every draw splits them anew, ``ceil(f * N)`` test
   rows as scikit-learn's ``train_test_split`` counts them;
@@ -14,7 +14,7 @@ every row available for fitting (the ``support`` arrays) and, when the authors g
   rows, the lists partition their positions, and every draw tests on one fold, picked at random, and fits on the
   others, so each run uses one of the authors' own splits.
 
-Every draw then takes at most ``n_support`` fitting rows and ``n_validation`` test rows (srbf: 512 each), without
+Every draw then takes at most ``n_support`` fitting rows and ``n_validation`` test rows, without
 replacement and in the pool's row order; a pool no larger than its cap is used whole, in its stored order. The draw
 is the :class:`~symbolic_data.source.ProblemSource`'s usage policy (:func:`draw_from_pools`), so each run of each
 method sees its own rows, as a formula catalog's problems are sampled afresh.

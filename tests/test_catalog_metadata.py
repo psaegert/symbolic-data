@@ -1,5 +1,5 @@
 """catalog_metadata: a catalog's metadata without its problems; and every release catalog in the repository names its
-benchmark (srbf averages by benchmark: the -restricted, -share-alike, -points and formula/data parts of one benchmark
+benchmark (an evaluation averages by benchmark: the -restricted, -share-alike, -points and formula/data parts of one benchmark
 share one slug; tools/catalog_build/tags/benchmarks.json)."""
 import json
 from pathlib import Path

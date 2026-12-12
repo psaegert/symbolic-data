@@ -3,8 +3,8 @@
 A :class:`Problem` is a single symbolic-regression problem -- a ground-truth skeleton plus
 its realized constants and sampled support/validation data (optionally noised). It is produced
 by *every* source (curated sets, on-the-fly generation, inline/materialized data); there is no
-dict-vs-dataclass split. It supersedes the old ``Sample`` dataclass and srbf's
-``EvaluationSample``.
+dict-vs-dataclass split. It supersedes the old ``Sample`` dataclass and the
+separate evaluation-side sample type.
 
 Conventions baked in (settled across the 0.4.0 design review):
 

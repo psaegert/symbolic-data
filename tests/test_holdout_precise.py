@@ -1,4 +1,4 @@
-"""The precise holdout family key (``holdout_family: precise``, 2026-11-20; the default since 2026-11-28).
+"""The precise holdout family key (``holdout_family: precise``; the default since 0.19.0).
 
 The legacy key masks every literal and then folds every operator with a ``<constant>`` operand into its other
 operand. With typed exponent slots that also strips exponents and root indices, and it folds ``c/X`` into ``X``, so
@@ -6,7 +6,7 @@ x^2, x^3, sqrt(x), c/(x+a) and a*x+b all reduce to the core ``x``. The precise k
 ``mask_fittable``: exponents and root indices are structure) and folds a constant only where it reparametrizes its
 operand affinely.
 
-Since 2026-11-28 a catalog that names no key gets ``precise``; ``legacy`` stays selectable by name (it reproduces
+Since 0.19.0 a catalog that names no key gets ``precise``; ``legacy`` stays selectable by name (it reproduces
 catalogs built before the change), so every legacy fixture here names it explicitly.
 """
 import inspect
@@ -211,9 +211,9 @@ def test_legacy_family_equalities_survive(precise, label, left, right):
 def test_subfamily_is_not_merged(precise):
     """SimpliPy 0.15's development canon (checked on 0593d63) writes x^2 + a*x + b nested, as x*(x + a) + b. The precise
     fold removes the shift inside the product, so the quadratic keys as x*x = x^2 and joins the square's family: a
-    containment merged (over-rejection, the doctrine's direction), not a leak. The 0.14 canon expands and keeps the two
-    apart. The owner's 2026-11-22 ruling (no Horner nesting in the canon) should restore that on the released rules, so
-    the check stays live: it is an expected failure only while the engine nests."""
+    containment merged (over-rejection, the safe direction), not a leak. The 0.14 canon expands and keeps the two
+    apart, and so does a canon without Horner nesting, so the check stays live: it is an expected failure only while
+    the engine nests."""
     square = precise.holdout_family_prototype(["pow", "+", "x1", "1.0", "2"])
     expanded_tokens = ["+", "+", "pow", "x1", "2", "*", "2.0", "x1", "1.0"]
     expanded = precise.holdout_family_prototype(expanded_tokens)
