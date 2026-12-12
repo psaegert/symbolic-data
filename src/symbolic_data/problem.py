@@ -8,9 +8,11 @@ separate evaluation-side sample type.
 
 Conventions baked in (settled across the 0.4.0 design review):
 
-* Noise is on the *target* ``y`` only (measurement noise); ``X`` is never noised. We keep both
-  the clean ``y_*`` (for ground-truth evaluation, e.g. FVU) and ``y_*_noisy`` (what a model
-  actually fits). When the source's noise spec is null/zero, ``y_*_noisy`` is the same array.
+* Noise is on the *target* ``y`` (measurement noise), and on the inputs only under the structure x
+  shape noise model's ``x`` block: then ``x_*_noisy`` holds the observed inputs and ``x_*`` the clean
+  ones. We keep both the clean ``y_*`` (for ground-truth evaluation, e.g. FVU) and ``y_*_noisy``
+  (what a model actually fits). When the source's noise spec is null/zero, ``y_*_noisy`` is the
+  same array and ``x_*_noisy`` is None.
 * ``meta`` is the catch-all for source-specific provenance (units, moniker, source, a draw
   index, ...). Stable keys may be promoted to real fields later without breaking consumers.
 * The placeholder protocol lets a source yield a marked placeholder (instead of silently
