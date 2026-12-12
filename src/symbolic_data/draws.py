@@ -81,7 +81,9 @@ DEFAULT_ENGINE = "acj-4-llm_0.16"
 
 _CORE = ("x_support", "y_support", "x_validation", "y_validation")
 _NOISE = ("noise_support", "noise_validation")
-_OPTIONAL = ("y_reference_support", "y_reference_validation", "outlier_mask_support", "outlier_mask_validation")
+_OPTIONAL = ("y_reference_support", "y_reference_validation", "outlier_mask_support", "outlier_mask_validation",
+             "x_support_noisy", "x_validation_noisy", "y_err_support", "y_err_validation", "x_err_support",
+             "x_err_validation")
 _NOISY = (("y_support_noisy", "y_support"), ("y_validation_noisy", "y_validation"))
 
 

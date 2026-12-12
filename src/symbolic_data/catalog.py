@@ -72,7 +72,9 @@ _PROBLEM_ARRAY_FIELDS = ("x_support", "y_support", "y_support_noisy", "x_validat
 # optional per-problem arrays: reference-law predictions (absent for synthetic problems)
 # and noise-mixture outlier masks (absent without a mixture spec)
 _PROBLEM_OPTIONAL_ARRAY_FIELDS = ("y_reference_support", "y_reference_validation",
-                                  "outlier_mask_support", "outlier_mask_validation")
+                                  "outlier_mask_support", "outlier_mask_validation",
+                                  "x_support_noisy", "x_validation_noisy", "y_err_support", "y_err_validation",
+                                  "x_err_support", "x_err_validation")
 
 
 @dataclass

@@ -63,9 +63,11 @@ from typing import Any, Mapping
 
 import numpy as np
 
+from symbolic_data import noise_registry
+from symbolic_data.noise_registry import SHAPES, STRUCTURES, robust_scale, standardized_shape
 from symbolic_data.numeric import STORAGE_DTYPE
 
-__all__ = ["Distribution", "NoiseSpec", "apply_noise"]
+__all__ = ["Distribution", "NoiseSpec", "NoiseResult", "apply_noise", "apply_noise_full", "standardized_shape"]
 
 _TYPE_NAMES = ("additive", "multiplicative")
 
@@ -172,16 +174,29 @@ class NoiseSpec:
     #: the legacy Bernoulli draw (which frequently yields no outlier at all at small n);
     #: 1 conditions the count on being at least one.
     outlier_min_count: int = 0
+    #: The structure x shape model (see apply_noise_full). None <=> the ``types`` form.
+    structure: "StructureSpec | None" = None
+    shape: "ShapeSpec | None" = None
+    #: Errors in x (None <=> x is never noised) and exact error bars (None <=> none are reported).
+    x: "XNoiseSpec | None" = None
+    error_bars: "ErrorBarSpec | None" = None
 
     @classmethod
     def parse(cls, raw: Mapping[str, Any]) -> "NoiseSpec":
-        """Validate a ``sampling.noise`` mapping; every key required, unknown keys refused."""
-        required = {"p_clean", "types", "level", "outliers"}
-        if set(raw) != required:
-            missing, unknown = required - set(raw), set(raw) - required
+        """Validate a ``sampling.noise`` mapping; every key required, unknown keys refused.
+
+        Two forms. The ``types`` form: ``{p_clean, types, level, outliers}``. The structure x shape form:
+        ``{p_clean, level, outliers, structure, shape}`` plus the optional ``x`` and ``error_bars`` blocks, every key
+        inside them required. ``types`` and ``structure``/``shape`` exclude each other."""
+        if "structure" in raw or "shape" in raw:
+            required, optional = {"p_clean", "level", "outliers", "structure", "shape"}, {"x", "error_bars"}
+        else:
+            required, optional = {"p_clean", "types", "level", "outliers"}, set()
+        if not required <= set(raw) or set(raw) - required - optional:
+            missing, unknown = required - set(raw), set(raw) - required - optional
             raise ValueError(f"noise spec: missing keys {sorted(missing)}, unknown keys {sorted(unknown)} "
                              f"(all of {sorted(required)} are required; priors are pinned, never defaulted)")
-        types = raw["types"]
+        types = raw.get("types", {"additive": 1.0})
         if not isinstance(types, Mapping) or not types or not set(types) <= set(_TYPE_NAMES):
             raise ValueError(f"noise.types must be a non-empty mapping over {_TYPE_NAMES} (got {types!r})")
         weights = np.array([float(types[name]) for name in types], dtype=np.float64)
@@ -222,6 +237,10 @@ class NoiseSpec:
             outlier_scale=scale_mode,
             outlier_sign=tuple(sign_w / sign_w.sum()),
             outlier_min_count=min_count,
+            structure=StructureSpec.parse(raw["structure"]) if "structure" in raw else None,
+            shape=ShapeSpec.parse(raw["shape"]) if "shape" in raw else None,
+            x=XNoiseSpec.parse(raw["x"]) if "x" in raw else None,
+            error_bars=ErrorBarSpec.parse(raw["error_bars"]) if "error_bars" in raw else None,
         )
 
 
@@ -375,3 +394,369 @@ def apply_noise(
     draw = {"type": kind, "level": level, "outlier_rate": rate, "scale": scale,
             "outlier_scale": outlier_scale, "outlier_sign": sign_mode}
     return arrays[0], arrays[1], masks[0], masks[1], draw
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# The structure x shape model. The families -- what each structure and shape means, its parameters, its
+# exact bars and its likelihood -- live in symbolic_data.noise_registry; this section is the PRIOR over them and the
+# per-instance draw.
+#
+# One instance draws, in order (every probability below is a spec key):
+#   * clean with p_clean; else y is noised: a structure, a shape (and their parameters), a level, a composed floor;
+#   * a bar-reporting STYLE for the whole dataset: none / y only / every noised coordinate / ragged (each noised
+#     coordinate on its own coin). Reporting is a property of the dataset, so the coordinates' bars are not
+#     independent: a dataset that reports x errors almost always reports y errors too;
+#   * errors in x with p_instance: an instance RATE r ~ Beta (mean, concentration) and each observed column noised
+#     with probability r (at least one) -- beta-binomial, so "every input carries errors" is common, not a product
+#     of coin flips. With p_shared_model all noised columns share one structure x shape model (one instrument);
+#     their levels always share an instance level (log-uniform) with a reflected log-normal jitter per column, which
+#     keeps each column's level marginal log-uniform. Realized x errors stay independent across columns and of y;
+#   * outliers on y (orthogonal, as in the ``types`` form).
+# Columns: ``x_observed`` (default: all) are the inputs the observer sees. Errors in x and the ``input`` structure
+# range over them only, and exchangeably, so noise never tells a column the law uses from one it ignores.
+# ---------------------------------------------------------------------------------------------------------------------
+_BAR_STYLES = ("none", "y_only", "all", "ragged")
+
+
+def _weights(raw: Any, key: str, names: tuple[str, ...]) -> tuple[tuple[str, ...], tuple[float, ...]]:
+    if not isinstance(raw, Mapping) or not raw or not set(raw) <= set(names):
+        raise ValueError(f"noise.{key} must be a non-empty mapping over {names} (got {raw!r})")
+    w = np.array([float(raw[n]) for n in raw], dtype=np.float64)
+    if np.any(w < 0.0) or not np.all(np.isfinite(w)) or w.sum() <= 0.0:
+        raise ValueError(f"noise.{key} weights must be non-negative and not all zero (got {raw!r})")
+    keep = w > 0.0
+    return tuple(n for n, k in zip(raw, keep) if k), tuple(w[keep] / w[keep].sum())
+
+
+def _exact_keys(raw: Any, key: str, keys: set[str]) -> Mapping[str, Any]:
+    if not isinstance(raw, Mapping) or set(raw) != keys:
+        got = sorted(raw) if isinstance(raw, Mapping) else raw
+        raise ValueError(f"noise.{key} needs exactly the keys {sorted(keys)} (got {got!r}); priors are pinned")
+    return raw
+
+
+@dataclass(frozen=True)
+class StructureSpec:
+    names: tuple[str, ...]
+    weights: tuple[float, ...]
+    power_exponent: tuple[float, float]     # p ~ Uniform
+    input_slope: tuple[float, float]        # a ~ Uniform
+    random_log_sd: tuple[float, float]      # r ~ Uniform
+    p_composed: float
+
+    @classmethod
+    def parse(cls, raw: Any) -> "StructureSpec":
+        raw = _exact_keys(raw, "structure", {"weights", "power_exponent", "input_slope", "random_log_sd", "p_composed"})
+        names, weights = _weights(raw["weights"], "structure.weights", tuple(STRUCTURES))
+        p_composed = _probability(raw["p_composed"], "structure.p_composed")
+        spec = cls(names, weights, _bounds(raw["power_exponent"], "structure.power_exponent", positive=True),
+                   _bounds(raw["input_slope"], "structure.input_slope", positive=False),
+                   _bounds(raw["random_log_sd"], "structure.random_log_sd", positive=True), p_composed)
+        for coordinate in ("y", "x"):
+            mass = spec.value_dependent_mass(coordinate)
+            if p_composed > 0.0 and p_composed > mass + 1e-12:
+                raise ValueError(
+                    f"noise.structure.p_composed {p_composed} exceeds the value-dependent structures' weight {mass:.4g}"
+                    f" for {coordinate}: a composed coordinate needs one, and the stated structure weights stay the "
+                    f"realized shares")
+        return spec
+
+    def _effective(self, coordinate: str) -> tuple[tuple[str, ...], np.ndarray]:
+        keep = [coordinate == "y" or STRUCTURES[n].on_inputs for n in self.names]
+        names = tuple(n for n, k in zip(self.names, keep) if k)
+        w = np.asarray(self.weights, dtype=np.float64)[np.asarray(keep, dtype=bool)]
+        if not names:
+            return ("homoscedastic",), np.ones(1)
+        return names, w / w.sum()
+
+    def value_dependent_mass(self, coordinate: str = "y") -> float:
+        """Probability that a draw for this coordinate is value-dependent (the structures a floor can compose with)."""
+        names, w = self._effective(coordinate)
+        return float(sum(wi for n, wi in zip(names, w) if STRUCTURES[n].value_dependent))
+
+    def p_composed_given_value_dependent(self, coordinate: str = "y") -> float:
+        """``p_composed`` is the composed share of ALL noised coordinates; a floor composes with value-dependent draws
+        only, so they compose at this conditional rate and the stated structure weights remain the realized shares."""
+        mass = self.value_dependent_mass(coordinate)
+        return 0.0 if mass <= 0.0 else min(1.0, self.p_composed / mass)
+
+    def draw(self, rng: np.random.Generator, coordinate: str = "y") -> tuple[str, dict[str, float]]:
+        names, w = self._effective(coordinate)
+        name = names[int(rng.choice(len(names), p=w))]
+        params: dict[str, float] = {}
+        if name == "power":
+            params["power_exponent"] = float(rng.uniform(*self.power_exponent))
+        elif name == "input":
+            params["input_slope"] = float(rng.uniform(*self.input_slope))   # the column is chosen from the data
+        elif name == "random":
+            params["random_log_sd"] = float(rng.uniform(*self.random_log_sd))
+        return name, params
+
+
+@dataclass(frozen=True)
+class ShapeSpec:
+    names: tuple[str, ...]
+    weights: tuple[float, ...]
+    student_t_df: tuple[float, float]               # LogUniform
+    skew_normal_alpha: tuple[float, float]          # |alpha| ~ Uniform, sign 50/50
+    asymmetric_laplace_kappa: tuple[float, float]   # LogUniform
+
+    @classmethod
+    def parse(cls, raw: Any) -> "ShapeSpec":
+        raw = _exact_keys(raw, "shape", {"weights", "student_t_df", "skew_normal_alpha", "asymmetric_laplace_kappa"})
+        names, weights = _weights(raw["weights"], "shape.weights", tuple(SHAPES))
+        return cls(names, weights, _bounds(raw["student_t_df"], "shape.student_t_df", positive=True),
+                   _bounds(raw["skew_normal_alpha"], "shape.skew_normal_alpha", positive=True),
+                   _bounds(raw["asymmetric_laplace_kappa"], "shape.asymmetric_laplace_kappa", positive=True))
+
+    def draw(self, rng: np.random.Generator) -> tuple[str, float | None]:
+        name = self.names[int(rng.choice(len(self.names), p=self.weights))]
+        if name == "student_t":
+            return name, float(_log_uniform(rng, self.student_t_df))
+        if name == "skew_normal":
+            return name, float(rng.uniform(*self.skew_normal_alpha) * (1.0 if rng.random() < 0.5 else -1.0))
+        if name == "asymmetric_laplace":
+            return name, float(_log_uniform(rng, self.asymmetric_laplace_kappa))
+        return name, None
+
+
+def _beta_from(raw: Any, key: str) -> tuple[float, float]:
+    raw = _exact_keys(raw, key, {"mean", "concentration"})
+    mean, conc = float(raw["mean"]), float(raw["concentration"])
+    if not (0.0 < mean < 1.0 and np.isfinite(conc) and conc > 0.0):
+        raise ValueError(f"noise.{key}: mean in (0, 1) and concentration > 0 (got {dict(raw)!r})")
+    return mean * conc, (1.0 - mean) * conc
+
+
+@dataclass(frozen=True)
+class XNoiseSpec:
+    p_instance: float                 # of the y-noised instances
+    columns: tuple[float, float]      # Beta(a, b) of the instance's per-column rate
+    level: tuple[float, float]        # the instance level ~ LogUniform
+    level_log_sd: float               # per-column jitter around it (reflected: the marginal stays log-uniform)
+    p_shared_model: float             # all noised columns share one structure x shape model
+
+    @classmethod
+    def parse(cls, raw: Any) -> "XNoiseSpec":
+        raw = _exact_keys(raw, "x", {"p_instance", "columns", "level", "level_log_sd", "p_shared_model"})
+        sd = float(raw["level_log_sd"])
+        if not (np.isfinite(sd) and sd >= 0.0):
+            raise ValueError(f"noise.x.level_log_sd must be >= 0 (got {raw['level_log_sd']!r})")
+        return cls(_probability(raw["p_instance"], "x.p_instance"), _beta_from(raw["columns"], "x.columns"),
+                   _bounds(raw["level"], "x.level", positive=True), sd,
+                   _probability(raw["p_shared_model"], "x.p_shared_model"))
+
+
+@dataclass(frozen=True)
+class ErrorBarSpec:
+    styles: tuple[str, ...]
+    weights: tuple[float, ...]
+    p_ragged: float                   # per noised coordinate, in the ragged style
+
+    @classmethod
+    def parse(cls, raw: Any) -> "ErrorBarSpec":
+        raw = _exact_keys(raw, "error_bars", {"styles", "p_ragged"})
+        styles, weights = _weights(raw["styles"], "error_bars.styles", _BAR_STYLES)
+        return cls(styles, weights, _probability(raw["p_ragged"], "error_bars.p_ragged"))
+
+    def draw(self, rng: np.random.Generator) -> str:
+        return self.styles[int(rng.choice(len(self.styles), p=self.weights))]
+
+    def reports(self, style: str, coordinate: str, rng: np.random.Generator) -> bool:
+        if style == "ragged":
+            return bool(rng.random() < self.p_ragged)
+        return style == "all" or (style == "y_only" and coordinate == "y")
+
+    @property
+    def p_y(self) -> float:
+        """The share of noised instances whose y carries bars."""
+        w = dict(zip(self.styles, self.weights))
+        return w.get("y_only", 0.0) + w.get("all", 0.0) + w.get("ragged", 0.0) * self.p_ragged
+
+
+def _reflect(t: float, lo: float, hi: float) -> float:
+    """Fold ``t`` into [lo, hi] by reflection at the walls (a uniform stays uniform under reflected jitter)."""
+    width = hi - lo
+    if width <= 0.0:
+        return lo
+    u = (t - lo) % (2.0 * width)
+    return lo + (u if u <= width else 2.0 * width - u)
+
+
+def _draw_model(spec: NoiseSpec, rng: np.random.Generator, coordinate: str, level: float,
+                floor_bounds: tuple[float, float]) -> dict[str, Any]:
+    """A coordinate's noise model (registry keys), without data-dependent parameters (the input column)."""
+    structure, params = spec.structure.draw(rng, coordinate)
+    shape, param = spec.shape.draw(rng)
+    model: dict[str, Any] = {"structure": structure, **params, "shape": shape, "shape_param": param,
+                             "level": float(level), "composed": False}
+    if STRUCTURES[structure].value_dependent and rng.random() < spec.structure.p_composed_given_value_dependent(
+            coordinate):
+        model.update(composed=True, floor_level=float(_log_uniform(rng, floor_bounds)))
+    if SHAPES[shape].multiplicative and not (structure == "proportional" and not model["composed"]):
+        model["shape"] = "gaussian"      # multiplicative log-normal noise needs the plain proportional structure
+    return model
+
+
+def _noise_coordinate(v: np.ndarray, model: dict[str, Any], rng: np.random.Generator, x_all: np.ndarray | None,
+                      observed: list[int]) -> tuple[np.ndarray, np.ndarray, np.ndarray, dict[str, Any]] | None:
+    """Noise one coordinate (all its points, support and validation together) under ``model``; the ``input``
+    structure picks its column among the observed inputs that vary. None <=> ``v`` has no scale (all zero): the
+    coordinate stays clean, and says so."""
+    if robust_scale(v) == 0.0:
+        return None
+    model = dict(model)
+    if model["structure"] == "input":
+        varying = [j for j in observed if x_all is not None and np.ptp(x_all[:, j]) > 0.0]
+        if varying:
+            model["input_column"] = int(varying[int(rng.integers(len(varying)))])
+        else:    # no varying input: a constant scale, stated as such
+            model["structure"] = "homoscedastic"
+            model.pop("input_slope", None)
+            if model.get("composed"):
+                model.update(composed=False, floor_level=None)
+    obs, lo, hi = noise_registry.sample(model, v, rng, x_all)
+    return obs, lo, hi, model
+
+
+@dataclass
+class NoiseResult:
+    """Everything one noise draw produces. ``x_*_noisy`` is None when no x column was noised; ``y_err_*`` is
+    ``(n, 2)`` = (lower, upper) bar or None; ``x_err_*`` is ``(n, d, 2)`` with NaN in columns without bars, or None."""
+
+    y_support_noisy: np.ndarray
+    y_validation_noisy: np.ndarray
+    outlier_mask_support: np.ndarray
+    outlier_mask_validation: np.ndarray
+    draw: dict[str, Any]
+    x_support_noisy: np.ndarray | None = None
+    x_validation_noisy: np.ndarray | None = None
+    y_err_support: np.ndarray | None = None
+    y_err_validation: np.ndarray | None = None
+    x_err_support: np.ndarray | None = None
+    x_err_validation: np.ndarray | None = None
+
+
+def _stored(a: np.ndarray) -> np.ndarray | None:
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        out = np.asarray(a, dtype=np.float64).astype(STORAGE_DTYPE)
+    return out if (not out.size or bool(np.all(np.isfinite(out)))) else None
+
+
+def _apply_outliers(noisy: np.ndarray, rate: float, sign_mode: str, outlier_scale: float, spec: NoiseSpec,
+                    rng: np.random.Generator) -> tuple[np.ndarray, np.ndarray]:
+    mask = np.zeros(noisy.shape, dtype=bool)
+    if rate > 0.0 and noisy.size:
+        mask = _outlier_positions(noisy.size, rate, spec.outlier_min_count, rng).reshape(noisy.shape)
+        kappa = np.asarray(spec.outlier_magnitude.draw(rng, size=noisy.shape), dtype=np.float64)
+        if sign_mode == "up":
+            sign = np.ones(noisy.shape)
+        elif sign_mode == "down":
+            sign = -np.ones(noisy.shape)
+        else:
+            sign = np.where(rng.random(noisy.shape) < 0.5, -1.0, 1.0)
+        noisy = np.where(mask, noisy + sign * kappa * outlier_scale, noisy)
+    return noisy, mask
+
+
+def apply_noise_full(
+        spec: NoiseSpec,
+        y_support: np.ndarray,
+        y_validation: np.ndarray,
+        rng: np.random.Generator,
+        x_support: np.ndarray | None = None,
+        x_validation: np.ndarray | None = None,
+        x_observed: Any = None,
+) -> NoiseResult | None:
+    """One per-instance noise draw. A legacy spec (``types``) delegates to :func:`apply_noise`, so its data and RNG
+    stream are byte-identical; a structure x shape spec noises y (and, per ``x``, input columns) and reports exact
+    bars per ``error_bars`` (see the section comment). None <=> a noised array went non-finite at the storage width:
+    reject the trial. ``f`` is never re-evaluated: the clean y belongs to the clean x; only observations change.
+    ``x_observed``: the column indices the observer sees (None = all); the draw records them as ``observed``."""
+    if spec.structure is None or spec.shape is None:
+        legacy = apply_noise(spec, y_support, y_validation, rng, x_support=x_support, x_validation=x_validation)
+        return None if legacy is None else NoiseResult(*legacy)
+    ys64 = np.asarray(y_support, dtype=np.float64)
+    yv64 = np.asarray(y_validation, dtype=np.float64)
+    n_s = ys64.shape[0]
+    y_all = np.concatenate([ys64.reshape(-1), yv64.reshape(-1)])
+    x_all = None
+    if x_support is not None and x_validation is not None:
+        x_all = np.concatenate([np.asarray(x_support, dtype=np.float64), np.asarray(x_validation, dtype=np.float64)])
+    d = 0 if x_all is None or x_all.ndim != 2 else x_all.shape[1]
+    observed = (list(range(d)) if x_observed is None
+                else sorted({int(j) for j in x_observed if 0 <= int(j) < d}))
+    scale = robust_scale(y_all)
+    outlier_scale = scale
+    if spec.outlier_scale == "neighbour":
+        nn = _neighbour_scale(x_support, ys64) if x_support is not None else 0.0
+        outlier_scale = nn if nn > 0.0 else scale
+
+    draw: dict[str, Any] = {"type": "clean", "level": 0.0, "scale": scale, "outlier_scale": outlier_scale}
+    if x_all is not None:
+        draw["observed"] = observed
+    y_obs, y_err, x_obs, x_err = y_all.copy(), None, None, None
+    if rng.random() >= spec.p_clean:
+        model = _draw_model(spec, rng, "y", float(_log_uniform(rng, spec.level)), spec.level)
+        noised = _noise_coordinate(y_all, model, rng, x_all, observed)
+        if noised is not None:     # else: an all-zero y has no scale to be noised in -- clean, and labelled so
+            y_obs, lo, hi, model = noised
+            draw.update(model, type=model["structure"])
+            style = spec.error_bars.draw(rng) if spec.error_bars is not None else "none"
+            draw["bars"] = style
+            if spec.error_bars is not None and spec.error_bars.reports(style, "y", rng):
+                y_err = np.stack([lo, hi], axis=-1)
+            if spec.x is not None and x_all is not None and observed and rng.random() < spec.x.p_instance:
+                x_obs, x_info = x_all.copy(), {}
+                x_err = np.full(x_all.shape + (2,), np.nan)
+                rate = float(rng.beta(*spec.x.columns))
+                # over the observed columns that can carry errors (an all-zero column has no scale), at least one
+                # chosen uniformly, so p_instance is the share of noised instances with errors in x
+                scaled = [j for j in observed if robust_scale(x_all[:, j]) > 0.0]
+                picked = [j for j in scaled if rng.random() < rate]
+                if not picked and scaled:
+                    picked = [scaled[int(rng.integers(len(scaled)))]]
+                log_lo, log_hi = np.log(spec.x.level[0]), np.log(spec.x.level[1])
+                center = float(rng.uniform(log_lo, log_hi))
+                shared = (_draw_model(spec, rng, "x", 1.0, spec.x.level) if rng.random() < spec.x.p_shared_model
+                          else None)
+                for j in picked:
+                    level = float(np.exp(_reflect(center + spec.x.level_log_sd * float(rng.standard_normal()),
+                                                  log_lo, log_hi)))
+                    column_model = (dict(shared, level=level) if shared is not None
+                                    else _draw_model(spec, rng, "x", level, spec.x.level))
+                    out = _noise_coordinate(x_all[:, j], column_model, rng, None, [])
+                    if out is None:
+                        continue
+                    x_obs[:, j], xlo, xhi, x_info[str(j)] = out
+                    if spec.error_bars.reports(style, "x", rng) if spec.error_bars is not None else False:
+                        x_err[:, j, 0], x_err[:, j, 1] = xlo, xhi
+                if not x_info:
+                    x_obs = None
+                if not np.isfinite(x_err).any():
+                    x_err = None
+                draw.update(x=x_info, x_rate=rate, x_shared=shared is not None)
+    rate, sign_mode = 0.0, "mixed"
+    if outlier_scale > 0.0 and rng.random() < spec.outlier_p_instance:
+        rate = float(np.clip(spec.outlier_rate.draw(rng), 0.0, 1.0))
+        if spec.outlier_sign != (1.0, 0.0, 0.0):
+            sign_mode = ("mixed", "up", "down")[int(rng.choice(3, p=spec.outlier_sign))]
+    draw.update(outlier_rate=rate, outlier_sign=sign_mode)
+    ys_noisy, mask_s = _apply_outliers(y_obs[:n_s].reshape(ys64.shape), rate, sign_mode, outlier_scale, spec, rng)
+    yv_noisy, mask_v = _apply_outliers(y_obs[n_s:].reshape(yv64.shape), rate, sign_mode, outlier_scale, spec, rng)
+    out = [_stored(a) for a in (ys_noisy, yv_noisy)]
+    if x_obs is not None:
+        out += [_stored(x_obs[:n_s]), _stored(x_obs[n_s:])]
+    if any(a is None for a in out):
+        return None
+    res = NoiseResult(out[0], out[1], mask_s, mask_v, draw)
+    if x_obs is not None:
+        res.x_support_noisy, res.x_validation_noisy = out[2], out[3]
+    if y_err is not None:
+        res.y_err_support = y_err[:n_s].astype(STORAGE_DTYPE)
+        res.y_err_validation = y_err[n_s:].astype(STORAGE_DTYPE)
+    if x_err is not None:
+        res.x_err_support = x_err[:n_s].astype(STORAGE_DTYPE)
+        res.x_err_validation = x_err[n_s:].astype(STORAGE_DTYPE)
+    return res

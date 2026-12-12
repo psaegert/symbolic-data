@@ -333,6 +333,7 @@ class LampleChartonCatalog(GenerativeCatalog):
             simplify_mode: str = 'strict',
             name: str = "lample_charton",
             decontaminate: bool = True,
+            holdout_cache: str | None = None,
             holdout_family: str = DEFAULT_HOLDOUT_FAMILY) -> None:
         self.name = name
         self.decontaminate = decontaminate
@@ -365,8 +366,13 @@ class LampleChartonCatalog(GenerativeCatalog):
                                               finite_standardization=holdout_family == "precise")
 
         self.holdout_pools: list["LampleChartonCatalog | str"] = []
-        for holdout_pool in holdout_pools or []:
-            self.register_holdout_pool(holdout_pool)
+        self.holdout_cache_status = "off"
+        cache_path = self._holdout_cache_path(holdout_pools, holdout_cache)
+        if cache_path is None or not self._load_holdout_cache(cache_path, holdout_pools):
+            for holdout_pool in holdout_pools or []:
+                self.register_holdout_pool(holdout_pool)
+            if cache_path is not None:
+                self._save_holdout_cache(cache_path)
 
         self.skeletons: set[tuple[str]] = set()
         self.skeleton_codes: dict[tuple[str], tuple[CodeType, list[str]]] = {}
@@ -495,6 +501,7 @@ class LampleChartonCatalog(GenerativeCatalog):
             family_affinity=config_.get("family_affinity"),
             typed_slots=config_.get("typed_slots"),
             holdout_pools=config_.get("holdout_pools", []),
+            holdout_cache=config_.get("holdout_cache"),
             allow_nan=config_.get("allow_nan", False),
             simplify=config_.get("simplify", True),
             simplify_mode=config_.get("simplify_mode", "strict"),
@@ -1327,6 +1334,86 @@ class LampleChartonCatalog(GenerativeCatalog):
             )
 
         self._purge_contaminated_skeletons()
+
+    # --- holdout cache ---------------------------------------------------------------------------------------------
+    # Registering a pool canonicalizes every law and evaluates it on the probe grids; on hundreds of pools that is hours,
+    # paid again by every spawned stream worker. Its whole result is the holdout manager's two key sets, so they are
+    # cached in a directory, one file per key. The key covers everything the sets depend on: every source file of
+    # this package except the noise model (the registration code and its grids), simplipy's version, the engine's
+    # operators, rules and modes, the holdout settings, and each pool by position: a local file or directory by its
+    # content (not its path, so a verified mirror shares the cache), a remote reference by its string, accepted only
+    # when pinned (name@version). Anything else (an in-memory pool, an unpinned name) disables the cache. A different
+    # key is a different file, so a stale cache is never read; a hit restores the sets and the pool list and registers
+    # nothing.
+    _HOLDOUT_CACHE_FORMAT = b"symbolic-data holdout cache 1"
+
+    def _holdout_cache_path(self, holdout_pools, cache_dir) -> "str | None":
+        if not cache_dir or not holdout_pools or not all(isinstance(p, str) for p in holdout_pools):
+            return None
+        import hashlib
+        import importlib.metadata
+        from pathlib import Path
+        digest = hashlib.sha256(self._HOLDOUT_CACHE_FORMAT)
+
+        def part(label: str, data: bytes) -> None:
+            digest.update(label.encode() + b"\0" + hashlib.sha256(data).digest())
+
+        package = Path(__file__).resolve().parent
+        for source in sorted(package.rglob("*.py")):
+            if source.name.startswith("noise"):
+                continue    # the noise model plays no part in registration; tuning it must not cost a rebuild
+            part(f"source:{source.relative_to(package).as_posix()}", source.read_bytes())
+        part("simplipy", importlib.metadata.version("simplipy").encode())
+        engine = self.simplipy_engine
+        part("engine", repr((getattr(engine, "_operators_config", None), getattr(engine, "simplification_rules", None),
+                             getattr(engine, "_modes", None))).encode())
+        manager = self.holdout_manager
+        part("settings", repr((self.holdout_family, self.n_variables, list(self.variables), manager.allow_nan,
+                               manager.keep_literals, manager.finite_standardization)).encode())
+        for index, pool in enumerate(holdout_pools):
+            resolved = substitute_root_path(pool)
+            if os.path.isfile(resolved):
+                with open(resolved, "rb") as handle:
+                    part(f"pool:{index}", hashlib.file_digest(handle, "sha256").digest())
+            elif os.path.isdir(resolved):
+                for member in sorted(Path(resolved).rglob("*")):
+                    if member.is_file():
+                        part(f"pool:{index}:{member.relative_to(resolved).as_posix()}", member.read_bytes())
+            elif "@" in pool:
+                part(f"pool:{index}", pool.encode())
+            else:
+                return None
+        return os.path.join(substitute_root_path(cache_dir), f"holdout-{digest.hexdigest()[:40]}.pkl")
+
+    def _load_holdout_cache(self, path: str, holdout_pools) -> bool:
+        if not os.path.isfile(path):
+            self.holdout_cache_status = "miss"
+            return False
+        with open(path, "rb") as handle:
+            state = pickle.load(handle)
+        if state.get("format") != self._HOLDOUT_CACHE_FORMAT.decode() or state.get("n_pools") != len(holdout_pools):
+            self.holdout_cache_status = "miss"
+            return False
+        self.holdout_manager.skeleton_hashes = set(state["skeleton_hashes"])
+        self.holdout_manager.expression_images = set(state["expression_images"])
+        self.holdout_pools = list(holdout_pools)
+        self.holdout_cache_status = "hit"
+        return True
+
+    def _save_holdout_cache(self, path: str) -> None:
+        state = {"format": self._HOLDOUT_CACHE_FORMAT.decode(), "n_pools": len(self.holdout_pools),
+                 "skeleton_hashes": self.holdout_manager.skeleton_hashes,
+                 "expression_images": self.holdout_manager.expression_images}
+        try:
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            temporary = f"{path}.{os.getpid()}.tmp"
+            with open(temporary, "wb") as handle:
+                pickle.dump(state, handle, protocol=pickle.HIGHEST_PROTOCOL)
+            os.replace(temporary, path)     # atomic: concurrent builders each write a whole file, the last one wins
+            self.holdout_cache_status = "written"
+        except OSError as exc:
+            warnings.warn(f"holdout cache not written ({type(exc).__name__}: {exc}); the next build registers again",
+                          RuntimeWarning, stacklevel=2)
 
     def _purge_contaminated_skeletons(self) -> None:
         """Drop pre-seeded skeletons that the CURRENTLY registered pools hold out.

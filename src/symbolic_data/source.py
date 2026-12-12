@@ -27,7 +27,7 @@ from symbolic_data.catalog import Catalog, ProblemCatalog
 from symbolic_data.errors import CatalogEntryError, NoValidSampleFoundError
 from symbolic_data.generative import GenerativeCatalog, build_catalog, is_open_generative_ref
 from symbolic_data.inputs import has_test_spec
-from symbolic_data.noise import NoiseSpec, apply_noise
+from symbolic_data.noise import NoiseSpec, apply_noise_full
 from symbolic_data.pools import draw_from_pools, has_pools
 from symbolic_data.problem import Problem
 from symbolic_data.token_ops import normalize_skeleton
@@ -76,6 +76,12 @@ class ProblemSource:
     def __init__(self, config: Mapping[str, Any] | str | Path, *, simplipy_engine: Any = None, rng: np.random.Generator | None = None) -> None:
         self.config = _load_config(config)
         self._rng = rng
+        #: Which input columns an observer of the problem sees (structure x shape noise model only):
+        #: ``(variables, used column indices, rng) -> column indices``, or None = every column. Errors in x and the
+        #: ``input`` noise structure range over exactly these, so a consumer that shows only some columns (and zeroes
+        #: the rest) gets noise that is exchangeable between the columns a law uses and the ones it ignores. The
+        #: choice is recorded in ``Problem.noise['observed']``.
+        self.observed_columns: Any = None
         # The config key matches the catalog schema (`simplipy_engine:`); the old undocumented
         # `engine:` spelling was never used by any shipped config and is dropped in 0.14.0.
         self._engine_spec = simplipy_engine if simplipy_engine is not None else self.config.get("simplipy_engine", "acj-4-llm_0.16")
@@ -316,19 +322,28 @@ class ProblemSource:
                     eq_id=realized.eq_id, meta=realized.meta, gt_kind="exact",
                 )
                 if self.noise_spec is not None:
-                    noised = apply_noise(self.noise_spec, ys, yv, rng, x_support=xs, x_validation=xv)
+                    observed = None
+                    if self.observed_columns is not None and self.noise_spec.structure is not None:
+                        tokens = set(realized.skeleton or ())
+                        used = [k for k, name in enumerate(realized.variables) if name in tokens]
+                        observed = self.observed_columns(list(realized.variables), used, rng)
+                    noised = apply_noise_full(self.noise_spec, ys, yv, rng, x_support=xs, x_validation=xv,
+                                              x_observed=observed)
                     if noised is None:
                         # This noise draw pushed a target past the FLOAT64 boundary: reject the
                         # trial like an invalid support draw. Rare now that the bar is f64 --
                         # it was 5e-5 of instance-draws at the f32 bar -- but multiplicative
                         # noise and the outlier shove can still overflow, so the guard stays.
                         continue
-                    ys_noisy, yv_noisy, mask_support, mask_validation, draw = noised
                     return Problem(
-                        x_support=xs, y_support=ys, y_support_noisy=ys_noisy,
-                        x_validation=xv, y_validation=yv, y_validation_noisy=yv_noisy,
-                        outlier_mask_support=mask_support, outlier_mask_validation=mask_validation,
-                        noise=draw, **ground_truth,
+                        x_support=xs, y_support=ys, y_support_noisy=noised.y_support_noisy,
+                        x_validation=xv, y_validation=yv, y_validation_noisy=noised.y_validation_noisy,
+                        outlier_mask_support=noised.outlier_mask_support,
+                        outlier_mask_validation=noised.outlier_mask_validation,
+                        x_support_noisy=noised.x_support_noisy, x_validation_noisy=noised.x_validation_noisy,
+                        y_err_support=noised.y_err_support, y_err_validation=noised.y_err_validation,
+                        x_err_support=noised.x_err_support, x_err_validation=noised.x_err_validation,
+                        noise=noised.draw, **ground_truth,
                     )
                 return Problem(
                     x_support=xs, y_support=ys, y_support_noisy=_inject_noise(ys, self.noise, rng),

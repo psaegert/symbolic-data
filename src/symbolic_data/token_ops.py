@@ -126,35 +126,54 @@ def flatten_nested_list(nested_list: list[Any] | Any, reverse: bool = False) -> 
     return flat_list
 
 
+#: Spellings outside an engine's vocabulary that are exact identities over it: SymPy's printer (``Abs``) and operators
+#: of later engines (``logn`` as SymPy's ``log(u, b)``, ``cot``, ``acot``), as SymPy-printed pool files write them.
+#: Each is rewritten only when the engine lacks the alias itself; the arity is the alias's own.
+_ALIASES = {
+    "Abs": (1, lambda a: ["abs", *a[0]]),
+    "logn": (2, lambda a: ["/", "log", *a[1], "log", *a[0]]),     # logn(b, u) = log(u) / log(b)
+    "cot": (1, lambda a: ["inv", "tan", *a[0]]),
+    "acot": (1, lambda a: ["atan", "inv", *a[0]]),
+}
+
+
 def desugar_sqrt(tokens: list[str], operator_arity: dict[str, int]) -> list[str]:
-    """Rewrite every ``sqrt`` call to the engine's spelling: ``sqrt u`` -> ``rootn u 2``.
+    """Rewrite every ``sqrt`` call to the engine's spelling: ``sqrt u`` -> ``rootn u 2``, and every alias in
+    ``_ALIASES`` the engine lacks to its exact identity over the engine's operators.
 
     Curated formulas (and SymPy's printer) spell the square root as ``sqrt(...)``, but the
     engine's vocabulary has no ``sqrt`` operator -- its parser is lenient with unknown
     function names and passes the bare token through, which every downstream prefix walk
-    then rejects as malformed. Tokens other than ``sqrt`` that are missing from
+    then rejects as malformed. Tokens other than ``sqrt`` and the aliases that are missing from
     ``operator_arity`` are treated as leaves, preserving the parser's lenient behavior
     (a genuinely alien token still fails downstream, with the same error as before).
 
     The rewrite is unconditional. A ground truth goes through :func:`spell_square_roots`
     instead, which keeps ``sqrt`` as written when the engine's config defines it.
     """
-    out: list[str] = []
 
-    def walk(index: int) -> int:
+    def walk(index: int) -> tuple[list[str], int]:
         token = tokens[index]
         if token == "sqrt":
-            out.append("rootn")
-            end = walk(index + 1)
-            out.append("2")
-            return end
-        out.append(token)
+            sub, end = walk(index + 1)
+            return ["rootn", *sub, "2"], end
+        if token in _ALIASES and token not in operator_arity:
+            arity, build = _ALIASES[token]
+            args, end = [], index + 1
+            for _ in range(arity):
+                sub, end = walk(end)
+                args.append(sub)
+            return build(args), end
+        out = [token]
         end = index + 1
         for _ in range(operator_arity.get(token, 0)):
-            end = walk(end)
-        return end
+            sub, end = walk(end)
+            out.extend(sub)
+        return out, end
 
-    end = walk(0)
+    if not tokens:
+        raise ValueError("sqrt desugaring consumed 0 of 0 tokens")
+    out, end = walk(0)
     if end != len(tokens):
         raise ValueError(f"sqrt desugaring consumed {end} of {len(tokens)} tokens")
     return out

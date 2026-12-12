@@ -39,8 +39,10 @@ __all__ = ["TEST_SPLIT_KEY", "data_problem", "draw_from_pools", "has_pools", "sp
 TEST_SPLIT_KEY = "test_split"
 
 # the arrays of each side of a problem, in the order they are cut together
-_SUPPORT = ("x_support", "y_support", "y_support_noisy", "y_reference_support", "outlier_mask_support")
-_VALIDATION = ("x_validation", "y_validation", "y_validation_noisy", "y_reference_validation", "outlier_mask_validation")
+_SUPPORT = ("x_support", "y_support", "y_support_noisy", "y_reference_support", "outlier_mask_support",
+            "x_support_noisy", "y_err_support", "x_err_support")
+_VALIDATION = ("x_validation", "y_validation", "y_validation_noisy", "y_reference_validation", "outlier_mask_validation",
+               "x_validation_noisy", "y_err_validation", "x_err_validation")
 
 
 def has_pools(problem: Problem) -> bool:

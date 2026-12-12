@@ -38,7 +38,9 @@ GT_KINDS = ("exact", "reference", "none")
 class Problem:
     """One model-agnostic symbolic-regression problem (skeleton + sampled data)."""
 
-    # realized data, at the storage width. Noise is on the target y only; X is never noised.
+    # realized data, at the storage width. y_*_noisy is the observed target. X is noised only under the structure x
+    # shape noise model's ``x`` block: then x_*_noisy holds the observed inputs and x_* stays the clean
+    # inputs the clean y belongs to.
     x_support: np.ndarray
     y_support: np.ndarray
     y_support_noisy: np.ndarray
@@ -74,6 +76,15 @@ class Problem:
     # the source ran without a mixture spec (legacy scalar noise, or no noise at all).
     outlier_mask_support: np.ndarray | None = None
     outlier_mask_validation: np.ndarray | None = None
+    # errors in x and exact error bars (structure x shape noise model). x_*_noisy: observed inputs, None
+    # <=> no column was noised. y_err_*: (n, 2) = (lower, upper) 68.27 % bar for the true y, None <=> no bars.
+    # x_err_*: (n, d, 2), NaN in columns without bars, None <=> no column carries bars.
+    x_support_noisy: np.ndarray | None = None
+    x_validation_noisy: np.ndarray | None = None
+    y_err_support: np.ndarray | None = None
+    y_err_validation: np.ndarray | None = None
+    x_err_support: np.ndarray | None = None
+    x_err_validation: np.ndarray | None = None
 
     def __post_init__(self) -> None:
         if self.gt_kind is None:
@@ -127,6 +138,12 @@ class Problem:
             "y_reference_validation": self.y_reference_validation,
             "outlier_mask_support": self.outlier_mask_support,
             "outlier_mask_validation": self.outlier_mask_validation,
+            "x_support_noisy": self.x_support_noisy,
+            "x_validation_noisy": self.x_validation_noisy,
+            "y_err_support": self.y_err_support,
+            "y_err_validation": self.y_err_validation,
+            "x_err_support": self.x_err_support,
+            "x_err_validation": self.x_err_validation,
         }
 
     @classmethod
