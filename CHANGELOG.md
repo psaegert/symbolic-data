@@ -3,6 +3,63 @@
 All notable changes to `symbolic-data` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and the project adheres to semantic versioning.
 
+## [0.21.0] - Unreleased
+
+### Added (structure x shape noise model)
+
+- **A second form of the `noise` spec: structure x shape** (`symbolic_data.noise`): `{p_clean, level, outliers,
+  structure, shape}`, plus the optional blocks `x` (errors in the inputs) and `error_bars`. Every key inside a block
+  is required, so each prior is stated. A noised coordinate is observed as `v_obs = v + sigma_i * eps_i`, with the
+  level relative to the coordinate's robust scale (1.4826 MAD), so a change of units leaves the model unchanged.
+  Structures: `homoscedastic`, `proportional`, `power`, `input` (keyed on one input column) and `random` (a latent
+  per-point scale); a value-dependent structure may be composed with a constant floor. Shapes, standardized to median
+  0 and robust scale 1 so that a level means the same for every family: `gaussian`, `uniform`, `laplace`,
+  `student_t`, `cauchy`, `skew_normal`, `asymmetric_laplace` and `lognormal` (multiplicative, only with the plain
+  `proportional` structure). The `types` form is unchanged: it goes through the same entry point
+  (`apply_noise_full`) and gives byte-identical data and the same random-number stream.
+- **`symbolic_data.noise_registry`**: the one list of noise families. The simulator, the check of a hypothesized
+  noise model (`check_model`) and the likelihood (`log_density`) all read it.
+- **Errors in x.** Each instance draws a rate from a Beta distribution and noises each input column with that
+  probability (beta-binomial, at least one column). Noised columns may share one model; their levels share an
+  instance level, with a per-column jitter that keeps each column's level log-uniform; realized errors are
+  independent across columns and of y. `ProblemSource.observed_columns` restricts errors in x and the `input`
+  structure to the columns an observer sees, so the noise is exchangeable between the columns a law uses and the
+  ones it ignores; the choice is recorded in `Problem.noise["observed"]`.
+- **Exact error bars**: the 68.27 % central interval for the true value given the observation. A reporting style is
+  drawn per dataset: none, y only, every noised coordinate, or ragged. A bar for a coordinate whose noise depends on
+  its own values is quoted from the reading, as an instrument quotes "5 % of the reading", so a bar never reveals the
+  clean value.
+- **`Problem` fields for errors in x and error bars**: `x_support_noisy` / `x_validation_noisy` (the observed
+  inputs; `x_*` stay the clean inputs the clean y belongs to), `y_err_support` / `y_err_validation` (`(n, 2)`, lower
+  and upper bar) and `x_err_support` / `x_err_validation` (`(n, d, 2)`, NaN in columns without bars), all `None` when
+  unused. Catalogs, frozen draws and pools save, load and subsample them.
+
+### Added (holdout cache)
+
+- **`holdout_cache`** (optional catalog key, a directory): the holdout manager's two key sets are stored after the
+  pools are registered, and a later build with the same key loads them instead of registering every pool again
+  (hours on hundreds of pools, paid again by every spawned worker). The key covers the package's source except the
+  noise model, SimpliPy's version, the engine's operators, rules and modes, the holdout settings, and each pool by
+  content (a local file or directory) or by pinned reference (`name@version`). An unpinned or in-memory pool turns
+  the cache off; a different key reads a different file, so a stale cache is never read.
+
+### Added (operator aliases)
+
+- **`Abs`, `logn`, `cot` and `acot` in token lists** (`symbolic_data.token_ops.desugar_sqrt`): rewritten to exact
+  identities over the engine's operators when the engine lacks them (`Abs(u)` as `abs(u)`, `logn(b, u)` as
+  `log(u) / log(b)`, `cot(u)` as `inv(tan(u))`, `acot(u)` as `atan(inv(u))`), as SymPy-printed pool files write them.
+  An alias that is one of the engine's operators is kept as written. No catalog's ground truth changes: with `acj-4-llm_0.16` the
+  compile path reads `Abs` as `abs` and keeps `logn`, `cot` and `acot` as defined functions. The rewrite applies when
+  a catalog is registered as a holdout pool: a declarative catalog with one of these heads in a formula (for example
+  `erbench-syneq`, `erbench-eponymous`, `symtree-benchmark-functions`) now registers, where 0.20.0 raised
+  `ValueError`.
+
+### Changed
+
+- Comments, docstrings and docs state the properties they describe in place of internal development notes, and give
+  the release that made a behaviour change in place of its date. `design/0.4.0-versioned-benchmarks.md`, an
+  unreferenced pre-0.4.0 draft superseded by docs/, is removed. No code changes.
+
 ## [0.20.0] - 2026-12-11
 
 ### Changed (SimpliPy 0.16)
