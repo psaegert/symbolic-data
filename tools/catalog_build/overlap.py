@@ -201,7 +201,7 @@ def law_key(prepared: str) -> str | None:
     return found.key if found else None
 
 
-# ---------------------------------------------------------------- the same law where each problem is posed (2026-12-01)
+# ---------------------------------------------------------------- the same law where each problem is posed
 K_RANGE = 8           # the points of each problem's own inputs a merge is checked on
 K_DRAW = 64           # drawn to find them: the first K_RANGE at which the problem's own formula has a value
 

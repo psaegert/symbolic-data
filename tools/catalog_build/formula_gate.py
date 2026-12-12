@@ -2,7 +2,7 @@
 
 A builder writes each formula the authors wrote (sympy spelling: named constants, two-argument logs, Symbol('I'), pi,
 ...) as the infix SimpliPy reads, by renames alone (as_written.py). A rewrite that loses a pair of parentheses poses
-another law without any error (the 2026-11-27 audit found ERBench's log(u, 10) / log(w, 10) written as
+another law without any error (the benchmark audit found ERBench's log(u, 10) / log(w, 10) written as
 0.434*log(u)/0.434*log(w), a product), and so does an infix reader that reads a spelling otherwise than the authors
 meant it. So the raw formula is evaluated as sympy reads it, the prepared formula as SimpliPy reads it (the engine's
 infix reader and realization, the path every catalog truth takes), both on the same points; an entry whose prepared

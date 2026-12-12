@@ -1,4 +1,4 @@
-"""Formulas as written (owner rulings 2026-11-26/27): a catalog's ``prepared`` formula is the authors' formula with 1:1
+"""Formulas as written: a catalog's ``prepared`` formula is the authors' formula with 1:1
 renames only.
 
 The authors' formula (a catalog entry's ``raw``, a survey record's ``formula``) is rewritten token by token and nothing

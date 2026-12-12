@@ -1,17 +1,16 @@
 """Build srbf's new formula catalogs: one declarative symbolic-data catalog (yaml) per catalog-prep set.
 
 A formula problem is the benchmark's formula, its constants (or their distributions) and its input distributions;
-srbf draws the points (512 + 512 per run) and sets the noise (srbf rulings 4 and 9, 2026-10-01/05). Encoding
-(agreed with the SRBF tech session, 2026-11-03):
+srbf draws the points (512 + 512 per run) and sets the noise. Encoding:
 
 * an input is the fastsrb shorthand where it is a uniform or log-uniform range, a ``dist`` config otherwise
   (normal, a discrete set), derived from ``latent`` variables where the authors give a push-forward, and drawn by a
   joint sampler where the authors' inputs are not a product over variables (symbolic_data.inputs);
 * a value the authors draw anew for every run (a constant, an input's range, PhyE2E's input branch) is drawn anew
-  in every srbf run (srbf ruling 2026-11-05, revising 9(6)): the entry's ``per_run`` block holds its distribution
+  in every srbf run: the entry's ``per_run`` block holds its distribution
   and the formula and inputs that use it (symbolic_data.catalog); ``prepared`` and ``vars`` hold one reference
   draw, seeded by the problem's identity, for readers that need only the formula's structure;
-* the formula is the authors' formula as written, with 1:1 renames only (as_written.py; owner 2026-11-26/27): the
+* the formula is the authors' formula as written, with 1:1 renames only (as_written.py): the
   inputs become v1..vN, named constants their numbers, nothing is reordered, simplified, expanded or folded; a formula
   SimpliPy cannot read by renames alone (Piecewise, hyper, ...) is reported, not rewritten.
 
@@ -41,11 +40,11 @@ from sympy.parsing.sympy_parser import parse_expr
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import paths  # noqa: E402  the curated inputs (assets/upstream/catalog-prep) and the public-text filter
-import as_written  # noqa: E402  the authors' formula with 1:1 renames (owner 2026-11-26/27)
-import authors_tests  # noqa: E402  the authors' test sets (rulings 9(1), 9(7))
+import as_written  # noqa: E402  the authors' formula with 1:1 renames
+import authors_tests  # noqa: E402  the authors' test sets
 import formula_gate  # noqa: E402  the numeric check that each prepared formula computes its raw formula
 
-# the public rules texts of the catalogs (no ruling numbers or record ids: the 2026-11-27 audit)
+# the public rules texts of the catalogs (no internal labels or record ids)
 RULES = ("srbf formula catalogs: the benchmark's formulas, constants and input distributions; srbf draws the points (512 "
          "to fit, 512 to test) and sets the noise; a value the authors draw anew for every run (a constant, an input's "
          "range) is drawn with the points (the entry's per_run block); srbf's release freezes one draw per problem")
@@ -54,19 +53,19 @@ POINTS_RULES = ("srbf data catalogs of formula problems whose authors fix the po
                 "points and tests on at most 512 (a random 512 where the authors' set is larger)")
 
 
-# The operators of SimpliPy 0.15 (srbf ruling 2026-11-02: whole classes) as sympy prints them.
+# The operators of SimpliPy 0.15 (whole classes) as sympy prints them.
 NEEDS_015 = re.compile(r"\b(Mod|floor|ceiling|Max|Min|erf|erfc|besselj|bessely|besseli|besselk|harmonic|atan2)\(")
 
 
 # catalog-prep's family sets: the authors' definitions of release-catalog members and their missing members. They are
 # written INTO the release catalogs (patch_release_catalogs.py), not as catalogs of their own (their names would
 # collide). Their pinned-grid members (Keijzer-6, Neat-6, Sine, Vladislavleva-2/3) are data problems that wait for
-# srbf's call on where they live; fresh-5's other members are other authors' variants (Nguyen-12* NGGP;
+# a decision on where they live; fresh-5's other members are other authors' variants (Nguyen-12* NGGP;
 # Nguyen-2c/9c are fresh-7's).
 FAMILY_SETS = {"fresh-10": "keijzer", "fresh-11": "korns", "fresh-13": "vladislavleva", "fresh-18": "sine, poly",
                "fresh-27": "neat", "fresh-5": "nguyen"}
-# Sets whose authors' input distribution is unpublished, approximated by srbf and marked with '*' (srbf ruling 2026-11-03,
-# as for uDSR*). EQL robot arm (Martius & Lampert 2016, results.tex l.159-169): "sinusoidal joint target angles with
+# Sets whose authors' input distribution is unpublished, approximated by srbf and marked with '*' (as for
+# uDSR*). EQL robot arm (Martius & Lampert 2016, results.tex l.159-169): "sinusoidal joint target angles with
 # amplitude in [-pi/2, pi/2], each joint with a different frequency"; extrapolation: amplitude [-pi, pi]. The
 # generator (Kinematics-dataset.ipynb) was never released (workflow_archive/test-specs/EQL_ARM_2026-11-03.md).
 # Sinusoids with distinct frequencies, sampled uniformly in time, are independent and arcsine-distributed on [-A, A]:
@@ -81,9 +80,9 @@ MODIFIED = {"fresh-127": ("the physical constants are priced as numbers: alpha =
                   "extrapolation test"),
             "fresh-64": ("the authors give the noisy Bessel problem's range, x in [0, 4], but not how its points are "
                          "placed: srbf draws x uniformly on [0, 4] and the order nu uniformly from {0, ..., 4}")}
-# Inputs srbf chooses where the authors state only a range (srbf ruling 2026-11-04, the same '*' rule): BMS (Guimera et al.
+# Inputs srbf chooses where the authors state only a range (the same '*' rule): BMS (Guimera et al.
 # 2020, SM Fig. S6A-C) fits J_nu(x), nu = 0..4, on 100 noisy points per order in [0, x_max], x_max = 4; srbf sets the
-# noise itself (ruling 4).
+# noise itself.
 SRBF_INPUTS = {("fresh-64", "bessel-J0-4-xmax4"): {
     "x": {"dist": {"name": "uniform", "kwargs": {"low": 0.0, "high": 4.0}}},
     "nu": {"dist": {"name": "choice", "kwargs": {"values": [0.0, 1.0, 2.0, 3.0, 4.0]}}}}}
@@ -98,7 +97,7 @@ def arm_inputs(p: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], dict[str, 
 
 
 # The family sets' pinned-grid members: they leave their release catalog for a companion '<catalog>-points' data
-# catalog (srbf ruling 2026-11-03, call (d)); fresh-5's Nguyen-2c/9c are fresh-7's and built there.
+# catalog; fresh-5's Nguyen-2c/9c are fresh-7's and built there.
 FAMILY_POINTS = {("fresh-10", "Keijzer-6"): "keijzer", ("fresh-27", "Neat-6"): "neat", ("fresh-18", "Sine"): "sine",
                  ("fresh-13", "Vladislavleva-2"): "vladislavleva", ("fresh-13", "Vladislavleva-3"): "vladislavleva"}
 
@@ -106,11 +105,11 @@ FAMILY_POINTS = {("fresh-10", "Keijzer-6"): "keijzer", ("fresh-27", "Neat-6"): "
 # A set whose data problems build a data catalog of the same name (build_data_catalogs.py): its formula half is named
 # apart, since srbf needs unique catalog names. PySR's EmpiricalBench (Cranmer 2023): hubble, kepler, leavitt and bode
 # are measured data, newton, planck, schechter and ideal_gas are formulas.
-# fresh-56 is the release catalog physo-class at its next version: the same 8 laws, the constants drawn per run (srbf
-# ruling 2026-11-05: one PhySO Class SR set, as the authors draw them)
+# fresh-56 is the release catalog physo-class at its next version: the same 8 laws, the constants drawn per run (one
+# PhySO Class SR set, as the authors draw them)
 SLUGS = {"fresh-2": "pysr-empiricalbench-formulas", "fresh-56": "physo-class"}
 
-# Transcription fixes to the survey's records (the 2026-11-27 audit: srbf posed another law than the authors'). Each
+# Transcription fixes to the survey's records (the benchmark audit: srbf posed another law than the authors'). Each
 # replaces the record's fields; the reason says what the record had wrong and where the authors' version is.
 RECORD_FIXES = {
     ("fresh-46", "AircraftLift"): {
@@ -129,7 +128,7 @@ RECORD_FIXES = {
 
 
 # Where paper and code (or data) differ, srbf follows what produced the authors' published results, their code or data,
-# and notes the paper's version (owner 2026-11-27; tags/rule_applications.json lists every instance). These flip
+# and notes the paper's version (tags/rule_applications.json lists every instance). These flip
 # earlier readings that followed the paper; each patches the named inputs of the record.
 _U13 = "U[1, 3] (the authors' code and experiment log; the paper's Table 35 prints U(4, 6))"
 RULE_FIXES = {
@@ -158,7 +157,7 @@ RULE_FIXES = {
     ("fresh-57", "appb-black-body-photon-count"): {"formula": "1/(exp(6.123*nu/(1.123*T)) - 1)",
                                                    "constants": {"h": 6.123, "kb": 1.123}},
     # A compilation of other authors' benchmarks follows its own code or data where it differs from the defining
-    # publication (owner 2026-11-27); standalone sets (korns, keijzer, nguyen, ...) keep the defining publication.
+    # publication; standalone sets (korns, keijzer, nguyen, ...) keep the defining publication.
     # HeuristicLab @c57538b, KornsFunctionFourteen.cs / KornsFunctionFifteen.cs:
     ("fresh-46", "Korns-14"): {"formula": "22.0 + (4.2*((cos(x0)-tan(x1))*(tanh(x2)/sin(x3))))"},
     ("fresh-46", "Korns-15"): {"variables": {"x2": {"distribution": "uniform U[0, 50] (HeuristicLab's code, which avoids NaN; "
@@ -191,7 +190,7 @@ RULE_FIXES = {
 def residues() -> dict[str, dict[str, Any]]:
     """The members of the compilations the survey cut to what srbf did not hold yet (residues_2026-11.json), by set:
     each with the srbf problem it is identical to (``copy_of``: catalog:key). srbf keeps every compilation whole as
-    published (owner 2026-11-27), so these are copied into the compilation's catalog under its own id and subset."""
+    published, so these are copied into the compilation's catalog under its own id and subset."""
     path = paths.PREP / "residues_2026-11.json"
     return json.loads(path.read_text())["sets"] if path.exists() else {}
 
@@ -361,11 +360,11 @@ def prepared_of(formula: str, names: list[str], constants: dict[str, float], par
 _GRID_N = re.compile(r"(?:N\s*=\s*(\d+)\s*points|(\d+)\s*(?:equally spaced|evenly spaced|equidistant)\s*"
                      r"(?:values|points|base points))")
 _TEST_GRID = re.compile(rf"test inputs E\[\s*({_NUM})\s*,\s*({_NUM})\s*\],\s*(\d+) evenly spaced points")
-# RSRM (Xu, Liu & Sun, ICLR 2024 App. F; srbf ruling 2026-11-03): everything RSRM saw, x = 0..100 (its training [30, 80] and
+# RSRM (Xu, Liu & Sun, ICLR 2024 App. F): everything RSRM saw, x = 0..100 (its training [30, 80] and
 # its validation [0, 100]; arXiv Sec. 4.3: the fit range is [0, 100]), is the fit; the extrapolation x = -100..-1 is
 # the test. The appendix's test [10, 25] lies inside the fit and drops.
 SPLIT_RANGES = {("fresh-111", f"Curve-{k}"): ((0.0, 100.0), (-100.0, -1.0)) for k in (1, 2, 3)}
-# Tests the authors state without their points, drawn by srbf; their catalog is marked '*' (srbf ruling 2026-11-04, the rule
+# Tests the authors state without their points, drawn by srbf; their catalog is marked '*' (the rule
 # given for EQL's arm). BMS (Guimera et al. 2020, SM Fig. S6H) fits the Bessel problem on [0, 2] and measures its error
 # "in the range [0, 4]": srbf draws (low, high, per order) = 100 points per order nu uniformly on [0, 4], once, seeded.
 # The input order is (x, nu), as recorded.
@@ -428,10 +427,9 @@ def points_gate(catalog: str, eq_id: str, compiled: dict[str, Any], x: np.ndarra
 
 
 def points_problem(p: dict[str, Any], slug: str, display: str, engine) -> Any:
-    """A formula problem whose points the authors pin: the formula evaluated on them, a data problem
-    (ruling 9(2)). Fit on the pinned grid; a test only where the authors give one (Keijzer-6 and Neat-6: 1..120, the
-    release fix; Vladislavleva-2/3: their test meshes; a test grid next to random training draws), none otherwise
-    (srbf ruling 2026-11-03, call (c))."""
+    """A formula problem whose points the authors pin: the formula evaluated on them, a data problem.
+    Fit on the pinned grid; a test only where the authors give one (Keijzer-6 and Neat-6: 1..120, the
+    release fix; Vladislavleva-2/3: their test meshes; a test grid next to random training draws), none otherwise."""
     from symbolic_data import data_problem
     from symbolic_data._evaluation import compile_expression
     names = [v["name"] for v in p["variables"]]
@@ -860,8 +858,8 @@ def check(entries: dict[str, dict[str, Any]], n: int, engine, skeleton_differs: 
     return failed
 
 
-# The release members whose authors train on pinned points (source audit: 20 problems with exact training points; srbf
-# 2026-11-03: they move to companion '-points' catalogs, as Keijzer-6 did). Formula as in the release catalog; inputs
+# The release members whose authors train on pinned points (source audit: 20 problems with exact training points;
+# they move to companion '-points' catalogs, as Keijzer-6 did). Formula as in the release catalog; inputs
 # as (start, stop, step) grids, ("linspace", a, b, n), "uniform" (a seeded pool of 10,000 on the training range) or
 # "train" (the test is the training points). Keijzer 2003 Table 3; Krawiec & Pawlak 2013 Table 2 (Nonic, R1-R3:
 # 20 equidistant points on [-1, 1], tested on random points); Mundhenk et al. 2021 (R1a-R3a: E(-10, 10, 20), test =
@@ -1022,7 +1020,7 @@ def main() -> None:
                 skipped[p["id"]] = str(why)
             except Exception as exc:                      # a formula sympy cannot read, ...
                 skipped[p["id"]] = f"{type(exc).__name__}: {exc}"[:200]
-        for member in residues().get(tag, {}).get("members", []):      # a compilation kept whole (2026-11-27)
+        for member in residues().get(tag, {}).get("members", []):      # a compilation kept whole
             entries[member["id"]] = copied(member, out)
         subset_of = {i: name for name, ids in residues().get(tag, {}).get("subsets", {}).items() for i in ids}
         for key, entry in entries.items():                         # the compilation's own subsets, for every member

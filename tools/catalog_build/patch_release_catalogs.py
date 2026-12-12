@@ -1,15 +1,15 @@
 """Apply the source audit's fixes to srbf's release formula catalogs (symbolic-data assets/catalogs/*.yaml).
 
-The release catalogs are DSO transcriptions (benchmarks.csv); the 2026-10-05 source audit
-(workflow_archive/source-audit/CONSOLIDATED.md, section 1) checked them against each benchmark's own authors, and
+The release catalogs are DSO transcriptions (benchmarks.csv); the source audit checked them
+against each benchmark's own authors, and
 catalog-prep recorded the authors' definitions of the members srbf gets wrong in its family sets. This script writes
 those definitions into the release catalogs under the same keys and adds the members the release lacks. It edits
 only the affected entries' text (each entry is re-dumped where it stands; new entries are appended), so a catalog's
 other entries keep their bytes, and bumps the catalog's version.
 
-Pinned-grid members (Keijzer-6, Neat-6, the authors' Sine, Vladislavleva-2/3's mesh designs) are data problems
-(ruling 9(2)). They leave their release catalog for a companion '<catalog>-points' data catalog (srbf ruling 2026-11-03,
-call (d), then the source audit's other exact-training-point members; build_formula_catalogs.py --family-points). A
+Pinned-grid members (Keijzer-6, Neat-6, the authors' Sine, Vladislavleva-2/3's mesh designs) are data problems.
+They leave their release catalog for a companion '<catalog>-points' data catalog (with the source audit's other
+exact-training-point members; build_formula_catalogs.py --family-points). A
 catalog left without entries (sine, nonic, r-rationals) is removed. Const-Test-1/2 are dropped.
 
     patch_release_catalogs.py --catalogs <symbolic-data>/assets/catalogs [--dry-run]
@@ -48,15 +48,15 @@ MOVED = {"keijzer": ["Keijzer-1", "Keijzer-2", "Keijzer-3", "Keijzer-4", "Keijze
          "neat": ["Neat-6"], "vladislavleva": ["Vladislavleva-2", "Vladislavleva-3"], "sine": ["Sine"], "nonic": ["Nonic"],
          "r-rationals": ["R1", "R2", "R3", "R1a", "R2a", "R3a"], "pagie": ["Pagie-1"], "grammarvae": ["GrammarVAE-1"]}
 # Livermore2 is defined only by DSO's code (Mundhenk et al. 2021's repository), whose datasets keep only points with a
-# finite |y| < 100 (source audit B1): srbf applies the same rule to every member, as a row constraint
+# finite |y| < 100 (source audit): srbf applies the same rule to every member, as a row constraint
 Y_BOUND = {"livermore2": 100.0}
-# dropped outright (srbf ruling 2026-11-03): DSO's repository sanity tests, not a published benchmark
+# dropped outright: DSO's repository sanity tests, not a published benchmark
 DROPPED = {"constant": ["Const-Test-1", "Const-Test-2"]}
 # the versions published on the Hub; a patched catalog becomes the next one (once per release, however often this runs)
 RELEASED = {"keijzer": 1, "korns": 1, "nguyen": 1, "poly": 1, "vladislavleva": 1, "fastsrb.v2": 2, "neat": 1, "sine": 1,
             "jin": 1, "soose-nc": 1, "soose-wc": 1, "soose-fc": 1, "nonic": 1, "r-rationals": 1, "constant": 1,
             "livermore2": 1, "pagie": 1, "grammarvae": 1}
-# the release catalogs with authors' test sets (rulings 9(1), 9(7); authors_tests.py); pinned-training members wait
+# the release catalogs with authors' test sets (authors_tests.py); pinned-training members wait
 TEST_CATALOGS = ["vladislavleva", "keijzer", "nguyen", "neat", "jin", "soose-nc", "soose-wc", "soose-fc"]
 
 

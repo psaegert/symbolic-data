@@ -1,6 +1,6 @@
 """Build srbf's data catalogs: one frozen pool catalog (symbolic_data.pools) per survey set with data problems.
 
-srbf's data-catalog rules (srbf ruling 2026-10-17): a data problem is the benchmark's rows as published. Each run
+srbf's data-catalog rules: a data problem is the benchmark's rows as published. Each run
 draws at most 512 fitting and 512 test rows afresh (the ProblemSource's job, not the builder's: pools hold every
 row). There is a test split ONLY where the benchmark's authors give one:
 
@@ -9,15 +9,15 @@ row). There is a test split ONLY where the benchmark's authors give one:
 * ``{"random": f}``: the authors' procedure redraws a random split per run (holdout fraction ``f``; k-fold CV is
   ``1/k`` where its folds are not known; repeated random splits);
 * ``{"folds": [[rows], ...]}``: the authors test on fixed folds whose rows are known (published, or drawn again with
-  the authors' code and seeds): every run tests on one fold and fits on the others (srbf ruling 2026-11-05);
+  the authors' code and seeds): every run tests on one fold and fits on the others;
 * ``"none"``: no split and no procedure ("if people fail to tell us what to test on, we don't"): the test metrics
   stay empty and the catalog is marked.
 
-Where the authors give several test sets (in- and out-of-domain), each is a problem of its own in its own subset
-(srbf ruling 9, 2026-10-05). The SRBench tracks are built by build_srbench_catalogs.py.
+Where the authors give several test sets (in- and out-of-domain), each is a problem of its own in its own subset.
+The SRBench tracks are built by build_srbench_catalogs.py.
 
-The license pass (tags/licenses.json, paths.licenses) routes every set and member (owner rulings 2026-11-05 and
-2026-11-09): licensed data go to the main assets repo; share-alike and copyleft data to the share-alike repo; data
+The license pass (tags/licenses.json, paths.licenses) routes every set and member:
+licensed data go to the main assets repo; share-alike and copyleft data to the share-alike repo; data
 under non-commercial terms or with no license are republished, with a statement of their source, their terms and why
 srbf republishes them (paths.statement), in the restricted repo; only data whose terms restrict redistribution are
 left out (listed on the benchmarks page), and a stale catalog of such a set is removed. A set whose datasets differ
@@ -53,7 +53,7 @@ from symbolic_data import data_problem  # noqa: E402
 from symbolic_data.catalog import ProblemCatalog  # noqa: E402
 
 BUILT_ELSEWHERE = {"done-0", "done-7", "done-8"}  # the SRBench tracks: build_srbench_catalogs.py
-# Transcription fixes to the survey's records (the 2026-11-27 audit: three cp3-bench reference formulas did not fit their
+# Transcription fixes to the survey's records (the benchmark audit: three cp3-bench reference formulas did not fit their
 # own data, FVU 68 / 0.09 / 1.4; each corrected form reproduces every row of its file to float precision). The reason
 # goes into the problem's metadata.
 FORMULA_FIXES = {
@@ -149,7 +149,7 @@ def reference_of(prob: dict, catalog: str, eq_id: str | None) -> dict | None:
 def with_ground_truth(rows: R.Rows, prob: dict, formulas: Formulas, catalog: str = "") -> dict:
     """data_problem keyword arguments for the problem's formula: exact when it reproduces the fitting rows to float32
     eps; a reference law only with a stated reason and an FVU bound it meets (reference_of), and refused otherwise
-    (the 2026-11-27 audit: three transcription errors stood as 'reference' laws); a formula SimpliPy cannot read yet is
+    (the benchmark audit: three transcription errors stood as 'reference' laws); a formula SimpliPy cannot read yet is
     kept as text and the problem is black-box. A record may state the kind with its own check (stated_kind); the check
     goes into the problem's meta."""
     f = formula_of(prob)

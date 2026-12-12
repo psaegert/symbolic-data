@@ -1,4 +1,4 @@
-"""LLM-SRBench's records for the data builder, made from the authors' release (owner 2026-11-09: "LLM-SRBench*").
+"""LLM-SRBench's records for the data builder, made from the authors' release (its catalog carries the '*').
 
 srbf runs LLM-SRBench as its authors published it: the frozen arrays of the Hugging Face dataset nnheui/llm-srbench
 (revision REVISION; lsr_bench_data.hdf5, one group per problem with ``train``, ``test`` and, for LSR-Synth,

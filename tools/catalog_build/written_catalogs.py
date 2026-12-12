@@ -1,4 +1,4 @@
-"""The formula catalogs no builder writes, written as their authors wrote them (owner 2026-11-26/27).
+"""The formula catalogs no builder writes, written as their authors wrote them.
 
 The release's hand-curated catalogs (the DSO, Feynman, FastSRB, SRSD, SOOSE and PhySO transcriptions and their
 companions) carry the authors' formula as ``raw`` and the formula SimpliPy reads as ``prepared``. A prepared formula

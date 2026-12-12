@@ -1,8 +1,8 @@
 """The authors' test sets as symbolic-data ``test`` blocks.
 
-srbf ruling 9(1) (2026-10-05): "validation from the authors' val spec if given, else drawn from the training spec";
-9(7): several authors' tests (in range and out of range) are kept as separate subsets. The specs come from the
-test-spec inventory (2026-11-03; workflow_archive/test-specs/testspecs.json): one record per problem with the
+Validation comes from the authors' validation spec if given and is drawn from the training spec otherwise; several
+authors' tests (in range and out of range) are kept as separate subsets. The specs come from the test-spec
+inventory (testspecs.json, paths.py): one record per problem with the
 authors' test(s), each a law per input (uniform, grid, or a quoted "other" form) and the source it was read from.
 
 A test the inventory calls the training distribution drawn again needs no block (an entry without ``test`` already
@@ -22,7 +22,7 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import paths  # noqa: E402  the curated inputs
 
-# Sets whose tests wait for a ruling or for a sampler: they keep the training-spec test until then.
+# Sets whose tests are not settled yet or wait for a sampler: they keep the training-spec test until then.
 DEFERRED = {
     "fresh-111": "RSRM: pinned grid points, split in build_formula_catalogs.SPLIT_RANGES (srbf ruling 2026-11-03)",
     "fresh-64": "BMS Bessel: pinned points; srbf's test on [0, 4] in build_formula_catalogs.SRBF_TESTS (srbf ruling 2026-11-04)",
@@ -110,8 +110,8 @@ def _shell(t: dict[str, Any], keys: list[str], names: list[str]) -> dict[str, An
 
 
 def _one_out(t: dict[str, Any], keys: list[str]) -> dict[str, Any] | None:
-    """EvoMO-SR's axis-mode test (Rossetti et al. 2026, generate_random_datasets.py ``sample_axis_ood``; srbf
-    2026-11-04): exactly one input per row moved out of the box [-h, h]^d, to +-U(a, b) x h, the others in the box.
+    """EvoMO-SR's axis-mode test (Rossetti et al. 2026, generate_random_datasets.py ``sample_axis_ood``):
+    exactly one input per row moved out of the box [-h, h]^d, to +-U(a, b) x h, the others in the box.
     Written as the box [-b h, b h]^d and two row constraints, one input beyond a h and the others inside [-h, h]. Which
     input moves is random per row, where the authors balance the inputs exactly; no '*' (the law is the authors')."""
     m = re.search(rf"centre \+/- U\(({_NUM}),\s*({_NUM})\) x half-width", t.get("joint_text") or "")
@@ -184,14 +184,14 @@ def tests_for(tag: str, eq_id: str, names: list[str]) -> list[tuple[str, str | N
     if rec is None or tag in DEFERRED or rec["test_kind"] in ("same_distribution", "unclear"):
         return [("", None, None)]
     if rec["test_kind"] == "pinned_points" and not rec["training_spec_same_as_record"]:
-        return [("", None, None)]          # pinned training points: a data problem (srbf asked 2026-11-03)
+        return [("", None, None)]          # pinned training points: a data problem
     tests = rec["tests"]
     if rec["test_kind"] == "pinned_points" and rec["training_spec_same_as_record"] and len(tests) == 1:
         return [("", None, _block(tag, tests[0], names))]   # random training, the authors' test mesh (Keijzer-10..15)
     if rec["test_kind"] == "different_region" and len(tests) == 1:
         return [("", None, _block(tag, tests[0], names))]
     out: list[tuple[str, str | None, dict[str, Any] | None]] = []
-    for t in tests:                                               # several: one subset per test (ruling 9(7))
+    for t in tests:                                               # several: one subset per test
         slug = _slug(t["label"])
         if _same_as_training(t) and not any(s == "" for s, _, _ in out):
             out.append(("", slug, None))

@@ -1,12 +1,12 @@
 """Build srbf's SRBench data catalogs: frozen pool catalogs (symbolic_data.pools), one per SRBench track.
 
-srbf's data-catalog rules (srbf ruling 2026-10-17): SRBench is a SOURCE, not a protocol -- srbf takes its datasets, not its
+srbf's data-catalog rules: SRBench is a SOURCE, not a protocol -- srbf takes its datasets, not its
 10 or 30 seeds or its 10,000-row training cap. Each run draws at most 512 fitting and 512 test rows afresh. The test
 split is the authors' procedure: SRBench 2021 and 2.0 both split every run 75/25 with scikit-learn's
-train_test_split, so every problem's rule is {"random": 0.25}. The tracks are named apart (srbf 2026-10-17) so that
+train_test_split, so every problem's rule is {"random": 0.25}. The tracks are named apart so that
 nobody reads Feynman into "SRBench": srbf's Feynman is its own formula catalogs.
 
-The license pass routes each dataset (owner 2026-11-09): those whose source sets non-commercial terms or states no
+The license pass routes each dataset: those whose source sets non-commercial terms or states no
 license go to ``<track>-restricted``, with their terms and statement (build_data_catalogs.split_members).
 
 Inputs are the survey's records (paths.data_set_record): each dataset's pinned URL,
@@ -52,14 +52,14 @@ TRACKS = {
     "srbench-2.0-first-principles": ("done-8", "SRBench 2.0 first-principles",
                                      "train_test_split(train_size=0.75, test_size=0.25), one split per run (SRBench 2.0)"),
 }
-# SRBench 2021's Strogatz problems (srbf 2026-10-17: Strogatz as people usually use it):
+# SRBench 2021's Strogatz problems (Strogatz as people usually use it):
 # PMLB's 14 strogatz_* files, added in one commit and untouched since; the formula is each file's metadata.yaml.
 STROGATZ_COMMIT = "00f6bd3f970c63771ebc42688b00711363734f31"
 STROGATZ = ["strogatz_bacres1", "strogatz_bacres2", "strogatz_barmag1", "strogatz_barmag2", "strogatz_glider1",
             "strogatz_glider2", "strogatz_lv1", "strogatz_lv2", "strogatz_predprey1", "strogatz_predprey2",
             "strogatz_shearflow1", "strogatz_shearflow2", "strogatz_vdp1", "strogatz_vdp2"]
 STROGATZ_SPLIT = "train_test_split(train_size=0.75, test_size=0.25), one split per seed (SRBench 2021 ground-truth problems)"
-# srbf 2026-10-17: SRBench 2.0 first-principles without supernovae_zg (redundant with its sibling)
+# SRBench 2.0 first-principles without supernovae_zg (redundant with its sibling)
 LEAVE_OUT = {"srbench-2.0-first-principles": {"first_principles_supernovae_zg"}}
 # Datasets whose source permits redistribution only with its permission note attached: the note travels in the
 # problem's metadata (and in the dataset card's notices). Tecator's statement, section 1 of the StatLib file
@@ -196,7 +196,7 @@ def build(track: str, out: Path) -> dict:
     for i, e in enumerate(entries):
         problems.append(problem_of(e, track, display, split_text, rec))
         print(f"  {track} {i + 1}/{len(entries)} {e['id']}: {problems[-1].x_support.shape}", flush=True)
-    # each dataset as the license pass routes it (owner 2026-11-09): licensed ones in the track's catalog, those under
+    # each dataset as the license pass routes it: licensed ones in the track's catalog, those under
     # non-commercial terms or with no license in <track>-restricted, with their statement
     parts, left_out = split_members(problems, paths.licenses().get(track) or {})
     meta = {"display_name": display, "kind": "data", "test_split": SPLIT, "split_as_published": split_text,

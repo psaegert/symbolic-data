@@ -1,6 +1,6 @@
 """Where the catalog builders read their inputs and write their outputs.
 
-The inputs are the curated records of srbf's benchmark survey (catalog-prep, 2026-10..11): one record per problem
+The inputs are the curated records of srbf's benchmark survey (catalog-prep): one record per problem
 with its formula, constants, input distributions and source (final_problems.json), each benchmark set's name and
 sources (sets.json), the authors' test specifications (testspecs.json) and the frozen 1,024-problem subsamples
 (frozen/), and for the data sets each dataset's files, sha256, columns and split as published (data_sets.json). They
@@ -42,7 +42,7 @@ def _read(name: str) -> Any:
 
 @lru_cache(maxsize=1)
 def additions() -> dict[str, Any]:
-    """The sets added after the survey (the 2026-11-27 audit: LLM-SR's oscillators, the Bayesian machine scientist's
+    """The sets added after the survey (the benchmark audit: LLM-SR's oscillators, the Bayesian machine scientist's
     Rössler experiment, Brum et al.'s dynamical systems), in the survey's record format: ``sets`` (tag -> data set
     record) and ``problems``. Vendored next to the survey's records (additions_2026-11.json)."""
     path = Path(__file__).resolve().parents[2] / "assets/upstream/catalog-prep/additions_2026-11.json"
@@ -97,12 +97,12 @@ def licenses() -> dict[str, dict[str, Any]]:
     """The license pass, by catalog (tags/licenses.json): ``license``, ``redistribute`` (``yes``, ``yes, these
     members``, ``yes, share-alike repo``, ``yes, restricted repo``, ``no``) and, for a catalog whose datasets differ,
     ``members``: per problem its ``license`` and ``share`` (``yes``, ``share-alike``, ``restricted``, ``no``, with the
-    ``reason``). Restricted data (non-commercial terms, or no license; owner 2026-11-09) also name their ``terms``."""
+    ``reason``). Restricted data (non-commercial terms, or no license) also name their ``terms``."""
     with open(Path(__file__).resolve().parent / "tags" / "licenses.json", encoding="utf-8") as fh:
         return {r["catalog"]: r for r in json.load(fh)}
 
 
-# Owner 2026-11-09: data under non-commercial terms or with no license are republished, with this statement, in the
+# Data under non-commercial terms or with no license are republished, with this statement, in the
 # restricted repo; a rights holder who objects has them removed.
 REMOVAL = ("If you hold rights to these data and object to their republication, open an issue at "
            "https://github.com/psaegert/symbolic-data and they will be removed.")
@@ -117,7 +117,7 @@ def statement(source: str, terms: str) -> str:
 
 # The version a builder writes for a catalog whose problems changed after a version of it was used (the frozen-draw
 # renders and acceptance runs read version 1 of the 2026-11 catalogs; none of these is published yet): one above the
-# latest published or used version (the 2026-11-27 audit). A catalog not listed is at version 1.
+# latest published or used version (the benchmark audit). A catalog not listed is at version 1.
 VERSIONS = {
     # problem definitions changed: ranges flipped to the code's or data's, records fixed, compilations kept whole
     "ai-hilbert-problem-set": 2, "dso-benchmark-registry": 2, "dgsr-additional-feynman": 2,
@@ -125,7 +125,7 @@ VERSIONS = {
     "heuristiclab-regression-instance-providers": 2, "kan-feynman-no-units-subset": 2,
     "physo-astrophysical-case-studies": 2, "rsrm-constant-optimization-benchmark": 2, "scrbenchmark": 2,
     "shape-constrained-sr-synthetic": 2,
-    # compilations that now follow their own code or data (owner 2026-11-27); heuristiclab is at 2 already
+    # compilations that now follow their own code or data; heuristiclab is at 2 already
     "gp-benchmarks-sr-table": 2, "erbench-public-legacy-formulas": 2,
     # pinned points changed (AutoRA's Weber-Fechner keeps S1 <= S2; cp3-bench F7's y on the CSV's grid)
     "autora-synthetic-behavioural-science-models-points": 2, "cp3-bench-standard-tuning-datasets-points": 2,
@@ -133,11 +133,11 @@ VERSIONS = {
     "cp3-bench": 2, "phye2e-space-physics": 2,
     # PhySO's expansion law on x = 1 + z (the audit); its formula as written (below) keeps this version
     "physo-astro": 3,
-    # formulas as written (owner 2026-11-26/27): a prepared formula that changes takes its catalog one version above
+    # formulas as written: a prepared formula that changes takes its catalog one version above
     # the latest published or rendered one (tags/versions_in_use.json); written_catalogs.py and the builders
     "feynman": 3, "feynman-bonus": 3, "fastsrb": 4, "keijzer": 3, "korns": 3, "poly": 3, "srsd-dummy": 3,
     "erbench-syneq": 3, "erbench-phybench": 3, "erbench-densities": 3, "erbench-oeis": 3,
-    # sympy's log(u, b) as SimpliPy 0.15's logn(b, u) (2026-12-03): version 3 was read by a render with the old spelling
+    # sympy's log(u, b) as SimpliPy 0.15's logn(b, u): version 3 was read by a render with the old spelling
     "erbench-eponymous": 4,
     # the 2026-11 formula catalogs whose prepared formulas changed (all read at version 1 by the frozen-draw renders)
     "ai-feynman-2-0-modular-equations": 2, "ai-feynman-database-100-main-equations": 2,
@@ -211,9 +211,9 @@ def check_build_environment() -> dict[str, str]:
 @lru_cache(maxsize=1)
 def dropped() -> dict[str, dict[str, Any]]:
     """What srbf's release leaves out by rule (tags/dropped.json), by catalog: the whole catalog (``members`` null) or
-    the listed problems of it, each with its public ``reason`` (scope: y = f(x) on one data set, 2026-11-27; formulas as
-    their authors wrote them, 2026-11-26; a formula that yields no usable data as written, and a small set that needs an
-    operator SimpliPy lacks, 2026-11-30). The builders skip what it names, and count_release lists it."""
+    the listed problems of it, each with its public ``reason`` (scope: y = f(x) on one data set; formulas as their
+    authors wrote them; a formula that yields no usable data as written, and a small set that needs an operator
+    SimpliPy lacks). The builders skip what it names, and count_release lists it."""
     with open(Path(__file__).resolve().parent / "tags" / "dropped.json", encoding="utf-8") as fh:
         rows = json.load(fh)
     out = {r["catalog"]: r for r in rows}
@@ -305,7 +305,7 @@ _LOCAL = [(re.compile(_PATH + r"srbf_eval_local/workflow_archive/"), ""),
           (re.compile(_PATH + r"Projects/symbolic-data(-wt-[\w-]+)?/"), "symbolic-data/"),
           (re.compile(_PATH), "~/"),
           # the survey's working copy: a file in its raw folder is named by its own path, its set records are
-          # internal (no record ids in public text: the 2026-11-27 audit)
+          # internal (no record ids in public text)
           (re.compile(r"(?<![\w/])(?:catalog-prep/)?raw/[\w.-]+/"), ""),
           (re.compile(r"(?<![\w/])(?:catalog-prep/)?sets/[\w.-]+?(?:\.\.[\w.-]+)?\.json"), "the benchmark survey record"),
           (re.compile(r"\bsets? (?:fresh|done|critic|interrupted)-\d+(?:(?:, | and )(?:fresh|done|critic|interrupted)-\d+)*"),

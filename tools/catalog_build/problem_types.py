@@ -1,6 +1,6 @@
-"""srbf's four problem types (ruled 2026-12-01): synthetic, scientific, handcrafted, measured.
+"""The four problem types: synthetic, scientific, handcrafted, measured.
 
-srbf's headline averages the four types equally. tags/problem_types.json holds the type of every release problem as a
+A headline score can weight the four types equally. tags/problem_types.json holds the type of every release problem as a
 list of units: a benchmark, or a catalog, subset or problem of it where the type is not uniform over the benchmark;
 each with its type, its basis (the benchmark authors' own statement, quoted with its source, or the evidence where the
 authors make none), a rationale and its problem count. A problem takes its most specific unit: its problem row, else

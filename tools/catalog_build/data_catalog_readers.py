@@ -908,7 +908,7 @@ def oxygen_ion(rec, prob, _set):
     target = rec["target"]["column"]
     feats = list(rec["feature_names"])
     x, y = columns(df, feats, target)
-    fold = df["NFold"].to_numpy()                 # the authors' fixed outer 5-fold split (srbf ruling 2026-11-05)
+    fold = df["NFold"].to_numpy()                 # the authors' fixed outer 5-fold split
     return Rows(x, y, feats, folds([np.flatnonzero(fold == k) for k in range(1, 6)]),
                 "folds: the authors' fixed outer 5-fold split (NFold; contiguous blocks of the database); each run "
                 "tests on one fold and fits on the other four")
@@ -972,7 +972,7 @@ def nikuradse(rec, prob, _set):
 def esr_cosmology(rec, prob, _set):
     if rec["id"] == "cc-hubble":
         t = np.loadtxt(io.BytesIO(checked(rec["file"], rec["sha256"])))
-        # srbf ruling 2026-11-05 (e): the function ESR searches, H^2 of x = 1 + z (it scores sqrt(y) against H)
+        # the function ESR searches, H^2 of x = 1 + z (it scores sqrt(y) against H)
         return Rows(1.0 + t[:, 0], t[:, 1] ** 2, ["x"], NONE, "none: every function is fitted and scored on all 32 points",
                     transforms=["x = 1 + z and y = H^2, the input and the function ESR fits (likelihood.py)"],
                     meta={"target": "H^2 [km^2 s^-2 Mpc^-2] of x = 1 + z"})
@@ -1253,7 +1253,7 @@ def syren(rec, prob, _set):
                       "with CAMB)")
 
 
-# ----------------------------------------------------------------------- sets added by the 2026-11-27 audit
+# ----------------------------------------------------------------------- sets added by the benchmark audit
 def _file(entry: dict) -> bytes:
     """A file a record names: the local copy under SYMBOLIC_DATA_CATALOG_RAW, else its pinned URL (cached); checked
     against its sha256 either way."""

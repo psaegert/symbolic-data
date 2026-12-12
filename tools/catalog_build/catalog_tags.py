@@ -1,8 +1,7 @@
-"""Tags for every catalog of the next srbf release: what kind of benchmark it is and what it tests.
+"""Tags for every catalog of the release: what kind of benchmark it is and what it tests.
 
-srbf ruling 2026-11-03 ("a bunte Mischung: noise levels, outliers, extrapolation, ... small tags on the catalogs") and
-2026-11-04 (the recommendations accepted, then "roll with it"): the tags describe the version srbf runs, not the purpose
-of the authors' paper (srbf sets the noise of every formula catalog itself, ruling 4), and live in each catalog's
+Small tags on the catalogs (noise levels, outliers, extrapolation, ...): the tags describe the version srbf runs, not
+the purpose of the authors' paper (srbf sets the noise of every formula catalog itself), and live in each catalog's
 metadata.
 
 Vocabulary (two kinds; what kind of problem each one is lives in the problem types, problem_types.py and
@@ -17,10 +16,10 @@ catalog-prep set records once, each with its source sentence (judged.json); ``me
 ``apply`` writes ``tags: {tags}`` into each catalog's metadata, and its ``license`` from the license pass
 (tags/licenses.json: the license of what each catalog took, with its evidence; a catalog that may not be shared gets
 none), its ``citation`` (tags/citations.json: its paper and its dataset, where they exist), and ``srbf_changes``
-(tags/deviations.json: each way srbf's version differs from the authors' benchmark, empty where it does not; srbf
-ruling 2026-11-05) (a published catalog whose metadata changes gets its next version), and each problem's
-``problem_type`` with each catalog's ``problem_types`` counts (problem_types.py, tags/problem_types.json: srbf's four
-problem types, ruled 2026-12-01). Run ``apply`` after every build or patch of the catalogs, then count_release.py.
+(tags/deviations.json: each way srbf's version differs from the authors' benchmark, empty where it does not) (a
+published catalog whose metadata changes gets its next version), and each problem's
+``problem_type`` with each catalog's ``problem_types`` counts (problem_types.py, tags/problem_types.json: the four
+problem types). Run ``apply`` after every build or patch of the catalogs, then count_release.py.
 
     catalog_tags.py facts --counts <release_counts.json> --out <facts.json>
     catalog_tags.py merge --facts <facts.json> --judged <judged.json> --out <tags.json>
@@ -43,10 +42,10 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import paths  # noqa: E402  the curated inputs
-import problem_types  # noqa: E402  the four problem types (2026-12-01)
+import problem_types  # noqa: E402  the four problem types
 TAGS = ("extrapolation", "several tests", "no test split", "fit only", "generator in-distribution", "dummy inputs",
         "integer inputs", "fixed points", "noisy data", "outliers", "srbf-modified")
-# per-problem flags for filtering (owner 2026-11-27), written as ``problem_flags`` {flag: [ids]} into the catalog's
+# per-problem flags for filtering, written as ``problem_flags`` {flag: [ids]} into the catalog's
 # metadata from tags/problem_flags.json (``flags`` computes them; FLAGS defines each)
 FLAGS = {
     "trivial": "the target is linear in one input: a straight-line fit to one input explains it (R^2 >= 0.999 on the "
@@ -149,7 +148,7 @@ def facts(counts: Path) -> list[dict[str, Any]]:
             sure.append("fixed points")
         if f.get("fit_only") and 2 * f["fit_only"] >= f["entries"]:    # neither a ground truth nor a test split
             sure.append("fit only")
-        if starred_by(deviations.get(r["name"]) or {}):     # derived from the deviations (2026-11-27), as the '*' is
+        if starred_by(deviations.get(r["name"]) or {}):     # derived from the deviations, as the '*' is
             sure.append("srbf-modified")
         labels = set(f.get("subset_labels") or r["subsets"])          # the authors' subsets, also where a part replaced them
         if f.get("extra_test_entries") or (r["kind"] == "formula" and len(labels) > 1 and f.get("with_test_block")
@@ -215,7 +214,7 @@ def merge(facts_path: Path, judged_path: Path) -> list[dict[str, Any]]:
 
 # ---------------------------------------------------------------------------------------------------------- apply
 # the metadata keys apply writes, in their order after ``version`` (each one flow line); the keys it removes from the
-# public metadata (internal record ids; the 2026-11-27 audit)
+# public metadata (internal record ids)
 KEYS = ("benchmark", "tags", "license", "citation", "srbf_changes", "srbf_notes", "problem_flags")
 REMOVED = ("source_record",)
 OPTIONAL = ("srbf_notes", "problem_flags")      # written only where they hold something (srbf_changes: [] says "none")
@@ -330,7 +329,7 @@ def apply_npz(path: Path, row: dict[str, Any]) -> str:
 
 
 # ------------------------------------------------------------------------------------------- the middle level: subset
-# srbf averages with nested random effects, benchmark > subset > problem (owner 2026-11-27); the structure is fixed in
+# a score averages with nested random effects, benchmark > subset > problem; the structure is fixed in
 # advance from the authors' own splits, never from measured variance. A problem's `subset` is its catalog's part of the
 # benchmark where its benchmark joins sibling catalogs (tags/benchmarks.json `parts`), else the authors' own subset,
 # else the catalog's own name (one subset). An authors' subset a part replaces stays as `subset_detail`.
@@ -398,8 +397,8 @@ def subsets_npz(meta: dict[str, Any], catalog: str, part: str | None) -> None:
         pm["subset"] = subset
 
 
-# ------------------------------------------------------------------------------------- the problem types (2026-12-01)
-# srbf's headline averages four problem types equally (problem_types.py, tags/problem_types.json): every problem
+# ------------------------------------------------------------------------------------- the problem types
+# a headline score weights four problem types equally (problem_types.py, tags/problem_types.json): every problem
 # carries its `problem_type` beside its `subset`, and every catalog its `problem_types` counts over its release problems.
 _TYPE_LINE = re.compile(r"^    problem_type: ")
 
@@ -461,9 +460,9 @@ def apply(tags_path: Path, published_paths: list[Path], licenses_path: Path | No
     # the deviation audit (tags/deviations.json): how srbf's version differs from the authors' benchmark; every
     # deviation, running part of it included, earns the '*'; a version that follows the defining publication, a
     # compilation that follows its own code or data, and the rule for paper-vs-code conflicts are visible notes without
-    # a star (owner 2026-11-27)
+    # a star
     deviations = {c["catalog"]: c for c in _rows(deviations_path)}
-    # the benchmark each catalog belongs to (tags/benchmarks.json): srbf averages by benchmark (owner 2026-11-27)
+    # the benchmark each catalog belongs to (tags/benchmarks.json): scores average by benchmark
     benchmark = {c: b["benchmark"] for b in _rows(benchmarks_path) for c in b["catalogs"]}
     part = {c: p for b in _rows(benchmarks_path) for c, p in (b.get("parts") or {}).items()}
     # FastSRB's and SRSD's difficulty tiers are their authors' subsets (release_subsets.json)
@@ -491,8 +490,8 @@ def apply(tags_path: Path, published_paths: list[Path], licenses_path: Path | No
     print(dict(done))
 
 
-# every kind earns the '*': srbf changes, fills in, keeps-and-flags something, or runs part of the benchmark (owner
-# 2026-11-27: "incomplete runs over benchmarks count as stars")
+# every kind earns the '*': srbf changes, fills in, keeps-and-flags something, or runs part of the benchmark (an
+# incomplete run over a benchmark counts as a star)
 STAR_KINDS = ("part", "changed", "filled", "kept")
 
 

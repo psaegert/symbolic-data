@@ -34,7 +34,7 @@ import paths  # noqa: E402  the curated inputs
 GENERATIVE = {"lample-charton-v24", "lample-charton-v24-bench"}
 VERSIONED = {"fastsrb.yaml": "fastsrb.v2.yaml"}              # publish_catalogs.MULTI_VERSION: the default version only
 FROZEN = {"erbench-syneq": "release__erbench-syneq.json", "erbench-oeis": "erbench-oeis.json"}
-# symbolic-data's frozen data catalogs that a local build replaces (the 2026-10-17 drops: AI Descartes FSRD_noise,
+# symbolic-data's frozen data catalogs that a local build replaces (the drops: AI Descartes FSRD_noise,
 # SRBench 2.0's supernovae_zg; CP3-bench as one catalog)
 SUPERSEDED = {"ai-descartes.npz": "ai-descartes-real-data.npz", "cp3-blackbox.npz": "cp3-bench.npz",
               "cp3-cosmo.npz": "cp3-bench.npz", "first-principles.npz": "srbench-2.0-first-principles.npz",
@@ -48,7 +48,7 @@ def tiers() -> dict[str, dict[str, str]]:
             for cat in ("fastsrb", "srsd-dummy") if cat in rel}
 
 
-# why a dataset is left out (srbf ruling 2026-11-05: what may not be shared is left out and listed), by the verdict of
+# why a dataset is left out (what may not be shared is left out and listed), by the verdict of
 # the license pass
 REASONS = {"no license found": "no license", "terms forbid redistribution": "terms that forbid sharing it",
            "non-commercial": "a non-commercial license", "share-alike": "a copyleft license (GPL)",

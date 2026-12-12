@@ -1,12 +1,12 @@
 """ERBench's five catalogs on ERBench's own generator, and the re-frozen SynEq and OEIS subsets.
 
-srbf ruling 2026-11-03: inputs from ERBench's own spec (call (a)); one problem per formula and alpha, re-frozen over formula x
-alpha (call 1 after the briefing); dummy variables come from the benchmark (ruling 4). ERBench (Kahlmeyer et al. 2026;
+Inputs come from ERBench's own spec; one problem per formula and alpha, re-frozen over formula x alpha; dummy
+variables come from the benchmark. ERBench (Kahlmeyer et al. 2026;
 src/benchmark.py ``generate_dataset``, ``generate_problem``, ``get_samples``) makes three regression problems of every
 formula, alpha in {0, 0.5, 1}: the inputs are drawn from a 1-3 part mixture per variable, the fitting rows in a window
 half the support's width placed by alpha, the test rows on the rest of the support, and 0 or 1 dummy column is added
 (drawn per problem). symbolic-data's ``erbench_mixture`` sampler draws exactly that; srbf sets the number of points and
-the noise (ruling 4), so ERBench's 100 points per dimension and its noise draw are not taken over, and srbf's per-point
+the noise, so ERBench's 100 points per dimension and its noise draw are not taken over, and srbf's per-point
 rejection replaces ERBench's resampling of invalid targets.
 
 Each catalog is rebuilt from its published version 1 (the base ref), so the script can run any number of times:
@@ -29,7 +29,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import as_written as A  # noqa: E402  the authors' formula with 1:1 renames (owner 2026-11-26/27)
+import as_written as A  # noqa: E402  the authors' formula with 1:1 renames
 import formula_gate  # noqa: E402  the numeric check that each prepared formula computes its raw formula
 import freeze as F  # noqa: E402  the 1,024-problem subsamples
 import paths  # noqa: E402  the curated inputs
@@ -37,7 +37,7 @@ CATALOGS = {"erbench-syneq": "assets/catalogs", "erbench-phybench": "assets/cata
             "erbench-densities": "assets/catalogs", "erbench-eponymous": "assets_sa/catalogs",
             "erbench-oeis": "assets_sa/catalogs"}
 ALPHAS = ("0", "0.5", "1")
-# subsets above 1024 problems get one frozen subsample (ruling 5); the set names keep the earlier salts' form
+# subsets above 1024 problems get one frozen subsample; the set names keep the earlier salts' form
 FROZEN = {"erbench-syneq": "release/erbench-syneq", "erbench-oeis": "erbench-oeis"}
 SAMPLING = ("ERBench's own generator (src/benchmark.py generate_problem / get_samples): one problem per "
             "formula and alpha in {0, 0.5, 1}; every variable a fresh 1-3 part mixture (uniform sub-interval or normal "
@@ -54,7 +54,7 @@ def dummies_of(catalog: str, eq_id: str) -> int:
 
 
 def prepared_of(raw: str) -> str:
-    """ERBench's formula as written (as_written.py; owner 2026-11-26/27): ERBench's inputs x_0, x_1, ... renamed to
+    """ERBench's formula as written (as_written.py): ERBench's inputs x_0, x_1, ... renamed to
     v1, v2, ..., its E to e, its two-argument logarithms log(u, b) as SimpliPy's logn(b, u), nothing else changed."""
     names = sorted(set(re.findall(r"\bx_(\d+)\b", raw)), key=int)
     return A.as_written(raw, {f"x_{i}": f"v{int(i) + 1}" for i in names})
