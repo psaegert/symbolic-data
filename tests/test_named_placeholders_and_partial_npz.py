@@ -35,9 +35,8 @@ def _failing_realize(seen, error):
 
 
 def test_generate_mode_placeholders_name_their_skeleton(monkeypatch):
-    source = ProblemSource({"catalog": _recipe(), "sampling": {"size": 4, "n_support": 16, "noise": 0.0,
-                                                              "max_trials": 3}},
-                           rng=np.random.default_rng(0))
+    sampling = {"size": 4, "n_support": 16, "noise": 0.0, "max_trials": 3}
+    source = ProblemSource({"catalog": _recipe(), "sampling": sampling}, rng=np.random.default_rng(0))
     seen = []
     monkeypatch.setattr(source.catalog, "realize", _failing_realize(seen, NoValidSampleFoundError("no valid rows")))
     problems = list(source)
