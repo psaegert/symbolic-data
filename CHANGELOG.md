@@ -3,6 +3,21 @@
 All notable changes to `symbolic-data` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and the project adheres to semantic versioning.
 
+## [Unreleased]
+
+### Added
+
+- **`ProblemCatalog.from_npz(path, indices=...)`** loads only the listed problems of a frozen `.npz`, in the given
+  order, reading only their arrays, so each process can hold its own share of a large file. An index outside the
+  file raises `IndexError`. Without `indices`, every problem loads as before.
+
+### Changed
+
+- **A placeholder names the skeleton it could not realize.** When a generated entry (a generative catalog, in
+  `generate` or `set` mode) exhausts `max_trials` or raises a `CatalogEntryError`, its placeholder `Problem` now
+  carries the entry's `skeleton` (it was `None`), so failures can be counted by skeleton or operator. Placeholders
+  for declarative catalog entries are unchanged: they carry the entry's `eq_id` and no skeleton.
+
 ## [0.21.0] - 2026-12-12
 
 ### Added (structure x shape noise model)

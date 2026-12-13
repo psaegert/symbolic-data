@@ -31,7 +31,7 @@ import json
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any, Iterator, Sequence
 
 import numpy as np
 
@@ -251,25 +251,33 @@ class ProblemCatalog(Catalog):
         return cls.from_yaml(artifact.path, version=artifact.version, source=artifact.source)
 
     @classmethod
-    def from_npz(cls, path: str | Path) -> "ProblemCatalog":
-        """Load a FROZEN catalog (a self-contained ``.npz`` written by :meth:`save`)."""
-        data = np.load(path, allow_pickle=False)
-        blob = json.loads(str(data["_meta"].item()))
-        cat = blob["catalog"]
-        # A catalog that records no width was written at float32. Recorded, not refused:
-        # a consumer that cares reads `.storage_dtype`.
-        storage_dtype = cat.get("storage_dtype", "float32")
-        problems: list[Problem] = []
-        for i, scalar in enumerate(blob["problems"]):
-            kwargs = dict(scalar)
-            kwargs["skeleton"] = tuple(kwargs["skeleton"]) if kwargs.get("skeleton") is not None else None
-            for fld in _PROBLEM_ARRAY_FIELDS:
-                kwargs[fld] = data[f"p{i}__{fld}"]
-            for fld in _PROBLEM_OPTIONAL_ARRAY_FIELDS:
-                key = f"p{i}__{fld}"
-                if key in data:
-                    kwargs[fld] = data[key]
-            problems.append(Problem.from_dict(kwargs))
+    def from_npz(cls, path: str | Path, *, indices: Sequence[int] | None = None) -> "ProblemCatalog":
+        """Load a FROZEN catalog (a self-contained ``.npz`` written by :meth:`save`).
+
+        ``indices`` loads only those problems of the file, in that order: ``problems[k]`` is the file's problem
+        ``indices[k]``. Only their arrays are read, so a process can hold its share of a large file. ``None`` loads
+        every problem. An index outside the file raises ``IndexError``."""
+        with np.load(path, allow_pickle=False) as data:
+            blob = json.loads(str(data["_meta"].item()))
+            cat = blob["catalog"]
+            # A catalog that records no width was written at float32. Recorded, not refused:
+            # a consumer that cares reads `.storage_dtype`.
+            storage_dtype = cat.get("storage_dtype", "float32")
+            scalars = blob["problems"]
+            order = range(len(scalars)) if indices is None else [int(i) for i in indices]
+            problems: list[Problem] = []
+            for i in order:
+                if not 0 <= i < len(scalars):
+                    raise IndexError(f"problem index {i} is outside the file's {len(scalars)} problems")
+                kwargs = dict(scalars[i])
+                kwargs["skeleton"] = tuple(kwargs["skeleton"]) if kwargs.get("skeleton") is not None else None
+                for fld in _PROBLEM_ARRAY_FIELDS:
+                    kwargs[fld] = data[f"p{i}__{fld}"]
+                for fld in _PROBLEM_OPTIONAL_ARRAY_FIELDS:
+                    key = f"p{i}__{fld}"
+                    if key in data:
+                        kwargs[fld] = data[key]
+                problems.append(Problem.from_dict(kwargs))
         catalog = cls(name=cat["name"], version=cat.get("version"), entries={}, meta=cat.get("meta", {}), frozen=True, problems=problems, source="local")
         catalog.storage_dtype = storage_dtype
         return catalog

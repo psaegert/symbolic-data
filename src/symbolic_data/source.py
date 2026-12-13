@@ -49,6 +49,13 @@ def _entry_variables(entry: Any) -> list[str]:
     return []
 
 
+def _entry_skeleton(entry: Any) -> tuple[str, ...] | None:
+    """The skeleton a placeholder names: a generated entry's own, else ``None`` (a declarative entry is named by its
+    ``eq_id``)."""
+    skeleton = getattr(entry, "skeleton", None)
+    return tuple(str(token) for token in skeleton) if isinstance(skeleton, (list, tuple)) else None
+
+
 def _split_support_validation(x_all: np.ndarray, y_all: np.ndarray, n_support: int) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """First ``n_support`` points -> support, the rest -> validation."""
     n_support = max(1, min(n_support, x_all.shape[0]))
@@ -287,7 +294,8 @@ class ProblemSource:
 
         ``catalog.realize`` owns the intrinsic (X, y) sampling; this method owns the usage policy and
         the placeholder protocol: a transient ``NoValidSampleFoundError`` is retried up to
-        ``max_trials``, a permanent ``CatalogEntryError`` becomes a placeholder immediately. When
+        ``max_trials``, a permanent ``CatalogEntryError`` becomes a placeholder immediately. A placeholder
+        records the reason, the entry's ``eq_id`` and, for a generated entry, its skeleton. When
         ``n_support`` is ``None`` (prior mode) the catalog draws the support size and ALL realized
         rows become support (no validation split). An entry with a ``test`` block
         (:func:`~symbolic_data.inputs.has_test_spec`) draws its validation rows separately, from that block.
@@ -351,8 +359,10 @@ class ProblemSource:
                     noise=self.noise, **ground_truth,
                 )
         except CatalogEntryError as exc:
-            return Problem.placeholder(variables=_entry_variables(entry), reason=str(exc), eq_id=eq_id)
-        return Problem.placeholder(variables=_entry_variables(entry), reason="max_trials_exhausted", eq_id=eq_id)
+            return Problem.placeholder(variables=_entry_variables(entry), reason=str(exc),
+                                       skeleton=_entry_skeleton(entry), eq_id=eq_id)
+        return Problem.placeholder(variables=_entry_variables(entry), reason="max_trials_exhausted",
+                                   skeleton=_entry_skeleton(entry), eq_id=eq_id)
 
     # --- FIXED mode (inline pre-supplied problems) -------------------------------------------
     def _iter_fixed(self) -> Iterator[Problem]:

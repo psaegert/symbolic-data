@@ -130,6 +130,9 @@ catalog = source.to_catalog(name="my_val")    # -> a FROZEN ProblemCatalog
 catalog.save("data/my_val.npz")               # share it; load_catalog reads it back
 ```
 
+`ProblemCatalog.from_npz(path, indices=[...])` loads only the listed problems of a saved `.npz`, in that order, and
+reads only their arrays, so each process can hold its own share of a large file.
+
 `size_hint()` reports the finite problem count when known (`None` for an unbounded stream);
 `max_n_support` reports the upper bound on a sampled support size (for buffer pre-allocation).
 
@@ -172,7 +175,9 @@ Conventions baked in:
 - The **placeholder protocol** lets a source yield a marked, empty `Problem` (`is_placeholder=True`,
   with a `placeholder_reason`) instead of silently skipping when it cannot produce a valid problem
   for a slot, so row-accounting / resume / indexing stay aligned and the failure is recorded
-  honestly downstream. Filter them out with `if problem.is_placeholder: continue`.
+  honestly downstream. A placeholder for a generated entry carries that entry's `skeleton`, so a
+  consumer can count failures by skeleton or operator; a catalog entry's placeholder carries its
+  `eq_id`. Filter them out with `if problem.is_placeholder: continue`.
 - `Problem.is_finite()` is the validity gate: `True` iff every non-empty clean `X`/`y` array is
   all-finite.
 
