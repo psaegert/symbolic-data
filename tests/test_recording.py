@@ -317,6 +317,19 @@ def test_source_records_after_the_noise_model():
     assert seen["reading"] > 0 and seen["y"] > 0 and seen.get("berkson", 0) > 0
 
 
+def test_berkson_settings_with_an_observed_columns_hook():
+    """A consumer that shows only some columns (``observed_columns``, as a training stream does) takes the same path."""
+    noise = _noise_spec(p_clean=0.0, x={"p_instance": 1.0, "columns": {"mean": 0.9, "concentration": 10.0},
+                                        "level": [1e-3, 0.1], "level_log_sd": 0.5, "p_shared_model": 0.5})
+    src = _recording_source(recording=dict(RECORDING, p_rounded=0.9, p_setting=1.0), noise=noise)
+    src.observed_columns = lambda variables, used, rng: sorted(set(used) | {0})
+    from itertools import islice
+    problems = [p for p in islice(iter(src), 40) if not p.is_placeholder]
+    assert len(problems) >= 20
+    seen = _check_recorded(problems)
+    assert seen.get("berkson", 0) > 0
+
+
 def test_no_recording_spec_leaves_problems_untouched():
     from itertools import islice
     plain = [p for p in islice(iter(_recording_source(noise=0.0)), 10)]

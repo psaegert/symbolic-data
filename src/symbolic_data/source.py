@@ -354,15 +354,16 @@ class ProblemSource:
                     observed = None
                     if self.observed_columns is not None and self.noise_spec.structure is not None:
                         tokens = set(realized.skeleton or ())
-                        used = [k for k, name in enumerate(realized.variables) if name in tokens]
-                        observed = self.observed_columns(list(realized.variables), used, rng)
+                        in_law = [k for k, name in enumerate(realized.variables) if name in tokens]
+                        observed = self.observed_columns(list(realized.variables), in_law, rng)
                     evaluate = None
                     if settings:
                         y_clean = np.concatenate([ys.reshape(-1), yv.reshape(-1)]).astype(np.float64)
 
-                        def evaluate(x_true, moved, _entry=entry, _constants=realized.constants, _y=y_clean):
+                        def evaluate(x_true, moved, _entry=entry, _constants=realized.constants, _y=y_clean,
+                                     _used=frozenset(used)):
                             # a law is evaluated again only when a column it uses moved
-                            return catalog.evaluate(_entry, x_true, _constants) if set(moved) & used else _y
+                            return catalog.evaluate(_entry, x_true, _constants) if _used.intersection(moved) else _y
                     noised = apply_noise_full(self.noise_spec, ys, yv, rng, x_support=xs, x_validation=xv,
                                               x_observed=observed, x_berkson=list(settings), evaluate=evaluate)
                     if noised is None:
