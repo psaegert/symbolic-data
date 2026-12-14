@@ -715,15 +715,17 @@ def _errors_in_x(spec: NoiseSpec, rng: np.random.Generator, x_all: np.ndarray | 
 
 def requote_bars(draw: Mapping[str, Any], y_clean: np.ndarray, y_recorded: np.ndarray, y_err: np.ndarray | None,
                  x_clean: np.ndarray | None = None, x_recorded: np.ndarray | None = None,
-                 x_err: np.ndarray | None = None, x_columns: Collection[int] = ()
+                 x_err: np.ndarray | None = None, x_columns: Collection[int] = (), y_rounded: bool = True
                  ) -> tuple[np.ndarray | None, np.ndarray | None]:
     """Bars after a recording stage rounded observed values (:mod:`symbolic_data.recording`). A structure that reads
     the value (and the multiplicative shape) quotes its bar from the RECORDED value; quoted from the unrounded
     reading, the bar's width would give the reading away. ``y`` is re-quoted when it carries noise, the ``x_columns``
     (readings rounded after an error) when they carry bars; a Berkson error is already quoted from its recorded
-    value. Support and validation rows together; returns new ``(y_err, x_err)`` (None stays None)."""
-    if y_err is not None and draw.get("type", "clean") != "clean":
-        q = noise_registry.requote(draw, y_clean, y_recorded)
+    value. y's ``input`` structure re-ranks its input column as recorded (``x_recorded``), whether or not y was
+    rounded (``y_rounded``). Support and validation rows together; returns new ``(y_err, x_err)`` (None stays
+    None)."""
+    if y_err is not None and draw.get("type", "clean") != "clean" and (y_rounded or draw.get("structure") == "input"):
+        q = noise_registry.requote(draw, y_clean, y_recorded, x_recorded)
         if q is not None:
             y_err = np.stack(q, axis=-1)
     if x_err is not None and x_columns:
@@ -786,6 +788,7 @@ def apply_noise_full(
         draw["observed"] = observed
     y_obs, y_err, x_obs, x_err = y_all.copy(), None, None, None
     x_true = y_true = None
+    x_y, y_y = x_all, y_all          # the inputs and the clean y that y's noise was drawn on
     berkson = sorted({int(j) for j in x_berkson if 0 <= int(j) < d})
     if berkson and rng.random() >= spec.p_clean:
         model = _draw_model(spec, rng, "y", float(_log_uniform(rng, spec.level)), spec.level)
@@ -801,6 +804,7 @@ def apply_noise_full(
             if y_base.shape != y_all.shape or not np.isfinite(y_base).all():
                 return None
             x_base = xb[2]
+        x_y, y_y = x_base, y_base
         noised = _noise_coordinate(y_base, model, rng, x_base, observed)
         if noised is not None:     # else: an all-zero y has no scale -- clean, its errors in x with it
             y_obs, lo, hi, model = noised
@@ -833,6 +837,11 @@ def apply_noise_full(
             if xb is not None:
                 x_obs, x_err, _, x_info, x_rate, x_shared = xb
                 draw.update(x=x_info, x_rate=x_rate, x_shared=x_shared)
+    if y_err is not None and x_obs is not None and draw.get("structure") == "input":
+        # y's noise follows the true inputs; its bar is quoted from the input column as the table shows it
+        c = int(draw["input_column"])
+        if not np.array_equal(x_obs[:, c], x_y[:, c]):
+            y_err = np.stack(noise_registry.requote(draw, y_y, y_obs, x_obs), axis=-1)
     rate, sign_mode = 0.0, "mixed"
     if outlier_scale > 0.0 and rng.random() < spec.outlier_p_instance:
         rate = float(np.clip(spec.outlier_rate.draw(rng), 0.0, 1.0))

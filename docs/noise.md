@@ -117,6 +117,10 @@ as an instrument quotes "5 % of the reading". A bar therefore never reveals the 
 to, not exactly, 68.27 %. Every other bar is exact. Recorded columns (recording.md) follow the same rule with the
 recorded value, and a setting's bar bounds its true value around the set one.
 
+For `input`, the noise follows the ranks of the true input column, and the bar is quoted from the ranks of that
+column as the table shows it: after its errors in x and any rounding, ties in row order. Where errors in x reorder
+the column, the bar is therefore quoted, not exact, and its widths do not reveal the true order.
+
 ## Outliers
 
 The `outliers` block is shared with the `types` form. It acts on y only, after the noise above:

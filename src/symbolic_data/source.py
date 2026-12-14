@@ -389,8 +389,8 @@ class ProblemSource:
                                     if res is not None and (kind == "reading" or j not in settings)]
                         y_err, x_err = requote_bars(
                             noised.draw, cat(ys, yv).reshape(-1), cat(ys_obs, yv_obs).reshape(-1),
-                            cat(y_err_s, y_err_v) if plan.y is not None else None,
-                            cat(xs, xv), cat(xs_obs, xv_obs), cat(x_err_s, x_err_v), readings)
+                            cat(y_err_s, y_err_v), cat(xs, xv), cat(xs_obs, xv_obs), cat(x_err_s, x_err_v),
+                            readings, y_rounded=plan.y is not None)
                         if y_err is not None:
                             y_err_s, y_err_v = y_err[:n_s].astype(y_err_s.dtype), y_err[n_s:].astype(y_err_s.dtype)
                         if x_err is not None:

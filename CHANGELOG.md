@@ -23,9 +23,13 @@ All notable changes to `symbolic-data` are documented here. The format follows
 - **`symbolic_data.recording`**: `round_significant`, `round_decimals` and the plan types.
 - **`GenerativeCatalog.evaluate(entry, x, constants)`**: the law of a realized entry at given inputs.
 
-### Unchanged
+### Changed
 
-- A source without a `recording` block delivers the same problems, byte for byte.
+- **Bars under the `input` noise structure are quoted from the input column as shown.** The noise still follows the
+  ranks of the true input column; the bar now follows the ranks of the column the table shows (after its errors in
+  x and any rounding). Before, the bar widths revealed the true order of that column wherever its errors in x
+  reordered it. Only problems with y bars under `input` and an error in x on its input column change; every other
+  problem is byte-identical to 0.21.1.
 
 ## [0.21.1] - 2026-12-13
 

@@ -380,3 +380,54 @@ def test_bars_of_a_rounded_reading_are_quoted_from_the_recorded_value():
     same, _ = requote_bars(flat, y_clean, y_recorded, old)
     assert same is old
 
+
+def _input_spec():
+    from symbolic_data.noise import NoiseSpec
+    return NoiseSpec.parse(_noise_spec(
+        p_clean=0.0, level=[1e-2, 1e-2],
+        structure={"weights": {"input": 1.0}, "power_exponent": [0.25, 0.75], "input_slope": [1.0, 1.0],
+                   "random_log_sd": [0.25, 1.0], "p_composed": 0.0},
+        shape={"weights": {"gaussian": 1.0}, "student_t_df": [1.5, 30.0], "skew_normal_alpha": [2.0, 10.0],
+               "asymmetric_laplace_kappa": [0.3333, 3.0]},
+        x={"p_instance": 1.0, "columns": {"mean": 0.999, "concentration": 1000.0}, "level": [0.3, 0.3],
+           "level_log_sd": 0.0, "p_shared_model": 1.0},
+        error_bars={"styles": {"all": 1.0}, "p_ragged": 0.5}))
+
+
+def test_input_structure_bars_follow_the_column_as_shown():
+    """y's noise follows the true inputs; its bar is quoted from the ranks of the input column the table shows, so
+    the bar widths do not give away the true order where errors in x changed it."""
+    from symbolic_data import noise_registry
+    from symbolic_data.noise import apply_noise_full
+    rng = np.random.default_rng(3)
+    xs, xv = rng.uniform(1, 5, (60, 2)), rng.uniform(1, 5, (20, 2))
+    ys, yv = (xs[:, 0] + xs[:, 1]).reshape(-1, 1), (xv[:, 0] + xv[:, 1]).reshape(-1, 1)
+    res = apply_noise_full(_input_spec(), ys, yv, rng, x_support=xs, x_validation=xv)
+    draw, c = res.draw, int(res.draw["input_column"])
+    assert draw["structure"] == "input" and str(c) in draw["x"]
+    y_clean = np.concatenate([ys, yv]).ravel()
+    y_obs = np.concatenate([res.y_support_noisy, res.y_validation_noisy]).ravel()
+    x_true, x_shown = np.concatenate([xs, xv]), np.concatenate([res.x_support_noisy, res.x_validation_noisy])
+    rank = lambda v: np.argsort(np.argsort(v, kind="stable"), kind="stable")  # noqa: E731
+    assert (rank(x_true[:, c]) != rank(x_shown[:, c])).any()      # the errors in x reordered the column
+    bars = np.concatenate([res.y_err_support, res.y_err_validation])
+    shown = np.stack(noise_registry.requote(draw, y_clean, y_obs, x_shown), axis=-1)
+    true = np.stack(noise_registry.requote(draw, y_clean, y_obs, x_true), axis=-1)
+    np.testing.assert_allclose(bars, shown, rtol=1e-6)            # bars are stored in float32-safe storage dtype
+    assert not np.allclose(bars, true, rtol=1e-6)
+
+
+def test_input_structure_bars_follow_a_rounded_column():
+    """Rounding a reading makes ties; the bars are quoted from the recorded column, ties in row order."""
+    from symbolic_data import noise_registry
+    from symbolic_data.noise import requote_bars
+    draw = {"type": "input", "structure": "input", "shape": "gaussian", "shape_param": None, "level": 0.01,
+            "composed": False, "input_column": 0, "input_slope": 1.0}
+    rng = np.random.default_rng(4)
+    x_true = rng.uniform(1, 2, (50, 1))
+    x_recorded = round_significant(x_true, 2)                     # 1.0 .. 2.0 in steps of 0.1: many ties
+    y_clean = 3.0 * x_true[:, 0]
+    old = np.stack(noise_registry.requote(draw, y_clean, y_clean, x_true), axis=-1)
+    new, _ = requote_bars(draw, y_clean, y_clean, old, x_true, x_recorded, None, (), y_rounded=False)
+    np.testing.assert_array_equal(new, np.stack(noise_registry.requote(draw, y_clean, y_clean, x_recorded), axis=-1))
+    assert not np.array_equal(new, old)

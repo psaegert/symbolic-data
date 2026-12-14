@@ -222,13 +222,23 @@ def sample(model: Mapping[str, Any], v: np.ndarray, rng: np.random.Generator,
     return obs, sigma * q84, -sigma * q16
 
 
-def requote(model: Mapping[str, Any], v: np.ndarray, v_recorded: np.ndarray) -> tuple[np.ndarray, np.ndarray] | None:
-    """Bars quoted from a RECORDED value (a reading rounded after its noise, :mod:`symbolic_data.recording`):
-    ``(lower, upper)`` for a structure that reads the value or a multiplicative shape, whose bar widths would
-    otherwise give the unrounded reading away; None when the bars do not read the value (they stand as drawn).
-    ``v``: the coordinate's clean values (its scale)."""
+def requote(model: Mapping[str, Any], v: np.ndarray, v_recorded: np.ndarray,
+            x_shown: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray] | None:
+    """Bars quoted from what a table SHOWS, ``(lower, upper)``, or None when the bars do not depend on it (they
+    stand as drawn). A structure that reads the value, or a multiplicative shape, quotes from the recorded value
+    ``v_recorded`` (a reading rounded after its noise, :mod:`symbolic_data.recording`); quoted from the unrounded
+    reading, the bar widths would give it away. The ``input`` structure quotes from the ranks of its input column as
+    shown, ``x_shown`` (n, d): quoted from the true inputs, the widths would give their order away wherever errors
+    in x or rounding change it. ``v``: the coordinate's clean values (its scale)."""
     structure, shape = check_model(model)
     rec = np.asarray(v_recorded, dtype=np.float64)
+    if structure.name == "input":
+        if x_shown is None:
+            return None
+        s = robust_scale(np.asarray(v, dtype=np.float64))
+        sigma = _sigma(model, profile(model, rec, s, x_shown), s)
+        _, _, _, q16, q84 = standardized_shape(shape.name, model.get("shape_param"))
+        return sigma * q84, -sigma * q16
     if shape.multiplicative:
         level = float(model["level"])
         a, b = rec * np.exp(-level), rec * np.exp(level)
