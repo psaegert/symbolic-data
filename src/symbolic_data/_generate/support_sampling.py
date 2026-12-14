@@ -11,7 +11,7 @@ from symbolic_data.numeric import STORAGE_DTYPE
 
 from symbolic_data.distributions import ELEMENTWISE_IID_BASES, VECTOR_PARAM_BASES, sampler_box_batch, sampler_dist
 from symbolic_data.prior_factory import build_prior_callable
-from symbolic_data.recording import Resolution, apply_settings
+from symbolic_data.recording import Resolution, apply_settings, round_settings
 
 
 def _independent_columns_fast_path(prior: Callable[..., np.ndarray]) -> str | None:
@@ -438,8 +438,8 @@ class SupportSampler:
                 # alongside them, and a narrower one silently downcasts the whole box.
                 return np.zeros((0, self.n_variables), dtype=STORAGE_DTYPE)
             arr = np.asarray(draw_one(j, n_rest), dtype=np.float64).reshape(n_rest, self.n_variables)
-            for c, res in (settings or {}).items():
-                arr[:, c] = res.apply(arr[:, c], grid=None if grids[c] is None else grids[c][j])
+            if settings:
+                round_settings(arr, settings, {c: None if g is None else g[j] for c, g in grids.items()})
             return arr.astype(STORAGE_DTYPE)
 
         return probes, draw_rest
