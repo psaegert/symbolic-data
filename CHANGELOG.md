@@ -3,6 +3,30 @@
 All notable changes to `symbolic-data` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and the project adheres to semantic versioning.
 
+## [Unreleased]
+
+### Added
+
+- **`uniform_real` distribution**: a real number uniform on `[low, high)`, rounded once to the nearest float64. Same
+  keyword arguments as `uniform`; usable wherever a distribution is named, including a support prior's
+  `base_dist_name`. Every bit of a draw is that of the once-rounded real.
+- **Recording stage** (`sampling.recording`, see [docs/recording.md](docs/recording.md)): each input column and the
+  target are written down to finite resolution, column by column: full precision, `k` significant digits, or fixed
+  decimals. A rounded input column is a setting (rounded when drawn, the law evaluated at the recorded value) or a
+  reading (rounded after any error in x). The target is rounded last. Every rounded value is the double a correctly
+  rounding parser reads from its printed digits. The plan is recorded in `Problem.meta["recording"]`.
+- **Berkson errors for settings**: with recording and an `x` noise block, an error on a setting moves the true value
+  and the law is evaluated there before the target's noise; the table keeps the set value. Bars of settings bound the
+  true value; bars of rounded readings are quoted from the recorded value.
+- **`recorded` distribution**: wraps any literal prior and writes a share of its draws down to `k` significant
+  digits.
+- **`symbolic_data.recording`**: `round_significant`, `round_decimals` and the plan types.
+- **`GenerativeCatalog.evaluate(entry, x, constants)`**: the law of a realized entry at given inputs.
+
+### Unchanged
+
+- A source without a `recording` block delivers the same problems, byte for byte.
+
 ## [0.21.1] - 2026-12-13
 
 ### Added

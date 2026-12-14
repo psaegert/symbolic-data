@@ -82,8 +82,10 @@ The optional `x` block noises input columns. It applies only to instances whose 
 4. With probability `x.p_shared_model`, all noised columns share one structure x shape model (one instrument).
    Otherwise each column draws its own.
 
-The realized errors are independent across columns and independent of y's noise. The law is never evaluated again:
-the clean y belongs to the clean inputs, and only the observations change.
+The realized errors are independent across columns and independent of y's noise. These errors are classical: the
+clean y belongs to the clean inputs, the law is not evaluated again, and only the observations change. The one
+exception is a column recorded as a setting (recording.md): there the table keeps the set value, the error moves the
+true value, and the law is evaluated at the moved value before y's noise (a Berkson error).
 
 **Observed columns.** `ProblemSource.observed_columns` names the input columns an observer sees: a callable
 `(variables, used column indices, rng) -> column indices`, or `None` (the default) for every column. Errors in x and
@@ -112,7 +114,8 @@ Here `q16` and `q84` are the 15.87 % and 84.13 % quantiles of the standardized s
 
 For `proportional` and `power`, whose `sigma_i` depends on the value, the bar is computed from the observed value,
 as an instrument quotes "5 % of the reading". A bar therefore never reveals the clean value, and its coverage is close
-to, not exactly, 68.27 %. Every other bar is exact.
+to, not exactly, 68.27 %. Every other bar is exact. Recorded columns (recording.md) follow the same rule with the
+recorded value, and a setting's bar bounds its true value around the set one.
 
 ## Outliers
 

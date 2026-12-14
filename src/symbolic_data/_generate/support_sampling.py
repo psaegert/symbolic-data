@@ -11,6 +11,7 @@ from symbolic_data.numeric import STORAGE_DTYPE
 
 from symbolic_data.distributions import ELEMENTWISE_IID_BASES, VECTOR_PARAM_BASES, sampler_box_batch, sampler_dist
 from symbolic_data.prior_factory import build_prior_callable
+from symbolic_data.recording import Resolution, apply_settings
 
 
 def _independent_columns_fast_path(prior: Callable[..., np.ndarray]) -> str | None:
@@ -355,7 +356,10 @@ class SupportSampler:
         support_prior: Callable[..., np.ndarray] | None = None,
         support_scale_prior: Callable[..., np.ndarray] | None = None,
         rng: np.random.Generator | None = None,
+        settings: "dict[int, Resolution] | None" = None,
     ) -> np.ndarray:
+        """``settings``: x columns recorded as round settings (:mod:`symbolic_data.recording`), rounded last, after
+        every transform, with one decimals grid from all drawn rows."""
         if n_support <= 0:
             raise SupportSamplingError("n_support must be positive.")
         rng = rng if rng is not None else np.random.default_rng()
@@ -382,6 +386,8 @@ class SupportSampler:
                 continue
             support = transform.apply(support, rng)
 
+        if settings:
+            support, _ = apply_settings(support, settings, row_axis=0)
         self._maybe_check_unique(support, n_support)
         return support.astype(STORAGE_DTYPE, copy=False)
 
@@ -391,6 +397,7 @@ class SupportSampler:
         n_probe: int,
         n_total: int,
         rng: np.random.Generator | None = None,
+        settings: "dict[int, Resolution] | None" = None,
     ) -> "tuple[np.ndarray, Callable[[int], np.ndarray]] | None":
         """``n_boxes`` boxes at once, each split into an ``n_probe``-row probe block
         (returned eagerly as ``(n_boxes, n_probe, k)``) and a ``draw_rest(j)`` callable
@@ -402,7 +409,9 @@ class SupportSampler:
         checking configured (they act on the whole matrix with their own per-call
         draws), a prior the block drawer cannot classify, or a ``sampler``-form prior
         under dependent dimensions (its single parameter set spans all columns, which
-        the per-column drawer would redraw)."""
+        the per-column drawer would redraw). ``settings``: x columns recorded as round
+        settings (:mod:`symbolic_data.recording`); each box's decimals grid comes from
+        its probe rows and holds for its remaining rows."""
         if self.require_unique or self.scale_transform is not None or self._post_scale_transforms:
             return None
         if self.support_prior is None or n_boxes <= 0 or n_probe <= 0 or n_total < n_probe:
@@ -418,6 +427,9 @@ class SupportSampler:
 
         probes = np.asarray(draw_all(n_probe), dtype=np.float64)
         probes = probes.reshape(n_boxes, n_probe, self.n_variables).astype(STORAGE_DTYPE)
+        grids: dict = {}
+        if settings:
+            probes, grids = apply_settings(probes, settings, row_axis=1)
         n_rest = n_total - n_probe
 
         def draw_rest(j: int) -> np.ndarray:
@@ -426,6 +438,8 @@ class SupportSampler:
                 # alongside them, and a narrower one silently downcasts the whole box.
                 return np.zeros((0, self.n_variables), dtype=STORAGE_DTYPE)
             arr = np.asarray(draw_one(j, n_rest), dtype=np.float64).reshape(n_rest, self.n_variables)
+            for c, res in (settings or {}).items():
+                arr[:, c] = res.apply(arr[:, c], grid=None if grids[c] is None else grids[c][j])
             return arr.astype(STORAGE_DTYPE)
 
         return probes, draw_rest

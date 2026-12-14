@@ -1756,7 +1756,8 @@ class LampleChartonCatalog(GenerativeCatalog):
     def sample_data(
             self, code: CodeType, n_constants: int = 0, n_support: int | None = None,
             support_prior: Callable | None = None, support_scale_prior: Callable | None = None,
-            rng: np.random.Generator | None = None) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+            rng: np.random.Generator | None = None,
+            x_settings: dict | None = None) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         '''
         Sample support points and literals for an expression.
 
@@ -1809,7 +1810,7 @@ class LampleChartonCatalog(GenerativeCatalog):
                 and support_prior is None and support_scale_prior is None):
             n_probe = min(_VALIDITY_PROBE_ROWS, n_support)
             batch = self.support_sampler.sample_box_batch(
-                int(self.sample_strategy['max_tries']), n_probe, n_support, rng)
+                int(self.sample_strategy['max_tries']), n_probe, n_support, rng, settings=x_settings)
             if batch is not None:
                 probes, draw_rest = batch
                 accepted, evidence = self._first_valid_box(
@@ -1834,6 +1835,7 @@ class LampleChartonCatalog(GenerativeCatalog):
                     support_prior=override_support_prior,
                     support_scale_prior=override_support_scale,
                     rng=rng,
+                    settings=x_settings,
                 )
             except SupportSamplingError:
                 continue
@@ -2019,13 +2021,17 @@ class LampleChartonCatalog(GenerativeCatalog):
             code, constants = self.skeleton_codes[skeleton]
             yield GeneratedEntry(skeleton=tuple(skeleton), code=code, constants=list(constants), variables=list(self.variables))
 
-    def realize(self, entry: GeneratedEntry, n_points: int, rng: np.random.Generator, *, engine: Any = None, layout: str = "random") -> RealizedExpression:
+    def realize(self, entry: GeneratedEntry, n_points: int, rng: np.random.Generator, *, engine: Any = None, layout: str = "random",
+                x_settings: dict | None = None) -> RealizedExpression:
         """Realize one generated skeleton into support data (its intrinsic support + literal sampling).
 
         ``engine``/``layout`` are ignored: a generative catalog carries its own engine and support
-        sampler. Raises :class:`NoValidSampleFoundError` (retryable) when no valid support is found.
+        sampler. ``x_settings``: columns recorded as round settings, rounded where x is drawn so the
+        law is evaluated at the rounded values (:mod:`symbolic_data.recording`). Raises
+        :class:`NoValidSampleFoundError` (retryable) when no valid support is found.
         """
-        x_all, y_all, literals = self.sample_data(entry.code, len(entry.constants), n_support=n_points, rng=rng)
+        x_all, y_all, literals = self.sample_data(entry.code, len(entry.constants), n_support=n_points, rng=rng,
+                                                  x_settings=x_settings)
         if x_all.size == 0 or y_all.size == 0:
             raise NoValidSampleFoundError("empty support sample")
         expression, complexity = _gt_metadata(entry.skeleton, literals)
@@ -2035,6 +2041,18 @@ class LampleChartonCatalog(GenerativeCatalog):
             constants=list(np.asarray(literals, dtype=np.float64).ravel().tolist()),
             variables=list(entry.variables), complexity=complexity, eq_id=None,
         )
+
+    def evaluate(self, entry: GeneratedEntry, x: np.ndarray, constants: Sequence[float]) -> np.ndarray | None:
+        """The entry's law at the rows of ``x`` with its realized ``constants``: ``(n,)`` float64, or None when a
+        value is not finite (used to evaluate a law again at x moved by a Berkson error)."""
+        x = np.asarray(x, dtype=np.float64)
+        with warnings.catch_warnings():
+            warnings.filterwarnings("ignore", category=RuntimeWarning)
+            y = _call_expression(self.simplipy_engine.code_to_lambda(entry.code), *x.T, *constants)
+        if np.iscomplexobj(y) or not np.issubdtype(np.asarray(y).dtype, np.number):
+            return None
+        y = np.broadcast_to(np.asarray(y, dtype=np.float64).reshape(-1), (x.shape[0],)).copy()
+        return y if bool(np.isfinite(y).all()) else None
 
     def split(self, train_size: float, random_state: int | None = None) -> tuple["LampleChartonCatalog", "LampleChartonCatalog"]:
         """

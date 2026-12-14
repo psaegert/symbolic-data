@@ -186,11 +186,15 @@ def _sigma(model: Mapping[str, Any], prof: np.ndarray, s: float) -> np.ndarray:
 
 
 def sample(model: Mapping[str, Any], v: np.ndarray, rng: np.random.Generator,
-           x: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+           x: np.ndarray | None = None, berkson: bool = False) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """One noise draw of the coordinate ``v`` under ``model``: ``(v_obs, lower bar, upper bar)``. ``x``: the
     inputs, (n, d) (the ``input`` structure). Raises ValueError when ``v`` has no scale. The noise is drawn with the
     true sigma; the bars are the noise's 16/84 % quantiles, exact, except that a structure that reads the value
-    (``reads_value``) quotes them from the reading ``v_obs`` (coverage then near, not exactly, 68 %)."""
+    (``reads_value``) quotes them from the reading ``v_obs`` (coverage then near, not exactly, 68 %).
+
+    ``berkson``: ``v`` is the RECORDED value (a setting) and the error moves the true one: returns
+    ``(v_true, lower, upper)``, the same draw, with the bars of the true value around ``v`` (exact: sigma is a
+    function of the recorded value, which is shown)."""
     structure, shape = check_model(model)
     v = np.asarray(v, dtype=np.float64)
     s = robust_scale(v)
@@ -199,8 +203,9 @@ def sample(model: Mapping[str, Any], v: np.ndarray, rng: np.random.Generator,
     level = float(model["level"])
     if shape.multiplicative:
         obs = v * np.exp(level * rng.standard_normal(v.shape))
-        a, b = obs * np.exp(-level), obs * np.exp(level)
-        return obs, obs - np.minimum(a, b), np.maximum(a, b) - obs
+        quoted = v if berkson else obs
+        a, b = quoted * np.exp(-level), quoted * np.exp(level)
+        return obs, quoted - np.minimum(a, b), np.maximum(a, b) - quoted
     if structure.name == "random":
         g = np.exp(float(model["random_log_sd"]) * rng.standard_normal(v.shape))
         prof = g / np.median(g)
@@ -210,9 +215,30 @@ def sample(model: Mapping[str, Any], v: np.ndarray, rng: np.random.Generator,
     dist, median, scale, q16, q84 = standardized_shape(shape.name, model.get("shape_param"))
     eps = (np.asarray(dist.rvs(size=v.shape, random_state=rng), dtype=np.float64) - median) * scale
     obs = v + sigma * eps
+    if berkson:
+        return obs, -sigma * q16, sigma * q84
     if structure.reads_value:
         sigma = _sigma(model, profile(model, obs, s, x), s)
     return obs, sigma * q84, -sigma * q16
+
+
+def requote(model: Mapping[str, Any], v: np.ndarray, v_recorded: np.ndarray) -> tuple[np.ndarray, np.ndarray] | None:
+    """Bars quoted from a RECORDED value (a reading rounded after its noise, :mod:`symbolic_data.recording`):
+    ``(lower, upper)`` for a structure that reads the value or a multiplicative shape, whose bar widths would
+    otherwise give the unrounded reading away; None when the bars do not read the value (they stand as drawn).
+    ``v``: the coordinate's clean values (its scale)."""
+    structure, shape = check_model(model)
+    rec = np.asarray(v_recorded, dtype=np.float64)
+    if shape.multiplicative:
+        level = float(model["level"])
+        a, b = rec * np.exp(-level), rec * np.exp(level)
+        return rec - np.minimum(a, b), np.maximum(a, b) - rec
+    if not structure.reads_value:
+        return None
+    s = robust_scale(np.asarray(v, dtype=np.float64))
+    sigma = _sigma(model, profile(model, rec, s, None), s)
+    _, _, _, q16, q84 = standardized_shape(shape.name, model.get("shape_param"))
+    return sigma * q84, -sigma * q16
 
 
 _GH_NODES, _GH_WEIGHTS = np.polynomial.hermite_e.hermegauss(48)

@@ -29,8 +29,8 @@ def student_t_dist(df, loc=0.0, scale=1.0, min_value=None, max_value=None, size=
 ```
 
 It is now usable from the same `{name: ..., kwargs: ...}` config slot as a builtin (`uniform`,
-`normal`, `log_uniform`, `log_normal`, `gamma`, `cauchy`, `binomial`, `fastsrb`), including in a
-mixture prior:
+`uniform_real`, `normal`, `log_uniform`, `log_normal`, `gamma`, `cauchy`, `binomial`, `fastsrb`, `recorded`),
+including in a mixture prior:
 
 ```yaml
 literal_prior:

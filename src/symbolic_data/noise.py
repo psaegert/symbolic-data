@@ -59,7 +59,7 @@ from __future__ import annotations
 
 import warnings
 from dataclasses import dataclass
-from typing import Any, Mapping
+from typing import Any, Callable, Collection, Mapping
 
 import numpy as np
 
@@ -599,7 +599,8 @@ def _draw_model(spec: NoiseSpec, rng: np.random.Generator, coordinate: str, leve
 
 
 def _noise_coordinate(v: np.ndarray, model: dict[str, Any], rng: np.random.Generator, x_all: np.ndarray | None,
-                      observed: list[int]) -> tuple[np.ndarray, np.ndarray, np.ndarray, dict[str, Any]] | None:
+                      observed: list[int], berkson: bool = False
+                      ) -> tuple[np.ndarray, np.ndarray, np.ndarray, dict[str, Any]] | None:
     """Noise one coordinate (all its points, support and validation together) under ``model``; the ``input``
     structure picks its column among the observed inputs that vary. None <=> ``v`` has no scale (all zero): the
     coordinate stays clean, and says so."""
@@ -615,7 +616,7 @@ def _noise_coordinate(v: np.ndarray, model: dict[str, Any], rng: np.random.Gener
             model.pop("input_slope", None)
             if model.get("composed"):
                 model.update(composed=False, floor_level=None)
-    obs, lo, hi = noise_registry.sample(model, v, rng, x_all)
+    obs, lo, hi = noise_registry.sample(model, v, rng, x_all, berkson=berkson)
     return obs, lo, hi, model
 
 
@@ -635,6 +636,12 @@ class NoiseResult:
     y_err_validation: np.ndarray | None = None
     x_err_support: np.ndarray | None = None
     x_err_validation: np.ndarray | None = None
+    # Berkson errors (settings, symbolic_data.recording): the true x the law was evaluated at and that y, both None
+    # <=> no setting carried an error (the clean values stand).
+    x_true_support: np.ndarray | None = None
+    x_true_validation: np.ndarray | None = None
+    y_true_support: np.ndarray | None = None
+    y_true_validation: np.ndarray | None = None
 
 
 def _stored(a: np.ndarray) -> np.ndarray | None:
@@ -660,6 +667,77 @@ def _apply_outliers(noisy: np.ndarray, rate: float, sign_mode: str, outlier_scal
     return noisy, mask
 
 
+def _errors_in_x(spec: NoiseSpec, rng: np.random.Generator, x_all: np.ndarray | None, observed: list[int],
+                 style: str, berkson: Collection[int] = ()) -> tuple | None:
+    """The ``x`` block of one noised instance: ``(x_obs, x_err, x_true, info, rate, shared)``, or None when the
+    instance has no errors in x. A column in ``berkson`` is a setting: its recorded value stays as given and the
+    error moves the true value (``x_true``, None when no setting was picked)."""
+    if not (spec.x is not None and x_all is not None and observed and rng.random() < spec.x.p_instance):
+        return None
+    x_obs, x_info = x_all.copy(), {}
+    x_true = None
+    x_err = np.full(x_all.shape + (2,), np.nan)
+    rate = float(rng.beta(*spec.x.columns))
+    # over the observed columns that can carry errors (an all-zero column has no scale), at least one
+    # chosen uniformly, so p_instance is the share of noised instances with errors in x
+    scaled = [j for j in observed if robust_scale(x_all[:, j]) > 0.0]
+    picked = [j for j in scaled if rng.random() < rate]
+    if not picked and scaled:
+        picked = [scaled[int(rng.integers(len(scaled)))]]
+    log_lo, log_hi = np.log(spec.x.level[0]), np.log(spec.x.level[1])
+    center = float(rng.uniform(log_lo, log_hi))
+    shared = (_draw_model(spec, rng, "x", 1.0, spec.x.level) if rng.random() < spec.x.p_shared_model
+              else None)
+    for j in picked:
+        level = float(np.exp(_reflect(center + spec.x.level_log_sd * float(rng.standard_normal()),
+                                      log_lo, log_hi)))
+        column_model = (dict(shared, level=level) if shared is not None
+                        else _draw_model(spec, rng, "x", level, spec.x.level))
+        setting = j in berkson
+        out = _noise_coordinate(x_all[:, j], column_model, rng, None, [], berkson=setting)
+        if out is None:
+            continue
+        if setting:
+            if x_true is None:
+                x_true = x_all.copy()
+            x_true[:, j], xlo, xhi, x_info[str(j)] = out
+            x_info[str(j)] = dict(x_info[str(j)], berkson=True)
+        else:
+            x_obs[:, j], xlo, xhi, x_info[str(j)] = out
+        if spec.error_bars.reports(style, "x", rng) if spec.error_bars is not None else False:
+            x_err[:, j, 0], x_err[:, j, 1] = xlo, xhi
+    if not x_info:
+        x_obs = None
+    if not np.isfinite(x_err).any():
+        x_err = None
+    return x_obs, x_err, x_true, x_info, rate, shared is not None
+
+
+def requote_bars(draw: Mapping[str, Any], y_clean: np.ndarray, y_recorded: np.ndarray, y_err: np.ndarray | None,
+                 x_clean: np.ndarray | None = None, x_recorded: np.ndarray | None = None,
+                 x_err: np.ndarray | None = None, x_columns: Collection[int] = ()
+                 ) -> tuple[np.ndarray | None, np.ndarray | None]:
+    """Bars after a recording stage rounded observed values (:mod:`symbolic_data.recording`). A structure that reads
+    the value (and the multiplicative shape) quotes its bar from the RECORDED value; quoted from the unrounded
+    reading, the bar's width would give the reading away. ``y`` is re-quoted when it carries noise, the ``x_columns``
+    (readings rounded after an error) when they carry bars; a Berkson error is already quoted from its recorded
+    value. Support and validation rows together; returns new ``(y_err, x_err)`` (None stays None)."""
+    if y_err is not None and draw.get("type", "clean") != "clean":
+        q = noise_registry.requote(draw, y_clean, y_recorded)
+        if q is not None:
+            y_err = np.stack(q, axis=-1)
+    if x_err is not None and x_columns:
+        x_err = np.array(x_err, copy=True)
+        for j in x_columns:
+            info = (draw.get("x") or {}).get(str(j))
+            if info is None or info.get("berkson") or not np.isfinite(x_err[:, j]).any():
+                continue
+            q = noise_registry.requote(info, x_clean[:, j], x_recorded[:, j])
+            if q is not None:
+                x_err[:, j, 0], x_err[:, j, 1] = q
+    return y_err, x_err
+
+
 def apply_noise_full(
         spec: NoiseSpec,
         y_support: np.ndarray,
@@ -668,12 +746,22 @@ def apply_noise_full(
         x_support: np.ndarray | None = None,
         x_validation: np.ndarray | None = None,
         x_observed: Any = None,
+        x_berkson: Collection[int] = (),
+        evaluate: Callable[[np.ndarray, list[int]], np.ndarray | None] | None = None,
 ) -> NoiseResult | None:
     """One per-instance noise draw. A legacy spec (``types``) delegates to :func:`apply_noise`, so its data and RNG
     stream are byte-identical; a structure x shape spec noises y (and, per ``x``, input columns) and reports exact
     bars per ``error_bars`` (see the section comment). None <=> a noised array went non-finite at the storage width:
-    reject the trial. ``f`` is never re-evaluated: the clean y belongs to the clean x; only observations change.
-    ``x_observed``: the column indices the observer sees (None = all); the draw records them as ``observed``."""
+    reject the trial. Without settings, ``f`` is never re-evaluated: the clean y belongs to the clean x; only
+    observations change. ``x_observed``: the column indices the observer sees (None = all); the draw records them as
+    ``observed``.
+
+    ``x_berkson``: columns recorded as round settings (:mod:`symbolic_data.recording`). An error in x on such a
+    column is a Berkson error: the recorded value stays the round one and the TRUE value moves, so the law is
+    evaluated again, by ``evaluate(x_true, moved_columns)`` (support and validation rows together; returns y, or
+    None when a value is not finite, which rejects the trial), BEFORE y's noise is drawn around it. In that case
+    the x block is drawn before y's noise (the same distribution in a different rng order); with no settings the
+    order and the stream are unchanged. The moved true values come back as ``x_true_*`` / ``y_true_*``."""
     if spec.structure is None or spec.shape is None:
         legacy = apply_noise(spec, y_support, y_validation, rng, x_support=x_support, x_validation=x_validation)
         return None if legacy is None else NoiseResult(*legacy)
@@ -697,7 +785,41 @@ def apply_noise_full(
     if x_all is not None:
         draw["observed"] = observed
     y_obs, y_err, x_obs, x_err = y_all.copy(), None, None, None
-    if rng.random() >= spec.p_clean:
+    x_true = y_true = None
+    berkson = sorted({int(j) for j in x_berkson if 0 <= int(j) < d})
+    if berkson and rng.random() >= spec.p_clean:
+        model = _draw_model(spec, rng, "y", float(_log_uniform(rng, spec.level)), spec.level)
+        style = spec.error_bars.draw(rng) if spec.error_bars is not None else "none"
+        xb = _errors_in_x(spec, rng, x_all, observed, style, berkson)
+        y_base, x_base = y_all, x_all
+        if xb is not None and xb[2] is not None:
+            moved = sorted(int(k) for k, info in xb[3].items() if info.get("berkson"))
+            y_new = None if evaluate is None else evaluate(xb[2], moved)
+            if y_new is None:
+                return None
+            y_base = np.asarray(y_new, dtype=np.float64).reshape(-1)
+            if y_base.shape != y_all.shape or not np.isfinite(y_base).all():
+                return None
+            x_base = xb[2]
+        noised = _noise_coordinate(y_base, model, rng, x_base, observed)
+        if noised is not None:     # else: an all-zero y has no scale -- clean, its errors in x with it
+            y_obs, lo, hi, model = noised
+            draw.update(model, type=model["structure"])
+            draw["bars"] = style
+            if spec.error_bars is not None and spec.error_bars.reports(style, "y", rng):
+                y_err = np.stack([lo, hi], axis=-1)
+            if xb is not None:
+                x_obs, x_err, x_true, x_info, x_rate, x_shared = xb
+                draw.update(x=x_info, x_rate=x_rate, x_shared=x_shared)
+                if x_true is not None:
+                    y_true = y_base
+                    scale = robust_scale(y_true)
+                    outlier_scale = scale
+                    if spec.outlier_scale == "neighbour":
+                        nn = _neighbour_scale(x_true[:n_s], y_true[:n_s].reshape(ys64.shape))
+                        outlier_scale = nn if nn > 0.0 else scale
+                    draw.update(scale=scale, outlier_scale=outlier_scale)
+    elif not berkson and rng.random() >= spec.p_clean:
         model = _draw_model(spec, rng, "y", float(_log_uniform(rng, spec.level)), spec.level)
         noised = _noise_coordinate(y_all, model, rng, x_all, observed)
         if noised is not None:     # else: an all-zero y has no scale to be noised in -- clean, and labelled so
@@ -707,36 +829,10 @@ def apply_noise_full(
             draw["bars"] = style
             if spec.error_bars is not None and spec.error_bars.reports(style, "y", rng):
                 y_err = np.stack([lo, hi], axis=-1)
-            if spec.x is not None and x_all is not None and observed and rng.random() < spec.x.p_instance:
-                x_obs, x_info = x_all.copy(), {}
-                x_err = np.full(x_all.shape + (2,), np.nan)
-                rate = float(rng.beta(*spec.x.columns))
-                # over the observed columns that can carry errors (an all-zero column has no scale), at least one
-                # chosen uniformly, so p_instance is the share of noised instances with errors in x
-                scaled = [j for j in observed if robust_scale(x_all[:, j]) > 0.0]
-                picked = [j for j in scaled if rng.random() < rate]
-                if not picked and scaled:
-                    picked = [scaled[int(rng.integers(len(scaled)))]]
-                log_lo, log_hi = np.log(spec.x.level[0]), np.log(spec.x.level[1])
-                center = float(rng.uniform(log_lo, log_hi))
-                shared = (_draw_model(spec, rng, "x", 1.0, spec.x.level) if rng.random() < spec.x.p_shared_model
-                          else None)
-                for j in picked:
-                    level = float(np.exp(_reflect(center + spec.x.level_log_sd * float(rng.standard_normal()),
-                                                  log_lo, log_hi)))
-                    column_model = (dict(shared, level=level) if shared is not None
-                                    else _draw_model(spec, rng, "x", level, spec.x.level))
-                    out = _noise_coordinate(x_all[:, j], column_model, rng, None, [])
-                    if out is None:
-                        continue
-                    x_obs[:, j], xlo, xhi, x_info[str(j)] = out
-                    if spec.error_bars.reports(style, "x", rng) if spec.error_bars is not None else False:
-                        x_err[:, j, 0], x_err[:, j, 1] = xlo, xhi
-                if not x_info:
-                    x_obs = None
-                if not np.isfinite(x_err).any():
-                    x_err = None
-                draw.update(x=x_info, x_rate=rate, x_shared=shared is not None)
+            xb = _errors_in_x(spec, rng, x_all, observed, style)
+            if xb is not None:
+                x_obs, x_err, _, x_info, x_rate, x_shared = xb
+                draw.update(x=x_info, x_rate=x_rate, x_shared=x_shared)
     rate, sign_mode = 0.0, "mixed"
     if outlier_scale > 0.0 and rng.random() < spec.outlier_p_instance:
         rate = float(np.clip(spec.outlier_rate.draw(rng), 0.0, 1.0))
@@ -748,9 +844,15 @@ def apply_noise_full(
     out = [_stored(a) for a in (ys_noisy, yv_noisy)]
     if x_obs is not None:
         out += [_stored(x_obs[:n_s]), _stored(x_obs[n_s:])]
-    if any(a is None for a in out):
+    true = []
+    if x_true is not None and y_true is not None:
+        true = [_stored(x_true[:n_s]), _stored(x_true[n_s:]), _stored(y_true[:n_s].reshape(ys64.shape)),
+                _stored(y_true[n_s:].reshape(yv64.shape))]
+    if any(a is None for a in out + true):
         return None
     res = NoiseResult(out[0], out[1], mask_s, mask_v, draw)
+    if true:
+        res.x_true_support, res.x_true_validation, res.y_true_support, res.y_true_validation = true
     if x_obs is not None:
         res.x_support_noisy, res.x_validation_noisy = out[2], out[3]
     if y_err is not None:

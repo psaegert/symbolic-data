@@ -19,6 +19,8 @@ from typing import Any, Callable
 
 import numpy as np
 
+from symbolic_data.recording import round_significant
+
 from symbolic_data.registry import Registry
 
 # Process-wide default Generator (entropy-seeded once). Used only when a caller does not thread
@@ -553,6 +555,31 @@ def fastsrb_dist(
     return arr
 
 
+def recorded_dist(
+    base: Callable[..., np.ndarray] | dict[str, Any],
+    p_full: float = 0.5,
+    digits_low: int = 1,
+    digits_high: int = 8,
+    size: Any = 1,
+    rng: np.random.Generator | None = None,
+) -> np.ndarray:
+    """Draw from ``base`` and record each draw to finite precision, like a value written down.
+
+    A share ``p_full`` keeps full precision; every other draw is rounded to ``k`` significant digits, ``k`` uniform on
+    ``digits_low..digits_high``. A rounded value is exactly the double a parser reads from its printed digits
+    (:mod:`symbolic_data.recording`). One digit gives round values like 2, 0.3 or 5e-4; eight digits a precisely
+    known constant. A draw within one step of the largest double can round to infinity (a failed draw downstream).
+    """
+    if not 0.0 <= p_full <= 1.0 or not 1 <= digits_low <= digits_high:
+        raise ValueError("recorded needs 0 <= p_full <= 1 and 1 <= digits_low <= digits_high")
+    generator = _resolve_rng(rng)
+    base_callable = get_distribution(base) if isinstance(base, dict) else base
+    draws = np.asarray(base_callable(size=size, rng=generator), dtype=np.float64)
+    rounded = generator.random(draws.shape) >= p_full
+    digits = generator.integers(digits_low, digits_high + 1, size=draws.shape)
+    return np.where(rounded, round_significant(draws, digits), draws)
+
+
 BASE_DISTRIBUTIONS: dict[str, Callable[..., np.ndarray]] = {
     "uniform": uniform_dist,
     "uniform_real": uniform_real_dist,
@@ -561,6 +588,7 @@ BASE_DISTRIBUTIONS: dict[str, Callable[..., np.ndarray]] = {
     "choice": choice_dist,
     "grid": grid_dist,
     "rounded": rounded_dist,
+    "recorded": recorded_dist,
     "log_uniform": log_uniform_dist,
     "log_normal": log_normal_dist,
     "gamma": gamma_dist,
@@ -586,7 +614,7 @@ VECTOR_PARAM_BASES = frozenset({"uniform", "uniform_real", "normal"})
 # distributionally identical to ``k`` separate ``(n, 1)`` draws. ``fastsrb`` is excluded
 # (its 'grid' layout correlates the entries of a single call).
 ELEMENTWISE_IID_BASES: frozenset[Callable[..., np.ndarray]] = frozenset({
-    uniform_dist, uniform_real_dist, normal_dist, choice_dist, rounded_dist, log_uniform_dist,
+    uniform_dist, uniform_real_dist, normal_dist, choice_dist, rounded_dist, recorded_dist, log_uniform_dist,
     log_normal_dist, gamma_dist, cauchy_dist, binomial_dist,
 })
 

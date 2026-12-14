@@ -27,9 +27,10 @@ from symbolic_data.catalog import Catalog, ProblemCatalog
 from symbolic_data.errors import CatalogEntryError, NoValidSampleFoundError
 from symbolic_data.generative import GenerativeCatalog, build_catalog, is_open_generative_ref
 from symbolic_data.inputs import has_test_spec
-from symbolic_data.noise import NoiseSpec, apply_noise_full
+from symbolic_data.noise import NoiseSpec, apply_noise_full, requote_bars
 from symbolic_data.pools import draw_from_pools, has_pools
 from symbolic_data.problem import Problem
+from symbolic_data.recording import RecordingSpec
 from symbolic_data.token_ops import normalize_skeleton
 
 # Sampling-policy defaults used when the config / catalog metadata does not specify a value.
@@ -131,6 +132,10 @@ class ProblemSource:
         raw_noise = s.get("noise", 0.0)
         self.noise_spec = NoiseSpec.parse(raw_noise) if isinstance(raw_noise, Mapping) else None
         self.noise = 0.0 if self.noise_spec is not None else float(raw_noise)
+        # `recording:` (mapping, optional): finite-resolution recording of the x and y columns (settings, readings,
+        # rounded y; symbolic_data.recording). Absent = every value at full precision, and no draw is consumed.
+        raw_recording = s.get("recording")
+        self.recording_spec = RecordingSpec.parse(raw_recording) if raw_recording is not None else None
         self.problems_per_expression = int(s.get("problems_per_expression", 1))
         self.layout = s.get("layout", "random")          # X-point layout passed to the distribution
         self.max_trials = int(s.get("max_trials", _DEFAULT_MAX_TRIALS))
@@ -302,6 +307,16 @@ class ProblemSource:
         """
         n_points = None if n_support is None else n_support + n_validation
         eq_id = getattr(entry, "id", None)
+        # One recording plan per problem. Settings are rounded where x is drawn (every setting column, used or not,
+        # so a distractor is recorded like a used column), which only a generative catalog supports; elsewhere they
+        # are rounded at observation, like readings. An error in x on a setting is a Berkson error (noise.py).
+        plan, settings, used = None, {}, set()
+        if self.recording_spec is not None and isinstance(catalog, GenerativeCatalog):
+            plan = self.recording_spec.draw(len(entry.variables), rng)
+            tokens = set(entry.skeleton)
+            used = {j for j, name in enumerate(entry.variables) if name in tokens}
+            settings = plan.settings(range(len(entry.variables)))
+        realize_kwargs = {"x_settings": settings} if settings else {}
         test_apart = n_support is not None and n_validation > 0 and has_test_spec(getattr(entry, "meta", None) or {})
         try:
             for _ in range(self.max_trials):
@@ -313,7 +328,8 @@ class ProblemSource:
                         realized = catalog.realize(entry, n_support, rng, engine=engine, layout=self.layout, **shared)
                         test = catalog.realize(entry, n_validation, rng, engine=engine, layout=self.layout, part="test", **shared)
                     else:
-                        realized = catalog.realize(entry, n_points, rng, engine=engine, layout=self.layout)
+                        realized = catalog.realize(entry, n_points, rng, engine=engine, layout=self.layout,
+                                                   **realize_kwargs)
                 except NoValidSampleFoundError:
                     continue
                 if test_apart:
@@ -324,10 +340,15 @@ class ProblemSource:
                     xs, xv, ys, yv = _split_support_validation(realized.x, realized.y, split_at)
                 if xs.size == 0:
                     continue
+                if self.recording_spec is not None and plan is None:
+                    plan = self.recording_spec.draw(xs.shape[1], rng)
+                meta = realized.meta
+                if plan is not None:
+                    meta = {**realized.meta, "recording": plan.record(settings)}
                 ground_truth = dict(
                     skeleton=realized.skeleton, expression=realized.expression,
                     constants=realized.constants, variables=realized.variables, complexity=realized.complexity,
-                    eq_id=realized.eq_id, meta=realized.meta, gt_kind="exact",
+                    eq_id=realized.eq_id, meta=meta, gt_kind="exact",
                 )
                 if self.noise_spec is not None:
                     observed = None
@@ -335,27 +356,66 @@ class ProblemSource:
                         tokens = set(realized.skeleton or ())
                         used = [k for k, name in enumerate(realized.variables) if name in tokens]
                         observed = self.observed_columns(list(realized.variables), used, rng)
+                    evaluate = None
+                    if settings:
+                        y_clean = np.concatenate([ys.reshape(-1), yv.reshape(-1)]).astype(np.float64)
+
+                        def evaluate(x_true, moved, _entry=entry, _constants=realized.constants, _y=y_clean):
+                            # a law is evaluated again only when a column it uses moved
+                            return catalog.evaluate(_entry, x_true, _constants) if set(moved) & used else _y
                     noised = apply_noise_full(self.noise_spec, ys, yv, rng, x_support=xs, x_validation=xv,
-                                              x_observed=observed)
+                                              x_observed=observed, x_berkson=list(settings), evaluate=evaluate)
                     if noised is None:
                         # This noise draw pushed a target past the FLOAT64 boundary: reject the
                         # trial like an invalid support draw. Rare now that the bar is f64 --
                         # it was 5e-5 of instance-draws at the f32 bar -- but multiplicative
                         # noise and the outlier shove can still overflow, so the guard stays.
                         continue
+                    if noised.x_true_support is not None:     # a Berkson error moved the true x and its y
+                        xs, xv = noised.x_true_support, noised.x_true_validation
+                        ys, yv = noised.y_true_support, noised.y_true_validation
+                    xs_obs, xv_obs = noised.x_support_noisy, noised.x_validation_noisy
+                    ys_obs, yv_obs = noised.y_support_noisy, noised.y_validation_noisy
+                    y_err_s, y_err_v = noised.y_err_support, noised.y_err_validation
+                    x_err_s, x_err_v = noised.x_err_support, noised.x_err_validation
+                    if plan is not None:
+                        recorded = plan.observe(xs, xv, xs_obs, xv_obs, ys_obs, yv_obs, settings)
+                        if recorded is None:
+                            continue        # a rounded value left the float range: reject like an overflow
+                        xs_obs, xv_obs, ys_obs, yv_obs = recorded
+                        n_s = xs.shape[0]
+                        cat = lambda a, b: None if a is None else np.concatenate([a, b])  # noqa: E731
+                        readings = [j for j, (kind, res) in enumerate(plan.x)
+                                    if res is not None and (kind == "reading" or j not in settings)]
+                        y_err, x_err = requote_bars(
+                            noised.draw, cat(ys, yv).reshape(-1), cat(ys_obs, yv_obs).reshape(-1),
+                            cat(y_err_s, y_err_v) if plan.y is not None else None,
+                            cat(xs, xv), cat(xs_obs, xv_obs), cat(x_err_s, x_err_v), readings)
+                        if y_err is not None:
+                            y_err_s, y_err_v = y_err[:n_s].astype(y_err_s.dtype), y_err[n_s:].astype(y_err_s.dtype)
+                        if x_err is not None:
+                            x_err_s, x_err_v = x_err[:n_s].astype(x_err_s.dtype), x_err[n_s:].astype(x_err_s.dtype)
                     return Problem(
-                        x_support=xs, y_support=ys, y_support_noisy=noised.y_support_noisy,
-                        x_validation=xv, y_validation=yv, y_validation_noisy=noised.y_validation_noisy,
+                        x_support=xs, y_support=ys, y_support_noisy=ys_obs,
+                        x_validation=xv, y_validation=yv, y_validation_noisy=yv_obs,
                         outlier_mask_support=noised.outlier_mask_support,
                         outlier_mask_validation=noised.outlier_mask_validation,
-                        x_support_noisy=noised.x_support_noisy, x_validation_noisy=noised.x_validation_noisy,
-                        y_err_support=noised.y_err_support, y_err_validation=noised.y_err_validation,
-                        x_err_support=noised.x_err_support, x_err_validation=noised.x_err_validation,
+                        x_support_noisy=xs_obs, x_validation_noisy=xv_obs,
+                        y_err_support=y_err_s, y_err_validation=y_err_v,
+                        x_err_support=x_err_s, x_err_validation=x_err_v,
                         noise=noised.draw, **ground_truth,
                     )
+                ys_obs, yv_obs = _inject_noise(ys, self.noise, rng), _inject_noise(yv, self.noise, rng)
+                xs_obs = xv_obs = None
+                if plan is not None:
+                    recorded = plan.observe(xs, xv, None, None, ys_obs, yv_obs, settings)
+                    if recorded is None:
+                        continue
+                    xs_obs, xv_obs, ys_obs, yv_obs = recorded
                 return Problem(
-                    x_support=xs, y_support=ys, y_support_noisy=_inject_noise(ys, self.noise, rng),
-                    x_validation=xv, y_validation=yv, y_validation_noisy=_inject_noise(yv, self.noise, rng),
+                    x_support=xs, y_support=ys, y_support_noisy=ys_obs,
+                    x_validation=xv, y_validation=yv, y_validation_noisy=yv_obs,
+                    x_support_noisy=xs_obs, x_validation_noisy=xv_obs,
                     noise=self.noise, **ground_truth,
                 )
         except CatalogEntryError as exc:
