@@ -50,6 +50,215 @@ def uniform_dist(
     return samples
 
 
+_TWO52 = 2.0 ** 52
+
+
+def _uniform_below(rng: np.random.Generator, count: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """A uniform integer in [0, count) per entry (1 <= count <= 2^52), by masking raw 64-bit words to the next power
+    of two and redrawing the few above (each accepted with probability > 1/2); and an independent fair bit per
+    entry, the first word's top bit, which the masked low bits never touch. Bit lengths below 2^53 are exact from
+    frexp of the float64 value."""
+    raw = rng.bit_generator.random_raw(count.size)
+    coin = (raw >> np.uint64(63)).astype(np.int64)
+    mask = ((np.int64(1) << np.frexp((count - 1).astype(np.float64))[1]) - 1).astype(np.uint64)
+    value = (raw & mask).astype(np.int64)
+    redo = np.flatnonzero(value >= count)
+    while redo.size:
+        value[redo] = (rng.bit_generator.random_raw(redo.size) & mask[redo]).astype(np.int64)
+        redo = redo[value[redo] >= count[redo]]
+    return value, coin
+
+
+def _geometric_half(rng: np.random.Generator, n: int) -> np.ndarray:
+    """``n`` draws of g, the number of leading zero bits of an endless random bit string: P(g) = 2^-(g+1). Bits come
+    52 at a time, so each word's bit length is exact from frexp."""
+    g = 52 - np.frexp((rng.bit_generator.random_raw(n) >> np.uint64(12)).astype(np.float64))[1].astype(np.int64)
+    more = np.flatnonzero(g == 52)  # a further word only after 52 zero bits (probability 2^-52)
+    if more.size:
+        g[more] += _geometric_half(rng, more.size)
+    return g
+
+
+def _uniform_real_nonnegative(p: np.ndarray, q: np.ndarray, rng: np.random.Generator) -> np.ndarray:
+    """X uniform on the real interval [p, q), 0 <= p < q < inf elementwise, rounded once to the nearest float64.
+
+    Worked on the bit patterns, which order nonnegative floats and step by one from each float to the next. Let F be
+    the pattern of the largest float at or below X. X lies in [float(F), float(F + 1)), an interval as long as the
+    spacing of F's exponent field, so P(F) is proportional to that spacing, and the nearest float to X is F or F + 1
+    by a fair coin. The spacing is constant inside a field (2^52 patterns) and doubles from one field to the next
+    (fields 0 and 1 share the subnormal spacing). So: the field of F is chosen by length (the top field, partial; the
+    bottom field, partial; the full fields between, whose index is the top one minus a geometric(1/2) draw truncated
+    to the range, and g mod (c + 1) of an untruncated g is exactly that truncated law), then F is a uniform integer
+    in the field's part of [p, q). Lengths are in units of the top field's spacing; exp2 of an integer is exact, and
+    a length below 2^-1074 of the top field's rounds to zero."""
+    n = p.size
+    P = p.view(np.int64)
+    Q = q.view(np.int64)
+    f_bot = P >> 52
+    f_top = (Q - 1) >> 52  # the field of the largest float below q
+    start_top = f_top << 52
+    end_bot = (f_bot + 1) << 52
+    single = f_bot == f_top
+    gap = f_top - f_bot - 1  # number of full fields between the two; -1 when single
+    m_top = (Q - np.where(single, P, start_top)).astype(np.float64)
+    shift = (np.maximum(f_top, 1) - np.maximum(f_bot, 1)).astype(np.float64)
+    m_bot = (end_bot - P).astype(np.float64) * np.exp2(-shift) * ~single
+    m_mid = _TWO52 * (1.0 - np.exp2(-np.maximum(gap, 0).astype(np.float64)))  # 0 when gap <= 0
+    pick = rng.random(n) * (m_top + m_mid + m_bot)
+    in_top = single | (pick < m_top)
+    in_mid = ~in_top & (pick < m_top + m_mid)  # a product rounded up to the total falls to the bottom
+
+    start = np.where(in_top & ~single, start_top, P)
+    count = np.where(in_top, Q, end_bot) - start
+    mid = np.flatnonzero(in_mid)
+    if mid.size:
+        field = f_top[mid] - 1 - _geometric_half(rng, mid.size) % gap[mid]
+        start[mid] = field << 52
+        count[mid] = 1 << 52
+    offset, coin = _uniform_below(rng, count)
+    return (start + offset + coin).view(np.float64)
+
+
+def _uniform_real_any(lo: np.ndarray, hi: np.ndarray, rng: np.random.Generator) -> np.ndarray:
+    """X uniform on the real interval [lo, hi), lo < hi finite (flat arrays), rounded once to the nearest float64:
+    the general path, one value at a time through :func:`_uniform_real_nonnegative`. An interval across zero picks
+    its side by length first (as a ratio, which cannot overflow), then draws that side's magnitude from zero."""
+    neg = hi <= 0
+    both = (lo < 0) & (hi > 0)
+    with np.errstate(over="ignore"):  # a ratio past the float range means the side has probability below 1e-308
+        left = both & (rng.random(lo.size) * (1.0 - hi / np.where(both, lo, -1.0)) < 1.0)
+    negative = neg | left
+    p = np.where(neg, -hi, lo) * ~both
+    q = np.where(negative, -lo, hi)
+    val = _uniform_real_nonnegative(np.abs(p), q, rng)  # abs: -0.0 has the sign bit set
+    return np.where(negative, -val, val)
+
+
+# Cell sizes, as exponent fields (2^(field - 1023)): at least 2^-1021 (field 2; from J = 1 on such cells hold only
+# normal floats and their 2^-53 steps are floats, so every product below is exact), at least the larger bound's
+# spacing (field - 52), and about 2^-20 of the box (field of (high - low) / 2, minus 18), so a box holds at most
+# 2^20 whole cells and a cell index is an exact int64 product.
+_CELL_MIN_FIELD = 2
+_SPAN_FIELD_SHIFT = 18
+_K_BITS = 43  # bits of the cell-index word: k n < 2^63 for n <= 2^20 cells
+_K_MASK = (1 << _K_BITS) - 1
+_TWO_M53 = 2.0 ** -53
+_FOUR = np.uint64(4)
+
+
+def uniform_real_dist(
+    low: float,
+    high: float,
+    min_value: float | None = None,
+    max_value: float | None = None,
+    size: Any = 1,
+    rng: np.random.Generator | None = None,
+) -> np.ndarray:
+    """A real number uniform on ``[low, high)``, rounded once to the nearest float64.
+
+    This is the value a reading of a continuous quantity gives. ``uniform`` computes ``low + (high - low) u`` with
+    ``u`` on the fixed grid 2^-53 and rounds twice, which leaves trailing zero bits wherever the result's own spacing
+    is finer than that grid (near zero, and below the box's top binade) and biases ties to even where sums cross a
+    power of two. Here every bit of the result is what the once-rounded real gives: a last bit of 0 half the time.
+
+    How. Cut the line into cells [S J, S (J + 1)), S a power of two, at least the spacing of the larger bound (so
+    |J| < 2^53) and about 2^-20 of the box (so there are at most 2^20 whole cells in it). A real X uniform on the
+    interval is: with probability (length of the two partial end cells) / (length), uniform on those; otherwise
+    uniform on one of the whole cells, J a uniform integer, and uniform inside it. Inside whole cell J the floats are
+    evenly spaced (no power of two lies strictly inside a cell), with spacing s = S 2^(b - 53), b the bit length of J
+    (of -J - 1 for J < 0). For b >= 2 the midpoints between those floats, where rounding switches, are multiples of
+    S 2^-52 from the cell's start. So X = S (J + V), V uniform on [0, 1), rounds the same as the centre of V's
+    2^-52-cell, (2i + 1) 2^-53 with i uniform, which is never a midpoint: one float addition S J + S (2i + 1) 2^-53,
+    of two exact products, rounds exactly that. J is Lemire's k n >> 43 for a 43-bit word k, exact in int64, with
+    its rejection (probability below 2^-23). The four cells around zero (J = -2..1), the partial end cells and the
+    rejected index words take the general path, :func:`_uniform_real_any` (bit patterns); for a box much wider than
+    its float spacing that is a few values per million. The one approximation is the split between whole and
+    partial cells, a float64 ratio of exact lengths (relative error about 1e-16).
+
+    Rounding can give ``high`` itself (a real just below it rounds up), as ``uniform`` can. ``low``/``high`` may be
+    arrays broadcast against ``size`` (the per-column-params path of :func:`sampler_dist`); ``low > high`` is read as
+    ``[high, low)`` and ``low == high`` gives that value. Bounds must be finite.
+    """
+    generator = _resolve_rng(rng)
+    shape = (size,) if np.isscalar(size) else tuple(size)
+    a, b = np.asarray(low, dtype=np.float64), np.asarray(high, dtype=np.float64)
+    if a.shape != b.shape:
+        pshape = np.broadcast_shapes(a.shape, b.shape)
+        a, b = np.broadcast_to(a, pshape), np.broadcast_to(b, pshape)
+    lo, hi = np.minimum(a, b), np.maximum(a, b)
+    big = np.maximum(-lo, hi)
+    if not np.isfinite(big).all():
+        raise ValueError("uniform_real needs finite bounds")
+    n = math.prod(shape)
+    if n == 0:
+        return np.empty(shape)
+
+    # per bound pair: the cell size, the whole cells [c_lo, c_hi) and the partial cells' share (all quotients by S
+    # are exact: S is a power of two and every |bound| / S < 2^53)
+    field = np.maximum((big.view(np.int64) >> 52) - 52, ((hi * 0.5 - lo * 0.5).view(np.int64) >> 52) - _SPAN_FIELD_SHIFT)
+    S = (np.maximum(field, _CELL_MIN_FIELD) << 52).view(np.float64)
+    lo_s, hi_s = lo / S, hi / S
+    c_lo, c_hi = np.ceil(lo_s), np.floor(hi_s)
+    n_cells = c_hi - c_lo
+    fast = n_cells > 0  # some whole cell
+    p_part = np.divide((c_lo - lo_s) + (hi_s - c_hi), hi_s - lo_s, out=np.ones_like(lo_s), where=fast)
+    n_cells = np.maximum(n_cells, 1.0).astype(np.int64)
+    c_lo = c_lo.astype(np.int64)
+
+    # per value: the whole cell (Lemire), then X rounded by one addition
+    raw = generator.bit_generator.random_raw(2 * n).reshape((2,) + shape)
+    kn = (raw[0] >> np.uint64(64 - _K_BITS)).view(np.int64) * n_cells
+    J = (kn >> _K_BITS) + c_lo
+    out = J * S + ((raw[1] >> np.uint64(11)) | np.uint64(1)) * (S * _TWO_M53)
+    rejected = (kn & _K_MASK) < (1 << _K_BITS) % n_cells
+    partial = generator.random(shape) < p_part
+    slow = partial | rejected | ((J + 2).view(np.uint64) < _FOUR)
+    if slow.any():
+        _uniform_real_rare(out, partial, rejected, J, lo, hi, S, fast, lo_s, hi_s, c_lo, n_cells, generator)
+    if min_value is not None and max_value is not None:
+        return np.clip(out, min_value, max_value)
+    return out
+
+
+def _uniform_real_rare(out, partial, rejected, J, lo, hi, S, fast, lo_s, hi_s, c_lo, n_cells, rng) -> None:
+    """The rare values of :func:`uniform_real_dist`, in place: partial end cells, rejected cell-index words (a
+    fresh exact index), and whole cells around zero."""
+    pair_of = np.broadcast_to(np.arange(lo.size).reshape(lo.shape), out.shape).ravel()
+    flat_out, flat_J = out.reshape(-1), J.reshape(-1).copy()
+    lo_f, hi_f, S_f = lo.ravel(), hi.ravel(), S.ravel()
+    flat_part = partial.reshape(-1)
+    part_idx = np.flatnonzero(flat_part)
+    flat_rej = rejected.reshape(-1) & ~flat_part
+
+    # rejected index words: a fresh exact index and fraction; then every whole cell around zero goes to the
+    # general path
+    r = np.flatnonzero(flat_rej)
+    if r.size:
+        pr = pair_of[r]
+        flat_J[r] = c_lo.ravel()[pr] + rng.integers(0, n_cells.ravel()[pr])
+        k = (rng.bit_generator.random_raw(r.size) >> np.uint64(11)) | np.uint64(1)
+        flat_out[r] = flat_J[r] * S_f[pr] + k * (S_f[pr] * _TWO_M53)
+    center = np.flatnonzero(~flat_part & ((flat_J + 2).view(np.uint64) < _FOUR))
+    if center.size:
+        pc = pair_of[center]
+        flat_out[center] = _uniform_real_any(flat_J[center] * S_f[pc], (flat_J[center] + 1) * S_f[pc], rng)
+
+    # partial end cells: one of the two end pieces, by length (the whole interval when it holds no whole cell)
+    if part_idx.size:
+        p = pair_of[part_idx]
+        lf, hf, Sf, whole = lo_f[p], hi_f[p], S_f[p], fast.ravel()[p]
+        pl = np.where(whole, np.ceil(lo_s.ravel()[p]) - lo_s.ravel()[p], 1.0)
+        ph = np.where(whole, hi_s.ravel()[p] - np.floor(hi_s.ravel()[p]), 0.0)
+        first = rng.random(p.size) * (pl + ph) < pl
+        a_s = np.where(~whole | first, lf, np.floor(hi_s.ravel()[p]) * Sf)
+        b_s = np.where(~whole | ~first, hf, np.ceil(lo_s.ravel()[p]) * Sf)
+        vals = a_s.copy()  # an empty piece is a single value (low == high)
+        ok = b_s > a_s
+        if ok.any():
+            vals[ok] = _uniform_real_any(a_s[ok], b_s[ok], rng)
+        flat_out[part_idx] = vals
+
+
 def normal_dist(
     loc: float,
     scale: float,
@@ -346,6 +555,7 @@ def fastsrb_dist(
 
 BASE_DISTRIBUTIONS: dict[str, Callable[..., np.ndarray]] = {
     "uniform": uniform_dist,
+    "uniform_real": uniform_real_dist,
     "normal": normal_dist,
     "folded_normal": folded_normal_dist,
     "choice": choice_dist,
@@ -370,13 +580,13 @@ for _name, _fn in BASE_DISTRIBUTIONS.items():
 
 # Bases whose parameters may be arrays (one value per column of a 2-D ``size``); the
 # per-column-params path of ``sampler_dist`` is limited to these.
-VECTOR_PARAM_BASES = frozenset({"uniform", "normal"})
+VECTOR_PARAM_BASES = frozenset({"uniform", "uniform_real", "normal"})
 
 # Builtins whose entries are elementwise-iid for FIXED kwargs: one ``(n, k)`` draw is
 # distributionally identical to ``k`` separate ``(n, 1)`` draws. ``fastsrb`` is excluded
 # (its 'grid' layout correlates the entries of a single call).
 ELEMENTWISE_IID_BASES: frozenset[Callable[..., np.ndarray]] = frozenset({
-    uniform_dist, normal_dist, choice_dist, rounded_dist, log_uniform_dist,
+    uniform_dist, uniform_real_dist, normal_dist, choice_dist, rounded_dist, log_uniform_dist,
     log_normal_dist, gamma_dist, cauchy_dist, binomial_dist,
 })
 
