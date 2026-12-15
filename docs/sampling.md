@@ -161,6 +161,34 @@ sampling:
   `mpmath`, at roughly a millisecond per row. mpmath runs on `gmpy2` (a dependency), about 2.5x faster than its
   pure-Python arithmetic; the values are the same on both (a test checks this).
 
+### Trials drawn together (`batch_trials`)
+
+A generated problem is realized in up to `max_trials` trials (default 100). Each trial draws a support size and
+`max_tries` boxes of x (a sample strategy key) with their literals, and the first box whose rows are all valid is
+accepted. A law with a narrow domain can take many trials, and one that is invalid everywhere takes all of them before
+it becomes a placeholder. Each trial is a separate round of small draws and evaluations.
+
+```yaml
+sampling:
+  batch_trials: true      # default false
+```
+
+- **What it does:** the trials are drawn in chunks of 1, 4, 16, 64, ... trials, never past `max_trials`
+  (`GenerativeCatalog.realize_trials`).
+  - Within a chunk, the support sizes come first. Then, for each run of trials with the same probe size, every box
+    is drawn in one call, every box's literals in one draw, and every box's first rows are evaluated in one pass.
+  - The first valid box in trial-then-box order is accepted, as one trial at a time would accept it. Draws after it
+    are discarded.
+  - If the source then rejects the realization (an overflow in the noise or the recording), the next chunk starts
+    at the trial after the accepted one.
+- **What stays the same:** the distribution of the problems. Trials and boxes are drawn independently, and the same
+  box is selected from the same draws (a test keys every draw by its index and compares both paths). The random
+  numbers come in another order, so a given seed yields other problems than without the key.
+- **Absent (the default):** one trial at a time, and the stream of a seed is unchanged.
+- **Where:** generative catalogs without a separate test block. A catalog whose x sampler cannot draw boxes in blocks
+  (transforms, `require_unique`, a dependent `sampler` prior), `allow_nan`, or support oversampling falls back to one
+  trial per call inside the chunk.
+
 ### Reproducibility: materialize / freeze
 
 A `ProblemSource` samples with process entropy by default. To pin exact data, sample once and

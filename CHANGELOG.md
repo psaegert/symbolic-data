@@ -7,6 +7,11 @@ All notable changes to `symbolic-data` are documented here. The format follows
 
 ### Added
 
+- **Trials drawn together** (`sampling.batch_trials`, default false; see [docs/sampling.md](docs/sampling.md)): a
+  generated problem's trials are drawn in chunks of 1, 4, 16, 64, ... (`GenerativeCatalog.realize_trials`), with
+  every box of a chunk drawn, and its first rows evaluated, in one pass. Same distribution of problems, fewer calls;
+  a given seed yields other problems than without the key. `SupportSampler.sample_box_batch` takes one row count per
+  box, and `SupportSampler.sample_n_supports(n)` draws `n` support sizes.
 - **Holdout file**: a string `holdout_pools` names a YAML file holding the pool list (`holdout_pools`) and, optionally,
   its cache directory (`holdout_cache`), resolved against the catalog config's directory (see
   [docs/holdout.md](docs/holdout.md)). A missing file stops the build. Before, a string was iterated character by

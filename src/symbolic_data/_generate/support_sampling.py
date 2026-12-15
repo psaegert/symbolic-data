@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import functools
 from copy import deepcopy
-from typing import Any, Callable, Collection, Dict
+from typing import Any, Callable, Collection, Dict, Sequence
 
 import numpy as np
 
@@ -350,6 +350,18 @@ class SupportSampler:
         count = int(round(_to_scalar(raw)))
         return max(1, count)
 
+    def sample_n_supports(self, n: int, rng: np.random.Generator | None = None) -> list[int]:
+        """``n`` support sizes, iid, each distributed as :meth:`sample_n_support`'s: one draw of ``n`` values when the
+        size prior is elementwise iid (one ``size=n`` call is then ``n`` independent draws), else one call each."""
+        rng = rng if rng is not None else np.random.default_rng()
+        if n <= 0:
+            return []
+        if _independent_columns_fast_path(self.n_support_prior) == "iid":
+            raw = np.asarray(self.n_support_prior(size=n, rng=rng), dtype=np.float64).reshape(-1)
+            if raw.size == n:
+                return [max(1, int(round(float(v)))) for v in raw]
+        return [self.sample_n_support(rng=rng) for _ in range(n)]
+
     def sample(
         self,
         n_support: int,
@@ -395,7 +407,7 @@ class SupportSampler:
         self,
         n_boxes: int,
         n_probe: int,
-        n_total: int,
+        n_total: "int | Sequence[int]",
         rng: np.random.Generator | None = None,
         settings: "dict[int, Resolution] | None" = None,
         law_columns: "Collection[int] | None" = None,
@@ -416,12 +428,14 @@ class SupportSampler:
         law reads (None = all). A setting column outside them cannot decide acceptance,
         so it is rounded only in the box that is used: ``finish(j)`` rounds it in box
         ``j``'s probe rows (in place) and returns them, with the grid from the same
-        unrounded rows, so the values are those of rounding every box.
+        unrounded rows, so the values are those of rounding every box. ``n_total``: the rows of every box, or one
+        count per box (boxes of several trials, each trial with its own support size).
 
         Returns ``(probes, draw_rest, finish)``."""
         if self.require_unique or self.scale_transform is not None or self._post_scale_transforms:
             return None
-        if self.support_prior is None or n_boxes <= 0 or n_probe <= 0 or n_total < n_probe:
+        totals = np.broadcast_to(np.asarray(n_total, dtype=np.int64).reshape(-1), (n_boxes,)) if n_boxes > 0 else None
+        if self.support_prior is None or n_boxes <= 0 or n_probe <= 0 or int(totals.min()) < n_probe:
             return None
         if (isinstance(self.support_prior, functools.partial)
                 and self.support_prior.func is sampler_dist and not self.independent_dimensions):
@@ -456,9 +470,8 @@ class SupportSampler:
                 finished.add(j)
             return probes[j]
 
-        n_rest = n_total - n_probe
-
         def draw_rest(j: int) -> np.ndarray:
+            n_rest = int(totals[j]) - n_probe
             if n_rest <= 0:
                 # Must match the probes' dtype: this sentinel flows into np.concatenate
                 # alongside them, and a narrower one silently downcasts the whole box.

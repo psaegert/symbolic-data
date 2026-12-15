@@ -169,6 +169,22 @@ class GenerativeCatalog(Catalog, ABC):
         the law is evaluated again). :class:`LampleChartonCatalog` implements it; other catalogs raise."""
         raise NotImplementedError(f"{type(self).__name__} does not implement evaluate()")
 
+    def realize_trials(self, entry: GeneratedEntry, n_points: int | None, rng: np.random.Generator, *, trials: int,
+                       engine: Any = None, layout: str = "random",
+                       **kwargs: Any) -> tuple["RealizedExpression | None", int]:
+        """Up to ``trials`` attempts at :meth:`realize`, stopping at the first that succeeds.
+
+        Returns ``(realized, trials_used)``: the first successful realization and the number of attempts it took, or
+        ``(None, trials)`` when every attempt raised :class:`NoValidSampleFoundError`. This base version realizes one
+        attempt at a time, exactly like ``trials`` calls of :meth:`realize`; a catalog that can draw several attempts
+        at once overrides it (``sampling.batch_trials`` in :class:`~symbolic_data.source.ProblemSource`)."""
+        for t in range(trials):
+            try:
+                return self.realize(entry, n_points, rng, engine=engine, layout=layout, **kwargs), t + 1
+            except NoValidSampleFoundError:
+                continue
+        return None, trials
+
 
 def _constantify_skeleton(skeleton: list[str]) -> list[str]:
     """Replace mult<N>/div<N> tokens with multiplication by a (free) constant.
@@ -1696,7 +1712,8 @@ class LampleChartonCatalog(GenerativeCatalog):
             n_constants: int,
             rng: np.random.Generator,
             finish: Callable[[int], np.ndarray] | None = None,
-    ) -> tuple[tuple[np.ndarray, np.ndarray, np.ndarray] | None, float]:
+            boxes_per_trial: int | None = None,
+    ) -> tuple[tuple[np.ndarray, np.ndarray, np.ndarray] | None, float, int | None]:
         """Scan the batched boxes in order and realize the FIRST fully valid one.
 
         Each box gets its own literal draw (like each sequential try would); all probe
@@ -1704,8 +1721,11 @@ class LampleChartonCatalog(GenerativeCatalog):
         across its rows. Returns ``((x_support, y_rows, literals), evidence)`` for the
         accepted box, or ``(None, evidence)`` when every box fails -- ``evidence`` is
         the smallest invalid-row count observed (``_NO_ROW_EVIDENCE`` when no row
-        evidence was produced). ``finish(j)``: box ``j``'s probe rows as used (the
-        sampler's deferred rounding of setting columns the law does not read).
+        evidence was produced), followed by the accepted box's index (None when none is).
+        ``finish(j)``: box ``j``'s probe rows as used (the sampler's deferred rounding of
+        setting columns the law does not read). ``boxes_per_trial``: the boxes belong to
+        consecutive trials of this many boxes each (None: one trial); a constant
+        expression is decided per trial by the trial's first box, as one trial alone is.
         """
         box = finish if finish is not None else (lambda j: probes[j])
         n_boxes, n_probe, _ = probes.shape
@@ -1732,22 +1752,29 @@ class LampleChartonCatalog(GenerativeCatalog):
         if np.iscomplexobj(y_flat) or not (
                 np.issubdtype(np.asarray(y_flat).dtype, np.floating)
                 or np.issubdtype(np.asarray(y_flat).dtype, np.integer)):
-            return None, evidence
+            return None, evidence, None
         with warnings.catch_warnings():
             warnings.filterwarnings("ignore", category=RuntimeWarning)
             y_probe = np.asarray(y_flat, dtype=STORAGE_DTYPE)
 
         if y_probe.ndim == 0 or y_probe.size == 1:
-            # Constant expression: one value decides every row of every box; box 0 is
-            # the first try, exactly as the sequential loop would accept or exhaust.
+            # Constant expression: one value decides every row of every box; a trial's
+            # first box is its first try, exactly as the sequential loop would accept or
+            # exhaust that trial.
             value = float(np.ravel(y_probe)[0])
-            if not np.isfinite(value) or not bool(np.isfinite(probes[0]).all()):
-                return None, evidence
-            x_rest = draw_rest(0)
-            if x_rest.shape[0] and not bool(np.isfinite(x_rest).all()):
-                return None, evidence
-            x_support = np.concatenate([box(0), x_rest], axis=0)
-            return (x_support, np.full((x_support.shape[0], 1), value, dtype=STORAGE_DTYPE), lit_sets[0]), evidence
+            if not np.isfinite(value):
+                return None, evidence, None
+            step = n_boxes if boxes_per_trial is None else int(boxes_per_trial)
+            for j in range(0, n_boxes, step):
+                if not bool(np.isfinite(probes[j]).all()):
+                    continue
+                x_rest = draw_rest(j)
+                if x_rest.shape[0] and not bool(np.isfinite(x_rest).all()):
+                    continue
+                x_support = np.concatenate([box(j), x_rest], axis=0)
+                return ((x_support, np.full((x_support.shape[0], 1), value, dtype=STORAGE_DTYPE), lit_sets[j]),
+                        evidence, j)
+            return None, evidence, None
 
         y_rows_all = y_probe.reshape(n_boxes, n_probe, -1)
         rows_ok = np.isfinite(probes).all(axis=2) & np.isfinite(y_rows_all).all(axis=2)
@@ -1758,7 +1785,7 @@ class LampleChartonCatalog(GenerativeCatalog):
                 continue
             x_rest = draw_rest(j)
             if x_rest.shape[0] == 0:
-                return (box(j), y_rows_all[j], lit_sets[j]), evidence
+                return (box(j), y_rows_all[j], lit_sets[j]), evidence, j
             with warnings.catch_warnings():
                 warnings.filterwarnings("ignore", category=RuntimeWarning)
                 y_rest = _call_expression(expression_callable, *x_rest.T, *lit_sets[j])
@@ -1777,8 +1804,8 @@ class LampleChartonCatalog(GenerativeCatalog):
                 continue
             x_support = np.concatenate([box(j), x_rest], axis=0)
             y_rows = np.concatenate([y_rows_all[j], y_rest_stored.reshape(x_rest.shape[0], -1)], axis=0)
-            return (x_support, y_rows, lit_sets[j]), evidence
-        return None, evidence
+            return (x_support, y_rows, lit_sets[j]), evidence, j
+        return None, evidence, None
 
     def sample_data(
             self, code: CodeType, n_constants: int = 0, n_support: int | None = None,
@@ -1846,7 +1873,7 @@ class LampleChartonCatalog(GenerativeCatalog):
                 law_columns=law_columns)
             if batch is not None:
                 probes, draw_rest, finish = batch
-                accepted, evidence = self._first_valid_box(
+                accepted, evidence, _ = self._first_valid_box(
                     probes, draw_rest, expression_callable, n_constants, rng, finish=finish)
                 if accepted is None:
                     error = NoValidSampleFoundError(
@@ -2063,14 +2090,25 @@ class LampleChartonCatalog(GenerativeCatalog):
         law is evaluated at the rounded values (:mod:`symbolic_data.recording`). Raises
         :class:`NoValidSampleFoundError` (retryable) when no valid support is found.
         """
-        law_columns = None
-        if x_settings:      # settings the law does not read are rounded only in the accepted box
-            in_law = set(entry.skeleton)
-            law_columns = [k for k, name in enumerate(entry.variables) if name in in_law]
+        law_columns = self._law_columns(entry, x_settings)
         x_all, y_all, literals = self.sample_data(entry.code, len(entry.constants), n_support=n_points, rng=rng,
                                                   x_settings=x_settings, law_columns=law_columns)
         if x_all.size == 0 or y_all.size == 0:
             raise NoValidSampleFoundError("empty support sample")
+        return self._realized(entry, x_all, y_all, literals)
+
+    @staticmethod
+    def _law_columns(entry: GeneratedEntry, x_settings: dict | None) -> list[int] | None:
+        """The columns the law reads, when there are settings (settings it does not read are rounded only in the
+        accepted box); None otherwise."""
+        if not x_settings:
+            return None
+        in_law = set(entry.skeleton)
+        return [k for k, name in enumerate(entry.variables) if name in in_law]
+
+    @staticmethod
+    def _realized(entry: GeneratedEntry, x_all: np.ndarray, y_all: np.ndarray,
+                  literals: np.ndarray) -> RealizedExpression:
         expression, complexity = _gt_metadata(entry.skeleton, literals)
         return RealizedExpression(
             x=x_all, y=y_all,
@@ -2078,6 +2116,68 @@ class LampleChartonCatalog(GenerativeCatalog):
             constants=list(np.asarray(literals, dtype=np.float64).ravel().tolist()),
             variables=list(entry.variables), complexity=complexity, eq_id=None,
         )
+
+    def realize_trials(self, entry: GeneratedEntry, n_points: int | None, rng: np.random.Generator, *, trials: int,
+                       engine: Any = None, layout: str = "random",
+                       x_settings: dict | None = None) -> tuple[RealizedExpression | None, int]:
+        """Up to ``trials`` attempts at :meth:`realize`, drawn together: in distribution the same as calling
+        :meth:`realize` once per attempt and stopping at the first that succeeds, in fewer calls.
+
+        Each attempt (trial) draws a support size and ``max_tries`` boxes, as one :meth:`realize` call does. Here the
+        support sizes of all ``trials`` are drawn first. Then, for each run of consecutive trials with the same probe
+        size (``min(32, n)``; a recorded setting's grid comes from the probe rows), every box of the run is drawn in
+        one :meth:`SupportSampler.sample_box_batch` call, every box's literals in one draw and every probe block in
+        one expression pass, and the first valid box in trial-then-box order is accepted, as the sequential loop
+        would. Draws are iid across trials and boxes, so only the order of the random numbers changes (and with it
+        the problems a given seed yields); draws after the accepted box are discarded unused.
+
+        Returns ``(realized, trials_used)``: ``trials_used`` counts the trials up to and including the accepted box's,
+        or is ``trials`` when no box is valid (``realized`` is then None). Falls back to one :meth:`realize` per trial
+        when the batched path does not apply (``allow_nan``, support oversampling, or a sampler that cannot
+        block-draw). ``engine``/``layout`` are ignored, as in :meth:`realize`.
+        """
+        if trials <= 0:
+            return None, 0
+        if self.allow_nan or int(self.sample_strategy.get('support_oversampling_max', 1)) != 1:
+            return super().realize_trials(entry, n_points, rng, trials=trials, x_settings=x_settings)
+        law_columns = self._law_columns(entry, x_settings)
+        if n_points is None:
+            sizes = self.support_sampler.sample_n_supports(trials, rng)
+        else:
+            sizes = [int(n_points)] * trials
+        boxes = int(self.sample_strategy['max_tries'])
+        expression_callable = self.simplipy_engine.code_to_lambda(entry.code)
+        n_constants = len(entry.constants)
+        start = 0
+        while start < trials:
+            n_probe = min(_VALIDITY_PROBE_ROWS, sizes[start])
+            end = start + 1
+            while end < trials and min(_VALIDITY_PROBE_ROWS, sizes[end]) == n_probe:
+                end += 1
+            totals = np.repeat(np.asarray(sizes[start:end], dtype=np.int64), boxes)
+            batch = self.support_sampler.sample_box_batch(
+                boxes * (end - start), n_probe, totals, rng, settings=x_settings, law_columns=law_columns)
+            if batch is None:
+                # The sampler cannot block-draw (its configuration decides, before any draw): the remaining trials
+                # one at a time, each with its support size already drawn.
+                for t in range(start, trials):
+                    try:
+                        return self.realize(entry, sizes[t], rng, x_settings=x_settings), t + 1
+                    except NoValidSampleFoundError:
+                        continue
+                return None, trials
+            probes, draw_rest, finish = batch
+            accepted, _, j = self._first_valid_box(
+                probes, draw_rest, expression_callable, n_constants, rng, finish=finish, boxes_per_trial=boxes)
+            if accepted is not None:
+                used = start + j // boxes + 1
+                x_all, y_rows, literals = accepted
+                y_all = y_rows.reshape(-1, 1)
+                if x_all.size == 0 or y_all.size == 0:
+                    return None, used
+                return self._realized(entry, x_all, y_all, literals), used
+            start = end
+        return None, trials
 
     def evaluate(self, entry: GeneratedEntry, x: np.ndarray, constants: Sequence[float]) -> np.ndarray | None:
         """The entry's law at the rows of ``x`` with its realized ``constants``: ``(n,)`` float64, or None when a

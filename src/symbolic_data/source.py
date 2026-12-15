@@ -36,6 +36,7 @@ from symbolic_data.token_ops import normalize_skeleton
 
 # Sampling-policy defaults used when the config / catalog metadata does not specify a value.
 _DEFAULT_MAX_TRIALS = 100          # per-slot generation retries before yielding a placeholder Problem
+_TRIAL_GROWTH = 4                  # sampling.batch_trials: chunks of 1, 4, 16, 64, ... trials (capped by max_trials)
 _DEFAULT_GENERATE_N_SUPPORT = 32   # generative catalogs: support size when `sampling.n_support` is unset
 _DEFAULT_SET_N_POINTS = 100        # declarative catalogs: support size when catalog meta omits `n_points`
 
@@ -146,6 +147,10 @@ class ProblemSource:
         self.problems_per_expression = int(s.get("problems_per_expression", 1))
         self.layout = s.get("layout", "random")          # X-point layout passed to the distribution
         self.max_trials = int(s.get("max_trials", _DEFAULT_MAX_TRIALS))
+        # `batch_trials:` (bool, default false): a generative catalog draws a problem's trials in chunks of 1, 4, 16,
+        # 64, ... (GenerativeCatalog.realize_trials) instead of one at a time. Same distribution, fewer calls; the
+        # random numbers are drawn in another order, so a given seed yields other problems.
+        self.batch_trials = bool(s.get("batch_trials", False))
         # number of expressions to draw from a generative catalog (usage policy); None = unbounded stream
         self._size = int(s["size"]) if s.get("size") is not None else None
         self.holdouts = list(self.config.get("holdouts", []))
@@ -326,19 +331,8 @@ class ProblemSource:
         realize_kwargs = {"x_settings": settings} if settings else {}
         test_apart = n_support is not None and n_validation > 0 and has_test_spec(getattr(entry, "meta", None) or {})
         try:
-            for _ in range(self.max_trials):
-                try:
-                    if test_apart:
-                        # one run's per-run values (an entry's ``per_run`` params) are shared by its fitting and test rows
-                        shared = ({"per_run_values": catalog.draw_per_run(entry, rng)}
-                                  if (getattr(entry, "meta", None) or {}).get("per_run") else {})
-                        realized = catalog.realize(entry, n_support, rng, engine=engine, layout=self.layout, **shared)
-                        test = catalog.realize(entry, n_validation, rng, engine=engine, layout=self.layout, part="test", **shared)
-                    else:
-                        realized = catalog.realize(entry, n_points, rng, engine=engine, layout=self.layout,
-                                                   **realize_kwargs)
-                except NoValidSampleFoundError:
-                    continue
+            for realized, test in self._realizations(catalog, entry, n_support, n_validation, n_points, engine, rng,
+                                                     realize_kwargs, test_apart):
                 if test_apart:
                     xs, ys = realized.x.astype(STORAGE_DTYPE, copy=True), realized.y.astype(STORAGE_DTYPE, copy=True)
                     xv, yv = test.x.astype(STORAGE_DTYPE, copy=True), test.y.astype(STORAGE_DTYPE, copy=True)
@@ -443,6 +437,40 @@ class ProblemSource:
                                        skeleton=_entry_skeleton(entry), eq_id=eq_id)
         return Problem.placeholder(variables=_entry_variables(entry), reason="max_trials_exhausted",
                                    skeleton=_entry_skeleton(entry), eq_id=eq_id)
+
+    def _realizations(self, catalog: Catalog, entry, n_support: int | None, n_validation: int, n_points: int | None,
+                      engine, rng, realize_kwargs: dict, test_apart: bool) -> Iterator[tuple[Any, Any]]:
+        """The successful realizations of ``entry`` within ``max_trials`` trials, as ``(realized, test)`` (``test`` is
+        None unless the entry's test rows are drawn apart). A trial that raises :class:`NoValidSampleFoundError` is
+        used up silently. With ``batch_trials`` (generative catalogs, no separate test rows) the trials are drawn in
+        chunks of 1, 4, 16, ... through :meth:`GenerativeCatalog.realize_trials`; a chunk whose realization the caller
+        rejects is used up to its accepted trial, and the next chunk starts after it."""
+        if self.batch_trials and not test_apart and isinstance(catalog, GenerativeCatalog):
+            used, chunk = 0, 1
+            while used < self.max_trials:
+                trials = min(chunk, self.max_trials - used)
+                chunk *= _TRIAL_GROWTH
+                realized, n_used = catalog.realize_trials(entry, n_points, rng, trials=trials, engine=engine,
+                                                          layout=self.layout, **realize_kwargs)
+                used += n_used
+                if realized is not None:
+                    yield realized, None
+            return
+        for _ in range(self.max_trials):
+            test = None
+            try:
+                if test_apart:
+                    # one run's per-run values (an entry's ``per_run`` params) are shared by its fitting and test rows
+                    shared = ({"per_run_values": catalog.draw_per_run(entry, rng)}
+                              if (getattr(entry, "meta", None) or {}).get("per_run") else {})
+                    realized = catalog.realize(entry, n_support, rng, engine=engine, layout=self.layout, **shared)
+                    test = catalog.realize(entry, n_validation, rng, engine=engine, layout=self.layout, part="test", **shared)
+                else:
+                    realized = catalog.realize(entry, n_points, rng, engine=engine, layout=self.layout,
+                                               **realize_kwargs)
+            except NoValidSampleFoundError:
+                continue
+            yield realized, test
 
     # --- FIXED mode (inline pre-supplied problems) -------------------------------------------
     def _iter_fixed(self) -> Iterator[Problem]:
