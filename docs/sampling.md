@@ -146,8 +146,9 @@ sampling:
   round to the same double. That second step is not a proof: a cancellation deeper than both precisions would
   fool it. Integers, fractions (`3/2`), `pi` and `e` are exact. A decimal literal is the double it parses to,
   which is the value the law was drawn and evaluated with.
-- **What is kept:** a row whose reference does not settle in time, has no real value, or overflows keeps its float64
-  value. `Problem.meta["exact_y"]` records per problem how many rows came from each step (`interval`, `reference`,
+- **What is kept:** a row whose reference does not settle in time, has no real value, overflows, or passes through
+  an intermediate of magnitude 2^65536 or more (`magnitude`; a nested exponential, where the next function would
+  need its constants to millions of bits) keeps its float64 value. `Problem.meta["exact_y"]` records per problem how many rows came from each step (`interval`, `reference`,
   `kept_float`), how many changed (`changed`), the time spent, and the reasons for kept rows.
 - **Where:** generative catalogs only, without a separate test block, with a structure x shape noise spec. The
   stored `y_support` / `y_validation` are the correct values, and so is the observation of a clean draw.

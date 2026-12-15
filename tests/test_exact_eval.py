@@ -57,6 +57,26 @@ def test_a_large_trigonometric_argument():
     assert y[0] == -0.8522008497671888      # sin(1e22) = -0.85220084976718880177...
 
 
+def test_a_zero_keeps_the_sign_of_the_real_value():
+    # exp(-exp(exp(3))) is positive and far below the smallest double: +0.0; its negation -0.0
+    y, _ = _cr(["exp", "neg", "exp", "exp", "x1"], ["x1"], [[3.0]])
+    assert y[0] == 0.0 and not np.signbit(y[0])
+    y, _ = _cr(["neg", "exp", "neg", "exp", "exp", "x1"], ["x1"], [[3.0]])
+    assert y[0] == 0.0 and np.signbit(y[0])
+    # an exact cancellation has no sign: +0.0, as IEEE round-to-nearest gives
+    y, _ = _cr(["-", "x1", "x1"], ["x1"], [[3.0]])
+    assert y[0] == 0.0 and not np.signbit(y[0])
+
+
+def test_a_nested_exponential_keeps_its_float():
+    # exp(exp(20)) has a binary exponent near 7e8: any further function of it would need ln 2 (or pi) to that many
+    # bits, in integer operations no time limit interrupts. The reference stops at 2**MAG_LIMIT.
+    node = E.parse(["exp", "exp", "x1"], ["x1"])
+    y, stats = E.correctly_rounded(node, np.array([[20.0], [1.0]]), np.array([np.inf, 7.0]))
+    assert y[0] == np.inf and stats.reasons == {"magnitude": 1}
+    assert y[1] == 15.154262241479264       # e**e = 15.15426224147926418976...
+
+
 OPERATOR_LAWS = [
     (["+", "x1", "x2"], (-3, 3)), (["-", "x1", "x2"], (-3, 3)), (["*", "x1", "x2"], (-3, 3)),
     (["/", "x1", "x2"], (0.1, 3)), (["inv", "x1"], (0.1, 3)), (["neg", "x1"], (-3, 3)), (["abs", "x1"], (-3, 3)),

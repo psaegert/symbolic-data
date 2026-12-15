@@ -19,8 +19,11 @@ Two passes:
    deeper than both precisions would fool it). Operators without a long double function (erf, erfc, harmonic, the
    Bessel functions) always go here.
 
-A row whose reference does not settle, times out, or finds no real value (while the float64 value was finite) keeps
-its float64 value, and is counted. Literals: integers and fractions (``3/2``) are exact; ``pi`` and ``e`` (also
+A row whose reference does not settle, times out, finds no real value (while the float64 value was finite), or
+passes through a value of magnitude ``2**MAG_LIMIT`` or more keeps its float64 value, and is counted. mpmath's
+exponents are unbounded, so a nested exponential reaches magnitudes like ``2**(10**8)``; the next transcendental
+function of such a value needs its constants (ln 2, pi) to that many bits, in single integer operations that no time
+limit can interrupt. The bound keeps every operation's cost small. Literals: integers and fractions (``3/2``) are exact; ``pi`` and ``e`` (also
 ``np.pi``, ``np.e``) are the true constants; a decimal is the double it parses to, the value the generator drew and
 evaluated.
 """
@@ -43,6 +46,9 @@ _INF = LD("inf")
 KERNEL_ULPS = 8
 #: Precisions of the reference, in bits.
 PRECISIONS = (96, 192, 384, 768, 1536)
+#: The reference gives up on a row when an intermediate value reaches 2**MAG_LIMIT in magnitude (binary exponent):
+#: 2**65536, four times the binary exponent range of a long double (2**16384) and 64 times that of a double.
+MAG_LIMIT = 2 ** 16
 #: |cos| or |sin| at an end of a trigonometric argument interval must exceed this for the piece to count as
 #: monotone (keeps endpoints clear of extrema and poles).
 _TRIG_MARGIN = LD("1e-6")
@@ -389,6 +395,10 @@ class _Undefined(Exception):
     pass
 
 
+class _Magnitude(Exception):
+    """An intermediate value of the reference reached ``2**MAG_LIMIT`` in magnitude."""
+
+
 def _mp_ops() -> dict[str, Callable]:
     import mpmath as mp
 
@@ -509,7 +519,10 @@ def _mp_value(node: _Node, row: Sequence[float]):
             return +mp.e
         return mp.mpf(lit.numerator) / lit.denominator
     assert _OPS is not None
-    return _OPS[k](*(_mp_value(c, row) for c in node.children))
+    value = _OPS[k](*(_mp_value(c, row) for c in node.children))
+    if mp.mag(value) >= MAG_LIMIT:
+        raise _Magnitude
+    return value
 
 
 def _to_f64(v) -> float:
@@ -522,7 +535,8 @@ def _to_f64(v) -> float:
     if v == 0:
         return 0.0
     if abs(v) < mp.ldexp(1, -1022):
-        return math.ldexp(int(mp.nint(mp.ldexp(v, 1074))), -1074)
+        # a value that rounds to zero keeps its sign
+        return math.copysign(math.ldexp(int(mp.nint(mp.ldexp(v, 1074))), -1074), 1.0 if v > 0 else -1.0)
     try:
         return float(v)
     except OverflowError:
@@ -558,7 +572,7 @@ class ExactStats:
     rows: int = 0
     interval: int = 0               # settled by the interval pass
     reference: int = 0              # settled by the reference
-    kept_float: int = 0             # kept their float64 value: no agreement, a time-out, or no real value
+    kept_float: int = 0             # kept their float64 value: no agreement, a time-out, no real value, a magnitude
     changed: int = 0                # rows whose value differs from the float64 one
     seconds: float = 0.0
     reasons: dict[str, int] = field(default_factory=dict)
@@ -590,7 +604,8 @@ def correctly_rounded(node: _Node, X: np.ndarray, y_float: np.ndarray,
     out = y_float.copy()
     iv = _interval(node, X, n)
     lo64, hi64 = iv.lo.astype(np.float64), iv.hi.astype(np.float64)
-    settled = ~iv.bad & (lo64 == hi64) & np.isfinite(lo64)
+    # the same double, bit for bit: [-0, +0] does not settle (the sign of a zero is not decided)
+    settled = ~iv.bad & (lo64.view(np.uint64) == hi64.view(np.uint64)) & np.isfinite(lo64)
     out[settled] = lo64[settled]
     stats.interval = int(settled.sum())
     todo = np.flatnonzero(~settled)
@@ -605,7 +620,7 @@ def correctly_rounded(node: _Node, X: np.ndarray, y_float: np.ndarray,
                     if timed:
                         signal.setitimer(signal.ITIMER_REAL, float(row_seconds))
                     v = reference(node, X[i].tolist())
-                except (_Timeout, OverflowError, MemoryError, RecursionError) as exc:
+                except (_Timeout, _Magnitude, OverflowError, MemoryError, RecursionError) as exc:
                     v, reason = None, type(exc).__name__.lstrip("_").lower()
                 finally:
                     if timed:
