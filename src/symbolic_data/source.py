@@ -360,10 +360,11 @@ class ProblemSource:
                     if settings:
                         y_clean = np.concatenate([ys.reshape(-1), yv.reshape(-1)]).astype(np.float64)
 
-                        def evaluate(x_true, moved, _entry=entry, _constants=realized.constants, _y=y_clean,
-                                     _used=frozenset(used)):
+                        def _reevaluate(x_true, moved, _entry=entry, _constants=realized.constants, _y=y_clean,
+                                        _used=frozenset(used)):
                             # a law is evaluated again only when a column it uses moved
                             return catalog.evaluate(_entry, x_true, _constants) if _used.intersection(moved) else _y
+                        evaluate = _reevaluate
                     noised = apply_noise_full(self.noise_spec, ys, yv, rng, x_support=xs, x_validation=xv,
                                               x_observed=observed, x_berkson=list(settings), evaluate=evaluate)
                     if noised is None:
