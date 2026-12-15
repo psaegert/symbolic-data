@@ -23,6 +23,10 @@ All notable changes to `symbolic-data` are documented here. The format follows
 - **`symbolic_data.recording`**: `round_significant`, `round_decimals` and the plan types.
 - **`GenerativeCatalog.evaluate(entry, x, constants)`**: the law of a realized entry at given inputs. Implemented by
   `LampleChartonCatalog`; the base class raises `NotImplementedError`.
+- **Noise added with one rounding** (`noise.addition: once_rounded`, structure x shape form; see
+  [docs/noise.md](docs/noise.md)): a noise draw stands for a real noise and the observed value is the double nearest to
+  the value plus that real noise, computed exactly (`symbolic_data.noise_addition.add_once`). Applies to y's noise,
+  errors in x and outliers. The default, `float`, draws exactly as before.
 
 ### Changed
 

@@ -6,7 +6,7 @@ A `ProblemSource` can noise the problems it draws. `sampling.noise` takes a numb
 |---|---|---|
 | a number `s` (default `0.0`) | none | y: `y + s * std(y) * N(0, 1)`, additive Gaussian |
 | the `types` form | `p_clean`, `types`, `level`, `outliers` | y: additive or multiplicative Gaussian, plus outliers |
-| the structure x shape form | `p_clean`, `level`, `outliers`, `structure`, `shape`; optional `x`, `error_bars` | y, optionally the inputs, with exact error bars, plus outliers |
+| the structure x shape form | `p_clean`, `level`, `outliers`, `structure`, `shape`; optional `x`, `error_bars`, `addition` | y, optionally the inputs, with exact error bars, plus outliers |
 
 A mapping is a prior: every problem instance draws its own noise model from it, once, and the same model noises the
 support and the validation points. Noise is applied after the problem's points are accepted and does not feed back
@@ -137,10 +137,26 @@ The `outliers` block is shared with the `types` form. It acts on y only, after t
 Each outlier adds `sign * kappa * outlier_scale` to its point. `outlier_mask_support` and `outlier_mask_validation`
 mark the points the outlier channel touched.
 
+## Adding the noise with one rounding
+
+`v + sigma * eps` in 64-bit arithmetic rounds twice: once when the noise is formed as a double, and once when it is
+added. Where that sum is exact (comparable magnitudes, cancellation) or ties, the low bits of the observed value
+follow a pattern that a clean value does not have: the last bit is even more often than half the time. A model that
+reads the low bits can then tell noised values from clean ones.
+
+`addition: once_rounded` adds a real noise with one rounding. The noise draw `s_d` stands for a real noise `s`,
+uniform on `s_d`'s rounding cell, and the observed value is the double nearest to `v + s`, computed exactly
+(`symbolic_data.noise_addition.add_once`). This applies to y's noise, to errors in x (Berkson settings included), and
+to outliers. A multiplicative draw `v * exp(level * u)` is added as the noise `v * expm1(level * u)`, the same value
+in exact arithmetic. Each such value costs one extra uniform draw, taken right after the noise, so the draws that
+follow it in the instance shift. The default, `addition: float`, adds the noise as a double and draws exactly as
+before. The `types` form has no `addition` key.
+
 ## Spec keys
 
 Every key inside a block is required, and an unknown key raises `ValueError`: a prior is always stated in full. The
-only optional parts are the `x` and `error_bars` blocks and the three optional `outliers` keys above.
+only optional parts are the `x` and `error_bars` blocks, the `addition` key and the three optional `outliers` keys
+above.
 
 | key | value |
 |---|---|
@@ -158,6 +174,7 @@ only optional parts are the `x` and `error_bars` blocks and the three optional `
 | `x.p_shared_model` | the probability that all noised columns share one model |
 | `error_bars.styles` | a weight per style |
 | `error_bars.p_ragged` | the per-coordinate probability of a bar in the `ragged` style |
+| `addition` | `float` or `once_rounded`: how a noise draw is added to its value (above) |
 
 ### Defaults
 
@@ -166,6 +183,7 @@ only optional parts are the `x` and `error_bars` blocks and the three optional `
 | `sampling.noise` | `0.0`: no noise |
 | the `x` block | absent: the inputs are never noised, and `x_*_noisy` stay `None` |
 | the `error_bars` block | absent: no bars are reported, and `y_err_*` and `x_err_*` stay `None` |
+| `addition` | `float` |
 | `outliers.scale` | `mad` |
 | `outliers.sign` | all `mixed` |
 | `outliers.min_count` | `0` |

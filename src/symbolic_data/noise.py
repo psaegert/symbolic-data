@@ -64,6 +64,7 @@ from typing import Any, Callable, Collection, Mapping
 import numpy as np
 
 from symbolic_data import noise_registry
+from symbolic_data.noise_addition import ADDITIONS, add_once
 from symbolic_data.noise_registry import SHAPES, STRUCTURES, robust_scale, standardized_shape
 from symbolic_data.numeric import STORAGE_DTYPE
 
@@ -180,6 +181,9 @@ class NoiseSpec:
     #: Errors in x (None <=> x is never noised) and exact error bars (None <=> none are reported).
     x: "XNoiseSpec | None" = None
     error_bars: "ErrorBarSpec | None" = None
+    #: How a noise draw is added to its value (symbolic_data.noise_addition): 'float' adds the noise as a double
+    #: (two roundings); 'once_rounded' adds a real noise with one rounding. Outliers follow it.
+    addition: str = "float"
 
     @classmethod
     def parse(cls, raw: Mapping[str, Any]) -> "NoiseSpec":
@@ -189,7 +193,7 @@ class NoiseSpec:
         ``{p_clean, level, outliers, structure, shape}`` plus the optional ``x`` and ``error_bars`` blocks, every key
         inside them required. ``types`` and ``structure``/``shape`` exclude each other."""
         if "structure" in raw or "shape" in raw:
-            required, optional = {"p_clean", "level", "outliers", "structure", "shape"}, {"x", "error_bars"}
+            required, optional = {"p_clean", "level", "outliers", "structure", "shape"}, {"x", "error_bars", "addition"}
         else:
             required, optional = {"p_clean", "types", "level", "outliers"}, set()
         if not required <= set(raw) or set(raw) - required - optional:
@@ -225,6 +229,9 @@ class NoiseSpec:
         min_count = int(outliers.get("min_count", 0))
         if min_count < 0:
             raise ValueError(f"noise.outliers.min_count must be >= 0 (got {min_count})")
+        addition = raw.get("addition", "float")
+        if addition not in ADDITIONS:
+            raise ValueError(f"noise.addition must be one of {list(ADDITIONS)} (got {addition!r})")
         return cls(
             p_clean=_probability(raw["p_clean"], "p_clean"),
             type_names=tuple(types),
@@ -241,6 +248,7 @@ class NoiseSpec:
             shape=ShapeSpec.parse(raw["shape"]) if "shape" in raw else None,
             x=XNoiseSpec.parse(raw["x"]) if "x" in raw else None,
             error_bars=ErrorBarSpec.parse(raw["error_bars"]) if "error_bars" in raw else None,
+            addition=str(addition),
         )
 
 
@@ -599,7 +607,7 @@ def _draw_model(spec: NoiseSpec, rng: np.random.Generator, coordinate: str, leve
 
 
 def _noise_coordinate(v: np.ndarray, model: dict[str, Any], rng: np.random.Generator, x_all: np.ndarray | None,
-                      observed: list[int], berkson: bool = False
+                      observed: list[int], berkson: bool = False, once: bool = False
                       ) -> tuple[np.ndarray, np.ndarray, np.ndarray, dict[str, Any]] | None:
     """Noise one coordinate (all its points, support and validation together) under ``model``; the ``input``
     structure picks its column among the observed inputs that vary. None <=> ``v`` has no scale (all zero): the
@@ -616,7 +624,7 @@ def _noise_coordinate(v: np.ndarray, model: dict[str, Any], rng: np.random.Gener
             model.pop("input_slope", None)
             if model.get("composed"):
                 model.update(composed=False, floor_level=None)
-    obs, lo, hi = noise_registry.sample(model, v, rng, x_all, berkson=berkson)
+    obs, lo, hi = noise_registry.sample(model, v, rng, x_all, berkson=berkson, once=once)
     return obs, lo, hi, model
 
 
@@ -663,7 +671,11 @@ def _apply_outliers(noisy: np.ndarray, rate: float, sign_mode: str, outlier_scal
             sign = -np.ones(noisy.shape)
         else:
             sign = np.where(rng.random(noisy.shape) < 0.5, -1.0, 1.0)
-        noisy = np.where(mask, noisy + sign * kappa * outlier_scale, noisy)
+        if spec.addition == "once_rounded":
+            noisy = noisy.copy()
+            noisy[mask] = add_once(noisy[mask], (sign * kappa * outlier_scale)[mask], rng)
+        else:
+            noisy = np.where(mask, noisy + sign * kappa * outlier_scale, noisy)
     return noisy, mask
 
 
@@ -694,7 +706,8 @@ def _errors_in_x(spec: NoiseSpec, rng: np.random.Generator, x_all: np.ndarray | 
         column_model = (dict(shared, level=level) if shared is not None
                         else _draw_model(spec, rng, "x", level, spec.x.level))
         setting = j in berkson
-        out = _noise_coordinate(x_all[:, j], column_model, rng, None, [], berkson=setting)
+        out = _noise_coordinate(x_all[:, j], column_model, rng, None, [], berkson=setting,
+                                once=spec.addition == "once_rounded")
         if out is None:
             continue
         if setting:
@@ -807,7 +820,7 @@ def apply_noise_full(
                 return None
             x_base = xb[2]
         x_y, y_y = x_base, y_base
-        noised = _noise_coordinate(y_base, model, rng, x_base, observed)
+        noised = _noise_coordinate(y_base, model, rng, x_base, observed, once=spec.addition == "once_rounded")
         if noised is not None:     # else: an all-zero y has no scale -- clean, its errors in x with it
             y_obs, lo, hi, model = noised
             draw.update(model, type=model["structure"])
@@ -827,7 +840,7 @@ def apply_noise_full(
                     draw.update(scale=scale, outlier_scale=outlier_scale)
     elif not berkson and rng.random() >= spec.p_clean:
         model = _draw_model(spec, rng, "y", float(_log_uniform(rng, spec.level)), spec.level)
-        noised = _noise_coordinate(y_all, model, rng, x_all, observed)
+        noised = _noise_coordinate(y_all, model, rng, x_all, observed, once=spec.addition == "once_rounded")
         if noised is not None:     # else: an all-zero y has no scale to be noised in -- clean, and labelled so
             y_obs, lo, hi, model = noised
             draw.update(model, type=model["structure"])

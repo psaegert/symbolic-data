@@ -34,6 +34,8 @@ from typing import Any, Mapping
 
 import numpy as np
 
+from symbolic_data.noise_addition import add_once
+
 __all__ = ["Param", "Structure", "Shape", "STRUCTURES", "SHAPES", "check_model", "robust_scale", "standardized_shape",
            "profile", "sample", "log_density"]
 
@@ -186,7 +188,8 @@ def _sigma(model: Mapping[str, Any], prof: np.ndarray, s: float) -> np.ndarray:
 
 
 def sample(model: Mapping[str, Any], v: np.ndarray, rng: np.random.Generator,
-           x: np.ndarray | None = None, berkson: bool = False) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+           x: np.ndarray | None = None, berkson: bool = False,
+           once: bool = False) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """One noise draw of the coordinate ``v`` under ``model``: ``(v_obs, lower bar, upper bar)``. ``x``: the
     inputs, (n, d) (the ``input`` structure). Raises ValueError when ``v`` has no scale. The noise is drawn with the
     true sigma; the bars are the noise's 16/84 % quantiles, exact, except that a structure that reads the value
@@ -194,7 +197,11 @@ def sample(model: Mapping[str, Any], v: np.ndarray, rng: np.random.Generator,
 
     ``berkson``: ``v`` is the RECORDED value (a setting) and the error moves the true one: returns
     ``(v_true, lower, upper)``, the same draw, with the bars of the true value around ``v`` (exact: sigma is a
-    function of the recorded value, which is shown)."""
+    function of the recorded value, which is shown).
+
+    ``once``: the noise is a real number added with one rounding (:func:`symbolic_data.noise_addition.add_once`;
+    one extra uniform per value, drawn after the noise). A multiplicative draw ``v * exp(level * u)`` is then added
+    as the noise ``v * expm1(level * u)``, the same value in exact arithmetic."""
     structure, shape = check_model(model)
     v = np.asarray(v, dtype=np.float64)
     s = robust_scale(v)
@@ -202,7 +209,8 @@ def sample(model: Mapping[str, Any], v: np.ndarray, rng: np.random.Generator,
         raise ValueError("an all-zero coordinate has no scale to noise it in")
     level = float(model["level"])
     if shape.multiplicative:
-        obs = v * np.exp(level * rng.standard_normal(v.shape))
+        u = rng.standard_normal(v.shape)
+        obs = add_once(v, v * np.expm1(level * u), rng) if once else v * np.exp(level * u)
         quoted = v if berkson else obs
         a, b = quoted * np.exp(-level), quoted * np.exp(level)
         return obs, quoted - np.minimum(a, b), np.maximum(a, b) - quoted
@@ -214,7 +222,7 @@ def sample(model: Mapping[str, Any], v: np.ndarray, rng: np.random.Generator,
     sigma = _sigma(model, prof, s)
     dist, median, scale, q16, q84 = standardized_shape(shape.name, model.get("shape_param"))
     eps = (np.asarray(dist.rvs(size=v.shape, random_state=rng), dtype=np.float64) - median) * scale
-    obs = v + sigma * eps
+    obs = add_once(v, sigma * eps, rng) if once else v + sigma * eps
     if berkson:
         return obs, -sigma * q16, sigma * q84
     if structure.reads_value:
