@@ -1,0 +1,539 @@
+"""A minimal expression tree for executing derivations without sympy, which is too slow for drawing training data.
+It only builds, substitutes and writes prefix tokens; every simplification is left to SimpliPy.
+
+Constructors flatten sums and products, fold numbers (exact Fractions; a float makes a float), drop 0 and 1, combine
+equal bases in a product, merge a power of a power and distribute a numeric power over a product. The last two apply
+only where they are exact: an integer outer exponent, or a base known to be positive (quantities are positive by
+construction; a sum never is, so sqrt((a - b)^2) stays). They keep slot kinds (under a root, inside an argument) as
+a symbolic algebra system would see them. Nothing else is rewritten.
+
+Nodes (tuples inside E):
+  ("n", v)              a number, v a Fraction or a float
+  ("pi",)               the constant pi
+  ("s", q)              quantity q
+  ("+", terms)          a sum (tuple, >= 2 terms)
+  ("*", factors)        a product (tuple, >= 2 factors; at most one number, first)
+  ("^", base, exp)      a power (exp a node)
+  ("f", name, arg)      an elementary function, or abs
+  ("core", toks, vars)  an arbitrary core as prefix tokens; vars maps its variable tokens to nodes (PHI)
+"""
+from fractions import Fraction as Fr
+
+
+class E:
+    __slots__ = ("n",)
+
+    def __init__(self, n):
+        self.n = n
+
+    def __add__(self, o): return add(self, o)
+    def __radd__(self, o): return add(o, self)
+    def __sub__(self, o): return add(self, mul(-1, o))
+    def __rsub__(self, o): return add(o, mul(-1, self))
+    def __mul__(self, o): return mul(self, o)
+    def __rmul__(self, o): return mul(o, self)
+    def __truediv__(self, o): return mul(self, power(o, -1))
+    def __rtruediv__(self, o): return mul(o, power(self, -1))
+    def __pow__(self, e): return power(self, e)
+    def __neg__(self): return mul(-1, self)
+    def __eq__(self, o): return isinstance(o, E) and self.n == o.n or (not isinstance(o, E) and isnum(self) and self.n[1] == o)
+    def __hash__(self): return hash(self.n)
+    def __repr__(self): return " ".join(prefix(self, None))
+
+
+def wrap(x):
+    if isinstance(x, E):
+        return x
+    if isinstance(x, (int, Fr)):
+        return E(("n", Fr(x)))
+    if isinstance(x, float):
+        return E(("n", x))
+    raise TypeError(type(x))
+
+
+def isnum(x):
+    return x.n[0] == "n"
+
+
+MAX_NUMBER_BITS = 64        # see _bounded
+
+
+class NumberTooLarge(Exception):
+    """An exact number beyond MAX_NUMBER_BITS (a generator error, so the catalog redraws)."""
+
+
+def _bounded(v):
+    """Exact arithmetic is unbounded: exponents multiply through substitution chains, and without a bound a rare draw
+    builds coefficients with millions of digits, which hangs or exhausts a data worker. A Fraction whose numerator or denominator
+    needs more than MAX_NUMBER_BITS bits raises NumberTooLarge, which the catalog redraws like any generator error."""
+    if isinstance(v, Fr) and max(abs(v.numerator).bit_length(), v.denominator.bit_length()) > MAX_NUMBER_BITS:
+        raise NumberTooLarge(f"an exact number beyond {MAX_NUMBER_BITS} bits")
+    return v
+
+
+def number(v):
+    return E(("n", v if isinstance(v, float) else _bounded(Fr(v))))
+
+
+PI = E(("pi",))
+ONE, ZERO = number(1), number(0)
+
+
+def Q(q):
+    return E(("s", q))
+
+
+def add(*xs):
+    terms, c = [], Fr(0)
+    for x in map(wrap, xs):
+        for t in (x.n[1] if x.n[0] == "+" else (x.n,)):
+            if t[0] == "n":
+                c = _bounded(c + t[1])
+            else:
+                terms.append(t)
+    if c != 0:
+        terms.append(("n", c))
+    if not terms:
+        return ZERO
+    return E(terms[0]) if len(terms) == 1 else E(("+", tuple(terms)))
+
+
+def mul(*xs):
+    """Flatten, fold numbers, and combine equal bases with numeric exponents (q * q^-1 = 1, q * q = q^2)."""
+    order, expo, other, c = [], {}, [], Fr(1)
+    for x in map(wrap, xs):
+        for f in (x.n[1] if x.n[0] == "*" else (x.n,)):
+            if f[0] == "n":
+                c = _bounded(c * f[1])
+                continue
+            b, a = (f[1], f[2][1]) if f[0] == "^" and f[2][0] == "n" else (f, Fr(1))
+            if b[0] == "n":                                    # a power of a number stays as written (sqrt(2))
+                other.append(f)
+                continue
+            if b not in expo:
+                order.append(b)
+                expo[b] = 0
+            expo[b] = _bounded(expo[b] + a)
+    facs = []
+    for b in order:
+        a = expo[b]
+        if a == 0:
+            continue
+        facs.append(b if a == 1 else power(E(b), a).n)
+    facs += other
+    if c == 0:
+        return ZERO
+    if c != 1:
+        facs.insert(0, ("n", c))
+    if not facs:
+        return ONE
+    return E(facs[0]) if len(facs) == 1 else E(("*", tuple(facs)))
+
+
+def power(b, e):
+    b, e = wrap(b), wrap(e)
+    if isnum(e):
+        v = e.n[1]
+        if v == 1:
+            return b
+        if v == 0:
+            return ONE
+        if isnum(b) and isinstance(b.n[1], Fr) and isinstance(v, Fr) and v.denominator == 1 and b.n[1] != 0:
+            bits = max(abs(b.n[1].numerator).bit_length(), b.n[1].denominator.bit_length())
+            if bits > 1 and abs(int(v)) * (bits - 1) > MAX_NUMBER_BITS:   # refuse before computing (2^(10^6) hangs)
+                raise NumberTooLarge(f"an exact power beyond {MAX_NUMBER_BITS} bits")
+            return number(b.n[1] ** int(v))
+        whole = isinstance(v, Fr) and v.denominator == 1
+        if b.n[0] == "^" and b.n[2][0] == "n" and (whole or positive(b.n[1])):     # (x^a)^b = x^(ab)
+            return power(E(b.n[1]), mul(E(b.n[2]), e))
+        if isnum(b) and isinstance(b.n[1], float) and b.n[1] > 0:
+            return number(float(b.n[1]) ** float(v))
+        if b.n[0] == "*" and (whole or sum(not positive(f) for f in b.n[1]) <= 1) and not negative(b.n):
+            return mul(*[power(E(f), e) for f in b.n[1]])                            # (x y)^a = x^a y^a
+    return E(("^", b.n, e.n))
+
+
+def positive(n):
+    """Known positive: a quantity (positive by construction), pi, a positive number, exp/cosh/abs, products and powers
+    of these. A sum is never assumed positive."""
+    k = n[0]
+    if k in ("s", "pi"):
+        return True
+    if k == "n":
+        return n[1] > 0
+    if k == "f":
+        return n[1] in ("exp", "cosh")
+    if k == "^":
+        return positive(n[1])
+    if k == "*":
+        return all(positive(f) for f in n[1])
+    return False
+
+
+def F(name, x):
+    return E(("f", name, wrap(x).n))
+
+
+def sqrt(x):
+    return power(x, Fr(1, 2))
+
+
+def core(toks, groups):
+    """PHI's core: round-13 prefix tokens whose variable tokens map to nodes."""
+    return E(("core", tuple(toks), tuple(sorted((v, wrap(g).n) for v, g in groups.items()))))
+
+
+# ---------------------------------------------------------------- structure
+def args_add(x):
+    return [E(t) for t in x.n[1]] if x.n[0] == "+" else [x]
+
+
+def args_mul(x):
+    return [E(f) for f in x.n[1]] if x.n[0] == "*" else [x]
+
+
+def is_fn(x, name):
+    return x.n[0] == "f" and x.n[1] == name
+
+
+def fn_arg(x):
+    return E(x.n[2])
+
+
+def walk(n):
+    yield n
+    k = n[0]
+    if k in ("+", "*"):
+        for c in n[1]:
+            yield from walk(c)
+    elif k == "^":
+        yield from walk(n[1])
+        yield from walk(n[2])
+    elif k == "f":
+        yield from walk(n[2])
+    elif k == "core":
+        for _, g in n[2]:
+            yield from walk(g)
+
+
+def symbols(x):
+    n = x.n if isinstance(x, E) else x
+    return {m[1] for m in walk(n) if m[0] == "s"}
+
+
+def in_arguments(x):
+    """Quantities inside a function argument or a non-numeric exponent."""
+    s = set()
+    for m in walk(x.n):
+        if m[0] == "f":
+            s |= symbols(m[2])
+        elif m[0] == "^" and m[2][0] != "n":
+            s |= symbols(m[2])
+    return s
+
+
+def in_roots(x):
+    """Quantities under a non-integer numeric power."""
+    s = set()
+    for m in walk(x.n):
+        if m[0] == "^" and m[2][0] == "n" and not (isinstance(m[2][1], Fr) and m[2][1].denominator == 1):
+            s |= symbols(m[1])
+    return s
+
+
+SUBST_BUDGET = 100_000     # see subst
+
+
+class ExpressionTooLarge(Exception):
+    """A substitution would build a tree beyond SUBST_BUDGET nodes (the catalog redraws, as for any generator error)."""
+
+
+def subst(x, q, r):
+    """Replace quantity q by node r, rebuilding through the constructors (flattening).
+
+    Before building, the result's size is bounded by size(x) + occurrences(q in x) * (size(r) - 1); above SUBST_BUDGET
+    nodes the draw raises ExpressionTooLarge instead of building. About one generator call in 40,000 eliminates through
+    a chain whose substitutions grow exponentially and never finish (one reached 15 GB). On 40,000 seeded draws no draw
+    came near the budget: the largest bound among draws of <= 128 written tokens was 1,738 nodes, among longer ones
+    68,102."""
+    r = wrap(r)
+    size = occ = 0
+    for m in walk(x.n):
+        size += 1
+        occ += m[0] == "s" and m[1] == q
+    if occ and size + occ * (sum(1 for _ in walk(r.n)) - 1) > SUBST_BUDGET:
+        raise ExpressionTooLarge(f"substituting q{q} would exceed {SUBST_BUDGET} nodes")
+    return E(_subst(x.n, q, r))
+
+
+def _subst(n, q, r):
+    k = n[0]
+    if k == "s":
+        return r.n if n[1] == q else n
+    if k == "+":
+        return add(*[E(_subst(c, q, r)) for c in n[1]]).n
+    if k == "*":
+        return mul(*[E(_subst(c, q, r)) for c in n[1]]).n
+    if k == "^":
+        return power(E(_subst(n[1], q, r)), E(_subst(n[2], q, r))).n
+    if k == "f":
+        return ("f", n[1], _subst(n[2], q, r))
+    if k == "core":
+        return ("core", n[1], tuple((v, _subst(g, q, r)) for v, g in n[2]))
+    return n
+
+
+# ---------------------------------------------------------------- output: prefix tokens
+def numtok(v):
+    if v < 0:
+        return ["neg"] + numtok(-v)
+    if isinstance(v, float):
+        return [repr(v)]
+    if v.denominator == 1:
+        return [str(v.numerator)]
+    d = v.denominator
+    for f in (2, 5):
+        while d % f == 0:
+            d //= f
+    return [repr(v.numerator / v.denominator)] if d == 1 else ["/", str(v.numerator), str(v.denominator)]
+
+
+def negative(n):
+    return (n[0] == "n" and n[1] < 0) or (n[0] == "*" and n[1][0][0] == "n" and n[1][0][1] < 0)
+
+
+def prefix(x, names):
+    """names: quantity id -> token (None: q<id>)."""
+    return _pre(x.n if isinstance(x, E) else x, names)
+
+
+def _pre(n, names):
+    k = n[0]
+    if k == "s":
+        return [names[n[1]] if names is not None else f"q{n[1]}"]
+    if k == "pi":
+        return ["np.pi"]
+    if k == "n":
+        return numtok(n[1])
+    if k == "+":
+        ts = list(n[1])
+        ts.sort(key=negative)                                  # a positive term first where there is one
+        acc = _pre(ts[0], names)
+        for t in ts[1:]:
+            if negative(t):
+                acc = ["-"] + acc + _pre(mul(-1, E(t)).n, names)
+            else:
+                acc = ["+"] + acc + _pre(t, names)
+        return acc
+    if k == "*":
+        if negative(n):
+            return ["neg"] + _pre(mul(-1, E(n)).n, names)
+        nu, de = [], []
+        for f in n[1]:
+            if f[0] == "^" and f[2][0] == "n" and f[2][1] < 0:
+                de.append(power(E(f[1]), -f[2][1]).n)
+            elif f[0] == "n" and isinstance(f[1], Fr) and f[1].denominator != 1:
+                if f[1].numerator != 1:
+                    nu.append(("n", Fr(f[1].numerator)))
+                de.append(("n", Fr(f[1].denominator)))
+            else:
+                nu.append(f)
+
+        def prod(xs):
+            return _pre(xs[0], names) if len(xs) == 1 else ["*"] + _pre(xs[0], names) + prod(xs[1:])
+        if not de:
+            return prod(nu)
+        return (["/"] + prod(nu) + prod(de)) if nu else (["inv"] + prod(de))
+    if k == "^":
+        b, e = n[1], n[2]
+        if e[0] == "n":
+            v = e[1]
+            if v < 0:
+                return ["inv"] + _pre(power(E(b), -v).n, names)
+            if v == Fr(1, 3):
+                return ["rootn"] + _pre(b, names) + ["3"]
+            return ["pow"] + _pre(b, names) + numtok(v)
+        return ["pow"] + _pre(b, names) + _pre(e, names)
+    if k == "f":
+        return [n[1]] + _pre(n[2], names)
+    if k == "core":
+        m = dict(n[2])
+        out = []
+        for t in n[1]:
+            out += _pre(m[t], names) if t in m else [t]
+        return out
+    raise ValueError(k)
+
+
+# ================================================================ isolate, differentiate, exact function rules
+INV = {"exp": "log", "log": "exp", "sin": "asin", "asin": "sin", "cos": "acos", "acos": "cos", "tan": "atan",
+       "atan": "tan", "sinh": "asinh", "asinh": "sinh", "cosh": "acosh", "acosh": "cosh", "tanh": "atanh",
+       "atanh": "tanh"}
+# f(f^-1(x)) = x wherever f^-1(x) is defined; f^-1(f(x)) = x only where f is a bijection of the reals
+CANCEL = {("exp", "log"), ("sin", "asin"), ("cos", "acos"), ("tan", "atan"), ("sinh", "asinh"), ("cosh", "acosh"),
+          ("tanh", "atanh"), ("log", "exp"), ("asinh", "sinh"), ("atanh", "tanh")}
+
+
+AT0 = {"sin": 0, "tan": 0, "asin": 0, "atan": 0, "sinh": 0, "tanh": 0, "asinh": 0, "atanh": 0, "cos": 1, "cosh": 1,
+       "exp": 1, "abs": 0}
+
+
+def count(x, q):
+    n = x.n if isinstance(x, E) else x
+    return sum(1 for m in walk(n) if m[0] == "s" and m[1] == q)
+
+
+def F(name, x):  # noqa: F811 -- replaces the definition above; callers resolve the name at call time
+    """Function application with exact rules only: a function of its inverse cancels (CANCEL), and
+    exp(c*log(B) + rest) = B^c * exp(rest), so an exp/log inversion never leaves exp(log(...))."""
+    x = wrap(x)
+    if x.n[0] == "f" and (name, x.n[1]) in CANCEL:
+        return E(x.n[2])
+    if isnum(x) and x.n[1] == 0 and name in AT0:              # exact values: sin 0 = 0, cos 0 = 1, exp 0 = 1, ...
+        return number(AT0[name])
+    if isnum(x) and x.n[1] == 1 and name == "log":
+        return ZERO
+    if name == "exp":
+        out, rest = [], []
+        for t in args_add(x):
+            fs = args_mul(t)
+            logs = [f for f in fs if f.n[0] == "f" and f.n[1] == "log"]
+            if len(logs) == 1:
+                out.append(power(fn_arg(logs[0]), mul(*[f for f in fs if f is not logs[0]])))
+            else:
+                rest.append(t)
+        if out:
+            return mul(*out, *([E(("f", "exp", add(*rest).n))] if rest else []))
+    return E(("f", name, x.n))
+
+
+_power_v1 = power
+
+
+def power(b, e):
+    """The power above plus one exact rule: (B^(2k))^v = |B|^(2kv) for a base not known to be positive."""
+    b, e = wrap(b), wrap(e)
+    if isnum(e) and isnum(b) and b.n[1] == 0 and e.n[1] > 0:  # 0^p = 0 for p > 0
+        return ZERO
+    if isnum(e) and b.n[0] == "^" and b.n[2][0] == "n":
+        k, v = b.n[2][1], e.n[1]
+        if (isinstance(k, Fr) and k.denominator == 1 and k.numerator % 2 == 0 and not positive(b.n[1])
+                and not (isinstance(v, Fr) and v.denominator == 1)):
+            return _power_v1(F("abs", E(b.n[1])), mul(E(b.n[2]), e))
+    return _power_v1(b, e)
+
+
+_positive_v1 = positive
+
+
+SIGNED = set()          # quantities whose value may be negative: intermediates whose law is not known positive (execute)
+
+
+def positive(n):
+    if n[0] == "s":
+        return n[1] not in SIGNED
+    if n[0] in ("^", "*"):                                     # route the recursion through this version
+        return positive(n[1]) if n[0] == "^" else all(positive(f) for f in n[1])
+    return (n[0] == "f" and n[1] == "abs") or _positive_v1(n)
+
+
+def split_power(t, q):
+    """t = q^a * S with q only as that one factor: (a, S); otherwise None."""
+    fs = args_mul(t)
+    hit = [f for f in fs if count(f, q)]
+    if len(hit) != 1:
+        return None
+    h = hit[0]
+    if h.n == ("s", q):
+        a = Fr(1)
+    elif h.n[0] == "^" and h.n[1] == ("s", q) and h.n[2][0] == "n":
+        a = h.n[2][1]
+    else:
+        return None
+    return a, mul(*[f for f in fs if f is not h])
+
+
+class NotIsolable(ValueError):
+    pass
+
+
+def isolate(L, R, q):
+    """Solve L = R for quantity q (PRESS: collection, then isolation by path inversion). Principal branches."""
+    L, R = wrap(L), wrap(R)
+    if L.n[0] == "+":
+        terms = args_add(L)
+        hit = [t for t in terms if count(t, q)]
+        if len(hit) > 1:                                       # collection: q^a (S_1 + S_2 + ...) = R - rest
+            parts = [split_power(t, q) for t in hit]
+            if any(p is None for p in parts) or len({p[0] for p in parts}) != 1:
+                raise NotIsolable("several occurrences that do not collect")
+            rest = add(*[t for t in terms if not count(t, q)])
+            return power((R - rest) / add(*[s for _, s in parts]), 1 / parts[0][0])
+    if count(L, q) != 1:
+        raise NotIsolable(f"{count(L, q)} occurrences")
+    return _iso(L, R, q)
+
+
+def _iso(L, R, q):
+    k = L.n[0]
+    if k == "s":
+        return R
+    if k == "+":
+        ts = args_add(L)
+        (T,) = [t for t in ts if count(t, q)]
+        return _iso(T, R - add(*[t for t in ts if t is not T]), q)
+    if k == "*":
+        fs = args_mul(L)
+        (f,) = [x for x in fs if count(x, q)]
+        return _iso(f, R / mul(*[x for x in fs if x is not f]), q)
+    if k == "^":
+        b, e = E(L.n[1]), E(L.n[2])
+        if count(b, q):
+            return _iso(b, power(R, power(e, -1)), q)
+        return _iso(e, F("log", R) / F("log", b), q)
+    if k == "f":
+        name, a = L.n[1], E(L.n[2])
+        return _iso(a, R if name == "abs" else F(INV[name], R), q)
+    raise NotIsolable(k)
+
+
+def moebius(E_, r1, r2):
+    """The inverse Moebius map: (q - r1)/(q - r2) = E  =>  q = (r1 - r2 E)/(1 - E)."""
+    return (r1 - r2 * E_) / (1 - E_)
+
+
+DER = {"exp": lambda a: F("exp", a), "log": lambda a: power(a, -1), "sin": lambda a: F("cos", a),
+       "cos": lambda a: -F("sin", a), "tan": lambda a: 1 + power(F("tan", a), 2),
+       "asin": lambda a: power(1 - power(a, 2), Fr(-1, 2)), "acos": lambda a: -power(1 - power(a, 2), Fr(-1, 2)),
+       "atan": lambda a: power(1 + power(a, 2), -1), "sinh": lambda a: F("cosh", a), "cosh": lambda a: F("sinh", a),
+       "tanh": lambda a: 1 - power(F("tanh", a), 2), "asinh": lambda a: power(power(a, 2) + 1, Fr(-1, 2)),
+       "acosh": lambda a: power(power(a, 2) - 1, Fr(-1, 2)), "atanh": lambda a: power(1 - power(a, 2), -1),
+       "abs": lambda a: a / F("abs", a)}
+
+
+def diff(x, q):
+    """d x / d q (q a quantity id), from the vocabulary's derivative table."""
+    x = wrap(x)
+    n = x.n
+    if not count(n, q):
+        return ZERO
+    k = n[0]
+    if k == "s":
+        return ONE
+    if k == "+":
+        return add(*[diff(E(c), q) for c in n[1]])
+    if k == "*":
+        fs = [E(c) for c in n[1]]
+        return add(*[mul(diff(f, q), *[g for j, g in enumerate(fs) if j != i]) for i, f in enumerate(fs)])
+    if k == "^":
+        b, e = E(n[1]), E(n[2])
+        if isnum(e):
+            return mul(e, power(b, e.n[1] - 1), diff(b, q))
+        return mul(x, add(mul(diff(e, q), F("log", b)), mul(e, diff(b, q), power(b, -1))))
+    if k == "f":
+        return mul(DER[n[1]](E(n[2])), diff(E(n[2]), q))
+    raise ValueError("cannot differentiate " + k)
+
+
+# the constructors above look up `positive` at call time in this module; after the redefinitions above they use the
+# SIGNED-aware version (Python resolves the global name when called)

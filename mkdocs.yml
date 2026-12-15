@@ -43,6 +43,7 @@ markdown_extensions:
 nav:
   - Home: index.md
   - Sampling data: sampling.md
+  - Derivation prior: derivation.md
   - Noise model: noise.md
   - Benchmarks: benchmarks.md
   - Frozen draws: draws.md
