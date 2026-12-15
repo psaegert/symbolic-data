@@ -217,6 +217,24 @@ def test_settings_are_rounded_before_the_law_is_evaluated(engine, overrides):
             assert np.array_equal(np.asarray(f(*x.T), dtype=np.float64).reshape(-1), y.reshape(-1))
 
 
+def test_settings_the_law_does_not_read_are_rounded_only_in_the_accepted_box(engine):
+    # deferring them changes nothing: same rows, same y, same constants as rounding every candidate box
+    from simplipy.utils import codify
+    catalog, cfg = _test_catalog(engine)
+    code = codify("np.log(x1) * x3", cfg["variables"])          # a domain edge, so some boxes are rejected
+    settings = {0: Resolution("significant", digits=2), 1: Resolution("decimals", relative_step=0.05),
+                2: Resolution("decimals", relative_step=0.02), 3: Resolution("significant", digits=3)}
+    for seed in range(8):
+        full = catalog.sample_data(code, n_constants=0, n_support=48, rng=np.random.default_rng(seed),
+                                   x_settings=settings)
+        lazy = catalog.sample_data(code, n_constants=0, n_support=48, rng=np.random.default_rng(seed),
+                                   x_settings=settings, law_columns=[0, 2])
+        for a, b in zip(full, lazy):
+            assert np.array_equal(a, b, equal_nan=True)
+        assert all(float(f"{v:.1e}") == v for v in lazy[0][:, 0])
+        assert all(float(f"{v:.2e}") == v for v in lazy[0][:, 3])     # a deferred column is rounded too
+
+
 def _noise_spec(**over):
     """A production-like structure x shape noise prior (every key pinned), outliers off, with ``over`` replacing whole blocks."""
     raw = {

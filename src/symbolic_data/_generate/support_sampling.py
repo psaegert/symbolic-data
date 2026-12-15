@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import functools
 from copy import deepcopy
-from typing import Any, Callable, Dict
+from typing import Any, Callable, Collection, Dict
 
 import numpy as np
 
@@ -398,7 +398,8 @@ class SupportSampler:
         n_total: int,
         rng: np.random.Generator | None = None,
         settings: "dict[int, Resolution] | None" = None,
-    ) -> "tuple[np.ndarray, Callable[[int], np.ndarray]] | None":
+        law_columns: "Collection[int] | None" = None,
+    ) -> "tuple[np.ndarray, Callable[[int], np.ndarray], Callable[[int], np.ndarray]] | None":
         """``n_boxes`` boxes at once, each split into an ``n_probe``-row probe block
         (returned eagerly as ``(n_boxes, n_probe, k)``) and a ``draw_rest(j)`` callable
         producing the remaining rows of box ``j`` on demand. Rows are iid given each
@@ -411,7 +412,13 @@ class SupportSampler:
         under dependent dimensions (its single parameter set spans all columns, which
         the per-column drawer would redraw). ``settings``: x columns recorded as round
         settings (:mod:`symbolic_data.recording`); each box's decimals grid comes from
-        its probe rows and holds for its remaining rows."""
+        its probe rows and holds for its remaining rows. ``law_columns``: the columns the
+        law reads (None = all). A setting column outside them cannot decide acceptance,
+        so it is rounded only in the box that is used: ``finish(j)`` rounds it in box
+        ``j``'s probe rows (in place) and returns them, with the grid from the same
+        unrounded rows, so the values are those of rounding every box.
+
+        Returns ``(probes, draw_rest, finish)``."""
         if self.require_unique or self.scale_transform is not None or self._post_scale_transforms:
             return None
         if self.support_prior is None or n_boxes <= 0 or n_probe <= 0 or n_total < n_probe:
@@ -427,9 +434,28 @@ class SupportSampler:
 
         probes = np.asarray(draw_all(n_probe), dtype=np.float64)
         probes = probes.reshape(n_boxes, n_probe, self.n_variables).astype(STORAGE_DTYPE)
+        settings = settings or {}
+        now = {c: res for c, res in settings.items() if law_columns is None or c in law_columns}
+        deferred = {c: res for c, res in settings.items() if c not in now}
         grids: dict = {}
-        if settings:
-            probes, grids = apply_settings(probes, settings, row_axis=1)
+        if now:
+            probes, grids = apply_settings(probes, now, row_axis=1)
+        deferred_grids: dict[int, dict] = {}
+        finished: set[int] = set()
+
+        def box_grids(j: int) -> dict:
+            # a deferred column's grid comes from box j's probe rows before they are rounded
+            if j not in deferred_grids:
+                deferred_grids[j] = {c: None if res.kind == "significant" else res.grid(probes[j, :, c])
+                                     for c, res in deferred.items()}
+            return {**{c: None if g is None else g[j] for c, g in grids.items()}, **deferred_grids[j]}
+
+        def finish(j: int) -> np.ndarray:
+            if deferred and j not in finished:
+                round_settings(probes[j], deferred, box_grids(j))
+                finished.add(j)
+            return probes[j]
+
         n_rest = n_total - n_probe
 
         def draw_rest(j: int) -> np.ndarray:
@@ -439,10 +465,10 @@ class SupportSampler:
                 return np.zeros((0, self.n_variables), dtype=STORAGE_DTYPE)
             arr = np.asarray(draw_one(j, n_rest), dtype=np.float64).reshape(n_rest, self.n_variables)
             if settings:
-                round_settings(arr, settings, {c: None if g is None else g[j] for c, g in grids.items()})
+                round_settings(arr, settings, box_grids(j))
             return arr.astype(STORAGE_DTYPE)
 
-        return probes, draw_rest
+        return probes, draw_rest, finish
 
     def _draw_continuous_support(
         self,

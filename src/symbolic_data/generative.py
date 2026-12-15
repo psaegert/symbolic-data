@@ -1671,6 +1671,7 @@ class LampleChartonCatalog(GenerativeCatalog):
             expression_callable: Callable[..., Any],
             n_constants: int,
             rng: np.random.Generator,
+            finish: Callable[[int], np.ndarray] | None = None,
     ) -> tuple[tuple[np.ndarray, np.ndarray, np.ndarray] | None, float]:
         """Scan the batched boxes in order and realize the FIRST fully valid one.
 
@@ -1679,8 +1680,10 @@ class LampleChartonCatalog(GenerativeCatalog):
         across its rows. Returns ``((x_support, y_rows, literals), evidence)`` for the
         accepted box, or ``(None, evidence)`` when every box fails -- ``evidence`` is
         the smallest invalid-row count observed (``_NO_ROW_EVIDENCE`` when no row
-        evidence was produced).
+        evidence was produced). ``finish(j)``: box ``j``'s probe rows as used (the
+        sampler's deferred rounding of setting columns the law does not read).
         """
+        box = finish if finish is not None else (lambda j: probes[j])
         n_boxes, n_probe, _ = probes.shape
         evidence = _NO_ROW_EVIDENCE
         # One draw for every box's constants at once. The prior is i.i.d. per literal, so
@@ -1719,7 +1722,7 @@ class LampleChartonCatalog(GenerativeCatalog):
             x_rest = draw_rest(0)
             if x_rest.shape[0] and not bool(np.isfinite(x_rest).all()):
                 return None, evidence
-            x_support = np.concatenate([probes[0], x_rest], axis=0)
+            x_support = np.concatenate([box(0), x_rest], axis=0)
             return (x_support, np.full((x_support.shape[0], 1), value, dtype=STORAGE_DTYPE), lit_sets[0]), evidence
 
         y_rows_all = y_probe.reshape(n_boxes, n_probe, -1)
@@ -1731,7 +1734,7 @@ class LampleChartonCatalog(GenerativeCatalog):
                 continue
             x_rest = draw_rest(j)
             if x_rest.shape[0] == 0:
-                return (probes[j], y_rows_all[j], lit_sets[j]), evidence
+                return (box(j), y_rows_all[j], lit_sets[j]), evidence
             with warnings.catch_warnings():
                 warnings.filterwarnings("ignore", category=RuntimeWarning)
                 y_rest = _call_expression(expression_callable, *x_rest.T, *lit_sets[j])
@@ -1748,7 +1751,7 @@ class LampleChartonCatalog(GenerativeCatalog):
             if not bool(rest_ok.all()):
                 evidence = min(evidence, int((~rest_ok).sum()))
                 continue
-            x_support = np.concatenate([probes[j], x_rest], axis=0)
+            x_support = np.concatenate([box(j), x_rest], axis=0)
             y_rows = np.concatenate([y_rows_all[j], y_rest_stored.reshape(x_rest.shape[0], -1)], axis=0)
             return (x_support, y_rows, lit_sets[j]), evidence
         return None, evidence
@@ -1757,7 +1760,8 @@ class LampleChartonCatalog(GenerativeCatalog):
             self, code: CodeType, n_constants: int = 0, n_support: int | None = None,
             support_prior: Callable | None = None, support_scale_prior: Callable | None = None,
             rng: np.random.Generator | None = None,
-            x_settings: dict | None = None) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+            x_settings: dict | None = None,
+            law_columns: list[int] | None = None) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         '''
         Sample support points and literals for an expression.
 
@@ -1773,6 +1777,10 @@ class LampleChartonCatalog(GenerativeCatalog):
             The prior distribution for the support points. If None, the default support prior will be used.
         support_scale_prior : Callable or None, optional
             The prior distribution for the support scale. If None, the default support scale prior will be used.
+        x_settings : dict or None, optional
+            Columns recorded as round settings (:mod:`symbolic_data.recording`), rounded where x is drawn.
+        law_columns : list of int or None, optional
+            The columns the law reads (None = all). Settings outside them are rounded only in the accepted box.
 
         Returns
         -------
@@ -1810,11 +1818,12 @@ class LampleChartonCatalog(GenerativeCatalog):
                 and support_prior is None and support_scale_prior is None):
             n_probe = min(_VALIDITY_PROBE_ROWS, n_support)
             batch = self.support_sampler.sample_box_batch(
-                int(self.sample_strategy['max_tries']), n_probe, n_support, rng, settings=x_settings)
+                int(self.sample_strategy['max_tries']), n_probe, n_support, rng, settings=x_settings,
+                law_columns=law_columns)
             if batch is not None:
-                probes, draw_rest = batch
+                probes, draw_rest, finish = batch
                 accepted, evidence = self._first_valid_box(
-                    probes, draw_rest, expression_callable, n_constants, rng)
+                    probes, draw_rest, expression_callable, n_constants, rng, finish=finish)
                 if accepted is None:
                     error = NoValidSampleFoundError(
                         f"Failed to generate a valid expression after {self.sample_strategy['max_tries']} retries")
@@ -2030,8 +2039,12 @@ class LampleChartonCatalog(GenerativeCatalog):
         law is evaluated at the rounded values (:mod:`symbolic_data.recording`). Raises
         :class:`NoValidSampleFoundError` (retryable) when no valid support is found.
         """
+        law_columns = None
+        if x_settings:      # settings the law does not read are rounded only in the accepted box
+            in_law = set(entry.skeleton)
+            law_columns = [k for k, name in enumerate(entry.variables) if name in in_law]
         x_all, y_all, literals = self.sample_data(entry.code, len(entry.constants), n_support=n_points, rng=rng,
-                                                  x_settings=x_settings)
+                                                  x_settings=x_settings, law_columns=law_columns)
         if x_all.size == 0 or y_all.size == 0:
             raise NoValidSampleFoundError("empty support sample")
         expression, complexity = _gt_metadata(entry.skeleton, literals)
