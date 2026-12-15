@@ -1,12 +1,13 @@
-"""The structure x shape noise model, errors in x and exact error bars."""
+"""The structure x shape noise model, errors in x, exact error bars and the level priors."""
 import copy
 from pathlib import Path
 
 import numpy as np
 import pytest
+from scipy import stats
 
 from symbolic_data import load_catalog
-from symbolic_data.noise import NoiseSpec, apply_noise, apply_noise_full, standardized_shape
+from symbolic_data.noise import NoiseSpec, _draw_level, apply_noise, apply_noise_full, standardized_shape
 from symbolic_data.source import ProblemSource
 
 NGUYEN = str(Path(__file__).resolve().parent.parent / "assets" / "catalogs" / "nguyen.yaml")
@@ -361,3 +362,135 @@ def test_the_worked_example_in_the_docs_is_this_spec_and_draws():
         res = apply_noise_full(spec, np.sin(x[:40, :1]) + 2.0, np.sin(x[40:, :1]) + 2.0, rng,
                                x_support=x[:40], x_validation=x[40:])
         assert res is not None and res.y_support_noisy.shape == (40, 1)
+
+
+def _level_cdf(level, lo, hi, exponent):
+    """Exact CDF of the density proportional to level ** exponent on [lo, hi]."""
+    if exponent == -1.0:
+        return np.log(level / lo) / np.log(hi / lo)
+    b = exponent + 1.0
+    return (level ** b - lo ** b) / (hi ** b - lo ** b)
+
+
+def _level_raw(level=None, x_level=None, **over):
+    raw = copy.deepcopy(FULL)
+    raw["p_clean"], raw["outliers"]["p_instance"], raw["x"]["p_instance"] = 0.0, 0.0, 1.0
+    if level is not None:
+        raw["level"] = level
+    if x_level is not None:
+        raw["x"]["level"] = x_level
+    raw.update(over)
+    return raw
+
+
+def _level_draws(spec, n, seed):
+    rng = np.random.default_rng(seed)
+    out = []
+    for _ in range(n):
+        x = rng.uniform(1, 2, (20, 3))
+        out.append(apply_noise_full(spec, x[:, :1] * 3, np.zeros((0, 1)), rng, x_support=x,
+                                    x_validation=np.zeros((0, 3))).draw)
+    return out
+
+
+# --- level priors: parse ----------------------------------------------------------------------------------------------------------
+
+def test_the_pair_and_both_mappings_parse_to_the_same_bounds():
+    pair = NoiseSpec.parse(_level_raw(level=[1e-4, 0.3]))
+    named = NoiseSpec.parse(_level_raw(level={"name": "loguniform", "lo": 1e-4, "hi": 0.3}))
+    power = NoiseSpec.parse(_level_raw(level={"name": "power", "lo": 1e-4, "hi": 0.3, "exponent": -0.5}))
+    assert pair.level == named.level == power.level == (1e-4, 0.3)
+    assert pair.level_exponent == named.level_exponent == -1.0 and power.level_exponent == -0.5
+    x = NoiseSpec.parse(_level_raw(x_level={"name": "power", "lo": 1e-16, "hi": 0.1, "exponent": -0.913})).x
+    assert x.level == (1e-16, 0.1) and x.level_exponent == -0.913
+
+
+@pytest.mark.parametrize("level, needle", [
+    ({"lo": 1e-4, "hi": 0.3}, "needs a 'name'"),
+    ({"name": "normal", "lo": 1e-4, "hi": 0.3}, "needs a 'name'"),
+    ({"name": "power", "lo": 1e-4, "hi": 0.3}, "takes exactly"),
+    ({"name": "loguniform", "lo": 1e-4, "hi": 0.3, "exponent": -1.0}, "takes exactly"),
+    ({"name": "power", "lo": 0.0, "hi": 0.3, "exponent": -0.9}, "0 < lo <= hi"),
+    ({"name": "power", "lo": 0.3, "hi": 1e-4, "exponent": -0.9}, "0 < lo <= hi"),
+    ({"name": "power", "lo": 1e-4, "hi": 0.3, "exponent": float("nan")}, "exponent must be finite"),
+])
+def test_malformed_level_priors_are_refused(level, needle):
+    with pytest.raises(ValueError, match=needle):
+        NoiseSpec.parse(_level_raw(level=level))
+    with pytest.raises(ValueError, match=needle):
+        NoiseSpec.parse(_level_raw(x_level=level))
+
+
+# --- legacy draws are unchanged ---------------------------------------------------------------------------------------
+
+def test_log_uniform_spelled_any_way_draws_byte_identical_data():
+    """The pair, the named log-uniform and a power density with exponent -1 consume the same random numbers."""
+    spellings = [([1e-4, 0.3], [1e-4, 0.1]),
+                 ({"name": "loguniform", "lo": 1e-4, "hi": 0.3}, {"name": "loguniform", "lo": 1e-4, "hi": 0.1}),
+                 ({"name": "power", "lo": 1e-4, "hi": 0.3, "exponent": -1.0},
+                  {"name": "power", "lo": 1e-4, "hi": 0.1, "exponent": -1.0})]
+    specs = [NoiseSpec.parse(_level_raw(level=y, x_level=x)) for y, x in spellings]
+    data = np.random.default_rng(0).uniform(1, 2, (30, 3))
+    for seed in range(40):
+        results = [apply_noise_full(spec, data[:, :1] * 3, np.zeros((0, 1)), np.random.default_rng(seed),
+                                    x_support=data, x_validation=np.zeros((0, 3))) for spec in specs]
+        for other in results[1:]:
+            np.testing.assert_array_equal(results[0].y_support_noisy, other.y_support_noisy)
+            np.testing.assert_array_equal(results[0].x_support_noisy, other.x_support_noisy)
+            assert results[0].draw == other.draw
+
+
+# --- the power density ------------------------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("lo, hi, exponent", [(1e-16, 0.3, -0.913), (1e-16, 0.1, -0.913), (1e-4, 0.3, -1.5),
+                                              (1e-4, 0.3, 0.0), (1e-3, 1.0, 1.0), (1e-300, 1e300, -0.999)])
+def test_a_power_level_follows_its_density(lo, hi, exponent):
+    rng = np.random.default_rng(3)
+    draws = np.array([_draw_level(rng, (lo, hi), exponent) for _ in range(20000)])
+    assert draws.min() >= lo and draws.max() <= hi
+    assert stats.kstest(draws, lambda v: _level_cdf(v, lo, hi, exponent)).pvalue > 1e-3
+
+
+def test_the_power_density_has_the_stated_quantiles():
+    """Density proportional to level ** -0.913 on [1e-16, 0.3]: median 1.7e-4, and 47.5 % of draws below 1e-4."""
+    lo, hi, exponent = 1e-16, 0.3, -0.913
+    b = exponent + 1.0
+    median = (lo ** b + 0.5 * (hi ** b - lo ** b)) ** (1.0 / b)
+    assert abs(median / 1.73e-4 - 1.0) < 0.01
+    assert abs(_level_cdf(1e-4, lo, hi, exponent) - 0.4746) < 5e-4
+    rng = np.random.default_rng(5)
+    draws = np.array([_draw_level(rng, (lo, hi), exponent) for _ in range(40000)])
+    assert abs(np.mean(draws < 1e-4) - 0.4746) < 0.01
+    assert abs(np.log10(np.median(draws)) - np.log10(median)) < 0.1
+
+
+def test_a_degenerate_range_returns_its_one_level():
+    rng = np.random.default_rng(0)
+    assert _draw_level(rng, (0.01, 0.01), -0.913) == pytest.approx(0.01, rel=1e-12)
+    assert _draw_level(rng, (0.01, 0.01), 0.5) == pytest.approx(0.01, rel=1e-12)
+
+
+def test_y_levels_and_floors_follow_the_power_density():
+    lo, hi, exponent = 1e-16, 0.3, -0.913
+    raw = _level_raw(level={"name": "power", "lo": lo, "hi": hi, "exponent": exponent})
+    raw["structure"] = dict(raw["structure"], weights={"proportional": 1.0}, p_composed=1.0)
+    raw["x"]["p_instance"] = 0.0
+    draws = _level_draws(NoiseSpec.parse(raw), 4000, seed=7)
+    levels = np.array([d["level"] for d in draws])
+    floors = np.array([d["floor_level"] for d in draws])
+    assert stats.kstest(levels, lambda v: _level_cdf(v, lo, hi, exponent)).pvalue > 1e-3
+    assert stats.kstest(floors, lambda v: _level_cdf(v, lo, hi, exponent)).pvalue > 1e-3
+
+
+@pytest.mark.parametrize("exponent", [-0.913, -1.6, 0.5])
+def test_each_input_columns_level_keeps_the_power_density(exponent):
+    """The columns share an instance level and jitter around it; one Metropolis step per column keeps each
+    column's level on the prior, and columns of one instance stay closer to each other than independent draws."""
+    lo, hi = 1e-16, 0.1
+    spec = NoiseSpec.parse(_level_raw(x_level={"name": "power", "lo": lo, "hi": hi, "exponent": exponent}))
+    draws = _level_draws(spec, 5000, seed=11)
+    levels = np.array([c["level"] for d in draws for c in d["x"].values()])
+    assert levels.min() >= lo and levels.max() <= hi
+    assert stats.kstest(levels, lambda v: _level_cdf(v, lo, hi, exponent)).pvalue > 1e-3
+    spreads = [np.ptp(np.log([c["level"] for c in d["x"].values()])) for d in draws if len(d["x"]) >= 2]
+    assert np.median(spreads) < 1.5, "columns of one instance stay near their shared level (jitter sd 0.5)"
