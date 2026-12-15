@@ -62,6 +62,31 @@ holdout_family: precise   # the default; `legacy` reproduces a catalog built bef
 
 Any other value is an error.
 
+### Keeping the pool list in a file
+
+`holdout_pools` may instead be a string naming a holdout file, so a shared catalog config can name its holdout without
+listing it. The file is a YAML mapping with the key `holdout_pools` (the list) and, optionally, `holdout_cache` (the
+directory that caches the registered pools, so that each new catalog skips registration):
+
+```yaml
+# catalog_train.yaml
+holdout_pools: ./holdout.local.yaml
+```
+
+```yaml
+# holdout.local.yaml, beside it
+holdout_pools: [fastsrb, feynman, ./pools/extra.yaml]
+holdout_cache: ./holdout_cache
+```
+
+- **Where paths resolve:** the file name against the catalog config's directory, not the working directory (a
+  catalog built from a dictionary resolves it against the working directory). Inside the file, a pool written as
+  a relative path (`./`, `../`) and a relative `holdout_cache` resolve against the file's directory.
+- **Errors:** a missing file stops the build (a catalog that names a holdout does not build without it). So do a name
+  that is not a `.yaml`/`.yml` file, a file without a list under `holdout_pools` or with another key, and a cache named
+  both in the file and in the config with different directories. The constructor takes only a list; the string form is
+  read by `LampleChartonCatalog.from_config` (or `symbolic_data.generative.read_holdout_file`).
+
 ### Why `precise` is the default
 
 The legacy key holds out too little where it matters and too much everywhere else. Its fold strips exponents and

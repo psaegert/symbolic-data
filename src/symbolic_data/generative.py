@@ -23,6 +23,7 @@ from typing import Any, Callable, Iterator, Mapping, Sequence
 from tqdm import tqdm
 from sklearn.model_selection import train_test_split
 import numpy as np
+import yaml
 
 from symbolic_data.numeric import STORAGE_DTYPE
 
@@ -284,7 +285,8 @@ class LampleChartonCatalog(GenerativeCatalog):
         Unified configuration describing how support points are generated (priors,
         uniqueness constraints, quantized behaviour, etc.).
     holdout_pools : Sequence[LampleChartonCatalog | str] or None, optional
-        LampleChartonCatalogs or paths to pools to exclude when sampling.
+        LampleChartonCatalogs or paths to pools to exclude when sampling. A list: the catalog config's
+        string form (a holdout file) is read by :meth:`from_config` (see :func:`read_holdout_file`).
     allow_nan : bool, optional
         Whether to allow NaNs in the support points.
     simplify : bool or str, optional
@@ -341,6 +343,10 @@ class LampleChartonCatalog(GenerativeCatalog):
             decontaminate: bool = True,
             holdout_cache: str | None = None,
             holdout_family: str = DEFAULT_HOLDOUT_FAMILY) -> None:
+        if isinstance(holdout_pools, str):
+            # iterating a string would register one "pool" per character
+            raise TypeError("holdout_pools takes a list of pools; a holdout file is read by "
+                            "LampleChartonCatalog.from_config or read_holdout_file")
         self.name = name
         self.decontaminate = decontaminate
         if holdout_family not in HOLDOUT_FAMILIES:
@@ -450,13 +456,18 @@ class LampleChartonCatalog(GenerativeCatalog):
         Parameters
         ----------
         config : dict or str
-            The configuration dictionary or path to the configuration file.
+            The configuration dictionary or path to the configuration file. A string ``holdout_pools``
+            names a holdout file, resolved against the config file's directory (the working directory for
+            a dictionary); see :func:`read_holdout_file`.
 
         Returns
         -------
         LampleChartonCatalog
             The LampleChartonCatalog object.
         '''
+        if isinstance(config, str):
+            # absolute, so the paths the config names are resolved against its directory, wherever it was named from
+            config = os.path.abspath(substitute_root_path(config))
         config_ = load_config(config)
 
         # Fail closed on the retired key: silently ignoring `mask:` would generate an
@@ -473,6 +484,13 @@ class LampleChartonCatalog(GenerativeCatalog):
         if isinstance(config, str) and isinstance(config_["simplipy_engine"], str):
             if config_["simplipy_engine"].startswith('.'):
                 config_["simplipy_engine"] = os.path.join(os.path.dirname(config), config_["simplipy_engine"])
+
+        holdout_pools = config_.get("holdout_pools", [])
+        holdout_cache = config_.get("holdout_cache")
+        if isinstance(holdout_pools, str):
+            holdout_pools, holdout_cache = read_holdout_file(
+                holdout_pools, base_dir=os.path.dirname(config) if isinstance(config, str) else None,
+                holdout_cache=holdout_cache)
 
         support_sampler_cfg = deepcopy(config_.get("support_sampler")) if config_.get("support_sampler") else {}
         for key in ("support_prior", "support_scale_prior", "n_support_prior"):
@@ -506,8 +524,8 @@ class LampleChartonCatalog(GenerativeCatalog):
             alternation_decay=config_.get("alternation_decay"),
             family_affinity=config_.get("family_affinity"),
             typed_slots=config_.get("typed_slots"),
-            holdout_pools=config_.get("holdout_pools", []),
-            holdout_cache=config_.get("holdout_cache"),
+            holdout_pools=holdout_pools,
+            holdout_cache=holdout_cache,
             allow_nan=config_.get("allow_nan", False),
             simplify=config_.get("simplify", True),
             simplify_mode=config_.get("simplify_mode", "strict"),
@@ -2180,6 +2198,75 @@ def is_open_generative_ref(spec: "str | Mapping[str, Any] | Catalog") -> bool:
     except Exception:  # noqa: BLE001 - unresolvable / non-yaml -> treat as not-open
         return False
     return isinstance(head, Mapping) and head.get("type") in _GENERATIVE_CATALOGS and not head.get("skeletons")
+
+
+HOLDOUT_FILE_KEYS = ("holdout_pools", "holdout_cache")
+
+
+def read_holdout_file(path: str, base_dir: str | None = None,
+                      holdout_cache: str | None = None) -> tuple[list[Any], str | None]:
+    '''
+    Read a holdout file: a catalog's holdout pools, and optionally their cache directory, kept in a file of their
+    own, so that a shared catalog config can name them without listing them (catalog key ``holdout_pools`` as a
+    string).
+
+    The file is a YAML mapping with the key ``holdout_pools`` (a list, as the catalog key takes it) and, optionally,
+    ``holdout_cache`` (a directory, as the catalog key takes it). A relative ``path`` is resolved against
+    ``base_dir``; :meth:`LampleChartonCatalog.from_config` passes the config file's directory. Inside the file, a
+    pool written as a relative path (``./`` or ``../``) and a relative ``holdout_cache`` are resolved against the
+    file's own directory.
+
+    Parameters
+    ----------
+    path : str
+        The holdout file (``.yaml`` or ``.yml``).
+    base_dir : str or None, optional
+        The directory a relative ``path`` is resolved against; the working directory when None.
+    holdout_cache : str or None, optional
+        The catalog config's own ``holdout_cache``. If the file names a cache too, both must name the same
+        directory.
+
+    Returns
+    -------
+    tuple[list, str or None]
+        The pools and the cache directory.
+
+    Raises
+    ------
+    FileNotFoundError
+        If the file does not exist: a catalog that names a holdout does not build without it.
+    ValueError
+        If ``path`` is not a YAML file name; the file is not a mapping with a list under ``holdout_pools``, or
+        has another key; or its cache differs from the config's.
+    '''
+    resolved = substitute_root_path(path)
+    if not os.path.isabs(resolved):
+        resolved = os.path.join(base_dir if base_dir is not None else os.getcwd(), resolved)
+    resolved = os.path.normpath(resolved)
+    if not resolved.endswith((".yaml", ".yml")):
+        raise ValueError(f"a string holdout_pools names a holdout file (.yaml or .yml), not {path!r}; "
+                         "write pools as a list")
+    if not os.path.isfile(resolved):
+        raise FileNotFoundError(f"holdout file {resolved} not found (holdout_pools: {path!r}); "
+                                "the catalog does not build without its holdout")
+    with open(resolved, encoding="utf-8") as handle:
+        content = yaml.safe_load(handle)
+    if not isinstance(content, Mapping) or not isinstance(content.get("holdout_pools"), list):
+        raise ValueError(f"holdout file {resolved} must be a mapping with a list under 'holdout_pools'")
+    unknown = sorted(set(content) - set(HOLDOUT_FILE_KEYS))
+    if unknown:
+        raise ValueError(f"holdout file {resolved} has unknown keys {unknown}; it takes {list(HOLDOUT_FILE_KEYS)}")
+    here = os.path.dirname(resolved)
+    pools = [os.path.normpath(os.path.join(here, pool)) if isinstance(pool, str) and pool.startswith(("./", "../"))
+             else pool for pool in content["holdout_pools"]]
+    file_cache = content.get("holdout_cache")
+    if file_cache is not None:
+        file_cache = os.path.normpath(os.path.join(here, substitute_root_path(str(file_cache))))
+        if holdout_cache is not None and os.path.abspath(substitute_root_path(holdout_cache)) != file_cache:
+            raise ValueError(f"holdout file {resolved} names the cache {file_cache}, and the catalog config "
+                             f"names {holdout_cache!r}; name it in one place")
+        holdout_cache = file_cache
+    return pools, holdout_cache
 
 
 def build_catalog(spec: "str | Mapping[str, Any] | Catalog") -> Catalog:

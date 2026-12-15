@@ -7,6 +7,10 @@ All notable changes to `symbolic-data` are documented here. The format follows
 
 ### Added
 
+- **Holdout file**: a string `holdout_pools` names a YAML file holding the pool list (`holdout_pools`) and, optionally,
+  its cache directory (`holdout_cache`), resolved against the catalog config's directory (see
+  [docs/holdout.md](docs/holdout.md)). A missing file stops the build. Before, a string was iterated character by
+  character; the constructor now refuses one.
 - **`uniform_real` distribution**: a real number uniform on `[low, high)`, rounded once to the nearest float64. Same
   keyword arguments as `uniform`; usable wherever a distribution is named, including a support prior's
   `base_dist_name`. Every bit of a draw is that of the once-rounded real.
