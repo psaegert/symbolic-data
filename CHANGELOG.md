@@ -18,6 +18,11 @@ All notable changes to `symbolic-data` are documented here. The format follows
   refused. Exact numbers beyond 64 bits and substitutions beyond 100,000 nodes are
   generator errors, so the rare draw whose exact arithmetic grows without bound is redrawn instead of hanging a
   worker. `derivation.weights` overrides the prior's weights.
+- **Trials drawn together** (`sampling.batch_trials`, default false; see [docs/sampling.md](docs/sampling.md)): a
+  generated problem's trials are drawn in chunks of 1, 4, 16, 64, ... (`GenerativeCatalog.realize_trials`), with
+  every box of a chunk drawn, and its first rows evaluated, in one pass. Same distribution of problems, fewer calls;
+  a given seed yields other problems than without the key. `SupportSampler.sample_box_batch` takes one row count per
+  box, and `SupportSampler.sample_n_supports(n)` draws `n` support sizes.
 - **Networks in the derivation prior** (`derivation.networks`, default off; see [docs/derivation.md](docs/derivation.md)):
   with probability `share`, a draw is a network of typed two-terminal components (series, parallel or bridge, 2 to 5
   components, one driving source, power-law material laws), solved jointly and read out explicitly for a flow, a
@@ -27,11 +32,6 @@ All notable changes to `symbolic-data` are documented here. The format follows
   `derivation_redrawn`; the branch of a degree-2 readout is recorded. Observed coefficients may be eliminated by laws
   of the generator. Without the key, or with `share: 0`, every draw is unchanged. `derivation.networks` refuses
   unknown keys.
-- **Trials drawn together** (`sampling.batch_trials`, default false; see [docs/sampling.md](docs/sampling.md)): a
-  generated problem's trials are drawn in chunks of 1, 4, 16, 64, ... (`GenerativeCatalog.realize_trials`), with
-  every box of a chunk drawn, and its first rows evaluated, in one pass. Same distribution of problems, fewer calls;
-  a given seed yields other problems than without the key. `SupportSampler.sample_box_batch` takes one row count per
-  box, and `SupportSampler.sample_n_supports(n)` draws `n` support sizes.
 - **Holdout file**: a string `holdout_pools` names a YAML file holding the pool list (`holdout_pools`) and, optionally,
   its cache directory (`holdout_cache`), resolved against the catalog config's directory (see
   [docs/holdout.md](docs/holdout.md)). A missing file stops the build. Before, a string was iterated character by
