@@ -7,6 +7,17 @@ All notable changes to `symbolic-data` are documented here. The format follows
 
 ### Added
 
+- **Derivation prior** (`type: derivation`, `symbolic_data.derivation`): a generative catalog whose fresh skeletons
+  are drawn as derivations: a law for the output, then a recursive elimination of its inputs, each law solved exactly
+  on a small expression tree (no sympy), with variable names drawn after the shape from the catalog's `variables`. A
+  draw is redrawn when the generator raises, when it is longer than `derivation.max_written` tokens as written
+  (default 128; `null` turns the check off), when simplification fails or removes every variable, when it is longer
+  than `max_length` simplified, or when a literal is non-finite; redraws are counted by cause
+  (`DerivationCatalog.derivation_redrawn`). After `derivation.max_redraws` consecutive redraws (default 10,000)
+  the draw raises `NoValidSampleFoundError` with the counts. Unknown keys in `derivation` or its `weights` are
+  refused. Exact numbers beyond 64 bits and substitutions beyond 100,000 nodes are
+  generator errors, so the rare draw whose exact arithmetic grows without bound is redrawn instead of hanging a
+  worker. `derivation.weights` overrides the prior's weights.
 - **Power-law noise levels**: `noise.level` and `noise.x.level` accept `{name: power, lo, hi, exponent}`, a level
   density proportional to `level ** exponent` on `[lo, hi]`, and `{name: loguniform, lo, hi}` (see
   [docs/noise.md](docs/noise.md#level-priors)). The `[lo, hi]` pair keeps its meaning and its draws. A composed

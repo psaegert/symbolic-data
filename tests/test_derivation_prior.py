@@ -1,0 +1,186 @@
+"""The derivation prior (``symbolic_data.derivation``) and its catalog (``type: derivation``)."""
+import hashlib
+import os
+from collections import Counter
+from fractions import Fraction as Fr
+
+import numpy as np
+import pytest
+import yaml
+
+from symbolic_data import build_catalog
+from symbolic_data.derivation import derive as D
+from symbolic_data.derivation import expr as X
+from symbolic_data.derivation_prior import MAX_REDRAWS, MAX_WRITTEN, DerivationCatalog
+from symbolic_data.errors import NoValidSampleFoundError
+
+SEED = 20261216
+
+# sha256 over the prefix tokens of the first 100 draws of derive.sample (rng [SEED, i]), one line per draw. The 17-name
+# value was computed from the generator's source before it moved into this package, so it pins the draws byte for byte;
+# the 24-name value pins the n_names path. Both are independent of PYTHONHASHSEED (checked with two seeds).
+GOLDEN = {17: "44fdd62f8e40a3e1170ef011a098280921a9552134b8bf3d8cd0746242129790",
+          24: "4aba83f742e2f073615e292a4e1f74a3f29685c57686edbf64a5fe38c183318b"}
+
+
+def _draws_hash(n_names: int, n: int = 100) -> str:
+    h = hashlib.sha256()
+    for i in range(n):
+        tokens = D.sample(np.random.default_rng([SEED, i]), n_names=n_names)[2]
+        h.update(" ".join(str(t) for t in tokens).encode() + b"\n")
+    return h.hexdigest()
+
+
+@pytest.mark.parametrize("n_names", [17, 24])
+def test_draws_are_pinned(n_names):
+    assert _draws_hash(n_names) == GOLDEN[n_names]
+
+
+def test_names_come_from_the_first_n_names_variables():
+    seen = set()
+    for i in range(200):
+        _, _, _, names = D.sample(np.random.default_rng([SEED, i]), n_names=24)
+        assert all(1 <= int(v[1:]) <= 24 for v in names.values())
+        seen.update(names.values())
+    assert any(int(v[1:]) > 17 for v in seen)
+
+
+def test_exact_numbers_are_bounded():
+    big = 2 ** X.MAX_NUMBER_BITS
+    assert X.number(big - 1).n[1] == big - 1
+    with pytest.raises(X.NumberTooLarge):
+        X.number(big)
+    with pytest.raises(X.NumberTooLarge):
+        X.number(Fr(1, big))
+    with pytest.raises(X.NumberTooLarge):           # refused before computing 3^200
+        X.power(X.number(3), 200)
+    with pytest.raises(X.NumberTooLarge):
+        X.mul(X.number(2 ** 40), X.number(2 ** 40))
+
+
+def test_substitution_is_bounded():
+    x = X.Q(0)
+    for _ in range(6):                              # x0 appears 64 times
+        x = X.mul(X.add(x, X.Q(1)), X.add(x, X.Q(2)))
+    r = X.Q(3)
+    for _ in range(10):                             # a replacement of about 6,000 nodes: 64 copies exceed the budget
+        r = X.mul(X.add(r, X.Q(4)), X.add(r, X.Q(5)))
+    with pytest.raises(X.ExpressionTooLarge):
+        X.subst(x, 0, r)
+
+
+def _config(**derivation):
+    path = os.path.join(os.path.dirname(__file__), "..", "configs", "test", "catalog_train.yaml")
+    cfg = yaml.safe_load(open(path, encoding="utf-8"))
+    cfg["variables"] = [f"x{i}" for i in range(1, 25)]
+    cfg["sample_strategy"] = {**cfg["sample_strategy"], "max_length": 1024}
+    cfg["derivation"] = derivation
+    return cfg
+
+
+def test_catalog_type_is_registered():
+    catalog = build_catalog({"type": "derivation", **_config()})
+    assert isinstance(catalog, DerivationCatalog)
+
+
+def test_catalog_draws_and_counts_redraws():
+    catalog = DerivationCatalog.from_config(_config())
+    rng = np.random.default_rng(SEED)
+    for _ in range(40):
+        skeleton, code, constants = catalog.sample_skeleton(new=True, decontaminate=False, rng=rng)
+        assert any(t in catalog.variables for t in skeleton)
+        assert code is not None
+    assert sum(catalog.derivation_redrawn.values()) > 0
+    assert set(catalog.derivation_redrawn) <= {
+        "longer than max_written as written", "every variable cancelled", "a stored skeleton",
+        "longer than max_length simplified", "non-finite literal", "infix failed"} | {
+        k for k in catalog.derivation_redrawn if k.startswith(("generator error ", "simplify "))}
+
+
+def test_max_written_default_and_off():
+    """The default redraws draws longer than 128 tokens as written; ``max_written: null`` keeps them."""
+    assert MAX_WRITTEN == 128
+
+    def lengths(catalog, n=150):
+        rng, out = np.random.default_rng(SEED + 1), []
+        original = D.sample
+
+        def spy(*args, **kwargs):
+            result = original(*args, **kwargs)
+            spy.last = len(result[2])
+            return result
+        D.sample = spy
+        try:
+            for _ in range(n):
+                catalog.draw_skeleton(rng)
+                out.append(spy.last)
+        finally:
+            D.sample = original
+        return out
+
+    capped = DerivationCatalog.from_config(_config())
+    assert max(lengths(capped)) <= 128
+    assert capped.derivation_redrawn["longer than max_written as written"] > 0
+    uncapped = DerivationCatalog.from_config(_config(max_written=None))
+    assert max(lengths(uncapped)) > 128
+    assert uncapped.derivation_redrawn["longer than max_written as written"] == 0
+
+
+def test_weights_override_reaches_the_generator():
+    no_elimination = {"p_sub": {"param": 0.0, "ratio": 0.0, "indep": 0.0, "arg": 0.0}, "r_rate": 0.0}
+    catalog = DerivationCatalog.from_config(_config(weights=no_elimination))
+    rng = np.random.default_rng(SEED + 2)
+    counts = Counter()
+    original = D.sample
+
+    def spy(*args, **kwargs):
+        result = original(*args, **kwargs)
+        counts[len(D.laws(result[0]))] += 1
+        return result
+    D.sample = spy
+    try:
+        for _ in range(30):
+            catalog.draw_skeleton(rng)
+    finally:
+        D.sample = original
+    assert set(counts) == {1}                       # no elimination: every draw is a single law
+
+
+@pytest.mark.parametrize("derivation, needle", [
+    ({"weights": {"ref_exps": {1: 1.0}}}, r"derivation.weights: unknown keys \['ref_exps'\]; valid keys are .*'ref_exp'"),
+    ({"weights": {"p_sub": {}, "extra_term": 0.5}}, r"unknown keys \['extra_term'\]"),
+    ({"max_writen": 64}, r"derivation: unknown keys \['max_writen'\]; valid keys are .*'max_written'"),
+    ({"weights": [0.5]}, "must be a mapping"),
+    ({"max_redraws": 0}, "integer >= 1"),
+    ({"max_redraws": None}, "integer >= 1"),
+])
+def test_unknown_or_malformed_keys_are_refused(derivation, needle):
+    with pytest.raises(ValueError, match=needle):
+        DerivationCatalog.from_config(_config(**derivation))
+
+
+def test_a_config_that_accepts_no_draw_stops_with_the_counts():
+    """Every draw is longer than one token as written, so every draw is redrawn; the call stops after max_redraws."""
+    assert MAX_REDRAWS == 10_000
+    catalog = DerivationCatalog.from_config(_config(max_written=1, max_redraws=50))
+    with pytest.raises(NoValidSampleFoundError, match=r"50 consecutive.*'longer than max_written as written': 50"):
+        catalog.draw_skeleton(np.random.default_rng(SEED))
+    assert catalog.derivation_redrawn["longer than max_written as written"] == 50
+
+
+def test_generator_errors_count_toward_the_bound(monkeypatch):
+    def broken(*args, **kwargs):
+        raise TypeError("broken")
+    monkeypatch.setattr(D, "sample", broken)
+    catalog = DerivationCatalog.from_config(_config(max_redraws=7))
+    with pytest.raises(NoValidSampleFoundError, match=r"'generator error TypeError': 7"):
+        catalog.draw_skeleton(np.random.default_rng(SEED))
+
+
+def test_the_bound_counts_consecutive_redraws_only():
+    """Accepted draws reset the count: many calls with a few redraws each never reach a small bound."""
+    catalog = DerivationCatalog.from_config(_config(max_redraws=5))
+    rng = np.random.default_rng(SEED + 3)
+    for _ in range(60):
+        catalog.draw_skeleton(rng)
+    assert sum(catalog.derivation_redrawn.values()) >= 10
