@@ -33,7 +33,8 @@ All notable changes to `symbolic-data` are documented here. The format follows
   rising precision for unsettled rows). Applies to clean draws and to noisy draws with every y level below
   `noise_below`, where the noise is drawn around the correct value. Consumes no random numbers. A row whose reference
   does not settle, or passes through a magnitude of 2^65536 or more, keeps its float64 value. Per-problem record in
-  `Problem.meta["exact_y"]`. `mpmath` is now a declared dependency (it was already installed through simplipy).
+  `Problem.meta["exact_y"]`. `mpmath` is now a declared dependency (it was already installed through simplipy),
+  and so is `gmpy2`, mpmath's GMP backend: the reference runs about 2.5x faster on it, with the same values.
 
 ### Changed
 

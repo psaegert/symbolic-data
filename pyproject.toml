@@ -20,6 +20,7 @@ dependencies = [
     "tqdm",
     "huggingface_hub",
     "mpmath>=1.3",
+    "gmpy2>=2.2",
 ]
 
 [project.optional-dependencies]

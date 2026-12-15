@@ -1,5 +1,8 @@
 """Correctly rounded y (symbolic_data.exact_eval) and its use by the noise step and the source."""
+import json
 import os
+import subprocess
+import sys
 import threading
 from fractions import Fraction
 
@@ -279,3 +282,49 @@ def test_the_source_refuses_the_exact_y_without_a_structure_spec():
         _source({"noise": 0.0, "exact_y": True})
     with pytest.raises(ValueError):
         _source({"noise": _raw(1.0, [1e-3, 1e-2]), "exact_y": {"noise": 1e-12}})
+
+
+def test_mpmath_runs_on_gmpy2():
+    # gmpy2 is a dependency: the reference is about 2.5x faster on it (values do not depend on it, see below)
+    import mpmath.libmp
+    assert mpmath.libmp.BACKEND == "gmpy"
+
+
+BACKEND_LAWS = OPERATOR_LAWS + [
+    (["besselj", "3", "x1"], (0.1, 30)), (["bessely", "1", "x1"], (0.1, 30)), (["besseli", "2", "x1"], (0.1, 30)),
+    (["besselk", "1", "x1"], (0.1, 30)), (["besselk", "1/3", "*", "x1", "x2"], (0.1, 20)),
+    (["erfc", "x1"], (-3, 9)), (["harmonic", "*", "3", "x1"], (0.1, 9)),
+    (["-", "exp", "x1", "+", "1", "x1"], (-1e-4, 1e-4)),     # cancellation: most rows go to the reference
+]
+
+_BACKEND_SCRIPT = """
+import json, sys
+import numpy as np
+from symbolic_data import exact_eval as E
+import mpmath.libmp
+out = {"backend": mpmath.libmp.BACKEND, "laws": []}
+for tokens, lo, hi, seed in json.loads(sys.stdin.read()):
+    X = np.random.default_rng(seed).uniform(lo, hi, (40, 2))
+    y, stats = E.correctly_rounded(E.parse(tokens, ["x1", "x2"]), X, np.zeros(40), None)
+    out["laws"].append({"bits": y.view(np.uint64).tolist(), "reference": stats.reference, "kept": stats.kept_float})
+print(json.dumps(out))
+"""
+
+
+def _run_backend(laws, nogmpy):
+    env = {k: v for k, v in os.environ.items() if k != "MPMATH_NOGMPY"}
+    if nogmpy:
+        env["MPMATH_NOGMPY"] = "1"
+    done = subprocess.run([sys.executable, "-c", _BACKEND_SCRIPT], input=json.dumps(laws), capture_output=True,
+                          text=True, env=env, check=True, timeout=600)
+    return json.loads(done.stdout)
+
+
+def test_the_values_do_not_depend_on_the_mpmath_backend():
+    laws = [[tokens, box[0], box[1], k] for k, (tokens, box) in enumerate(BACKEND_LAWS)]
+    gmp, python = _run_backend(laws, nogmpy=False), _run_backend(laws, nogmpy=True)
+    assert gmp["backend"] == "gmpy" and python["backend"] == "python"
+    # nine laws are reference-only (Bessel, erf, erfc, harmonic): 360 rows, so the reference itself is exercised
+    assert sum(law["reference"] for law in python["laws"]) >= 300
+    for (tokens, *_), a, b in zip(laws, gmp["laws"], python["laws"]):
+        assert a == b, " ".join(tokens)

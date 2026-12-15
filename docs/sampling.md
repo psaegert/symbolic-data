@@ -153,7 +153,8 @@ sampling:
 - **Where:** generative catalogs only, without a separate test block, with a structure x shape noise spec. The
   stored `y_support` / `y_validation` are the correct values, and so is the observation of a clean draw.
 - **Cost:** most rows are settled by the interval pass (well under a millisecond per problem). The rest go to
-  `mpmath`, at roughly a millisecond per row.
+  `mpmath`, at roughly a millisecond per row. mpmath runs on `gmpy2` (a dependency), about 2.5x faster than its
+  pure-Python arithmetic; the values are the same on both (a test checks this).
 
 ### Reproducibility: materialize / freeze
 
