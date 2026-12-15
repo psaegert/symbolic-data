@@ -21,7 +21,8 @@ All notable changes to `symbolic-data` are documented here. The format follows
 - **`recorded` distribution**: wraps any literal prior and writes a share of its draws down to `k` significant
   digits.
 - **`symbolic_data.recording`**: `round_significant`, `round_decimals` and the plan types.
-- **`GenerativeCatalog.evaluate(entry, x, constants)`**: the law of a realized entry at given inputs.
+- **`GenerativeCatalog.evaluate(entry, x, constants)`**: the law of a realized entry at given inputs. Implemented by
+  `LampleChartonCatalog`; the base class raises `NotImplementedError`.
 
 ### Changed
 

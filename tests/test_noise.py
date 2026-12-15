@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 
 from symbolic_data import load_catalog
-from symbolic_data.noise import NoiseSpec, apply_noise
+from symbolic_data.noise import NoiseSpec, apply_noise, apply_noise_full
 from symbolic_data.numeric import STORAGE_DTYPE
 from symbolic_data.source import ProblemSource
 
@@ -304,3 +304,27 @@ class TestOutlierChannel:
         assert draw["outlier_scale"] > 0.0
         # the neighbour ruler is a different number from the signal spread
         assert draw["outlier_scale"] != draw["scale"]
+
+
+def test_legacy_spec_ignores_settings_without_evaluating():
+    """A legacy (types) spec has no errors in x: settings change nothing, and the law is never evaluated again."""
+    spec = NoiseSpec.parse({"p_clean": 0.0, "types": {"additive": 0.5, "multiplicative": 0.5}, "level": [1e-3, 0.1],
+                            "outliers": {"p_instance": 0.5, "rate": [0.05, 0.2], "magnitude": [3.0, 10.0]}})
+    assert spec.structure is None
+    gen = np.random.default_rng(3)
+    xs, xv = gen.uniform(1, 2, (40, 3)), gen.uniform(1, 2, (10, 3))
+    ys, yv = xs.sum(axis=1), xv.sum(axis=1)
+
+    def never(*_):
+        raise AssertionError("evaluate must not be called for a legacy spec")
+
+    for seed in range(20):
+        a = apply_noise_full(spec, ys, yv, np.random.default_rng(seed), x_support=xs, x_validation=xv)
+        b = apply_noise_full(spec, ys, yv, np.random.default_rng(seed), x_support=xs, x_validation=xv,
+                             x_berkson=[0, 2], evaluate=never)
+        assert (a is None) == (b is None)
+        if a is not None:
+            assert np.array_equal(a.y_support_noisy, b.y_support_noisy)
+            assert np.array_equal(a.y_validation_noisy, b.y_validation_noisy)
+            assert a.draw == b.draw
+            assert b.x_support_noisy is None and b.x_validation_noisy is None

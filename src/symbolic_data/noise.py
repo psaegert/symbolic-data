@@ -763,7 +763,9 @@ def apply_noise_full(
     evaluated again, by ``evaluate(x_true, moved_columns)`` (support and validation rows together; returns y, or
     None when a value is not finite, which rejects the trial), BEFORE y's noise is drawn around it. In that case
     the x block is drawn before y's noise (the same distribution in a different rng order); with no settings the
-    order and the stream are unchanged. The moved true values come back as ``x_true_*`` / ``y_true_*``."""
+    order and the stream are unchanged. The moved true values come back as ``x_true_*`` / ``y_true_*``. A legacy
+    spec puts no error on x, so ``x_berkson`` has nothing to move there: settings keep their recorded values, the law
+    is not evaluated again, and the draw equals the one without ``x_berkson``."""
     if spec.structure is None or spec.shape is None:
         legacy = apply_noise(spec, y_support, y_validation, rng, x_support=x_support, x_validation=x_validation)
         return None if legacy is None else NoiseResult(*legacy)

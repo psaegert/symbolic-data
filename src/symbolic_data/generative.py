@@ -162,6 +162,12 @@ class GenerativeCatalog(Catalog, ABC):
         bounded entry set."""
         return False
 
+    def evaluate(self, entry: GeneratedEntry, x: np.ndarray, constants: Sequence[float]) -> np.ndarray | None:
+        """The entry's law at the rows of ``x`` with its realized ``constants``: ``(n,)`` float64, or None when a
+        value is not finite. Recording settings with errors in x need it (a Berkson error moves the true value, so
+        the law is evaluated again). :class:`LampleChartonCatalog` implements it; other catalogs raise."""
+        raise NotImplementedError(f"{type(self).__name__} does not implement evaluate()")
+
 
 def _constantify_skeleton(skeleton: list[str]) -> list[str]:
     """Replace mult<N>/div<N> tokens with multiplication by a (free) constant.

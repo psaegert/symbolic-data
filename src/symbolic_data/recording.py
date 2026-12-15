@@ -125,12 +125,6 @@ def round_decimals(x: np.ndarray, d: np.ndarray | int) -> np.ndarray:
 FULL, SETTING, READING = "full", "setting", "reading"
 
 
-def _snap_exponent(relative_step: float, spread: np.ndarray) -> np.ndarray:
-    """Exponent of the power of ten nearest (in log) to ``relative_step * spread``; -1 sentinel handled by caller."""
-    with np.errstate(divide="ignore", invalid="ignore"):
-        return np.rint(np.log10(relative_step * spread))
-
-
 @dataclass(frozen=True)
 class Resolution:
     """How one column is recorded: ``digits`` significant digits, or a step ``relative_step`` x the column's spread
