@@ -52,22 +52,25 @@ def _to_grid(x: np.ndarray, e: np.ndarray) -> np.ndarray:
     # Kept as drawn: non-finite values (m is not finite) and grids finer than the value's spacing (|m| >= 2**53).
     # Exponents beyond 10**22 take the exact path.
     keep = ~(np.abs(m) < _M_LIMIT)
-    slow = (ae > _E_LIMIT) & np.isfinite(x) & (x != 0.0)
-    if keep.any() or slow.any():
+    if keep.any():
         out = np.where(keep, x, out)
-        if slow.any():
-            flat_out, flat_x, flat_e = out.reshape(-1), x.reshape(-1), e.reshape(-1)
-            for i in np.flatnonzero(slow.reshape(-1)):
-                flat_out[i] = _to_grid_exact(float(flat_x[i]), int(flat_e[i]))
+    if ae.max(initial=0) > _E_LIMIT:
+        slow = (ae > _E_LIMIT) & np.isfinite(x) & (x != 0.0)
+        flat_out, flat_x, flat_e = out.reshape(-1), x.reshape(-1), e.reshape(-1)
+        for i in np.flatnonzero(slow.reshape(-1)):
+            flat_out[i] = _to_grid_exact(float(flat_x[i]), int(flat_e[i]))
     return out
 
 
 def _on_grid(values: np.ndarray, e: np.ndarray) -> np.ndarray:
     """``values`` rounded to the grids ``10**e`` (broadcast); a NaN exponent (no finite spread) keeps the value."""
-    ok = np.broadcast_to(np.isfinite(e), values.shape)
+    finite = np.isfinite(e)
+    if finite.all():
+        return _to_grid(values, e.astype(np.int64))
+    ok = np.broadcast_to(finite, values.shape)
     if not ok.any():
         return values
-    e_int = np.broadcast_to(np.where(np.isfinite(e), e, 0.0).astype(np.int64), values.shape)
+    e_int = np.broadcast_to(np.where(finite, e, 0.0).astype(np.int64), values.shape)
     return np.where(ok, _to_grid(values, e_int), values)
 
 
@@ -75,9 +78,7 @@ def decimal_exponent(x: np.ndarray) -> np.ndarray:
     """``floor(log10(|x|))``, exact for finite nonzero doubles (0 for zero and non-finite values)."""
     a = np.abs(np.asarray(x, dtype=np.float64))
     good = np.isfinite(a) & (a > 0)
-    with np.errstate(divide="ignore", invalid="ignore"):
-        lg = np.log10(a)
-    lg = np.where(good, lg, 0.0)
+    lg = np.log10(np.where(good, a, 1.0))        # 0 where the value has no exponent
     e = np.floor(lg).astype(np.int64)
     # log10 is accurate to a few ulps of a number below 330, so only values within 1e-9 (in log10) of a power of
     # ten can land on the wrong side; those are settled exactly.
@@ -147,9 +148,10 @@ class Resolution:
         keep = axis is not None
         hi = np.max(np.where(finite, values, -np.inf), axis=axis, keepdims=keep)
         lo = np.min(np.where(finite, values, np.inf), axis=axis, keepdims=keep)
-        with np.errstate(divide="ignore", invalid="ignore", over="ignore"):
-            e = np.rint(np.log10(self.relative_step * np.asarray(hi - lo, dtype=np.float64)))
-        return np.where(np.isfinite(e), e, np.nan)
+        with np.errstate(over="ignore", invalid="ignore"):
+            step = self.relative_step * np.asarray(hi - lo, dtype=np.float64)
+        ok = np.isfinite(step) & (step > 0)
+        return np.where(ok, np.rint(np.log10(np.where(ok, step, 1.0))), np.nan)
 
     def apply(self, values: np.ndarray, axis: int | None = None, grid: np.ndarray | None = None) -> np.ndarray:
         """Round ``values``. Decimals use ``grid`` (from :meth:`grid`), or the spread of ``values`` along ``axis``."""
@@ -305,14 +307,18 @@ def apply_settings(block: np.ndarray, settings: Mapping[int, Resolution],
 
 
 def round_settings(out: np.ndarray, settings: Mapping[int, Resolution], grids: Mapping[int, Any]) -> None:
-    """Round the setting columns of ``out`` (..., columns) in place: every significant-digit column in one call,
-    each decimals column on its grid (``grids[j]``, broadcast against the column)."""
-    sig = [j for j, res in settings.items() if res.kind == "significant"]
+    """Round the setting columns of ``out`` (..., columns) in place, all in one call: a significant-digit column on
+    its value's own decimal exponent, a decimals column on its grid (``grids[j]``, broadcast against the column)."""
+    cols = list(settings)
+    if not cols:
+        return
+    values = out[..., cols]
+    e = np.empty(values.shape, dtype=np.float64)
+    sig = [i for i, j in enumerate(cols) if settings[j].kind == "significant"]
+    dec = [i for i, j in enumerate(cols) if settings[j].kind != "significant"]
     if sig:
-        digits = np.array([settings[j].digits for j in sig], dtype=np.int64)
-        out[..., sig] = round_significant(out[..., sig], digits)
-    dec = [j for j, res in settings.items() if res.kind != "significant"]
-    if dec:
-        shape = out.shape[:-1]
-        e = np.stack([np.broadcast_to(np.asarray(grids[j], dtype=np.float64), shape) for j in dec], axis=-1)
-        out[..., dec] = _on_grid(out[..., dec], e)
+        digits = np.array([settings[cols[i]].digits for i in sig], dtype=np.int64)
+        e[..., sig] = decimal_exponent(values[..., sig]) - (digits - 1)
+    for i in dec:
+        e[..., i] = grids[cols[i]]
+    out[..., cols] = _on_grid(values, e)
