@@ -5,12 +5,15 @@ solved exactly, with variable names drawn after the shape from the catalog's own
 the generator raises (an unsolvable or cyclic elimination, an exact number or a substitution beyond its bound), when it
 is longer than ``derivation.max_written`` tokens as written (default 128; ``null`` turns the check off), when
 simplification fails or removes every variable, when it is longer than ``max_length`` simplified, or when a literal
-is non-finite. Every redraw is counted by cause in ``derivation_redrawn``.
+is non-finite. Every redraw is counted by cause in ``derivation_redrawn``. After ``derivation.max_redraws``
+consecutive redraws (default 10,000) the draw raises ``NoValidSampleFoundError`` with the counts, so a config that
+lets no draw through stops instead of looping.
 
 Simplification uses the catalog's own engine and ``simplify_mode``. The Lample-Charton parts of the config (operator
 weights, length prior, typed slots) are unused by the draws; the catalog keeps them so that stored skeletons, the
 holdout and data sampling work as for every catalog. Literal values are the prior's own, so ``literal_prior`` is
-unused for skeletons. The prior's weights can be overridden in the ``derivation.weights`` mapping.
+unused for skeletons. The prior's weights can be overridden in the ``derivation.weights`` mapping. Unknown keys,
+in ``derivation`` or in its ``weights``, are refused.
 """
 from __future__ import annotations
 
@@ -28,6 +31,24 @@ from symbolic_data.generative import LampleChartonCatalog, register_generative_c
 from symbolic_data.paths import substitute_root_path
 
 MAX_WRITTEN = 128            # default of derivation.max_written: longer than this as written -> redraw
+MAX_REDRAWS = 10_000         # default of derivation.max_redraws: consecutive redraws before NoValidSampleFoundError
+DERIVATION_KEYS = ("max_written", "max_tries", "max_redraws", "weights")
+
+
+def check_derivation_params(params: dict[str, Any]) -> None:
+    """Refuse unknown keys in the ``derivation`` block and in its ``weights``, naming the valid ones."""
+    unknown = sorted(set(params) - set(DERIVATION_KEYS))
+    if unknown:
+        raise ValueError(f"derivation: unknown keys {unknown}; valid keys are {list(DERIVATION_KEYS)}")
+    weights = params.get("weights") or {}
+    if not isinstance(weights, dict):
+        raise ValueError(f"derivation.weights must be a mapping (got {weights!r})")
+    unknown = sorted(set(weights) - set(D.W))
+    if unknown:
+        raise ValueError(f"derivation.weights: unknown keys {unknown}; valid keys are {sorted(D.W)}")
+    max_redraws = params.get("max_redraws", MAX_REDRAWS)
+    if isinstance(max_redraws, bool) or not isinstance(max_redraws, int) or max_redraws < 1:
+        raise ValueError(f"derivation.max_redraws must be an integer >= 1 (got {max_redraws!r})")
 
 
 class DerivationCatalog(LampleChartonCatalog):
@@ -41,6 +62,7 @@ class DerivationCatalog(LampleChartonCatalog):
             config = os.path.abspath(substitute_root_path(config))
         config_ = dict(load_config(config))
         params = dict(config_.pop("derivation", None) or {})
+        check_derivation_params(params)
         if isinstance(config, str):
             # LampleChartonCatalog.from_config resolves these two against the config file's folder only when it is
             # given the path; it is given the parsed dict here (without the `derivation` key), so resolve them first.
@@ -60,29 +82,39 @@ class DerivationCatalog(LampleChartonCatalog):
         """One accepted draw (see the module docstring for the redraw rules); returns the simplified skeleton."""
         weights = dict(self.derivation_params.get("weights") or {})
         max_written = self.derivation_params.get("max_written", MAX_WRITTEN)
+        max_redraws = int(self.derivation_params.get("max_redraws", MAX_REDRAWS))
+        redrawn: Counter = Counter()      # this call's redraws by cause
+
+        def redraw(cause: str) -> None:
+            redrawn[cause] += 1
+            self.derivation_redrawn[cause] += 1
+            if sum(redrawn.values()) >= max_redraws:
+                raise NoValidSampleFoundError(f"No derivation-prior draw accepted in {max_redraws} consecutive "
+                                              f"draws; redrawn by cause: {dict(redrawn)}")
+
         while True:
             try:
                 _tr, _e, raw, _names = D.sample(rng, n_names=len(self.variables), **weights)
             except Exception as ex:   # noqa: BLE001 -- any generator error is a redraw
-                self.derivation_redrawn["generator error " + type(ex).__name__] += 1
+                redraw("generator error " + type(ex).__name__)
                 continue
             raw = [str(t) for t in raw]
             if max_written is not None and len(raw) > int(max_written):
-                self.derivation_redrawn["longer than max_written as written"] += 1
+                redraw("longer than max_written as written")
                 continue
             try:
                 simplified = [str(t) for t in self.simplipy_engine.simplify(raw, mode=self.simplify_mode)]
             except Exception as ex:   # noqa: BLE001 -- any engine failure is a redraw
-                self.derivation_redrawn["simplify " + type(ex).__name__] += 1
+                redraw("simplify " + type(ex).__name__)
                 continue
             if not any(t in self.variables for t in simplified):
-                self.derivation_redrawn["every variable cancelled"] += 1
+                redraw("every variable cancelled")
                 continue
             if len(simplified) > self.sample_strategy["max_length"]:
-                self.derivation_redrawn["longer than max_length simplified"] += 1
+                redraw("longer than max_length simplified")
                 continue
             if any("inf" in t or "nan" in t for t in simplified):
-                self.derivation_redrawn["non-finite literal"] += 1
+                redraw("non-finite literal")
                 continue
             return simplified
 

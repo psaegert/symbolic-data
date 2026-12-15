@@ -22,8 +22,11 @@ sample_strategy:
 derivation:
   max_written: 128          # longer than this as written -> redraw; null turns the check off
   max_tries: 1000           # accepted draws checked against stored skeletons and the holdout before NoValidSampleFoundError
+  max_redraws: 10000        # consecutive redraws before NoValidSampleFoundError
   weights: {}               # overrides of symbolic_data.derivation.derive.W
 ```
+
+Unknown keys, in `derivation` or in `weights`, are refused with the list of valid keys.
 
 The Lample-Charton parts of the config are unused by the draws; the catalog keeps them so that stored skeletons, the
 holdout and data sampling work as for every catalog. Literal values are the prior's own, so `literal_prior` is
@@ -42,3 +45,7 @@ A draw is redrawn, and counted by cause in `DerivationCatalog.derivation_redrawn
 
 The two generator bounds keep a rare draw whose exact arithmetic grows without limit from hanging or exhausting a
 data worker; on seeded draws they fire in about one generator call in 5,000.
+
+After `max_redraws` consecutive redraws, the draw raises `NoValidSampleFoundError` with that call's redraws by cause.
+This is an error path, not a limit on the prior: it changes no accepted draw. It stops a config that lets no draw
+through (for example, an override that makes every generator call fail) instead of looping.

@@ -11,7 +11,8 @@ import yaml
 from symbolic_data import build_catalog
 from symbolic_data.derivation import derive as D
 from symbolic_data.derivation import expr as X
-from symbolic_data.derivation_prior import MAX_WRITTEN, DerivationCatalog
+from symbolic_data.derivation_prior import MAX_REDRAWS, MAX_WRITTEN, DerivationCatalog
+from symbolic_data.errors import NoValidSampleFoundError
 
 SEED = 20261216
 
@@ -143,3 +144,43 @@ def test_weights_override_reaches_the_generator():
     finally:
         D.sample = original
     assert set(counts) == {1}                       # no elimination: every draw is a single law
+
+
+@pytest.mark.parametrize("derivation, needle", [
+    ({"weights": {"ref_exps": {1: 1.0}}}, r"derivation.weights: unknown keys \['ref_exps'\]; valid keys are .*'ref_exp'"),
+    ({"weights": {"p_sub": {}, "extra_term": 0.5}}, r"unknown keys \['extra_term'\]"),
+    ({"max_writen": 64}, r"derivation: unknown keys \['max_writen'\]; valid keys are .*'max_written'"),
+    ({"weights": [0.5]}, "must be a mapping"),
+    ({"max_redraws": 0}, "integer >= 1"),
+    ({"max_redraws": None}, "integer >= 1"),
+])
+def test_unknown_or_malformed_keys_are_refused(derivation, needle):
+    with pytest.raises(ValueError, match=needle):
+        DerivationCatalog.from_config(_config(**derivation))
+
+
+def test_a_config_that_accepts_no_draw_stops_with_the_counts():
+    """Every draw is longer than one token as written, so every draw is redrawn; the call stops after max_redraws."""
+    assert MAX_REDRAWS == 10_000
+    catalog = DerivationCatalog.from_config(_config(max_written=1, max_redraws=50))
+    with pytest.raises(NoValidSampleFoundError, match=r"50 consecutive.*'longer than max_written as written': 50"):
+        catalog.draw_skeleton(np.random.default_rng(SEED))
+    assert catalog.derivation_redrawn["longer than max_written as written"] == 50
+
+
+def test_generator_errors_count_toward_the_bound(monkeypatch):
+    def broken(*args, **kwargs):
+        raise TypeError("broken")
+    monkeypatch.setattr(D, "sample", broken)
+    catalog = DerivationCatalog.from_config(_config(max_redraws=7))
+    with pytest.raises(NoValidSampleFoundError, match=r"'generator error TypeError': 7"):
+        catalog.draw_skeleton(np.random.default_rng(SEED))
+
+
+def test_the_bound_counts_consecutive_redraws_only():
+    """Accepted draws reset the count: many calls with a few redraws each never reach a small bound."""
+    catalog = DerivationCatalog.from_config(_config(max_redraws=5))
+    rng = np.random.default_rng(SEED + 3)
+    for _ in range(60):
+        catalog.draw_skeleton(rng)
+    assert sum(catalog.derivation_redrawn.values()) >= 10
