@@ -36,7 +36,9 @@ All notable changes to `symbolic-data` are documented here. The format follows
   instead of float64's evaluation (`symbolic_data.exact_eval`: an extended-precision interval pass, then `mpmath` at
   rising precision for unsettled rows). Applies to clean draws and to noisy draws with every y level below
   `noise_below`, where the noise is drawn around the correct value. Consumes no random numbers. A row whose reference
-  does not settle, or passes through a magnitude of 2^65536 or more, keeps its float64 value. Per-problem record in
+  does not settle, or passes through a magnitude of 2^65536 or more, keeps its float64 value. The per-row time limit
+  needs an interval timer (`signal.setitimer`: not on Windows), the main thread and no other interval timer; without
+  them rows run unlimited, and the record's `row_limit_active` says so. Per-problem record in
   `Problem.meta["exact_y"]`. `mpmath` is now a declared dependency (it was already installed through simplipy),
   and so is `gmpy2`, mpmath's GMP backend: the reference runs about 2.5x faster on it, with the same values.
 

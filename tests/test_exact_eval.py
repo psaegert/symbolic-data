@@ -1,6 +1,7 @@
 """Correctly rounded y (symbolic_data.exact_eval) and its use by the noise step and the source."""
 import json
 import os
+import signal
 import subprocess
 import sys
 import threading
@@ -143,6 +144,36 @@ def test_outside_the_main_thread_rows_run_without_a_time_limit():
     t.start()
     t.join()
     assert out["stats"].reference == 1 and out["y"][0] == 0.5204998778130465
+    assert out["stats"].row_limit_active is False
+
+
+def test_the_stats_say_whether_the_time_limit_was_in_force():
+    assert _cr(["erf", "x1"], ["x1"], [[0.5]], row_seconds=5.0)[1].row_limit_active is True
+    assert _cr(["erf", "x1"], ["x1"], [[0.5]], row_seconds=None)[1].row_limit_active is False
+
+
+@pytest.mark.parametrize("missing", ["setitimer", "getitimer", "ITIMER_REAL", "SIGALRM"])
+def test_without_an_interval_timer_rows_run_without_a_time_limit(monkeypatch, missing):
+    """Windows has no interval timer (no setitimer, getitimer, ITIMER_REAL or SIGALRM)."""
+    monkeypatch.delattr(signal, missing)
+    y, stats = _cr(["erf", "x1"], ["x1"], [[0.5]], row_seconds=1e-6)
+    assert stats.reference == 1 and y[0] == 0.5204998778130465
+    assert stats.row_limit_active is False
+
+
+def test_under_another_interval_timer_rows_run_without_a_time_limit():
+    fired = []
+    old = signal.signal(signal.SIGALRM, lambda signum, frame: fired.append(signum))
+    signal.setitimer(signal.ITIMER_REAL, 600.0)
+    try:
+        y, stats = _cr(["erf", "x1"], ["x1"], [[0.5]], row_seconds=1e-6)
+        remaining = signal.getitimer(signal.ITIMER_REAL)[0]
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0.0)
+        signal.signal(signal.SIGALRM, old)
+    assert stats.reference == 1 and y[0] == 0.5204998778130465
+    assert stats.row_limit_active is False
+    assert 0.0 < remaining <= 600.0 and not fired       # the other timer was left alone
 
 
 def test_the_spec_parses_and_refuses_unknown_keys():
@@ -263,6 +294,7 @@ def test_the_source_stores_the_correctly_rounded_clean_y():
         assert np.array_equal(p.x_support, q.x_support)
         rec = q.meta["exact_y"]
         assert rec["calls"] == 1 and rec["rows"] == 32 and rec["kept_float"] == 0
+        assert rec["row_limit_active"] is False         # row_seconds: null
         tokens = list(q.skeleton)
         if "<constant>" in tokens:
             tokens = E.substitute(tokens, q.constants)
@@ -275,6 +307,12 @@ def test_the_source_stores_the_correctly_rounded_clean_y():
         assert np.allclose(got, old, rtol=1e-9, atol=0)
         checked += 1
     assert checked >= 5
+
+
+def test_the_record_says_whether_the_time_limit_was_in_force():
+    source = _source({"noise": _raw(1.0, [1e-3, 1e-2]), "exact_y": True})     # row_seconds 5.0, main thread
+    problem = next(p for p in source if not p.is_placeholder)
+    assert problem.meta["exact_y"]["row_limit_active"] is True
 
 
 def test_the_source_refuses_the_exact_y_without_a_structure_spec():

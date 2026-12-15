@@ -576,11 +576,12 @@ class ExactStats:
     changed: int = 0                # rows whose value differs from the float64 one
     seconds: float = 0.0
     reasons: dict[str, int] = field(default_factory=dict)
+    row_limit_active: bool = False  # whether the per-row time limit was in force (see correctly_rounded)
 
     def as_dict(self) -> dict[str, Any]:
         return {"rows": self.rows, "interval": self.interval, "reference": self.reference,
                 "kept_float": self.kept_float, "changed": self.changed, "seconds": round(self.seconds, 6),
-                "reasons": dict(self.reasons)}
+                "reasons": dict(self.reasons), "row_limit_active": self.row_limit_active}
 
 
 class _Timeout(Exception):
@@ -591,16 +592,29 @@ def _on_alarm(signum, frame):
     raise _Timeout
 
 
+_TIMER_API = ("setitimer", "getitimer", "ITIMER_REAL", "SIGALRM")
+
+
+def _row_limit_available() -> bool:
+    """Whether a per-row limit can be set here: an interval timer exists on this platform (not on Windows), this is
+    the main thread (the only one that receives SIGALRM), and no other interval timer runs (it would be reset)."""
+    return (all(hasattr(signal, name) for name in _TIMER_API)
+            and threading.current_thread() is threading.main_thread()
+            and signal.getitimer(signal.ITIMER_REAL)[0] == 0.0)
+
+
 def correctly_rounded(node: _Node, X: np.ndarray, y_float: np.ndarray,
                       row_seconds: float | None = None) -> tuple[np.ndarray, ExactStats]:
     """The correctly rounded value of the law ``node`` at every row of ``X`` (n, d). ``y_float``: the float64 values
-    (kept where no correct value is found). ``row_seconds``: time limit per reference row (SIGALRM; only in the main
-    thread and only when no other interval timer runs; otherwise rows are not limited)."""
+    (kept where no correct value is found). ``row_seconds``: time limit per reference row (SIGALRM; only where
+    ``signal.setitimer`` exists, in the main thread, and when no other interval timer runs; otherwise rows are not
+    limited). ``ExactStats.row_limit_active`` records whether the limit was in force."""
     t0 = time.perf_counter()
     X = np.asarray(X, dtype=np.float64)
     y_float = np.asarray(y_float, dtype=np.float64).reshape(-1)
     n = X.shape[0]
-    stats = ExactStats(rows=n)
+    timed = row_seconds is not None and _row_limit_available()
+    stats = ExactStats(rows=n, row_limit_active=timed)
     out = y_float.copy()
     iv = _interval(node, X, n)
     lo64, hi64 = iv.lo.astype(np.float64), iv.hi.astype(np.float64)
@@ -610,8 +624,6 @@ def correctly_rounded(node: _Node, X: np.ndarray, y_float: np.ndarray,
     stats.interval = int(settled.sum())
     todo = np.flatnonzero(~settled)
     if todo.size:
-        timed = (row_seconds is not None and threading.current_thread() is threading.main_thread()
-                 and signal.getitimer(signal.ITIMER_REAL)[0] == 0.0)
         old = signal.signal(signal.SIGALRM, _on_alarm) if timed else None
         try:
             for i in todo.tolist():
@@ -699,6 +711,8 @@ class ExactYSpec:
                     reasons = record.setdefault("reasons", {})
                     for r, k in value.items():
                         reasons[r] = reasons.get(r, 0) + k
+                elif key == "row_limit_active":     # in force for every call of the problem
+                    record[key] = record.get(key, True) and value
                 else:
                     record[key] = record.get(key, 0) + value
             return out.reshape(y.shape)

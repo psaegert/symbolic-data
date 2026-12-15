@@ -148,8 +148,13 @@ sampling:
   which is the value the law was drawn and evaluated with.
 - **What is kept:** a row whose reference does not settle in time, has no real value, overflows, or passes through
   an intermediate of magnitude 2^65536 or more (`magnitude`; a nested exponential, where the next function would
-  need its constants to millions of bits) keeps its float64 value. `Problem.meta["exact_y"]` records per problem how many rows came from each step (`interval`, `reference`,
-  `kept_float`), how many changed (`changed`), the time spent, and the reasons for kept rows.
+  need its constants to millions of bits) keeps its float64 value. `Problem.meta["exact_y"]` records per problem
+  how many rows came from each step (`interval`, `reference`, `kept_float`), how many changed (`changed`), the time
+  spent, the reasons for kept rows, and whether the time limit was in force (`row_limit_active`).
+- **The time limit** (`row_seconds`) uses an interval timer (`SIGALRM`). It is in force only where
+  `signal.setitimer` exists (not on Windows), in the main thread, and when no other interval timer runs. Elsewhere
+  (worker threads, under another timer, on Windows), or with `row_seconds: null`, a slow row runs to completion and
+  `row_limit_active` is false.
 - **Where:** generative catalogs only, without a separate test block, with a structure x shape noise spec. The
   stored `y_support` / `y_validation` are the correct values, and so is the observation of a clean draw.
 - **Cost:** most rows are settled by the interval pass (well under a millisecond per problem). The rest go to
