@@ -645,7 +645,8 @@ class NoiseResult:
     x_err_support: np.ndarray | None = None
     x_err_validation: np.ndarray | None = None
     # Berkson errors (settings, symbolic_data.recording): the true x the law was evaluated at and that y, both None
-    # <=> no setting carried an error (the clean values stand).
+    # <=> no setting carried an error (the clean values stand). ``y_true_*`` alone (``x_true_*`` None): the clean y
+    # was replaced by the correctly rounded one (``exact`` in :func:`apply_noise_full`) at the unchanged x.
     x_true_support: np.ndarray | None = None
     x_true_validation: np.ndarray | None = None
     y_true_support: np.ndarray | None = None
@@ -763,6 +764,8 @@ def apply_noise_full(
         x_observed: Any = None,
         x_berkson: Collection[int] = (),
         evaluate: Callable[[np.ndarray, list[int]], np.ndarray | None] | None = None,
+        exact: Callable[[np.ndarray | None, np.ndarray], np.ndarray] | None = None,
+        exact_below: float = 0.0,
 ) -> NoiseResult | None:
     """One per-instance noise draw. A legacy spec (``types``) delegates to :func:`apply_noise`, so its data and RNG
     stream are byte-identical; a structure x shape spec noises y (and, per ``x``, input columns) and reports exact
@@ -778,8 +781,16 @@ def apply_noise_full(
     the x block is drawn before y's noise (the same distribution in a different rng order); with no settings the
     order and the stream are unchanged. The moved true values come back as ``x_true_*`` / ``y_true_*``. A legacy
     spec puts no error on x, so ``x_berkson`` has nothing to move there: settings keep their recorded values, the law
-    is not evaluated again, and the draw equals the one without ``x_berkson``."""
+    is not evaluated again, and the draw equals the one without ``x_berkson``.
+
+    ``exact(x, y)``: the correctly rounded y at the rows of ``x`` (support and validation together), given the
+    float64 ``y`` there (:mod:`symbolic_data.exact_eval`). With it, a clean draw's y, and the y that noise is drawn
+    around when every level of the drawn y model is below ``exact_below`` (relative to the scale), are the
+    correctly rounded values; it consumes no random numbers. Above that level the float64 y stays: its evaluation
+    error is far below the noise. The replaced clean y comes back as ``y_true_*``. Structure x shape specs only."""
     if spec.structure is None or spec.shape is None:
+        if exact is not None:
+            raise ValueError("a correctly rounded y needs a structure x shape noise spec")
         legacy = apply_noise(spec, y_support, y_validation, rng, x_support=x_support, x_validation=x_validation)
         return None if legacy is None else NoiseResult(*legacy)
     ys64 = np.asarray(y_support, dtype=np.float64)
@@ -804,6 +815,15 @@ def apply_noise_full(
     y_obs, y_err, x_obs, x_err = y_all.copy(), None, None, None
     x_true = y_true = None
     x_y, y_y = x_all, y_all          # the inputs and the clean y that y's noise was drawn on
+    y_exact = None                   # the correctly rounded y at x_all, once computed
+
+    def small(model: Mapping[str, Any]) -> bool:
+        return exact is not None and float(model["level"]) < exact_below and (
+            model.get("floor_level") is None or float(model["floor_level"]) < exact_below)
+
+    def exact_at(x: np.ndarray | None, y: np.ndarray) -> np.ndarray:
+        assert exact is not None
+        return np.asarray(exact(x, y), dtype=np.float64).reshape(y.shape)
     berkson = sorted({int(j) for j in x_berkson if 0 <= int(j) < d})
     if berkson and rng.random() >= spec.p_clean:
         model = _draw_model(spec, rng, "y", float(_log_uniform(rng, spec.level)), spec.level)
@@ -819,6 +839,10 @@ def apply_noise_full(
             if y_base.shape != y_all.shape or not np.isfinite(y_base).all():
                 return None
             x_base = xb[2]
+        if small(model):
+            y_base = exact_at(x_base, y_base)
+            if x_base is x_all:
+                y_exact = y_base
         x_y, y_y = x_base, y_base
         noised = _noise_coordinate(y_base, model, rng, x_base, observed, once=spec.addition == "once_rounded")
         if noised is not None:     # else: an all-zero y has no scale -- clean, its errors in x with it
@@ -840,7 +864,9 @@ def apply_noise_full(
                     draw.update(scale=scale, outlier_scale=outlier_scale)
     elif not berkson and rng.random() >= spec.p_clean:
         model = _draw_model(spec, rng, "y", float(_log_uniform(rng, spec.level)), spec.level)
-        noised = _noise_coordinate(y_all, model, rng, x_all, observed, once=spec.addition == "once_rounded")
+        if small(model):
+            y_exact = y_y = exact_at(x_all, y_all)
+        noised = _noise_coordinate(y_y, model, rng, x_all, observed, once=spec.addition == "once_rounded")
         if noised is not None:     # else: an all-zero y has no scale to be noised in -- clean, and labelled so
             y_obs, lo, hi, model = noised
             draw.update(model, type=model["structure"])
@@ -852,6 +878,18 @@ def apply_noise_full(
             if xb is not None:
                 x_obs, x_err, _, x_info, x_rate, x_shared = xb
                 draw.update(x=x_info, x_rate=x_rate, x_shared=x_shared)
+    if exact is not None and draw["type"] == "clean":
+        if y_exact is None:
+            y_exact = exact_at(x_all, y_all)
+        y_obs = y_exact.copy()
+    if y_exact is not None and y_true is None:
+        # the scales belong to the y that is stored; they consume no random numbers
+        scale = robust_scale(y_exact)
+        outlier_scale = scale
+        if spec.outlier_scale == "neighbour":
+            nn = _neighbour_scale(x_support, y_exact[:n_s].reshape(ys64.shape)) if x_support is not None else 0.0
+            outlier_scale = nn if nn > 0.0 else scale
+        draw.update(scale=scale, outlier_scale=outlier_scale)
     if y_err is not None and x_obs is not None and draw.get("structure") == "input":
         # y's noise follows the true inputs; its bar is quoted from the input column as the table shows it
         c = int(draw["input_column"])
@@ -872,11 +910,15 @@ def apply_noise_full(
     if x_true is not None and y_true is not None:
         true = [_stored(x_true[:n_s]), _stored(x_true[n_s:]), _stored(y_true[:n_s].reshape(ys64.shape)),
                 _stored(y_true[n_s:].reshape(yv64.shape))]
+    elif y_exact is not None:
+        true = [_stored(y_exact[:n_s].reshape(ys64.shape)), _stored(y_exact[n_s:].reshape(yv64.shape))]
     if any(a is None for a in out + true):
         return None
     res = NoiseResult(out[0], out[1], mask_s, mask_v, draw)
-    if true:
+    if len(true) == 4:
         res.x_true_support, res.x_true_validation, res.y_true_support, res.y_true_validation = true
+    elif true:
+        res.y_true_support, res.y_true_validation = true
     if x_obs is not None:
         res.x_support_noisy, res.x_validation_noisy = out[2], out[3]
     if y_err is not None:

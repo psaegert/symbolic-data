@@ -62,7 +62,8 @@ train = ProblemSource({
 ## What's inside
 
 - **[Sampling data](sampling.md)** — `Catalog` (declarative `ProblemCatalog` / generative
-  `LampleChartonCatalog`), `ProblemSource`, the `Problem` unit, noise + unused-variable masking.
+  `LampleChartonCatalog`), `ProblemSource`, the `Problem` unit, noise + unused-variable masking, a
+  correctly rounded y.
 - **[Recording](recording.md)** — columns written down to finite resolution: significant digits or fixed
   decimals, settings and readings, recorded constants.
 - **[Benchmarks](benchmarks.md)** — curated catalogs (`fastsrb`, `feynman`, `nguyen`),

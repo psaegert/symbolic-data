@@ -25,6 +25,7 @@ import yaml
 from symbolic_data._evaluation import compile_expression, load_engine
 from symbolic_data.catalog import Catalog, ProblemCatalog
 from symbolic_data.errors import CatalogEntryError, NoValidSampleFoundError
+from symbolic_data.exact_eval import ExactYSpec
 from symbolic_data.generative import GenerativeCatalog, build_catalog, is_open_generative_ref
 from symbolic_data.inputs import has_test_spec
 from symbolic_data.noise import NoiseSpec, apply_noise_full, requote_bars
@@ -136,6 +137,12 @@ class ProblemSource:
         # rounded y; symbolic_data.recording). Absent = every value at full precision, and no draw is consumed.
         raw_recording = s.get("recording")
         self.recording_spec = RecordingSpec.parse(raw_recording) if raw_recording is not None else None
+        # `exact_y:` (true or a mapping, optional): the clean y correctly rounded instead of evaluated in float64
+        # (symbolic_data.exact_eval; generative catalogs with a structure x shape noise spec). Absent = float64 y.
+        raw_exact = s.get("exact_y")
+        self.exact_y = ExactYSpec.parse(raw_exact) if raw_exact not in (None, False) else None
+        if self.exact_y is not None and (self.noise_spec is None or self.noise_spec.structure is None):
+            raise ValueError("sampling.exact_y needs a structure x shape noise spec (sampling.noise)")
         self.problems_per_expression = int(s.get("problems_per_expression", 1))
         self.layout = s.get("layout", "random")          # X-point layout passed to the distribution
         self.max_trials = int(s.get("max_trials", _DEFAULT_MAX_TRIALS))
@@ -365,8 +372,16 @@ class ProblemSource:
                             # a law is evaluated again only when a column it uses moved
                             return catalog.evaluate(_entry, x_true, _constants) if _used.intersection(moved) else _y
                         evaluate = _reevaluate
+                    exact = exact_record = None
+                    if self.exact_y is not None:
+                        if not isinstance(catalog, GenerativeCatalog) or test_apart:
+                            raise ValueError("sampling.exact_y needs a generative catalog without a separate test block")
+                        exact, exact_record = self.exact_y.evaluator(realized.skeleton or (), realized.constants or (),
+                                                                     realized.variables)
                     noised = apply_noise_full(self.noise_spec, ys, yv, rng, x_support=xs, x_validation=xv,
-                                              x_observed=observed, x_berkson=list(settings), evaluate=evaluate)
+                                              x_observed=observed, x_berkson=list(settings), evaluate=evaluate,
+                                              exact=exact,
+                                              exact_below=0.0 if self.exact_y is None else self.exact_y.noise_below)
                     if noised is None:
                         # This noise draw pushed a target past the FLOAT64 boundary: reject the
                         # trial like an invalid support draw. Rare now that the bar is f64 --
@@ -375,7 +390,10 @@ class ProblemSource:
                         continue
                     if noised.x_true_support is not None:     # a Berkson error moved the true x and its y
                         xs, xv = noised.x_true_support, noised.x_true_validation
+                    if noised.y_true_support is not None:     # ... or the clean y is the correctly rounded one
                         ys, yv = noised.y_true_support, noised.y_true_validation
+                    if exact_record is not None:
+                        ground_truth["meta"] = {**(ground_truth["meta"] or {}), "exact_y": exact_record}
                     xs_obs, xv_obs = noised.x_support_noisy, noised.x_validation_noisy
                     ys_obs, yv_obs = noised.y_support_noisy, noised.y_validation_noisy
                     y_err_s, y_err_v = noised.y_err_support, noised.y_err_validation

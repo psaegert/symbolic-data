@@ -119,6 +119,41 @@ train = ProblemSource({
 })
 ```
 
+### Correctly rounded y (`exact_y`)
+
+In 64-bit arithmetic every operation of a law rounds, so a float64 y carries the pattern of its evaluation in
+its last bits: a cancellation can leave it hundreds of units in the last place (ulps) away from the real value,
+and which bits are wrong depends on how the law was written. A measured value of a real quantity has no such pattern.
+`sampling.exact_y` replaces the clean y by the double nearest to the law's real value at the drawn x:
+
+```yaml
+sampling:
+  noise: {...}            # a structure x shape noise spec (noise.md); required
+  exact_y:
+    noise_below: 1.0e-12  # noisy problems whose y levels are all below this also get the correct base
+    row_seconds: 5.0      # time limit per row for the high-precision reference (null: none)
+```
+
+`exact_y: true` takes these defaults. Absent (the default), y is float64's value and nothing changes.
+
+- **Which problems:** clean draws, and noisy draws whose y noise levels (and noise floor) are all below
+  `noise_below`, relative to the scale. There the noise is drawn around the correct value. Above it, float64's
+  evaluation error is far below the noise and y stays as it is. No random number is consumed, so x, the noise
+  draws and the RNG stream are those of the same source without the key.
+- **How:** an interval evaluation in extended precision (`np.longdouble`) bounds each row's real value. A row is
+  settled when both ends of the bound round to the same double. Rows it cannot settle, and laws with erf, erfc,
+  harmonic or Bessel functions, are evaluated with `mpmath` at rising precision until two consecutive precisions
+  round to the same double. That second step is not a proof: a cancellation deeper than both precisions would
+  fool it. Integers, fractions (`3/2`), `pi` and `e` are exact. A decimal literal is the double it parses to,
+  which is the value the law was drawn and evaluated with.
+- **What is kept:** a row whose reference does not settle in time, has no real value, or overflows keeps its float64
+  value. `Problem.meta["exact_y"]` records per problem how many rows came from each step (`interval`, `reference`,
+  `kept_float`), how many changed (`changed`), the time spent, and the reasons for kept rows.
+- **Where:** generative catalogs only, without a separate test block, with a structure x shape noise spec. The
+  stored `y_support` / `y_validation` are the correct values, and so is the observation of a clean draw.
+- **Cost:** most rows are settled by the interval pass (well under a millisecond per problem). The rest go to
+  `mpmath`, at roughly a millisecond per row.
+
 ### Reproducibility: materialize / freeze
 
 A `ProblemSource` samples with process entropy by default. To pin exact data, sample once and

@@ -27,6 +27,12 @@ All notable changes to `symbolic-data` are documented here. The format follows
   [docs/noise.md](docs/noise.md)): a noise draw stands for a real noise and the observed value is the double nearest to
   the value plus that real noise, computed exactly (`symbolic_data.noise_addition.add_once`). Applies to y's noise,
   errors in x and outliers. The default, `float`, draws exactly as before.
+- **Correctly rounded y** (`sampling.exact_y`, generative catalogs with a structure x shape noise spec; see
+  [docs/sampling.md](docs/sampling.md)): the clean y is the double nearest to the law's real value at the drawn x,
+  instead of float64's evaluation (`symbolic_data.exact_eval`: an extended-precision interval pass, then `mpmath` at
+  rising precision for unsettled rows). Applies to clean draws and to noisy draws with every y level below
+  `noise_below`, where the noise is drawn around the correct value. Consumes no random numbers. Per-problem record in
+  `Problem.meta["exact_y"]`. `mpmath` is now a declared dependency (it was already installed through simplipy).
 
 ### Changed
 
