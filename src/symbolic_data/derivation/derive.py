@@ -467,11 +467,15 @@ class Gen:
         self.at_root = False
         self.tau_of[id(node)] = self.eps
         self.viol_of[id(node)] = dict(self.violations - v0)
-        e = ex(node)
+        return self.substitute(node, out, kind, ex(node))
+
+    def substitute(self, node, out, kind, e, only=None):
+        """Substitute: each quantity of the relation node (executed: e) other than out may be eliminated by a law of
+        its own, drawn by slot kind. only: if given, the quantities that may be eliminated (all others are kept)."""
         inside = X.in_arguments(e) | X.in_roots(e)
         subs = []
         for q in quantities(node):
-            if q == out or q in self.dead or q in self.outs:
+            if q == out or q in self.dead or q in self.outs or (only is not None and q not in only):
                 continue
             kq = "arg" if (kind == "arg" or q in inside) else "indep" if self.role[q] == "indep" else \
                 "ratio" if self.unit[q] == Z else "param"
@@ -557,6 +561,8 @@ def ex(n):
     k = n[0]
     if k == "q":
         return X.Q(n[1])
+    if k == "NET":                                             # a network's readout, solved when it was drawn
+        return n[3]["readout"]
     if k == "T":
         e = X.number(n[1]) * (num(n[2]) if n[2] else 1)
         for b, a in n[3]:
@@ -917,7 +923,7 @@ def laws(n, out=None):
     """(op, role) of every law in the derivation, root first."""
     out = [] if out is None else out
     s = n[1] if n[0] == "SUB" else n
-    out.append(f"{s[0]}.{s[2] if s[0] in ('BAL', 'R1', 'R2') else 'd'}")
+    out.append(f"{s[0]}.{s[2] if s[0] in ('BAL', 'R1', 'R2', 'NET') else 'd'}")
     for _, sub in (n[2] if n[0] == "SUB" else []):
         laws(sub, out)
     return out
@@ -933,8 +939,14 @@ def sample(rng, tau=0.0, n_names=17, **kw):
     LAST["gen"] = g                                            # the generator of the last draw (solver counters)
     tr, top = g.draw()
     e = execute(tr)
+    names = name_quantities(rng, tr, e, n_names)
+    return tr, e, X.prefix(e, names), names
+
+
+def name_quantities(rng, tr, e, n_names):
+    """Variable names for the quantities of e, drawn after the shape from x1..x{n_names} in the order the trajectory
+    tr introduces them: distinct while there are at most n_names, the rest uniformly with repeats."""
     order = quantities(tr)
     qs = sorted(X.symbols(e), key=lambda q: order.index(q) if q in order else 10 ** 6 + q)
     picks = list(rng.choice(n_names, min(n_names, len(qs)), replace=False)) + list(rng.integers(0, n_names, max(0, len(qs) - n_names)))
-    names = {q: f"x{int(i) + 1}" for q, i in zip(qs, picks)}
-    return tr, e, X.prefix(e, names), names
+    return {q: f"x{int(i) + 1}" for q, i in zip(qs, picks)}

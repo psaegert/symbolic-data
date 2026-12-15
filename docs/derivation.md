@@ -24,9 +24,10 @@ derivation:
   max_tries: 1000           # accepted draws checked against stored skeletons and the holdout before NoValidSampleFoundError
   max_redraws: 10000        # consecutive redraws before NoValidSampleFoundError
   weights: {}               # overrides of symbolic_data.derivation.derive.W
+  networks: {share: 0}      # see Networks below; absent or share 0: no network draws
 ```
 
-Unknown keys, in `derivation` or in `weights`, are refused with the list of valid keys.
+Unknown keys, in `derivation`, in `weights` or in `networks`, are refused with the list of valid keys.
 
 The Lample-Charton parts of the config are unused by the draws; the catalog keeps them so that stored skeletons, the
 holdout and data sampling work as for every catalog. Literal values are the prior's own, so `literal_prior` is
@@ -49,3 +50,87 @@ data worker; on seeded draws they fire in about one generator call in 5,000.
 After `max_redraws` consecutive redraws, the draw raises `NoValidSampleFoundError` with that call's redraws by cause.
 This is an error path, not a limit on the prior: it changes no accepted draw. It stops a config that lets no draw
 through (for example, an override that makes every generator call fail) instead of looping.
+
+## Networks (`derivation.networks`)
+
+A network draw replaces the generator's draw with probability `share`. It joins typed two-terminal components at
+nodes and reads one of the network's quantities out in terms of others. It is a generic mechanism: any system of
+components with an across quantity, a through quantity, node balance, loop compatibility and a material law per
+component is an instance of it.
+
+```yaml
+derivation:
+  networks:
+    share: 0.2              # probability that a draw is a network draw (default 0: none)
+    topology: {series: 1, parallel: 1, bridge: 1}   # topology weights (default: equal)
+    nonlinear: 0.2          # probability that one component of a series or parallel network has a power p != 1
+    swap: 0.3               # probability of each further observed coefficient or source value replaced by a flow or difference
+```
+
+With `networks` absent or `share: 0`, the catalog uses no extra random number, so every draw is the same as without
+the key. With `share` > 0 the choice is made once per skeleton (a random number), and that skeleton's redraws are of
+the same kind, so `share` is the share of network skeletons among accepted ones. The `topology` weights are those of
+drawn networks: a refused network is redrawn from the start, and series and parallel networks are refused more often
+than bridges (more of their readouts are trivial), so bridges are more frequent among accepted draws than their
+weight.
+
+**Premises.** Every component k has an across quantity e_k (a difference of the potentials at its terminals) and a
+through quantity f_k (its flow). Flows balance at every node, differences sum to zero around every loop, and every
+passive component follows its material law f_k = c_k e_k^p_k, with one coefficient c_k and p_k = 1 unless drawn
+otherwise (p in {2, 1/2, 3, 1/3}). One component is the driving source: its difference or its flow is given.
+
+**Topologies.** `series` (m components in one loop with the source), `parallel` (m components and the source between
+two nodes) and `bridge` (two paths of two components each, joined between their middle nodes by a fifth component,
+the source across the ends). m is 2 to 5 for series and parallel, 5 for a bridge. A power p != 1 is drawn only in
+series and parallel networks, where every quantity of a state driven by a positive source is positive.
+
+**Units.** Each network draws one across unit and one through unit with the generator's unit machinery
+(`Gen.rand_unit`), so every across-through product has one shared unit; a coefficient's unit follows from its law,
+unit(f) - p unit(e).
+
+**Direction.** The target is a flow, a difference or a coefficient (equal weights), chosen among the network's
+quantities. The observed quantities are the coefficients and the source value, with the target removed and, with
+probability `swap` each, a further one replaced by a flow or a difference (a target among them is always replaced,
+so m + 1 quantities are observed).
+
+**Joint solve (`solve.solve_linear`).** A coefficient that is not observed drops its component's law. A non-linear law
+with its coefficient and one of its quantities observed gives the other as a monomial; with neither observed, its
+difference is kept as a parameter (at most one non-linear component). The remaining premises are linear in the
+unknown flows and differences, with exact polynomial coefficients. Before any readout, the rank of the system and of
+its augmented matrix are computed exactly at three random rational points (a Schwartz-Zippel test). A system whose
+rows constrain the observed quantities (a dependent observed set) is refused as `network inconsistent`; one that
+leaves the unknowns undetermined as `network singular`. Pivots that are nonzero by construction (numbers, monomials
+in quantities) are eliminated first; the remaining core of at most 4 unknowns is solved by Cramer's rule with
+cofactor determinants (`network too large` above that). Every unknown is N / D with one determinant D, checked
+exactly at a point.
+
+**Readout (`solve.readout`).** The consequence for the target t is a polynomial in t: t D - N for a flow or
+difference; the component's law with the solved difference and flow for a coefficient; with a parameter, the
+resultant of the target's relation (affine in the parameter) and the law raised to an integer power. Its common
+monomial factor is divided out. It is refused as
+
+- `consequence zero`: every coefficient vanishes;
+- `target cancels`: the target drops out;
+- `readout zero`: the only root is t = 0;
+- `consequence divisible by target`: t divides the consequence;
+- `readout degree > 2`: the degree in t is above 2;
+- `readout branch not uniform`: a degree-2 root changes branch between sample states;
+- `readout trivial`: the readout has fewer than three quantities (one component's law, or two equal quantities);
+- `readout not explicit`: the target occurs other than as a non-negative integer power (not reached by networks);
+- `network too large`, `network expression too large`, `expression too large`: a core above 4 unknowns or a polynomial
+  above 4,000 terms;
+- `network no state`: no positive sample state in 20 tries;
+- `readout check failed`, `readout not exact at a sample state`: the readout does not reproduce a sample state
+  exactly (a failed self-check; not expected).
+
+Degree 1 gives t = -a0 / a1, degree 2 the root (-a1 + s sqrt(a1^2 - 4 a2 a0)) / (2 a2) whose branch s holds at the
+sample states; the branch is recorded in the trajectory. Of the written forms with and without negative powers, the
+shorter is kept. Every accepted readout is evaluated exactly at two sample states (random positive rationals for the
+coefficients and the source value, the rest solved) and must equal the target's value there.
+
+**Substitution.** An observed coefficient of the readout may then be eliminated by a law of the generator, through
+the generator's own substitution step and weights (`p_sub`), so a coefficient may itself be a derived law.
+
+A network draw returns the same `(trajectory, expression, prefix tokens, names)` as `derive.sample`, so max_written,
+simplification, the redraw counts and `max_redraws` apply to it unchanged. Refused networks and readouts are counted
+in `derivation_redrawn` under the causes above.

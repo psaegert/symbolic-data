@@ -18,6 +18,15 @@ All notable changes to `symbolic-data` are documented here. The format follows
   refused. Exact numbers beyond 64 bits and substitutions beyond 100,000 nodes are
   generator errors, so the rare draw whose exact arithmetic grows without bound is redrawn instead of hanging a
   worker. `derivation.weights` overrides the prior's weights.
+- **Networks in the derivation prior** (`derivation.networks`, default off; see [docs/derivation.md](docs/derivation.md)):
+  with probability `share`, a draw is a network of typed two-terminal components (series, parallel or bridge, 2 to 5
+  components, one driving source, power-law material laws), solved jointly and read out explicitly for a flow, a
+  difference or a coefficient in terms of other observed quantities. The linear premises are solved by exact
+  elimination with a rank and consistency test at random rational points; readouts of degree above 2 in the target,
+  consequences divisible by the target and readouts whose target cancels are refused, each counted by cause in
+  `derivation_redrawn`; the branch of a degree-2 readout is recorded. Observed coefficients may be eliminated by laws
+  of the generator. Without the key, or with `share: 0`, every draw is unchanged. `derivation.networks` refuses
+  unknown keys.
 - **Trials drawn together** (`sampling.batch_trials`, default false; see [docs/sampling.md](docs/sampling.md)): a
   generated problem's trials are drawn in chunks of 1, 4, 16, 64, ... (`GenerativeCatalog.realize_trials`), with
   every box of a chunk drawn, and its first rows evaluated, in one pass. Same distribution of problems, fewer calls;

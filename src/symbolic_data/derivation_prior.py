@@ -9,11 +9,16 @@ is non-finite. Every redraw is counted by cause in ``derivation_redrawn``. After
 consecutive redraws (default 10,000) the draw raises ``NoValidSampleFoundError`` with the counts, so a config that
 lets no draw through stops instead of looping.
 
+With ``derivation.networks.share`` > 0, each accepted skeleton is a network draw (``symbolic_data.derivation.network``)
+with that probability, decided once per skeleton, and its redraws are network draws too; a refused network or readout
+is redrawn and counted under its cause (for example ``network inconsistent`` or ``readout degree > 2``). Without the
+key, or with ``share: 0``, no random number is used for the choice, so the draws are those of the generator alone.
+
 Simplification uses the catalog's own engine and ``simplify_mode``. The Lample-Charton parts of the config (operator
 weights, length prior, typed slots) are unused by the draws; the catalog keeps them so that stored skeletons, the
 holdout and data sampling work as for every catalog. Literal values are the prior's own, so ``literal_prior`` is
 unused for skeletons. The prior's weights can be overridden in the ``derivation.weights`` mapping. Unknown keys,
-in ``derivation`` or in its ``weights``, are refused.
+in ``derivation``, its ``weights`` or its ``networks``, are refused.
 """
 from __future__ import annotations
 
@@ -25,6 +30,8 @@ import numpy as np
 from simplipy.utils import codify, explicit_constant_placeholders
 
 from symbolic_data.derivation import derive as D
+from symbolic_data.derivation import network as N
+from symbolic_data.derivation import solve as S
 from symbolic_data.config_io import load_config
 from symbolic_data.errors import NoValidSampleFoundError
 from symbolic_data.generative import LampleChartonCatalog, register_generative_catalog
@@ -32,11 +39,12 @@ from symbolic_data.paths import substitute_root_path
 
 MAX_WRITTEN = 128            # default of derivation.max_written: longer than this as written -> redraw
 MAX_REDRAWS = 10_000         # default of derivation.max_redraws: consecutive redraws before NoValidSampleFoundError
-DERIVATION_KEYS = ("max_written", "max_tries", "max_redraws", "weights")
+DERIVATION_KEYS = ("max_written", "max_tries", "max_redraws", "weights", "networks")
 
 
 def check_derivation_params(params: dict[str, Any]) -> None:
-    """Refuse unknown keys in the ``derivation`` block and in its ``weights``, naming the valid ones."""
+    """Refuse unknown keys in the ``derivation`` block, in its ``weights`` and in its ``networks``, naming the valid
+    ones."""
     unknown = sorted(set(params) - set(DERIVATION_KEYS))
     if unknown:
         raise ValueError(f"derivation: unknown keys {unknown}; valid keys are {list(DERIVATION_KEYS)}")
@@ -46,6 +54,8 @@ def check_derivation_params(params: dict[str, Any]) -> None:
     unknown = sorted(set(weights) - set(D.W))
     if unknown:
         raise ValueError(f"derivation.weights: unknown keys {unknown}; valid keys are {sorted(D.W)}")
+    if params.get("networks") is not None:
+        N.check_params(params["networks"])
     max_redraws = params.get("max_redraws", MAX_REDRAWS)
     if isinstance(max_redraws, bool) or not isinstance(max_redraws, int) or max_redraws < 1:
         raise ValueError(f"derivation.max_redraws must be an integer >= 1 (got {max_redraws!r})")
@@ -83,6 +93,9 @@ class DerivationCatalog(LampleChartonCatalog):
         weights = dict(self.derivation_params.get("weights") or {})
         max_written = self.derivation_params.get("max_written", MAX_WRITTEN)
         max_redraws = int(self.derivation_params.get("max_redraws", MAX_REDRAWS))
+        networks = self.derivation_params.get("networks") or {}
+        share = float(networks.get("share", 0.0))
+        network = share > 0 and rng.random() < share   # no random number at share 0: the generator's draws unchanged
         redrawn: Counter = Counter()      # this call's redraws by cause
 
         def redraw(cause: str) -> None:
@@ -94,7 +107,13 @@ class DerivationCatalog(LampleChartonCatalog):
 
         while True:
             try:
-                _tr, _e, raw, _names = D.sample(rng, n_names=len(self.variables), **weights)
+                if network:
+                    _tr, _e, raw, _names = N.sample(rng, networks, n_names=len(self.variables), **weights)
+                else:
+                    _tr, _e, raw, _names = D.sample(rng, n_names=len(self.variables), **weights)
+            except S.Rejected as ex:  # a refused network or readout, by cause
+                redraw(ex.cause)
+                continue
             except Exception as ex:   # noqa: BLE001 -- any generator error is a redraw
                 redraw("generator error " + type(ex).__name__)
                 continue
