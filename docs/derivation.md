@@ -242,8 +242,9 @@ continued past the time it reaches zero), `no real point` (the law's solution is
 are), `unevaluated` (its inputs are never real, or its values lie beyond about 10^39456, far outside any float;
 such points are skipped and counted per law as `large`), `fail` (a check holds at no point). A law that is real
 nowhere or fails everywhere at the first points gets up to 200 more points, with leaves spread over eight decades and
-a failing check evaluated again at 160 digits only, before its verdict. A draw takes the first of fail, no real point, partial, unevaluated, pass that any of its laws has. Notes
-flag a rate whose held quantities themselves depend on the differentiation variable.
+a failing check evaluated again at 160 digits only, before its verdict. A draw takes the first of fail, no real point,
+partial, unevaluated, pass that any of its laws has. Notes flag a rate whose held quantities themselves depend on the
+differentiation variable.
 
 New relation kinds plug in through `replay.RULES`: `rule(ctx, q, node, env) -> [(check name, residual, scale)]`,
 raising `replay.Skip` where a point is outside the law's real domain.
