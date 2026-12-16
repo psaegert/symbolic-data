@@ -51,6 +51,43 @@ After `max_redraws` consecutive redraws, the draw raises `NoValidSampleFoundErro
 This is an error path, not a limit on the prior: it changes no accepted draw. It stops a config that lets no draw
 through (for example, an override that makes every generator call fail) instead of looping.
 
+## Binding units (`derivation.weights.bind_units`)
+
+Off by default; with it off every draw is the same as before and no extra random number is drawn. Units are vectors
+of exponents over three base dimensions. Without binding, a term whose unit is incomplete is usually completed by
+something new: a fresh constant or a fresh input carrying exactly the leftover unit, so almost every input of a law
+ends up with a unit of its own. With `bind_units: true`:
+
+- **The setting comes first.** Before any relation, the draw fixes its units: 1 + Poisson(`setting_kinds`) distinct
+  dimensional units (each drawn by `unit_comp`), plus dimensionless. `setting_kinds` defaults to 1.5, a mean of 2.5
+  dimensional units per draw. It is a modelling premise (a physical setting has a few base dimensions), not a value
+  fitted to any benchmark.
+- **Fresh quantities take a unit of the setting.** Every site that drew a fresh unit (a fresh input, a rate law's
+  quantity and independent variable, a balance's inner quantity, a rate factor, the output, a function's argument, a
+  network's across and through units) draws one of the setting's units instead.
+- **Derived units stay derived.** Like terms, copies, initial values, amplitudes and coefficients get the unit their
+  structure implies. Every input's unit then lies in the span of the setting's units.
+- **A term's leftover unit is completed**, in this order: by an existing quantity raised to an exponent in
+  ±1, ±2, ±1/2 (with probability `complete_match` when a new quantity could match too); by a new quantity of a
+  setting unit raised to such an exponent; or by the relation's declared scale, a fitted coefficient carrying the
+  leftover unit, at most `scales` (default 1) per relation. Otherwise the term is drawn again with the generator's
+  state restored, up to `term_tries` (default 30) times, and then the draw is redrawn (`NoUnitCompletion`, counted by
+  the catalog as `generator error NoUnitCompletion`).
+- Deliberate violations keep their rate: a term left incomplete on purpose (constraint C1, at `eps * rel["C1"]` per
+  site) stays incomplete. Binding governs how a term is completed, not whether.
+
+Counters, per draw, in `Gen.unit_stats` (the generator of the last draw is `derive.LAST["gen"]`):
+`matched an existing quantity`, `matched a new quantity of a setting kind`, `declared scale`, `term redrawn`,
+`draw redrawn`, and `rescue` (no existing quantity matched where an unbound draw would have invented a quantity or a
+constant; counted per attempt, redrawn attempts included).
+
+Measured on 2,000 seeded generator draws at the defaults (before simplification): completions split 30 % existing
+quantity, 39 % new quantity of a setting unit, 32 % declared scale. Term redraws average 0.23 per completion and 0.16
+per term; 6.4 % of terms need at least one, the 99th percentile is 4, the 99.9th is 11 and the largest seen was 26
+of the 30 allowed; no draw was redrawn. A heavier tail would show as generator time. Lengths and generator time stay
+at the unbound values (median 33 against 35 tokens as written, about 12 ms per draw). Each draw has about 2.0
+dimensional units against 5.9 unbound, and 2.7 distinct units among 7.3 inputs against 6.4 among 8.6.
+
 ## Networks (`derivation.networks`)
 
 A network draw replaces the generator's draw with probability `share`. It joins typed two-terminal components at

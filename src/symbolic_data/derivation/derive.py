@@ -65,6 +65,12 @@ W = dict(
     exact={2: 4, 3: 2, 4: 1.5, Fr(1, 2): 4, Fr(1, 3): 1, Fr(3, 2): 1, Fr(1, 4): 1, Fr(2, 3): .5, Fr(3, 4): .5, 5: .5, 8: .3},
     pi_q={1: .4, 2: .25, 4: .15, Fr(1, 2): .1, Fr(1, 4): .05, Fr(3, 4): .05}, pi_a={1: .79, 2: .1, -1: .06, Fr(1, 2): .05},
     p_full=0.5, max_digits=15, box_scale=5.0,
+    # ---- binding units (off: every draw as before, no extra random number)
+    bind_units=False,        # the setting's kinds are drawn first; a term's unit is completed only by matching
+    setting_kinds=1.5,       # kinds in the setting: 1 + Poisson(setting_kinds) distinct dimensional units, plus
+                             # dimensionless; every quantity drawn fresh takes one of them (mean 2.5 dimensional kinds)
+    scales=1,                # declared scales (a dimensional coefficient) per relation, the last way to complete
+    term_tries=30,           # tries for a term to complete its unit before the draw is redrawn
     # ---- realism constraints: C2 functions by the family weights; C4 exponents by the exponent table
     fam_w=FAM_W, ref_exp=REF_EXP, varexp=0.1,
     rel={"C1": 1.0, "C2": 0.4, "C3": 1.0, "C4": 1.0},     # relative site rates
@@ -93,6 +99,10 @@ class Gen:
         self.tau_of = {}                                       # id(relation node) -> tau it was drawn at (explorer)
         self.redraws, self.solved = collections.Counter(), collections.Counter()   # solver conditioning
         self.rate_of, self.law_of = {}, {}                     # rate quantity -> (quantity, independent); eliminated -> law
+        self.unit_stats = collections.Counter()                # binding units: how each incomplete term was completed
+        self.kinds, self.scale_budget = None, 0
+        if self.W["bind_units"]:
+            self.kinds = self.setting()
 
     # ---------------------------------------------------------------- primitives
     def r(self):
@@ -132,6 +142,25 @@ class Gen:
     def rand_unit(self):
         return tuple(Fr(self.cat(self.W["unit_comp"])) for _ in range(D))
 
+    def setting(self):
+        """Binding units: the setting's kinds, drawn before any relation: 1 + Poisson(setting_kinds) distinct
+        dimensional units (by unit_comp) and the dimensionless kind."""
+        k, kinds = 1 + self.pois(self.W["setting_kinds"]), []
+        while len(kinds) < k:
+            u = self.rand_unit()
+            if u != Z and u not in kinds:
+                kinds.append(u)
+        return kinds + [Z]
+
+    def fresh_unit(self):
+        """The unit of a quantity drawn fresh: one of the setting's kinds under binding units, else drawn by
+        unit_comp (rand_unit, as before)."""
+        if self.kinds is None:
+            return self.rand_unit()
+        i = int(self.rng.integers(len(self.kinds)))
+        self.bits += np.log2(len(self.kinds))
+        return self.kinds[i]
+
     def live(self, used):
         return [q for q in self.unit if q not in used and q not in self.dead and q not in self.outs and self.count[q]]
 
@@ -139,7 +168,7 @@ class Gen:
         live = self.live(used)
         w = np.array([self.count[q] for q in live] + [self.W["theta_q"]], float)
         i = int(self.rng.choice(len(w), p=w / w.sum()))
-        return live[i] if i < len(live) else self.newq(self.rand_unit())
+        return live[i] if i < len(live) else self.newq(self.fresh_unit())
 
     def fitted(self):
         while True:
@@ -167,13 +196,28 @@ class Gen:
     # ---------------------------------------------------------------- terms
     def term(self, U, excl, sign=1, min_free=0, coef_ok=True, pre=()):
         """A signed monomial completed to unit U (C1 relaxed: left incomplete). C2 relaxed: one factor may be a
-        function, from the full vocabulary, of a term of any unit."""
+        function, from the full vocabulary, of a term of any unit. Under binding units a term that cannot complete its
+        unit is drawn again (term_tries times, then the draw is redrawn: Unsolvable)."""
+        if self.kinds is None:
+            return self._term(U, excl, sign, min_free, coef_ok, pre)
+        for _ in range(self.W["term_tries"]):
+            snap, budget = self.snapshot(), self.scale_budget
+            try:
+                return self._term(U, excl, sign, min_free, coef_ok, pre)
+            except UnitsUnbound:
+                self.restore(snap)
+                self.scale_budget = budget
+                self.unit_stats["term redrawn"] += 1
+        self.unit_stats["draw redrawn"] += 1
+        raise NoUnitCompletion("units: a term found no completion")
+
+    def _term(self, U, excl, sign, min_free, coef_ok, pre):
         facs, used = list(pre), set(excl) | {b[1] for b, _ in pre if b[0] == "q"}
         for b, _ in pre:
             if b[0] == "q":
                 self.count[b[1]] += 1
         if self.relax("C2"):                                  # C2: a function atom
-            arg = self.term(self.rand_unit(), used, min_free=1)
+            arg = self.term(self.fresh_unit(), used, min_free=1)
             facs.append((("f", self.cat(self.W["fam_w"]), 1, arg), Fr(1)))
         k = self.W["root_free_factors" if self.at_root else "free_factors"]
         for _ in range(max(min_free - len(pre), self.pois(k))):
@@ -186,22 +230,54 @@ class Gen:
             if b[0] == "q" and not isinstance(a, tuple):
                 res = uadd(res, uscale(self.unit[b[1]], a), -1)
         if res != Z and not self.relax("C1"):                 # C1: complete the unit
-            cands = [(q, a) for q in self.unit if q not in used and q not in self.dead and q not in self.outs
-                     for a in MATCH if uscale(self.unit[q], a) == res]
-            if cands and self.r() < self.W["complete_match"]:
-                q, a = cands[int(self.rng.integers(len(cands)))]
-                facs.append((("q", q), Fr(a)))
-                self.count[q] += 1
-            elif self.r() < self.W["unit_const"]:
-                coef = self.fitted()
+            if self.kinds is not None:
+                coef = self.bind(res, used, facs)
             else:
-                a = Fr(self.cat(self.W["complete_exp"]))
-                q = self.newq(uscale(res, 1 / a))
-                self.count[q] += 1
-                facs.append((("q", q), a))
+                cands = [(q, a) for q in self.unit if q not in used and q not in self.dead and q not in self.outs
+                         for a in MATCH if uscale(self.unit[q], a) == res]
+                if cands and self.r() < self.W["complete_match"]:
+                    q, a = cands[int(self.rng.integers(len(cands)))]
+                    facs.append((("q", q), Fr(a)))
+                    self.count[q] += 1
+                elif self.r() < self.W["unit_const"]:
+                    coef = self.fitted()
+                else:
+                    a = Fr(self.cat(self.W["complete_exp"]))
+                    q = self.newq(uscale(res, 1 / a))
+                    self.count[q] += 1
+                    facs.append((("q", q), a))
         if coef is None and coef_ok:
             coef = self.coefficient()
         return ("T", sign, coef, facs)
+
+    def bind(self, res, used, facs):
+        """Binding units: complete a term's leftover unit res (appends to facs; returns a declared scale or None).
+        By matching: an existing quantity to an exponent in MATCH (with probability complete_match when a new quantity
+        of a setting kind could match too, as before), else a new quantity of a setting kind. Else the relation's
+        declared scale, a fitted coefficient carrying res (at most `scales` per relation). Else UnitsUnbound: the term
+        is drawn again. A rescue (no existing quantity matches, where the unbound prior invented a quantity or a
+        constant) is counted however it ends."""
+        free = [q for q in self.unit if q not in used and q not in self.dead and q not in self.outs]
+        old = [(q, a) for q in free for a in MATCH if uscale(self.unit[q], a) == res]
+        new = [(k, a) for k in self.kinds for a in MATCH if uscale(k, a) == res]
+        if not old:
+            self.unit_stats["rescue"] += 1
+        if old and (not new or self.r() < self.W["complete_match"]):
+            q, a = old[int(self.rng.integers(len(old)))]
+            self.unit_stats["matched an existing quantity"] += 1
+        elif new:
+            k, a = new[int(self.rng.integers(len(new)))]
+            q = self.newq(k)
+            self.unit_stats["matched a new quantity of a setting kind"] += 1
+        else:
+            if self.scale_budget > 0:
+                self.scale_budget -= 1
+                self.unit_stats["declared scale"] += 1
+                return self.fitted()
+            raise UnitsUnbound(res)
+        facs.append((("q", q), Fr(a)))
+        self.count[q] += 1
+        return None
 
     def pair_copy(self, t, sign):
         qs = [b[1] for b, _ in t[3] if b[0] == "q" and b[1] not in self.dead]
@@ -237,7 +313,7 @@ class Gen:
             return ("BAL", ("q", out), role, [t1, t2] + rest)
         p = Fr(self.cat(self.W["subject_exp"]))
         if role == "inside":                                   # s^p = q^a F + ...  (v^2 = u^2 + 2as for s)
-            s = self.newq(self.rand_unit())
+            s = self.newq(self.fresh_unit())
             excl.add(s)
             self.count[s] += 1
             subj = ("T", -1, None, [(("q", s), p)])
@@ -286,7 +362,7 @@ class Gen:
         root, self.at_root = self.at_root, False               # rate laws use the non-root width tables
         try:
             while True:
-                snap = self.snapshot()
+                snap, budget = self.snapshot(), self.scale_budget
                 try:
                     node = self._rate1(U, out, role, force)
                     ex_r1(node)                                  # raises if unsolvable or not isolable for the role
@@ -294,6 +370,7 @@ class Gen:
                     return node
                 except (Unsolvable, X.NotIsolable, ZeroDivisionError) as e:
                     self.restore(snap)
+                    self.scale_budget = budget
                     self.redraws[f"order 1, {role}: {e}"[:80]] += 1
         finally:
             self.at_root = root
@@ -318,12 +395,12 @@ class Gen:
 
     def _rate1(self, U, out, role, force):
         if role == "dependent":
-            y, t = out, (force if force is not None else self.newq(self.rand_unit(), "indep"))
+            y, t = out, (force if force is not None else self.newq(self.fresh_unit(), "indep"))
         elif role == "independent":
-            t, y = out, self.newq(self.rand_unit())
+            t, y = out, self.newq(self.fresh_unit())
             self.role[t] = "indep"
         else:                                                  # parameter: out is a factor of the first term
-            y, t = self.newq(self.rand_unit()), (force if force is not None else self.newq(self.rand_unit(), "indep"))
+            y, t = self.newq(self.fresh_unit()), (force if force is not None else self.newq(self.fresh_unit(), "indep"))
         self.count[y] += 1
         self.count[t] += 1
         Uy, Ut = self.unit[y], self.unit[t]
@@ -353,7 +430,7 @@ class Gen:
         root, self.at_root = self.at_root, False
         try:
             while True:
-                snap = self.snapshot()
+                snap, budget = self.snapshot(), self.scale_budget
                 try:
                     node = self._rate2(U, out, role, force)
                     ex_r2(node)
@@ -361,6 +438,7 @@ class Gen:
                     return node
                 except (Unsolvable, X.NotIsolable, ZeroDivisionError) as e:
                     self.restore(snap)
+                    self.scale_budget = budget
                     self.redraws[f"order 2, {role}: {e}"[:80]] += 1
         finally:
             self.at_root = root
@@ -387,12 +465,12 @@ class Gen:
 
     def _rate2(self, U, out, role, force):
         if role == "dependent":
-            y, t = out, (force if force is not None else self.newq(self.rand_unit(), "indep"))
+            y, t = out, (force if force is not None else self.newq(self.fresh_unit(), "indep"))
         elif role == "independent":
-            t, y = out, self.newq(self.rand_unit())
+            t, y = out, self.newq(self.fresh_unit())
             self.role[t] = "indep"
         else:
-            y, t = self.newq(self.rand_unit()), (force if force is not None else self.newq(self.rand_unit(), "indep"))
+            y, t = self.newq(self.fresh_unit()), (force if force is not None else self.newq(self.fresh_unit(), "indep"))
         self.count[y] += 1
         self.count[t] += 1
         Uy, Ut = self.unit[y], self.unit[t]
@@ -424,7 +502,7 @@ class Gen:
         ind = [q for q in self.live(used | {x}) if self.role[q] == "indep"]
         w = np.array([self.count[q] for q in ind] + [self.W["theta_q"]], float)
         i = int(self.rng.choice(len(w), p=w / w.sum()))
-        s_ = ind[i] if i < len(ind) else self.newq(self.rand_unit(), "indep")
+        s_ = ind[i] if i < len(ind) else self.newq(self.fresh_unit(), "indep")
         q = self.newq(uadd(self.unit[x], self.unit[s_], -1))
         self.rate_of[q] = (x, s_)
         return q
@@ -459,12 +537,14 @@ class Gen:
         k = "param" if kind == "arg" and self.relax("C3") else kind      # C3: an arg slot may take any order
         order = self.cat(self.W["order"][k])
         self.at_root = kind == "root"
+        budget, self.scale_budget = self.scale_budget, self.W["scales"]      # binding units: scales per relation
         if order == 0:
             node = self.balance(U, out, self.cat(self.W["role_balance"]) if force is None else "subject", force=force)
         else:
             role = self.cat(self.W["role_rate"]) if force is None else "dependent"
             node = (self.rate1 if order == 1 else self.rate2)(U, out, role, force=force)
         self.at_root = False
+        self.scale_budget = budget
         self.tau_of[id(node)] = self.eps
         self.viol_of[id(node)] = dict(self.violations - v0)
         return self.substitute(node, out, kind, ex(node))
@@ -504,7 +584,9 @@ class Gen:
         phi = self.newq(Z)
         self.count[phi] += 1
         self.count[q] += 1
+        budget, self.scale_budget = self.scale_budget, self.W["scales"]
         M = self.term(self.unit[q], {q, phi}, coef_ok=False)
+        self.scale_budget = budget
         node = ("BAL", ("q", q), "factorise", [("T", -1, None, [(("q", q), Fr(1))]), ("T", 1, M[2], M[3] + [(("q", phi), Fr(1))])])
         self.dead.add(phi)
         eps, self.eps = self.eps, float(self.rng.beta(*self.W["tau_beta"]))
@@ -513,7 +595,7 @@ class Gen:
         return ("SUB", node, [(phi, sub)])
 
     def draw(self):
-        y = self.newq(self.rand_unit())
+        y = self.newq(self.fresh_unit())
         return self.law("root", y), y
 
 
@@ -587,8 +669,17 @@ def shape(name, z, p=None):
 
 
 # ---------------------------------------------------------------- the declared solver, order 1
+class UnitsUnbound(Exception):
+    """Binding units: a term's leftover unit has no completion; the term is drawn again (Gen.term)."""
+
+
 class Unsolvable(ValueError):
     pass
+
+
+class NoUnitCompletion(Unsolvable):
+    """Binding units: a term found no completion in term_tries tries. Raised as an unsolvable relation, so a rate
+    law's retry catches it, and otherwise the catalog redraws the draw (cause `generator error NoUnitCompletion`)."""
 
 
 PHASE = {"atan", "asin", "asinh", "acosh", "atanh"}     # outer functions whose integration constant is written as a phase

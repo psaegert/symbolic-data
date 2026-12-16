@@ -15,8 +15,8 @@ quantity f_k (the flow through it). The premises are
 Topologies: ``series`` (m components in one loop with the source), ``parallel`` (m components and the source between
 two nodes) and ``bridge`` (two paths of two components each, joined between their middle nodes by a fifth, the source
 across the ends), with m = 2..5 passive components (a bridge has 5). Units come from the generator: one across unit
-and one through unit per network, drawn by ``Gen.rand_unit``, so every across-through product has the same unit; the
-coefficient's unit follows from its law, unit(f) - p unit(e).
+and one through unit per network, drawn by ``Gen.fresh_unit`` (a setting kind under binding units), so every
+across-through product has the same unit; the coefficient's unit follows from its law, unit(f) - p unit(e).
 
 A draw picks a target (a flow, a difference or a coefficient) and an observed set of m + 1 quantities: the
 coefficients and the source value, with the target removed and, with probability ``swap`` each, a further one
@@ -336,7 +336,7 @@ def draw(g, params=None):
     topology = g.cat(P["topology"])
     m = 5 if topology == "bridge" else int(g.cat(W["components"]))
     source = g.cat(W["source"])
-    Ue, Uf = g.rand_unit(), g.rand_unit()
+    Ue, Uf = g.fresh_unit(), g.fresh_unit()
     p = [Fr(1)] * m
     if topology != "bridge" and g.r() < P["nonlinear"]:
         p[int(g.rng.integers(m))] = Fr(g.cat(W["exponent"]))
