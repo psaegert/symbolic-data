@@ -27,6 +27,11 @@ pinned explicitly, never defaulted):
           sign: {mixed: 0.5, up: 0.25, down: 0.25}                # per problem
           min_count: 1                        # a contaminated instance carries >= 1 outlier
 
+``level`` accepts the ``[lo, hi]`` pair (log-uniform), ``{name: loguniform, lo, hi}`` (the same), or
+``{name: power, lo, hi, exponent}``: a density proportional to ``lambda ** exponent`` on ``[lo, hi]``, so
+``exponent: -1`` is log-uniform and an exponent above -1 puts more weight on the larger levels. The ``x`` block's
+``level`` takes the same forms.
+
 ``rate`` and ``magnitude`` accept either a named family -- ``uniform``, ``loguniform``,
 ``beta`` (a, b), ``lognormal`` (median, sigma) -- or the legacy ``[lo, hi]`` pair, which
 means Uniform for a rate and LogUniform for a magnitude. ``scale``, ``sign`` and
@@ -184,6 +189,8 @@ class NoiseSpec:
     #: How a noise draw is added to its value (symbolic_data.noise_addition): 'float' adds the noise as a double
     #: (two roundings); 'once_rounded' adds a real noise with one rounding. Outliers follow it.
     addition: str = "float"
+    #: The level's density on ``level`` is proportional to ``lambda ** level_exponent``; -1 is log-uniform.
+    level_exponent: float = -1.0
 
     @classmethod
     def parse(cls, raw: Mapping[str, Any]) -> "NoiseSpec":
@@ -232,11 +239,12 @@ class NoiseSpec:
         addition = raw.get("addition", "float")
         if addition not in ADDITIONS:
             raise ValueError(f"noise.addition must be one of {list(ADDITIONS)} (got {addition!r})")
+        level, level_exponent = _level(raw["level"], "level")
         return cls(
             p_clean=_probability(raw["p_clean"], "p_clean"),
             type_names=tuple(types),
             type_weights=tuple(weights / weights.sum()),
-            level=_bounds(raw["level"], "level", positive=True),
+            level=level,
             outlier_p_instance=_probability(outliers["p_instance"], "outliers.p_instance"),
             outlier_rate=_distribution(outliers["rate"], "outliers.rate", legacy="uniform"),
             outlier_magnitude=_distribution(outliers["magnitude"], "outliers.magnitude",
@@ -249,7 +257,52 @@ class NoiseSpec:
             x=XNoiseSpec.parse(raw["x"]) if "x" in raw else None,
             error_bars=ErrorBarSpec.parse(raw["error_bars"]) if "error_bars" in raw else None,
             addition=str(addition),
+            level_exponent=level_exponent,
         )
+
+
+#: The families a level prior may name, with their keys.
+_LEVEL_FAMILIES = {"loguniform": {"name", "lo", "hi"}, "power": {"name", "lo", "hi", "exponent"}}
+
+
+def _level(raw: Any, key: str) -> tuple[tuple[float, float], float]:
+    """Parse a level prior into ``(bounds, exponent)``: the ``[lo, hi]`` pair and ``{name: loguniform, lo, hi}``
+    are log-uniform (exponent -1); ``{name: power, lo, hi, exponent}`` has density proportional to
+    ``level ** exponent`` on ``[lo, hi]``."""
+    if not isinstance(raw, Mapping):
+        return _bounds(raw, key, positive=True), -1.0
+    name = raw.get("name")
+    if name not in _LEVEL_FAMILIES:
+        raise ValueError(f"noise.{key} mapping needs a 'name' in {sorted(_LEVEL_FAMILIES)} (got {raw!r})")
+    if set(raw) != _LEVEL_FAMILIES[name]:
+        raise ValueError(f"noise.{key} family {name!r} takes exactly {sorted(_LEVEL_FAMILIES[name] - {'name'})} "
+                         f"(got {sorted(set(raw) - {'name'})})")
+    bounds = _bounds([raw["lo"], raw["hi"]], key, positive=True)
+    exponent = float(raw.get("exponent", -1.0))
+    if not np.isfinite(exponent):
+        raise ValueError(f"noise.{key} exponent must be finite (got {raw['exponent']!r})")
+    return bounds, exponent
+
+
+def _draw_log_level(rng: np.random.Generator, bounds: tuple[float, float], exponent: float) -> float:
+    """The log of a level drawn from the density proportional to ``level ** exponent`` on ``bounds``, by the
+    inverse CDF (one uniform). The log level's density is proportional to ``exp(slope * log level)`` with
+    ``slope = exponent + 1``; slope 0 is the log-uniform draw, unchanged."""
+    log_lo, log_hi = np.log(bounds[0]), np.log(bounds[1])
+    slope = exponent + 1.0
+    if slope == 0.0:
+        return float(rng.uniform(log_lo, log_hi))
+    u, width = float(rng.uniform()), float(log_hi - log_lo)
+    if slope > 0.0:     # measured from the top, so exp never overflows
+        return float(log_hi + np.log1p((1.0 - u) * np.expm1(-slope * width)) / slope)
+    return float(log_lo + np.log1p(u * np.expm1(slope * width)) / slope)
+
+
+def _draw_level(rng: np.random.Generator, bounds: tuple[float, float], exponent: float) -> float:
+    """A level from the density proportional to ``level ** exponent`` on ``bounds`` (-1: log-uniform)."""
+    if exponent == -1.0:
+        return float(_log_uniform(rng, bounds))
+    return float(np.exp(_draw_log_level(rng, bounds, exponent)))
 
 
 def _log_uniform(rng: np.random.Generator, bounds: tuple[float, float], size: Any = None) -> Any:
@@ -342,7 +395,7 @@ def apply_noise(
         kind, level = "clean", 0.0
     else:
         kind = spec.type_names[int(rng.choice(len(spec.type_names), p=spec.type_weights))]
-        level = float(_log_uniform(rng, spec.level))
+        level = _draw_level(rng, spec.level, spec.level_exponent)
     # The outlier ruler. 'mad' measures the shove against the spread of the SIGNAL, which
     # makes its difficulty an accident of how much f happens to vary (measured: a 60x swing,
     # and a median displacement of ~3000 residual sigma -- far outside anything the
@@ -540,9 +593,10 @@ def _beta_from(raw: Any, key: str) -> tuple[float, float]:
 class XNoiseSpec:
     p_instance: float                 # of the y-noised instances
     columns: tuple[float, float]      # Beta(a, b) of the instance's per-column rate
-    level: tuple[float, float]        # the instance level ~ LogUniform
-    level_log_sd: float               # per-column jitter around it (reflected: the marginal stays log-uniform)
+    level: tuple[float, float]        # the instance level's range
+    level_log_sd: float               # per-column jitter around it (each column keeps the instance level's prior)
     p_shared_model: float             # all noised columns share one structure x shape model
+    level_exponent: float = -1.0      # the level's density is proportional to level ** level_exponent (-1: log-uniform)
 
     @classmethod
     def parse(cls, raw: Any) -> "XNoiseSpec":
@@ -550,9 +604,9 @@ class XNoiseSpec:
         sd = float(raw["level_log_sd"])
         if not (np.isfinite(sd) and sd >= 0.0):
             raise ValueError(f"noise.x.level_log_sd must be >= 0 (got {raw['level_log_sd']!r})")
+        level, exponent = _level(raw["level"], "x.level")
         return cls(_probability(raw["p_instance"], "x.p_instance"), _beta_from(raw["columns"], "x.columns"),
-                   _bounds(raw["level"], "x.level", positive=True), sd,
-                   _probability(raw["p_shared_model"], "x.p_shared_model"))
+                   level, sd, _probability(raw["p_shared_model"], "x.p_shared_model"), exponent)
 
 
 @dataclass(frozen=True)
@@ -582,6 +636,19 @@ class ErrorBarSpec:
         return w.get("y_only", 0.0) + w.get("all", 0.0) + w.get("ragged", 0.0) * self.p_ragged
 
 
+def _column_log_level(rng: np.random.Generator, center: float, x: "XNoiseSpec") -> float:
+    """One column's log level around the instance's ``center``: a log-normal jitter (``x.level_log_sd``) reflected
+    at the ends of the range, accepted as one Metropolis step for the level prior. The reflected jitter is symmetric,
+    so the step leaves the prior unchanged: a center drawn from the prior gives every column a level drawn from the
+    prior. Log-uniform accepts every step and draws nothing more; otherwise a rejected step keeps the center."""
+    log_lo, log_hi = np.log(x.level[0]), np.log(x.level[1])
+    proposal = _reflect(center + x.level_log_sd * float(rng.standard_normal()), log_lo, log_hi)
+    slope = x.level_exponent + 1.0
+    if slope != 0.0 and slope * (proposal - center) < 0.0 and rng.random() >= np.exp(slope * (proposal - center)):
+        return center
+    return proposal
+
+
 def _reflect(t: float, lo: float, hi: float) -> float:
     """Fold ``t`` into [lo, hi] by reflection at the walls (a uniform stays uniform under reflected jitter)."""
     width = hi - lo
@@ -592,15 +659,16 @@ def _reflect(t: float, lo: float, hi: float) -> float:
 
 
 def _draw_model(spec: NoiseSpec, rng: np.random.Generator, coordinate: str, level: float,
-                floor_bounds: tuple[float, float]) -> dict[str, Any]:
-    """A coordinate's noise model (registry keys), without data-dependent parameters (the input column)."""
+                floor_bounds: tuple[float, float], floor_exponent: float = -1.0) -> dict[str, Any]:
+    """A coordinate's noise model (registry keys), without data-dependent parameters (the input column). A composed
+    model's floor is drawn from the coordinate's level prior (``floor_bounds``, ``floor_exponent``)."""
     structure, params = spec.structure.draw(rng, coordinate)
     shape, param = spec.shape.draw(rng)
     model: dict[str, Any] = {"structure": structure, **params, "shape": shape, "shape_param": param,
                              "level": float(level), "composed": False}
     if STRUCTURES[structure].value_dependent and rng.random() < spec.structure.p_composed_given_value_dependent(
             coordinate):
-        model.update(composed=True, floor_level=float(_log_uniform(rng, floor_bounds)))
+        model.update(composed=True, floor_level=_draw_level(rng, floor_bounds, floor_exponent))
     if SHAPES[shape].multiplicative and not (structure == "proportional" and not model["composed"]):
         model["shape"] = "gaussian"      # multiplicative log-normal noise needs the plain proportional structure
     return model
@@ -697,15 +765,13 @@ def _errors_in_x(spec: NoiseSpec, rng: np.random.Generator, x_all: np.ndarray | 
     picked = [j for j in scaled if rng.random() < rate]
     if not picked and scaled:
         picked = [scaled[int(rng.integers(len(scaled)))]]
-    log_lo, log_hi = np.log(spec.x.level[0]), np.log(spec.x.level[1])
-    center = float(rng.uniform(log_lo, log_hi))
-    shared = (_draw_model(spec, rng, "x", 1.0, spec.x.level) if rng.random() < spec.x.p_shared_model
-              else None)
+    center = _draw_log_level(rng, spec.x.level, spec.x.level_exponent)
+    shared = (_draw_model(spec, rng, "x", 1.0, spec.x.level, spec.x.level_exponent)
+              if rng.random() < spec.x.p_shared_model else None)
     for j in picked:
-        level = float(np.exp(_reflect(center + spec.x.level_log_sd * float(rng.standard_normal()),
-                                      log_lo, log_hi)))
+        level = float(np.exp(_column_log_level(rng, center, spec.x)))
         column_model = (dict(shared, level=level) if shared is not None
-                        else _draw_model(spec, rng, "x", level, spec.x.level))
+                        else _draw_model(spec, rng, "x", level, spec.x.level, spec.x.level_exponent))
         setting = j in berkson
         out = _noise_coordinate(x_all[:, j], column_model, rng, None, [], berkson=setting,
                                 once=spec.addition == "once_rounded")
@@ -826,7 +892,8 @@ def apply_noise_full(
         return np.asarray(exact(x, y), dtype=np.float64).reshape(y.shape)
     berkson = sorted({int(j) for j in x_berkson if 0 <= int(j) < d})
     if berkson and rng.random() >= spec.p_clean:
-        model = _draw_model(spec, rng, "y", float(_log_uniform(rng, spec.level)), spec.level)
+        model = _draw_model(spec, rng, "y", _draw_level(rng, spec.level, spec.level_exponent), spec.level,
+                            spec.level_exponent)
         style = spec.error_bars.draw(rng) if spec.error_bars is not None else "none"
         xb = _errors_in_x(spec, rng, x_all, observed, style, berkson)
         y_base, x_base = y_all, x_all
@@ -863,7 +930,8 @@ def apply_noise_full(
                         outlier_scale = nn if nn > 0.0 else scale
                     draw.update(scale=scale, outlier_scale=outlier_scale)
     elif not berkson and rng.random() >= spec.p_clean:
-        model = _draw_model(spec, rng, "y", float(_log_uniform(rng, spec.level)), spec.level)
+        model = _draw_model(spec, rng, "y", _draw_level(rng, spec.level, spec.level_exponent), spec.level,
+                            spec.level_exponent)
         if small(model):
             y_exact = y_y = exact_at(x_all, y_all)
         noised = _noise_coordinate(y_y, model, rng, x_all, observed, once=spec.addition == "once_rounded")

@@ -27,7 +27,25 @@ A noised coordinate `v` (y, or one input column) is observed as
 - `sigma_i = level * s * profile_i`. The **structure** sets the profile.
 - `eps_i` is drawn from the **shape**, standardized to median 0 and robust scale 1, so a level means the same spread
   for every shape (the Cauchy shape has no variance, and the skewed shapes have a mean that differs from the median).
-- The level of y is drawn log-uniformly from `level`.
+- The level of y is drawn from the level prior `level` (see [Level priors](#level-priors)): log-uniform by default.
+
+### Level priors
+
+`level` and `x.level` take one of three spellings:
+
+| spelling | density of the level on `[lo, hi]` |
+|---|---|
+| `[lo, hi]` | log-uniform: proportional to `1 / level` |
+| `{name: loguniform, lo, hi}` | the same |
+| `{name: power, lo, hi, exponent}` | proportional to `level ** exponent` |
+
+- `exponent: -1` is log-uniform, and draws the same data as the pair.
+- An exponent above -1 puts more weight on the larger levels. For example, `exponent: -0.913` gives each decade
+  about 22 % more weight than the one below it.
+- An exponent below -1 puts more weight on the smaller levels.
+- A power level is drawn by the inverse CDF, with one uniform per draw.
+- With `lo: 1.0e-16`, `hi: 0.3` and `exponent: -0.913`, the median level is 1.7e-4, and 47.5 % of the levels are
+  below 1e-4.
 
 ### Structures
 
@@ -49,7 +67,7 @@ a constant floor under its value-dependent term, like read noise under shot nois
 
     sigma_i ** 2 = (floor * s) ** 2 + (level * s * profile_i) ** 2
 
-The floor is drawn log-uniformly from the coordinate's level range. `p_composed` is the share of all noised
+The floor is drawn from the coordinate's level prior (`level` for y, `x.level` for the inputs). `p_composed` is the share of all noised
 coordinates that carry a floor, so it may not exceed the total weight of the value-dependent structures.
 
 ### Shapes
@@ -76,9 +94,13 @@ The optional `x` block noises input columns. It applies only to instances whose 
 2. It draws a rate `r ~ Beta(mean * concentration, (1 - mean) * concentration)` from `x.columns`. Each observed input
    column with a nonzero scale is noised with probability `r`, and at least one is (beta-binomial). This makes "every
    input carries errors" a common outcome, not a product of independent coin flips.
-3. The noised columns' levels share an instance level, drawn log-uniformly from `x.level`. Each column's level is the
-   instance level with a log-normal jitter of standard deviation `x.level_log_sd`, reflected at the ends of the range,
-   so each column's level is still log-uniform on `x.level`.
+3. The noised columns' levels share an instance level, drawn from the level prior `x.level`.
+   - Each column's level is the instance level with a log-normal jitter of standard deviation `x.level_log_sd`,
+     reflected at the ends of the range.
+   - The jitter is accepted as one Metropolis step for the prior. Where the step is rejected, the column keeps the
+     instance level.
+   - A log-uniform prior accepts every step.
+   - Either way, each column's level follows the prior.
 4. With probability `x.p_shared_model`, all noised columns share one structure x shape model (one instrument).
    Otherwise each column draws its own.
 
@@ -161,7 +183,7 @@ above.
 | key | value |
 |---|---|
 | `p_clean` | the probability that an instance stays clean (outliers can still apply) |
-| `level` | `[lo, hi]`: y's level, log-uniform |
+| `level` | y's level prior: `[lo, hi]` (log-uniform), or a mapping (see [Level priors](#level-priors)) |
 | `structure.weights` | a weight per structure; zero weights drop a structure, and at least one weight is positive |
 | `structure.power_exponent`, `structure.input_slope`, `structure.random_log_sd` | `[lo, hi]` ranges of the structures' parameters (`input_slope` may be negative) |
 | `structure.p_composed` | the share of noised coordinates with a floor |
@@ -169,7 +191,7 @@ above.
 | `shape.student_t_df`, `shape.skew_normal_alpha`, `shape.asymmetric_laplace_kappa` | `[lo, hi]` ranges of the shapes' parameters |
 | `x.p_instance` | the share of y-noised instances with errors in x |
 | `x.columns` | `{mean, concentration}` of the Beta distribution of the per-instance column rate |
-| `x.level` | `[lo, hi]`: the instance level of the noised columns, log-uniform |
+| `x.level` | the prior of the noised columns' instance level, spelled as `level` |
 | `x.level_log_sd` | the per-column jitter of the level, on the log scale (`0` gives every column the instance level) |
 | `x.p_shared_model` | the probability that all noised columns share one model |
 | `error_bars.styles` | a weight per style |

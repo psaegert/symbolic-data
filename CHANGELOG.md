@@ -18,6 +18,11 @@ All notable changes to `symbolic-data` are documented here. The format follows
   refused. Exact numbers beyond 64 bits and substitutions beyond 100,000 nodes are
   generator errors, so the rare draw whose exact arithmetic grows without bound is redrawn instead of hanging a
   worker. `derivation.weights` overrides the prior's weights.
+- **Power-law noise levels**: `noise.level` and `noise.x.level` accept `{name: power, lo, hi, exponent}`, a level
+  density proportional to `level ** exponent` on `[lo, hi]`, and `{name: loguniform, lo, hi}` (see
+  [docs/noise.md](docs/noise.md#level-priors)). The `[lo, hi]` pair keeps its meaning and its draws. A composed
+  model's floor follows the coordinate's level prior. Each input column's jittered level is accepted as one Metropolis
+  step, so it keeps the prior.
 - **Trials drawn together** (`sampling.batch_trials`, default false; see [docs/sampling.md](docs/sampling.md)): a
   generated problem's trials are drawn in chunks of 1, 4, 16, 64, ... (`GenerativeCatalog.realize_trials`), with
   every box of a chunk drawn, and its first rows evaluated, in one pass. Same distribution of problems, fewer calls;
