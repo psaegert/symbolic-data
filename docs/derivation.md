@@ -219,8 +219,8 @@ from symbolic_data.derivation import derive, replay
 
 tr, e, tokens, names = derive.sample(np.random.default_rng(0))
 report = replay.check(tr, e, rng=np.random.default_rng(1))
-report["verdict"]        # pass | partial | no real point | unevaluated | fail
-report["laws"]           # one entry per law: kind, role, verdict, checks {name: [holds, fails]}, worst residual
+report["verdict"]        # pass | extinction | unevaluated | no real point | fail
+report["laws"]           # one entry per law: kind, role, verdict, points, checks {name: [holds, fails]}, worst residual
 report["composition"]    # the formula against the root law's value
 ```
 
@@ -230,29 +230,33 @@ and evaluated with mpmath, apart from the generator's solver:
 | law (info only) | what is checked (info only) |
 |---|---|
 | balance | the sum of its terms vanishes at the law's solution (where the solved quantity enters under an even root, as q^num = (-rest / S)^den) |
-| order-1 rate law | (dy/dt)^num = (sum_k c_k (y - r)^a_k t^b_k)^den for p = num/den along the solution, and y(t0) = y0 where the integration constant is an initial value |
+| order-1 rate law | (dy/dt)^num = (sum_k c_k (y - r)^a_k t^b_k)^den for p = num/den along the solution, and y(t0) = y0 (t(y0) = t0 when solved for t) where the integration constant is an initial value; solved for a coefficient, the law's solution for y meets y(t0) = y0 and the coefficient's value at the point puts the point on it (or on the solution for t) |
 | order-2 law | y'' = sum c_u (y - r) + sum c_v y' + sum c_s along the solution |
 | rate | the quantity equals the partial derivative of the differentiated law, the law's other quantities held fixed |
 | network | the readout equals the target at exact states of the network (potentials falling along every passive component, positive path flows, the coefficients their laws give), points on the solution set of the network's premises |
 | composition | the formula at the leaves equals the root law's value computed law by law |
 
 Rates and second derivatives come from the solution by numerical differentiation (implicitly where a law is solved for
-its independent variable or a coefficient). Points are random positive rationals for the leaves, with every
-intermediate computed from its own law; a law is checked at 3 to 16 points. A check holds within a relative 1e-12 of
-its scale. One that misses is evaluated again at 160 and 640 digits, then gets a float floor: how far its residual
-moves when every float literal of the solutions moves by 1e-15 (folded float coefficients carry their rounding, which
-a steep function such as exp of a large argument can raise above 1e-12; a wrong solution misses by orders of
-magnitude more). Holds within the floor are counted per law (`float`).
+its independent variable or a coefficient). Points are random positive rationals for the leaves, alternating between
+p/q with p, q in 1..30 and the same spread over eight decades, with every intermediate computed from its own law.
+Every law is evaluated at 16 points or more where it is real at all: up to 32 sweeps of all laws, then up to 200 wide
+points for each law still short. An order-1 law whose start-against-reference sign (y0 - r) was unknown when it was
+solved needs 4 points on each side as well, since its solution takes a different form on each. A check holds within a
+relative 1e-12 of its scale. One that misses is evaluated again at 160 and 640 digits, and where the point's values
+exceed 10^600, once more with as many digits as they have (at most 50,000: terms that large can cancel to a small
+residual); then it gets a float floor: how far its residual moves when every float literal of the solutions moves by
+1e-15 (folded float coefficients carry their rounding, which a steep function such as exp of a large argument can
+raise above 1e-12; a wrong solution misses by orders of magnitude more). Holds within the floor are counted per law
+(`float`).
 
-Verdicts per law: `pass` (every check holds at every point), `partial` (a check holds at some points and not at
-others: the solution extends the premise beyond its real domain, as y = x^2 from sqrt(y) = x at x < 0, or a decay
-continued past the time it reaches zero), `no real point` (the law's solution is real at no point where its inputs
-are), `unevaluated` (its inputs are never real, or its values lie beyond about 10^39456, far outside any float;
-such points are skipped and counted per law as `large`), `fail` (a check holds at no point). A law that is real
-nowhere or fails everywhere at the first points gets up to 200 more points, with leaves spread over eight decades and
-a failing check evaluated again at 160 digits only, before its verdict. A draw takes the first of fail, no real point,
-partial, unevaluated, pass that any of its laws has. Notes flag a rate whose held quantities themselves depend on the
-differentiation variable.
+Verdicts per law: `pass` (every check holds at every evaluated point), `fail` (a check misses at an evaluated point),
+`extinction` (every miss is the rate law's at a point past the time its solution reaches the reference state, where
+y - r changes sign or touches zero between t0 and the point's t: a decay that reaches zero in finite time, as
+(sqrt(y0) - k t / 2)^2 from dy/dt = -k sqrt(y), continued past it; the law holds everywhere else), `no real point`
+(the law's solution is real at no point where its inputs are), `unevaluated` (its inputs are never real, or its values
+lie beyond about 10^39456, far outside any float; such points are skipped and counted per law as `large`). A draw
+takes the first of fail, no real point, unevaluated, extinction, pass that any of its laws has. Notes flag a rate
+whose held quantities themselves depend on the differentiation variable.
 
 New relation kinds plug in through `replay.RULES`: `rule(ctx, q, node, env) -> [(check name, residual, scale)]`,
 raising `replay.Skip` where a point is outside the law's real domain.

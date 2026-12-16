@@ -42,6 +42,12 @@ def test_draws_replay_and_most_pass(checked):
         assert verdicts.count("pass") >= 0.8 * len(rows), (arm, verdicts)
 
 
+def test_every_law_gets_its_points(checked):
+    """A law real anywhere is evaluated at min_points points (16) or more, a few rare-region laws aside."""
+    laws = [L for rows in checked.values() for _, _, r in rows for L in r["laws"] if L["points"]]
+    assert sum(L["points"] >= 16 for L in laws) >= 0.95 * len(laws)
+
+
 def test_every_law_kind_is_checked(checked):
     passed = {(L["kind"]) for rows in checked.values() for _, _, r in rows for L in r["laws"]
               if L["verdict"] == "pass" and L["holds"] > 0}
@@ -99,15 +105,17 @@ def test_a_changed_law_is_caught(checked, kind):
     tried = 0
     for i, d, L in _passing(checked, kind):
         law, _ = _corrupt_and_check(i, d, L["q"], change)
-        assert law["verdict"] in ("fail", "partial"), (kind, i, L["q"], law)
+        assert law["verdict"] == "fail", (kind, i, L["q"], law)
         tried += 1
         if tried == 5:
             break
     assert tried >= 3, kind
 
 
-def test_a_changed_initial_value_is_caught(checked):
-    """y0 replaced by another quantity: the rate law still holds, the initial value does not, so the law fails."""
+@pytest.mark.parametrize("role", ["dependent", "parameter"])
+def test_a_changed_initial_value_is_caught(checked, role):
+    """y0 replaced by another quantity: the rate law still holds, the initial value does not, so the law fails (a law
+    solved for a parameter too: its start is checked through the law's solution for y)."""
     def change(ctx, q):
         n = ctx.rel[q]
         d = dict(n[3])
@@ -115,10 +123,33 @@ def test_a_changed_initial_value_is_caught(checked):
         ctx.rel[q] = (n[0], n[1], n[2], d)
     tried = 0
     for i, d, L in _passing(checked, "R1", check="initial value"):
-        if R.Context(d[0], d[1]).rel[L["q"]][3]["y0"] is None:
+        if L["role"] != role or R.Context(d[0], d[1]).rel[L["q"]][3]["y0"] is None:
             continue
         law, _ = _corrupt_and_check(i, d, L["q"], change)
         assert law["checks"]["rate law"][1] == 0 and law["verdict"] == "fail", (i, law)
+        tried += 1
+        if tried == 3:
+            break
+    assert tried >= 2
+
+
+def test_a_parameter_solved_from_another_start_is_caught(checked):
+    """A law solved for a parameter, its formula rebuilt from another start: every level curve still solves the rate
+    law, but the parameter's value no longer puts the point on the solution through the start."""
+    def change(ctx, q):
+        n = ctx.rel[q]
+        d = dict(n[3])
+        d["y0"] = ("q", d["t"][1])
+        ctx.sol[q] = D.ex((n[0], n[1], n[2], d))
+    tried = 0
+    for i, d, L in _passing(checked, "R1", check="inverse"):
+        if R.Context(d[0], d[1]).rel[L["q"]][3]["y0"] is None:
+            continue
+        try:
+            law, _ = _corrupt_and_check(i, d, L["q"], change)
+        except (D.Unsolvable, X.NotIsolable, ZeroDivisionError):
+            continue
+        assert law["checks"]["inverse"][1] > 0 and law["verdict"] == "fail", (i, law)
         tried += 1
         if tried == 3:
             break
@@ -132,7 +163,7 @@ def test_a_changed_rate_is_caught(checked):
     tried = 0
     for i, d, L in _passing(checked, "DIFF"):
         law, _ = _corrupt_and_check(i, d, L["q"], change)
-        assert law["verdict"] in ("fail", "partial"), (i, law)
+        assert law["verdict"] == "fail", (i, law)
         tried += 1
         if tried == 3:
             break
@@ -149,7 +180,7 @@ def test_a_changed_network_is_caught(checked):
     tried = 0
     for i, d, L in _passing(checked, "NET", arms=("networks",)):
         law, _ = _corrupt_and_check(i, d, L["q"], change)
-        assert law["verdict"] in ("fail", "partial"), (i, law)
+        assert law["verdict"] == "fail", (i, law)
         tried += 1
         if tried == 5:
             break
@@ -203,6 +234,29 @@ def test_a_failing_check_is_evaluated_again_at_more_digits():
     assert R._holds(*res[0][1:])
 
 
+def _rate1(terms, y0=("q", 3), r=None, role="dependent"):
+    """An order-1 law in q0(q1) (q0 solved for in the dependent role) with start q0(0) = y0."""
+    d = {"y": ("q", 0), "t": ("q", 1), "p": Fr(1), "r": r, "terms": terms, "param": None, "regime": "real",
+         "tanh": False, "y0": y0, "t0": None}
+    return ("R1", ("q", 0), role, d)
+
+
+def test_a_decay_continued_past_zero_is_extinction_not_failure():
+    """dy/dt = -k sqrt(y) from y0 reaches zero at t = 2 sqrt(y0) / k; its solution (sqrt(y0) - k t / 2)^2 rises again
+    after that. The misses lie past that time, so the law is extinction, and holds before it."""
+    tr = _rate1([(Fr(1, 2), Fr(0), ("T", -1, None, [(("q", 2), Fr(1))]))])
+    law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
+    assert law["verdict"] == "extinction" and law["extinct"] > 0 and law["holds"] > 0 and law["fails"] == 0
+
+
+def test_a_start_of_unknown_sign_is_checked_on_both_sides():
+    """dy/dt = -k / (y - r): the sign of y0 - r picks the solution's branch, and was unknown when it was solved, so
+    both sides of r get points."""
+    tr = _rate1([(Fr(-1), Fr(0), ("T", 1, None, [(("q", 2), Fr(1))]))], r=("T", 1, None, [(("q", 4), Fr(1))]))
+    law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
+    assert min(law["sides"].values()) >= 4 and law["points"] >= 16
+
+
 def test_a_new_node_kind_registers_a_rule(monkeypatch):
     """New relations (an approximation step, say) plug in through RULES."""
     tr = _law([("T", -1, None, [(("q", 0), Fr(1))]), ("T", 1, None, [(("q", 1), Fr(1))])])
@@ -236,8 +290,9 @@ def test_a_residual_beyond_its_float_error_fails():
 
 
 def test_values_beyond_the_magnitude_bound_are_skipped_apart():
-    """q0 = exp(10^8 q1) is far beyond any float at every leaf: skipped as too large, never read as no real point."""
-    big = ("f", "exp", 1e8, ("T", 1, None, [(("q", 1), Fr(1))]))
+    """q0 = exp(10^14 q1) is far beyond any float at every leaf (q1 >= 1/30 * 10^-4): skipped as too large, never read
+    as no real point."""
+    big = ("f", "exp", 1e14, ("T", 1, None, [(("q", 1), Fr(1))]))
     tr = _law([("T", -1, None, [(("q", 0), Fr(1))]), ("T", 1, None, [(big, Fr(1))])])
     r = R.check(tr)
     law = r["laws"][0]

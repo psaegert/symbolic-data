@@ -8,8 +8,10 @@ solver:
 - a balance (``BAL``): the sum of its terms vanishes at the law's solution;
 - an order-1 rate law (``R1``): (dy/dt)^p = sum_k c_k (y - r)^a_k t^b_k along the solution, compared as
   (dy/dt)^num = RHS^den for p = num/den (an even root of the rate fixes no sign), and the initial value y(t0) = y0
-  where the constant is one (not a phase); the rate comes from the solution by numerical differentiation, implicitly
-  where the law is solved for t or for a coefficient;
+  (t(y0) = t0 when solved for t) where the constant is one (not a phase). Solved for a coefficient, the law's solution
+  for y must meet y(t0) = y0 and the coefficient's value at the point must put the point on it (or on the solution
+  for t). The rate comes from the solution by numerical differentiation, implicitly where the law is solved for t or
+  for a coefficient;
 - an order-2 law (``R2``): y'' = sum c_u (y - r) + sum c_v y' + sum c_s along the solution;
 - a rate (``DIFF``): q equals the partial derivative of x's law with respect to s (the law's other quantities held
   fixed, as the generator defines the rate); a held quantity that itself depends on s is reported as a note;
@@ -17,23 +19,24 @@ solver:
   coefficients that follow, positive in every quantity), the readout of the observed quantities equals the target.
   These points lie on the premises' variety, so this replaces an ideal-membership test of the polynomial system.
 
-Values come from random rational points: positive leaves (every quantity is positive by construction), the
-intermediates computed bottom-up from their own laws. The composition is checked too: the formula at the leaves
+Values come from random rational points: positive leaves (every quantity is positive by construction), alternately
+narrow and spread over eight decades, the intermediates computed bottom-up from their own laws. Every law gets
+min_points evaluated points where it is real at all, and an order-1 law whose sign of y0 - r was unknown when it was
+solved gets side_points on each side of its reference state. The composition is checked too: the formula at the leaves
 equals the root law's value. A point where a value is not real or not finite is skipped for the laws that need it.
 
 A check holds where its residual is within TOL of its scale. One that misses is evaluated again at 160 and 640
-digits, and one that still misses gets a float floor: how far its residual moves when every float literal of the
-solutions and the formula moves by FLOAT_EPS (the generator folds float coefficients, so a steep function can carry
-their rounding above TOL; a wrong solution misses by far more). Holds within the floor are counted (``float``).
+digits (and at as many digits as the point's largest value has, up to MAX_DPS, where that is more), and one that
+still misses gets a float floor: how far its residual moves when every float literal of the solutions and the
+formula moves by FLOAT_EPS (the generator folds float coefficients, so a steep function can carry their rounding
+above TOL; a wrong solution misses by far more). Holds within the floor are counted (``float``).
 
-Verdicts per law: ``pass`` (every check holds at every evaluated point), ``fail`` (a check holds at no evaluated
-point: the solution does not satisfy that premise), ``partial`` (a check holds at some points and not at others: the
-solution extends the premise beyond its real domain, for example y = x^2 from sqrt(y) = x where x < 0, or a decay
-continued past the time it reaches zero), ``no real point`` (the law's own solution is not real at any point where
-its inputs are, such as q from q^2 + x^2 = 0), ``unevaluated`` (its inputs are never real, or its values are
-beyond 2^MAG_MAX, which TooLarge skips and counts apart). A law that is real nowhere or fails everywhere at the first
-points gets up to ``extra_points`` more, with leaves spread over eight decades and a failing check evaluated again at
-160 digits only, before its verdict. A draw takes the first verdict of fail, no real point, partial, unevaluated, pass that
+Verdicts per law: ``pass`` (every check holds at every evaluated point), ``fail`` (a check misses at an evaluated
+point), ``extinction`` (every miss is the rate law's past the time its solution reaches the reference state, where
+y - r changes sign or touches zero between t0 and the point's t: a decay continued past zero; the law holds
+everywhere else), ``no real point`` (the law's own solution is not real at any point where its inputs are, such as q
+from q^2 + x^2 = 0), ``unevaluated`` (its inputs are never real, or its values are beyond 2^MAG_MAX, which TooLarge
+skips and counts apart). A draw takes the first verdict of fail, no real point, unevaluated, extinction, pass that
 any of its laws or its composition has.
 
 New node kinds register a rule in RULES: rule(ctx, q, node, env) -> [(check name, residual, scale)], raising Skip
@@ -181,17 +184,19 @@ class Context:
         root = tr[1] if tr[0] == "SUB" else tr
         self.root = root[1][1]
         self.rel[self.root] = root
-        self.sol, self.xsol, memo = {}, {}, {}
+        self.sol, self.xsol, self.ysol, self.tsol, self.sides, memo = {}, {}, {}, {}, {}, {}
         X.SIGNED.clear()
         try:                                                   # the same loop as derive.execute, keeping each law's solution
             for q in reversed(self.order):
                 self.sol[q] = D.ex(self.rel[q])
                 if self.rel[q][0] == "DIFF":
                     self.xsol[q] = D.ex(self.rel[q][3])
+                self._dependent(q)
                 memo[q] = D._resolve(self.sol[q], memo)
                 if not X.positive(memo[q].n):
                     X.SIGNED.add(q)
             self.sol[self.root] = D.ex(root)
+            self._dependent(self.root)
             self.e = D._resolve(self.sol[self.root], memo)
         finally:
             X.SIGNED.clear()
@@ -204,6 +209,23 @@ class Context:
             self.needs[q] = self.inputs[q] | set(D.quantities(n)) | {q}
         self.leaves = sorted(set().union(*self.inputs.values()) - set(self.sol)
                              | set(q for q in D.quantities(self.tr) if q not in self.sol))
+
+    def _dependent(self, q):
+        """An order-1 law: whether the sign of y0 - r (the start against the reference state, which picks the branch of
+        an even root through the start) was unknown when it was solved (self.sides); solved for a parameter, also its
+        solution for y (the same law in the dependent role, which the solver builds first and inverts for the
+        parameter) and, where the solver has one, for t. All in the solver's sign context."""
+        n = self.rel[q]
+        if n[0] == "R1" and n[3]["r"] is not None and D.plans(n[3])[0]["name"] not in D.PHASE:
+            b0 = D.opt(n[3]["y0"], X.ZERO) - D.ex(n[3]["r"])
+            if not (X.positive(b0.n) or X.positive((-b0).n)):
+                self.sides[q] = True
+        if n[0] == "R1" and n[2] == "parameter":
+            self.ysol[q] = D.ex(("R1", n[3]["y"], "dependent", n[3]))
+            try:
+                self.tsol[q] = D.ex(("R1", n[3]["t"], "independent", n[3]))
+            except (D.Unsolvable, X.NotIsolable, ZeroDivisionError):
+                pass
 
     def depends(self, q, s, seen=None):
         """Does quantity q depend on s through the laws of intermediates?"""
@@ -313,6 +335,10 @@ def _rates(ctx, q, node, env, d):
 
 
 def rule_rate1(ctx, q, node, env):
+    """(dy/dt)^p = RHS along the solution, and the start: y(t0) = y0 (dependent role, and a law solved for a
+    parameter, through its solution for y, which the parameter's solution must invert), t(y0) = t0 (independent
+    role). A rate law that misses past the time its solution reaches the reference state (extinction) is named so
+    (_extinct)."""
     d = node[3]
     yv, tv, y1, _ = _rates(ctx, q, node, env, d)
     rv = term_value(d["r"], env) if d["r"] is not None else mpmath.mpf(0)
@@ -320,19 +346,95 @@ def rule_rate1(ctx, q, node, env):
     p = Fr(d["p"])
     lhs = _real(y1 ** p.numerator)
     rhs = _real(mpmath.fsum(parts) ** p.denominator)
-    out = [("rate law", lhs - rhs, abs(lhs) + mpmath.fsum(abs(x) for x in parts) ** p.denominator)]
+    law = ("rate law", lhs - rhs, abs(lhs) + mpmath.fsum(abs(x) for x in parts) ** p.denominator)
     py, _ = D.plans(d)
     role = node[2]
-    if py["name"] not in D.PHASE and role != "parameter":   # the constant is an initial value: y(t0) = y0
-        y0 = env[d["y0"][1]] if d["y0"] is not None else mpmath.mpf(0)
-        t0 = env[d["t0"][1]] if d["t0"] is not None else mpmath.mpf(0)
-        if role == "dependent":
-            at = value(ctx.sol[q].n, {**env, d["t"][1]: t0})
-            out.append(("initial value", at - y0, abs(at) + abs(y0) + abs(rv)))
-        else:
+    y0 = env[d["y0"][1]] if d["y0"] is not None else mpmath.mpf(0)
+    t0 = env[d["t0"][1]] if d["t0"] is not None else mpmath.mpf(0)
+    ysol = ctx.sol[q] if role == "dependent" else ctx.ysol.get(q)
+    if not _holds(law[1], law[2]) and ysol is not None and py["name"] not in D.PHASE and _extinct(ysol, d, env, rv, t0):
+        law = ("rate law past extinction",) + law[1:]
+    out = [law]
+    if role == "parameter":
+        out.append(_inverse(ctx, q, d, env, yv, tv))
+    if py["name"] not in D.PHASE:                              # the constant is an initial value: y(t0) = y0
+        if role == "independent":
             at = value(ctx.sol[q].n, {**env, d["y"][1]: y0})
             out.append(("initial value", at - t0, abs(at) + abs(t0)))
+        else:
+            at = value(ysol.n, {**env, d["t"][1]: t0})
+            out.append(("initial value", at - y0, abs(at) + abs(y0) + abs(rv)))
     return out
+
+
+def _inverse(ctx, q, d, env, yv, tv):
+    """The parameter's value at the point puts the point on the law's solution through the start: the solution for y
+    there gives the point's y, or the solution for t (where the solver has one) gives its t. Either direction may be
+    the one that is a function along the whole solution (t(y) is, for dt/dy = k (y - r), on both sides of r). A point
+    where one direction misses and the other is not real or not finite there (a parameter of exactly 0, say) is left
+    undecided (Skip)."""
+    res, open_ = [], False
+    for sol, s, v in ((ctx.ysol[q], d["y"][1], yv), (ctx.tsol.get(q), d["t"][1], tv)):
+        if sol is None:
+            continue
+        try:
+            at = value(sol.n, env)
+        except (Skip, ZeroDivisionError):
+            open_ = True
+            continue
+        res.append(("inverse", at - v, abs(at) + abs(v)))
+        if _holds(at - v, res[-1][2]):
+            return res[-1]
+    if not res or open_:
+        raise Skip
+    return res[0]
+
+
+EXTINCT = mpmath.mpf(10) ** -10     # |y - r| at the extinction time, relative to its values at the ends of [t0, t]
+
+
+def _extinct(ysol, d, env, rv, t0):
+    """Does the solution y(s) reach the reference state r (y - r = 0) strictly between t0 and the point's t? Then a
+    rate law that misses at t misses past the extinction time: the solution of a decay that reaches its reference in
+    finite time, continued past it, where the formula no longer follows the rate law (it rises again, as
+    (sqrt(y0) - k t / 2)^2 from dy/dt = -k sqrt(y)). Found as a sign change of y - r over [t0, t], or a minimum of
+    |y - r| (golden section) inside the interval that is zero within EXTINCT of its values at the ends, both of which
+    must be clear of zero (a solution that starts at its reference state has not reached it)."""
+    tq = d["t"][1]
+    lo, hi = sorted((mp(t0), mp(env[tq])))
+    if lo == hi:
+        return False
+
+    def u(s):
+        try:
+            return value(ysol.n, {**env, tq: s}) - rv
+        except Skip:
+            return None
+    ua, ub = u(lo), u(hi)
+    if ua is None or ub is None:
+        return False
+    if ua * ub < 0:
+        return True
+    if not ua or not ub:
+        return False
+    g = (mpmath.sqrt(5) - 1) / 2
+    a, b = lo, hi
+    c, e = b - g * (b - a), a + g * (b - a)
+    uc, ue = u(c), u(e)
+    for _ in range(120):
+        if uc is None or ue is None:
+            return False
+        if abs(uc) < abs(ue):
+            b, e, ue = e, c, uc
+            c = b - g * (b - a)
+            uc = u(c)
+        else:
+            a, c, uc = c, e, ue
+            e = a + g * (b - a)
+            ue = u(e)
+    m, um = (c, uc) if uc is not None and (ue is None or abs(uc) <= abs(ue)) else (e, ue)
+    edge = EXTINCT * (hi - lo)
+    return (um is not None and lo + edge < m < hi - edge and abs(um) <= EXTINCT * min(abs(ua), abs(ub)))
 
 
 def rule_rate2(ctx, q, node, env):
@@ -445,6 +547,7 @@ def _ok(c):
 
 
 PRECISIONS = (DPS, 160, 640)    # a check that fails is evaluated again at more digits before it counts as failing
+MAX_DPS = 50000                 # the most digits a check is evaluated at, for points with values beyond 10^600
 FLOAT_EPS = 1e-15               # relative move of every float literal that measures a check's float error (about 9 ulp)
 UPSTREAM, OWN, LARGE = "upstream", "own", "large"   # why a law is not evaluable at a point: an input is not real
 # there, its own value is not, or a value is too large (TooLarge)
@@ -459,15 +562,26 @@ def _evaluate(ctx, q, n, env):
         return RULES[n[0]](ctx, q, n, env)
     except TooLarge:
         return LARGE
-    except Skip:
+    except (Skip, ZeroDivisionError):                          # a value the check needs is not real (or infinite) here
         return OWN
 
 
-def _point(ctx, leaves, only=None):
+def _point(ctx, leaves, only=None, sides=None):
     """{law: [(check, residual, scale)], or UPSTREAM / OWN where it is not evaluable at this point} and the
-    composition's (key None), at the working precision; only: the laws to check (default all)."""
+    composition's (key None), at the working precision; only: the laws to check (default all). sides (a dict) gets,
+    for each law in ctx.sides evaluated here, the sign of y0 - r at the point."""
     env = ctx.values({q: mp(v) for q, v in leaves.items()})
+    ctx.mag = max((int(mpmath.mag(v)) for v in env.values() if v and mpmath.isfinite(v)), default=0)
     out = {}
+    if sides is not None:
+        for q in ctx.sides:
+            d = ctx.rel[q][3]
+            try:
+                b0 = (env[d["y0"][1]] if d["y0"] is not None else 0) - term_value(d["r"], env)
+            except (KeyError, Skip, TooLarge):
+                continue
+            if b0:
+                sides[q] = 1 if b0 > 0 else -1
     for q, n in ctx.rel.items():
         if only is not None and q not in only:
             continue
@@ -485,14 +599,22 @@ def _point(ctx, leaves, only=None):
     return out
 
 
-def _settle(compute, res=None, precisions=PRECISIONS, floor=True):
-    """compute() at each precision in turn until every check holds. A check that still fails gets a float floor: how
-    far its residual moves when every float literal of the solutions and the formula moves by FLOAT_EPS. The generator
-    folds float constants (a fitted coefficient times 1/2, say), so a solution carries their rounding, and a steep
-    function (exp of a large argument) can raise it above TOL; a wrong solution leaves residuals far above the floor."""
+def _settle(compute, res=None, precisions=PRECISIONS, floor=True, mag=None):
+    """compute() at each precision in turn until every check holds, then, where the point's values reach 2^mag() with
+    more digits than the last precision, once more at that many digits plus 60 (at most MAX_DPS): terms of that size
+    can cancel to a check's small residual, which fewer digits cannot resolve. A check that still fails gets a float
+    floor: how far its residual moves when every float literal of the solutions and the formula moves by FLOAT_EPS.
+    The generator folds float constants (a fitted coefficient times 1/2, say), so a solution carries their rounding,
+    and a steep function (exp of a large argument) can raise it above TOL; a wrong solution leaves residuals far above
+    the floor."""
     if res is not None and (not isinstance(res, list) or all(_ok(c) for c in res)):
         return res
-    for dps in precisions[1 if res is not None else 0:]:
+    ladder = list(precisions[1 if res is not None else 0:])
+    if mag is not None:
+        need = int(mag() * 0.30103) + 60
+        if precisions[-1] < need <= MAX_DPS:
+            ladder.append(need)
+    for dps in ladder:
         with mpmath.workdps(dps):
             res = compute()
         if not isinstance(res, list) or all(_ok(c) for c in res):
@@ -513,25 +635,22 @@ def _settle(compute, res=None, precisions=PRECISIONS, floor=True):
 
 
 def _leaf(rng, wide=False):
-    """A random positive rational leaf: p/q with p, q in 1..30, times 10^k with k in -4..4 when wide (to reach the
-    narrow regions where some laws are real or hold, such as a decay before it reaches zero)."""
+    """A random positive rational leaf: p/q with p, q in 1..30, times 10^k with k in -4..4 when wide (to reach regions
+    that need leaves of different magnitudes, such as a start below its reference state, or a law real only there)."""
     v = Fr(int(rng.integers(1, 31)), int(rng.integers(1, 31)))
     return v * Fr(10) ** int(rng.integers(-4, 5)) if wide else v
 
 
-def _open(L):
-    """More points could change this law's verdict: real nowhere yet, or a check that held nowhere yet."""
-    return (not L["holds"] + L["fails"] and L["own"]) or any(f and not h for h, f in L["checks"].values())
-
-
-def check(tr, e=None, rng=None, min_points=3, max_points=16, extra_points=200, ctx=None):
+def check(tr, e=None, rng=None, min_points=16, max_points=32, extra_points=200, side_points=4, ctx=None):
     """Replay one draw (trajectory tr, formula e as derive.sample returns them). Returns a dict: verdict, laws (one
     entry per law: q, kind, role, holds, fails, skipped, own, float, verdict, worst relative residual, checks: {name:
     [holds, fails]}), composition (the same fields), notes.
 
-    Every law is evaluated at min_points points or more (up to max_points). A law that is real at none of them, or
-    has a check that holds at none of them, gets up to extra_points more points, with leaves spread over eight decades,
-    before its verdict."""
+    Points alternate between narrow leaves and leaves spread over eight decades. Sweeps of every law run until each
+    law is evaluated at min_points points (at most max_points sweeps). A law still short of min_points, or an order-1
+    law whose start-against-reference sign was unknown when it was solved and that is evaluated on one side only (or on
+    fewer than side_points points of a side), then gets up to extra_points more wide points of its own. A check that
+    misses is evaluated again at more digits, and then gets its float floor, before it counts."""
     import numpy as np
     rng = np.random.default_rng(0) if rng is None else rng
     ctx = Context(tr, e) if ctx is None else ctx
@@ -548,26 +667,34 @@ def check(tr, e=None, rng=None, min_points=3, max_points=16, extra_points=200, c
                 state = network_state(n[3], rng)
                 _record(laws[q], _settle(lambda: _network_point(n, state)))
 
-    def sweep(only, search=False):
-        """One point. In the search for a rarer region the leaves spread wider and a failing check is evaluated
-        again at 160 digits only (no float floor): a hold found there decides, a miss costs little."""
-        leaves = {q: _leaf(rng, search) for q in ctx.leaves}
+    side_count = {q: {1: 0, -1: 0} for q in ctx.sides}
+
+    def sweep(only, wide):
+        leaves = {q: _leaf(rng, wide) for q in ctx.leaves}
+        sides = {}
         with mpmath.workdps(DPS):
-            first = _point(ctx, leaves, only=None if only is None else only - {None})
-        ladder = dict(precisions=PRECISIONS[:2], floor=False) if search else {}
+            first = _point(ctx, leaves, only=None if only is None else only - {None}, sides=sides)
         for q, res in first.items():
             if only is None or q in only:
-                _record(laws[q], _settle(lambda: _point(ctx, leaves, only={q} - {None})[q], res, **ladder))
+                _record(laws[q], _settle(lambda: _point(ctx, leaves, only={q} - {None})[q], res,
+                                         mag=lambda: ctx.mag))
+                if q in sides and isinstance(res, list):
+                    side_count[q][sides[q]] += 1
 
-    for _ in range(max_points):
-        if all(L["holds"] + L["fails"] >= min_points for L in laws.values()):
+    def short(q, L):
+        return L["points"] < min_points or (q in side_count and min(side_count[q].values()) < side_points)
+
+    for i in range(max_points):
+        if all(L["points"] >= min_points for L in laws.values()):
             break
-        sweep(None)
+        sweep(None, wide=i % 2 == 1)
     for _ in range(extra_points):
-        targets = {q for q, L in laws.items() if _open(L)}
+        targets = {q for q, L in laws.items() if short(q, L)}
         if not targets:
             break
-        sweep(targets, search=True)
+        sweep(targets, wide=True)
+    for q, n in side_count.items():
+        laws[q]["sides"] = n
     comp = laws.pop(None)
     for L in [*laws.values(), comp]:
         L["verdict"] = _verdict(L)
@@ -576,12 +703,12 @@ def check(tr, e=None, rng=None, min_points=3, max_points=16, extra_points=200, c
     return {"verdict": verdict, "laws": list(laws.values()), "composition": comp, "notes": notes}
 
 
-VERDICTS = ("fail", "no real point", "partial", "unevaluated", "pass")   # a draw takes the first one any law has
+VERDICTS = ("fail", "no real point", "unevaluated", "extinction", "pass")   # a draw takes the first one any law has
 
 
 def _rec(q, kind, role):
-    return {"q": q, "kind": kind, "role": role, "holds": 0, "fails": 0, "skipped": 0, "own": 0, "large": 0,
-            "float": 0, "worst": 0.0, "checks": {}}
+    return {"q": q, "kind": kind, "role": role, "points": 0, "holds": 0, "fails": 0, "extinct": 0, "skipped": 0,
+            "own": 0, "large": 0, "float": 0, "worst": 0.0, "checks": {}}
 
 
 def _record(rec, results):
@@ -591,8 +718,12 @@ def _record(rec, results):
         rec["own"] += results == OWN
         rec["large"] += results == LARGE
         return
+    rec["points"] += 1
     for c in results:
         ok = _ok(c)
+        if not ok and c[0].endswith("past extinction"):         # a miss past the extinction time: counted apart
+            rec["extinct"] += 1
+            continue
         rec["holds" if ok else "fails"] += 1
         rec["float"] += ok and not _holds(c[1], c[2])            # held only within its float floor
         rel = float(abs(c[1]) / c[2]) if c[2] else float(abs(c[1]))
@@ -603,11 +734,11 @@ def _record(rec, results):
 
 
 def _verdict(rec):
-    """fail: some check of the law holds at no evaluated point; partial: some check fails at some points."""
-    if any(c[1] and not c[0] for c in rec["checks"].values()) or (rec["fails"] and not rec["holds"]):
+    """fail: a check misses at an evaluated point; extinction: every miss is a rate law's past its extinction time and
+    the rate law holds at other points (with none there, the misses count as failures); pass: it holds at every
+    evaluated point; else no real point (its own value is never real) or unevaluated."""
+    if rec["fails"] or (rec["extinct"] and not rec["checks"].get("rate law", (0, 0))[0]):
         return "fail"
-    if rec["fails"]:
-        return "partial"
     if rec["holds"]:
-        return "pass"
+        return "extinction" if rec["extinct"] else "pass"
     return "no real point" if rec["own"] else "unevaluated"
