@@ -18,9 +18,10 @@ SEED = 20261216
 
 # sha256 over the prefix tokens of the first 100 draws of derive.sample (rng [SEED, i]), one line per draw; the
 # 24-name value pins the n_names path. Both are independent of PYTHONHASHSEED (checked with two seeds). Re-pinned when
-# even powers began to be inverted on the branch through the initial value (draw 29 changed, the other 99 did not).
-GOLDEN = {17: "3f580c10bc6235a1b6be8dc70bbe0958eeffca5c251829ab07aca707273b417b",
-          24: "9c99dd784d4271571ec26cbe3784ece3bf390c45ba5531fe4639e7719801fed9"}
+# even powers began to be inverted on the branch through the initial value (draw 29 changed, the other 99 did not), and
+# when sums began to collect like terms (18 draws changed, none between accepted and refused).
+GOLDEN = {17: "e740b8fbc217c33990b6ac0b36452ad0f12b9fc24c44ef3ba781d2bb4c9e22ca",
+          24: "d6ab4e910899aea04b700107ee3b1904b731b1cfe92026852f90c26bab1f5520"}
 
 
 def _draws_hash(n_names: int, n: int = 100) -> str:

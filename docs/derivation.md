@@ -315,12 +315,17 @@ raising `replay.Skip` where a point is outside the law's real domain.
 
 Measured on 1,000 accepted draws per configuration (seconds per draw on one core):
 
-| configuration (info only) | pass (info only) | partial (info only) | no real point (↓) | unevaluated (info only) | fail (→ 0) | s per draw, median / p99 (↓) |
+| configuration (info only) | pass (info only) | extinction (info only) | no real point (↓) | unevaluated (info only) | fail (→ 0) | s per draw, median / p99 (↓) |
 |---|---|---|---|---|---|---|
-| default | 930 | 4 | 51 | 15 | 0 | 0.007 / 0.21 |
-| `bind_units` | 947 | 5 | 37 | 11 | 0 | 0.007 / 0.22 |
-| networks | 961 | 1 | 32 | 6 | 0 | 0.006 / 0.21 |
-| networks + `bind_units` | 957 | 0 | 37 | 6 | 0 | 0.006 / 0.28 |
+| default | 946 | 4 | 50 | 0 | 0 | 0.047 / 3.6 |
+| `bind_units` | 951 | 1 | 48 | 0 | 0 | 0.046 / 3.8 |
+| networks | 966 | 1 | 32 | 1 | 0 | 0.035 / 2.1 |
+| networks + `bind_units` | 965 | 2 | 33 | 0 | 0 | 0.040 / 1.6 |
 
-Every partial is a decay continued past the time it reaches zero. Most laws without a real point are balances whose
-terms all have one sign (q from -q^2 - x^2 = 0); a draw with one has a formula that is real nowhere.
+Every extinction is a decay continued past the time it reaches zero. Most laws without a real point are balances whose
+terms all have one sign (q from -q^2 - x^2 = 0; 93 of the 172 such laws); a draw with one has a formula that is real
+nowhere. Such a law takes the whole budget of 1,000 further points, which sets the p99 time. Of the 418 order-1 laws
+whose start had a sign the solver could not tell, 333 are evaluated at 4 points or more on each side, 37 have a side
+that no positive inputs reach, 20 have a side reached 50 times without a real point there, and 28 are real nowhere or
+never evaluated. Points on the reflected solution of an even rate count for 9 laws (114 points), and 3 draws hold a
+check only within its float floor.

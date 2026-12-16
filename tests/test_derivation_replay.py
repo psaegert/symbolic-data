@@ -524,7 +524,7 @@ def test_formulas_through_the_start_pass_where_principal_roots_fail(monkeypatch)
             counts["differs"] += 1
             counts["old fail"] += old["verdict"] == "fail"
             assert old["verdict"] == "fail", (k, old["verdict"])
-    assert len(rows) == 153 and counts["differs"] == 99 and counts["refused"] == 1
+    assert len(rows) == 153 and counts["differs"] == 97 and counts["refused"] == 1
 
 
 def test_like_terms_cancel_and_combine_whatever_they_hold():

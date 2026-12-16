@@ -21,8 +21,9 @@ SEED = 9137
 P, Q = S.Poly, X.Q
 
 # sha256 over the first 100 network draws (rng [SEED, i], networks {share: 1}): the prefix tokens of an accepted draw,
-# or the cause of a refused one, one line per draw.
-NET_GOLDEN = "0d33e6ed83b3680a2009318e47925530a010f878142587d2be27abf362adb5b4"
+# or the cause of a refused one, one line per draw. Re-pinned when sums began to collect like terms (4 draws changed,
+# none between accepted and refused; independent of PYTHONHASHSEED, checked with two seeds).
+NET_GOLDEN = "4e7c477b3cd62543e62f2c481b2b87b397a10148a3f7e9ed6cdd1e1081c6b558"
 
 CAUSES = {"network singular", "network inconsistent", "network too large", "network no state", "consequence zero",
           "target cancels", "readout zero", "consequence divisible by target", "readout degree > 2",

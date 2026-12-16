@@ -17,8 +17,9 @@ BOUND = {"bind_units": True}
 COMPLETIONS = ("matched an existing quantity", "matched a new quantity of a setting kind", "declared scale")
 
 # sha256 over the prefix tokens of the first 100 bound draws (rng [SEED, i], setting_kinds 1.5 given explicitly);
-# independent of PYTHONHASHSEED (checked with two seeds).
-BOUND_GOLDEN = "d3574d417225182de4a07be5512d88194e7f62f341baf4f541a778c408bd80b1"
+# independent of PYTHONHASHSEED (checked with two seeds). Re-pinned when sums began to collect like terms (22 draws
+# changed, none between accepted and refused).
+BOUND_GOLDEN = "2dfd3222deb6ea73a3584190c8df70edc9becf49aace09752a699a2316d94e24"
 
 
 def _rank(units):
