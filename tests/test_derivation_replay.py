@@ -330,6 +330,31 @@ def test_extinction_is_found_however_close_to_the_start(k, t, extinct):
         assert R._extinct(D.ex(tr), tr[3], env, R.mp(0), R.mp(0)) == extinct
 
 
+def test_the_extinction_scan_does_not_grow_with_the_digits(monkeypatch):
+    """The scan evaluates the solution as often at 2,000 digits as at 40, and its values (here near 10^6) leave the
+    magnitude that sizes the precision rung untouched."""
+    tr = _rate1([(Fr(1, 2), Fr(0), ("T", -1, ("c", "exact", Fr(1)), [(("q", 2), Fr(1))]))])
+    calls, value = [0], R.value
+
+    def counted(*a):
+        calls[0] += 1
+        return value(*a)
+    monkeypatch.setattr(R, "value", counted)
+    seen = []
+    for dps in (R.DPS, 2000):
+        calls[0] = 0
+        with mpmath.workdps(dps):
+            env = {0: R.mp(0), 1: R.mp(Fr(1, 1000)), 2: R.mp(1), 3: R.mp(10 ** 6)}
+            R.TRACK["on"], R.TRACK["mag"] = True, 0
+            try:
+                assert not R._extinct(D.ex(tr), tr[3], env, R.mp(0), R.mp(0))
+            finally:
+                R.TRACK["on"] = False
+        assert R.TRACK["mag"] == 0
+        seen.append(calls[0])
+    assert seen[0] == seen[1] > 0
+
+
 @pytest.mark.parametrize("c,holds", [(-1, True), (-2, False)])
 def test_a_check_is_settled_at_the_digits_its_own_values_need(c, holds):
     """1 + e^20000 - e^20000 + c: terms of 8,686 digits cancel, so the residual is right only at that many digits.

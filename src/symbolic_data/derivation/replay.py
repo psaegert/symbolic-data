@@ -451,6 +451,7 @@ def _backward(sol, env, p, miss, v):
 
 
 EXTINCT = mpmath.mpf(10) ** -10     # |y - r| at the extinction time, relative to its values at the ends of [t0, t]
+NEAR = 35                           # the extinction scan comes within 10^-NEAR of the interval of either end
 
 
 def _extinct(ysol, d, env, rv, t0):
@@ -460,8 +461,18 @@ def _extinct(ysol, d, env, rv, t0):
     (sqrt(y0) - k t / 2)^2 from dy/dt = -k sqrt(y)). Both ends must be clear of zero (a solution that starts at its
     reference state has not reached it). Found as a sign change of y - r between the ends or between points of a
     scan of the interval, or as a minimum of |y - r| inside it that is zero within EXTINCT of its values at the ends.
-    The scan spaces its points evenly and also geometrically towards each end, down to a distance of 10^-(digits - 5)
-    of the interval: a fast decay reaches its reference within a tiny fraction of the interval after t0."""
+    The scan spaces its points evenly and also geometrically towards each end, down to a distance of 10^-NEAR of the
+    interval: a fast decay reaches its reference within a tiny fraction of the interval after t0. Its values are not
+    tracked for the precision rung (_magnitude): the scan decides where y - r reaches zero, and the values it passes on
+    the way (near a pole, say) are not the check's."""
+    on, TRACK["on"] = TRACK["on"], False
+    try:
+        return _scan(ysol, d, env, rv, t0)
+    finally:
+        TRACK["on"] = on
+
+
+def _scan(ysol, d, env, rv, t0):
     tq = d["t"][1]
     lo, hi = sorted((mp(t0), mp(env[tq])))
     if lo == hi:
@@ -477,7 +488,7 @@ def _extinct(ysol, d, env, rv, t0):
         return False
     zero = EXTINCT * min(abs(ua), abs(ub))
     width = hi - lo
-    near = [mpmath.mpf(10) ** -k for k in range(mpmath.mp.dps - 5, 0, -1)]
+    near = [mpmath.mpf(10) ** -k for k in range(NEAR, 0, -1)]
     fractions = sorted(set(near + [mpmath.mpf(i) / 64 for i in range(1, 64)] + [1 - w for w in near]))
     scan = [(lo, ua)] + [(lo + w * width, u(lo + w * width)) for w in fractions] + [(hi, ub)]
     scan = [(x, ux) for x, ux in scan if ux is not None]
@@ -730,7 +741,8 @@ def _settle(compute, res=None, precisions=PRECISIONS, floor=True):
 
 def _magnitude(compute, dps):
     """The largest binary magnitude of the values compute() produces at dps digits (the quantities' own values, which
-    each law's check reads, included; the evaluation of the quantities from the leaves excluded)."""
+    each law's check reads, included; the evaluation of the quantities from the leaves and the extinction scan
+    excluded)."""
     TRACK["on"], TRACK["mag"] = True, 0
     try:
         with mpmath.workdps(dps):
