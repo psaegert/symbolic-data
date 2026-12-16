@@ -479,12 +479,18 @@ def test_formulas_through_the_start_pass_where_principal_roots_fail(monkeypatch)
     """Draws whose formula changes when even roots are inverted through the start: 76 of 1,700 seeds in each of four
     configurations, and 77 of a second seed series (3,000 draws, 1,000 with bound units, 800 networks) whose formula or
     random stream changes. Solved on the principal branch, every formula that differs in value from the one through
-    the start fails the checker; solved through the start, no law of any of them fails."""
+    the start fails the checker; solved through the start, no law of any of them fails. One draw holds a rate law
+    whose terms of equal exponents cancel (dt/dy = -q2 y + q2 y), which the solver now refuses."""
     rows = [json.loads(line) for line in START_BRANCH.read_text().splitlines()]
     solve = D._solve
-    counts = {"differs": 0, "old fail": 0}
+    counts = {"differs": 0, "old fail": 0, "refused": 0}
     for k, row in enumerate(rows):
         tr = _decode(row["tr"])
+        if row["values"] == "refused":
+            with pytest.raises(D.Unsolvable, match="equal exponents cancel"):
+                R.check(tr, rng=np.random.default_rng([11, k]))
+            counts["refused"] += 1
+            continue
         new = R.check(tr, rng=np.random.default_rng([11, k]))
         assert new["verdict"] != "fail", (k, [L for L in new["laws"] if L["verdict"] == "fail"])
         with monkeypatch.context() as m:
@@ -494,7 +500,7 @@ def test_formulas_through_the_start_pass_where_principal_roots_fail(monkeypatch)
             counts["differs"] += 1
             counts["old fail"] += old["verdict"] == "fail"
             assert old["verdict"] == "fail", (k, old["verdict"])
-    assert len(rows) == 153 and counts["differs"] == 99
+    assert len(rows) == 153 and counts["differs"] == 99 and counts["refused"] == 1
 
 
 def test_like_terms_cancel_and_combine_whatever_they_hold():
