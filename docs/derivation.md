@@ -200,3 +200,50 @@ the generator's own substitution step and weights (`p_sub`), so a coefficient ma
 A network draw returns the same `(trajectory, expression, prefix tokens, names)` as `derive.sample`, so max_written,
 simplification, the redraw counts and `max_redraws` apply to it unchanged. Refused networks and readouts are counted
 in `derivation_redrawn` under the causes above.
+
+## Replay checker (`symbolic_data.derivation.replay`)
+
+An offline check that a draw's formula follows from its premises; it never runs in the data stream.
+
+```python
+import numpy as np
+from symbolic_data.derivation import derive, replay
+
+tr, e, tokens, names = derive.sample(np.random.default_rng(0))
+report = replay.check(tr, e, rng=np.random.default_rng(1))
+report["verdict"]        # pass | partial | no real point | unevaluated | fail
+report["laws"]           # one entry per law: kind, role, verdict, checks {name: [holds, fails]}, worst residual
+report["composition"]    # the formula against the root law's value
+```
+
+Each law's premise is written out again from the law's own data (its terms, exponents, coefficients, network layout)
+and evaluated with mpmath, apart from the generator's solver:
+
+| law (info only) | what is checked (info only) |
+|---|---|
+| balance | the sum of its terms vanishes at the law's solution (where the solved quantity enters under an even root, as q^num = (-rest / S)^den) |
+| order-1 rate law | (dy/dt)^num = (sum_k c_k (y - r)^a_k t^b_k)^den for p = num/den along the solution, and y(t0) = y0 where the integration constant is an initial value |
+| order-2 law | y'' = sum c_u (y - r) + sum c_v y' + sum c_s along the solution |
+| rate | the quantity equals the partial derivative of the differentiated law, the law's other quantities held fixed |
+| network | the readout equals the target at exact states of the network (potentials falling along every passive component, positive path flows, the coefficients their laws give), points on the solution set of the network's premises |
+| composition | the formula at the leaves equals the root law's value computed law by law |
+
+Rates and second derivatives come from the solution by numerical differentiation (implicitly where a law is solved for
+its independent variable or a coefficient). Points are random positive rationals for the leaves, with every
+intermediate computed from its own law; a law is checked at 3 to 16 points. A check holds within a relative 1e-12 of
+its scale. One that misses is evaluated again at 160 and 640 digits, then gets a float floor: how far its residual
+moves when every float literal of the solutions moves by 1e-15 (folded float coefficients carry their rounding, which
+a steep function such as exp of a large argument can raise above 1e-12; a wrong solution misses by orders of
+magnitude more). Holds within the floor are counted per law (`float`).
+
+Verdicts per law: `pass` (every check holds at every point), `partial` (a check holds at some points and not at
+others: the solution extends the premise beyond its real domain, as y = x^2 from sqrt(y) = x at x < 0, or a decay
+continued past the time it reaches zero), `no real point` (the law's solution is real at no point where its inputs
+are), `unevaluated` (its inputs are never real, or its values lie beyond about 10^39456, far outside any float;
+such points are skipped and counted per law as `large`), `fail` (a check holds at no point). A law that is real
+nowhere or fails everywhere at the first points gets up to 200 more points, with leaves spread over eight decades and
+a failing check evaluated again at 160 digits only, before its verdict. A draw takes the first of fail, no real point, partial, unevaluated, pass that any of its laws has. Notes
+flag a rate whose held quantities themselves depend on the differentiation variable.
+
+New relation kinds plug in through `replay.RULES`: `rule(ctx, q, node, env) -> [(check name, residual, scale)]`,
+raising `replay.Skip` where a point is outside the law's real domain.

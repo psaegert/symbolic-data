@@ -1,0 +1,613 @@
+"""Replay checker for the derivation prior: does a draw's formula follow from its premises? Offline only, never in the
+data stream (it costs tens of milliseconds to seconds per draw).
+
+Every law of a trajectory is checked against its premise, written out again from the law's own data (its terms,
+exponents, coefficients, network layout) and evaluated with mpmath at 40 digits, independently of the generator's
+solver:
+
+- a balance (``BAL``): the sum of its terms vanishes at the law's solution;
+- an order-1 rate law (``R1``): (dy/dt)^p = sum_k c_k (y - r)^a_k t^b_k along the solution, compared as
+  (dy/dt)^num = RHS^den for p = num/den (an even root of the rate fixes no sign), and the initial value y(t0) = y0
+  where the constant is one (not a phase); the rate comes from the solution by numerical differentiation, implicitly
+  where the law is solved for t or for a coefficient;
+- an order-2 law (``R2``): y'' = sum c_u (y - r) + sum c_v y' + sum c_s along the solution;
+- a rate (``DIFF``): q equals the partial derivative of x's law with respect to s (the law's other quantities held
+  fixed, as the generator defines the rate); a held quantity that itself depends on s is reported as a note;
+- a network (``NET``): at exact states on the network's solution set (random potentials, path flows and the
+  coefficients that follow, positive in every quantity), the readout of the observed quantities equals the target.
+  These points lie on the premises' variety, so this replaces an ideal-membership test of the polynomial system.
+
+Values come from random rational points: positive leaves (every quantity is positive by construction), the
+intermediates computed bottom-up from their own laws. The composition is checked too: the formula at the leaves
+equals the root law's value. A point where a value is not real or not finite is skipped for the laws that need it.
+
+A check holds where its residual is within TOL of its scale. One that misses is evaluated again at 160 and 640
+digits, and one that still misses gets a float floor: how far its residual moves when every float literal of the
+solutions and the formula moves by FLOAT_EPS (the generator folds float coefficients, so a steep function can carry
+their rounding above TOL; a wrong solution misses by far more). Holds within the floor are counted (``float``).
+
+Verdicts per law: ``pass`` (every check holds at every evaluated point), ``fail`` (a check holds at no evaluated
+point: the solution does not satisfy that premise), ``partial`` (a check holds at some points and not at others: the
+solution extends the premise beyond its real domain, for example y = x^2 from sqrt(y) = x where x < 0, or a decay
+continued past the time it reaches zero), ``no real point`` (the law's own solution is not real at any point where
+its inputs are, such as q from q^2 + x^2 = 0), ``unevaluated`` (its inputs are never real, or its values are
+beyond 2^MAG_MAX, which TooLarge skips and counts apart). A law that is real nowhere or fails everywhere at the first
+points gets up to ``extra_points`` more, with leaves spread over eight decades and a failing check evaluated again at
+160 digits only, before its verdict. A draw takes the first verdict of fail, no real point, partial, unevaluated, pass that
+any of its laws or its composition has.
+
+New node kinds register a rule in RULES: rule(ctx, q, node, env) -> [(check name, residual, scale)], raising Skip
+where the point is outside the law's domain.
+"""
+from fractions import Fraction as Fr
+
+import mpmath
+
+from symbolic_data.derivation import derive as D
+from symbolic_data.derivation import expr as X
+from symbolic_data.derivation import network as N
+
+DPS = 40
+TOL = 1e-12           # relative residual below which a premise holds (a wrong law leaves residuals of order 1)
+FLOOR = 1e-30         # absolute residual that holds whatever the scale (values that cancel to zero)
+MAG_MAX = 2 ** 17     # largest binary exponent of a value evaluated (about 10^39456)
+TRIG_MAX = 2 ** 12    # largest binary exponent of a trigonometric argument (its reduction costs that many bits)
+
+FUNCS = {"exp": mpmath.exp, "log": mpmath.log, "sin": mpmath.sin, "cos": mpmath.cos, "tan": mpmath.tan,
+         "asin": mpmath.asin, "acos": mpmath.acos, "atan": mpmath.atan, "sinh": mpmath.sinh, "cosh": mpmath.cosh,
+         "tanh": mpmath.tanh, "asinh": mpmath.asinh, "acosh": mpmath.acosh, "atanh": mpmath.atanh, "abs": abs}
+DOMAIN = {"log": lambda a: a > 0, "asin": lambda a: abs(a) <= 1, "acos": lambda a: abs(a) <= 1,
+          "acosh": lambda a: a >= 1, "atanh": lambda a: abs(a) < 1}
+
+
+class Skip(Exception):
+    """A value at this point is not real or not finite."""
+
+
+class TooLarge(Skip):
+    """A value beyond 2^MAG_MAX in magnitude (or a trigonometric argument beyond 2^TRIG_MAX): far outside any float,
+    and costly to evaluate. Such points are skipped and counted apart (never read as a law without real points)."""
+
+
+class Unsupported(Exception):
+    """A node the checker cannot evaluate."""
+
+
+# ---------------------------------------------------------------- evaluation
+def mp(v):
+    if isinstance(v, Fr):
+        return mpmath.mpf(v.numerator) / v.denominator
+    return mpmath.mpf(v)
+
+
+def _real(v):
+    if isinstance(v, mpmath.mpc) or not mpmath.isfinite(v):
+        raise Skip
+    return v
+
+
+JITTER = {"eps": 0}    # a relative change of every float literal in a solution (the float error a check can carry)
+
+
+def value(n, env):
+    """An expr.py node at quantity values env (id -> mpf)."""
+    k = n[0]
+    if k == "n":
+        v = mp(n[1])
+        if JITTER["eps"] and isinstance(n[1], float):
+            v *= 1 + JITTER["eps"] * (1 if hash(n[1]) & 1 else -1)
+        return v
+    if k == "pi":
+        return +mpmath.pi
+    if k == "s":
+        return env[n[1]]
+    if k == "+":
+        return _real(mpmath.fsum(value(t, env) for t in n[1]))
+    if k == "*":
+        out = mpmath.mpf(1)
+        for f in n[1]:
+            out *= value(f, env)
+        return _real(out)
+    if k == "^":
+        return _pow(value(n[1], env), value(n[2], env))
+    if k == "f":
+        return _fn(n[1], value(n[2], env))
+    raise Unsupported(k)
+
+
+def _pow(b, e):
+    if b == 0 and e <= 0:
+        raise Skip
+    if b < 0 and e != int(e):
+        raise Skip
+    if b != 0 and abs(e) * abs(mpmath.log(abs(b), 2)) > MAG_MAX:
+        raise TooLarge
+    return _real(b ** e)
+
+
+GROWTH = {"exp", "sinh", "cosh"}
+PERIODIC = {"sin", "cos", "tan"}
+
+
+def _fn(name, a):
+    if name in DOMAIN and not DOMAIN[name](a):
+        raise Skip
+    if name in GROWTH and abs(a) > MAG_MAX * mpmath.ln2:
+        raise TooLarge
+    if name in PERIODIC and a != 0 and mpmath.mag(a) > TRIG_MAX:
+        raise TooLarge
+    return _real(FUNCS[name](a))
+
+
+def coef_value(c):
+    if c is None:
+        return mpmath.mpf(1)
+    if c[1] == "fit":
+        return mpmath.mpf(c[2])
+    if c[1] == "exact":
+        return mp(Fr(c[2]))
+    q, a = c[2]
+    return mp(Fr(q)) * _pow(+mpmath.pi, mp(Fr(a)))
+
+
+def term_value(T, env):
+    """A term ("T", sign, coefficient, [(base, exponent)]) written out from its data (not through expr.py)."""
+    out = T[1] * coef_value(T[2])
+    for b, a in T[3]:
+        base = env[b[1]] if b[0] == "q" else _fn(b[1], mp(b[2]) * term_value(b[3], env))
+        out *= _pow(base, env[a[1]] if isinstance(a, tuple) else mp(Fr(a)))
+    return _real(out)
+
+
+def _qid(x):
+    return None if x is None else x[1]
+
+
+# ---------------------------------------------------------------- the trajectory
+class Context:
+    """A draw's laws and their solutions under the generator's sign context (derive.execute), and the values of every
+    quantity at one point (leaves given, intermediates bottom-up from their own laws)."""
+
+    def __init__(self, tr, e=None):
+        self.tr = tr
+        self.rel, self.order = {}, []
+
+        def collect(n):
+            for q, sub in (n[2] if n[0] == "SUB" else []):
+                self.rel[q] = sub[1] if sub[0] == "SUB" else sub
+                self.order.append(q)
+                collect(sub)
+        collect(tr)
+        root = tr[1] if tr[0] == "SUB" else tr
+        self.root = root[1][1]
+        self.rel[self.root] = root
+        self.sol, self.xsol, memo = {}, {}, {}
+        X.SIGNED.clear()
+        try:                                                   # the same loop as derive.execute, keeping each law's solution
+            for q in reversed(self.order):
+                self.sol[q] = D.ex(self.rel[q])
+                if self.rel[q][0] == "DIFF":
+                    self.xsol[q] = D.ex(self.rel[q][3])
+                memo[q] = D._resolve(self.sol[q], memo)
+                if not X.positive(memo[q].n):
+                    X.SIGNED.add(q)
+            self.sol[self.root] = D.ex(root)
+            self.e = D._resolve(self.sol[self.root], memo)
+        finally:
+            X.SIGNED.clear()
+        if e is not None and self.e != e:
+            raise AssertionError("the replayed execution differs from the draw's formula")
+        self.needs = {}
+        self.inputs = {q: (X.symbols(self.sol[q]) | X.symbols(self.xsol[q]) if q in self.xsol else X.symbols(self.sol[q]))
+                       for q in self.sol}
+        for q, n in self.rel.items():                          # what a law's check reads: its relation and its solution
+            self.needs[q] = self.inputs[q] | set(D.quantities(n)) | {q}
+        self.leaves = sorted(set().union(*self.inputs.values()) - set(self.sol)
+                             | set(q for q in D.quantities(self.tr) if q not in self.sol))
+
+    def depends(self, q, s, seen=None):
+        """Does quantity q depend on s through the laws of intermediates?"""
+        seen = set() if seen is None else seen
+        if q == s:
+            return True
+        if q not in self.sol or q in seen:
+            return False
+        seen.add(q)
+        return any(self.depends(x, s, seen) for x in self.inputs[q])
+
+    def values(self, leaves):
+        """Every quantity's value at the leaves given; an intermediate that is not real there (and every law that
+        needs it) is left out."""
+        env, busy, failed = dict(leaves), set(), set()
+        self.why = {}                                          # quantities whose own value was too large here
+
+        def get(q):
+            if q in env:
+                return env[q]
+            if q in failed:
+                raise Skip
+            if q in busy:
+                raise AssertionError(f"cyclic laws at q{q}")
+            busy.add(q)
+            try:
+                for x in self.inputs[q]:
+                    get(x)
+                try:
+                    env[q] = value(self.sol[q].n, env)
+                except TooLarge:
+                    self.why[q] = LARGE
+                    raise
+            except Skip:
+                failed.add(q)
+                raise
+            finally:
+                busy.discard(q)
+            return env[q]
+        for q in self.sol:
+            try:
+                get(q)
+            except Skip:
+                pass
+        return env
+
+
+def _diff(ctx, q, env, var, n=1):
+    f = (lambda x: value(ctx.sol[q].n, {**env, var: x}))
+    return _real(mpmath.diff(f, env[var], n))
+
+
+def _diff2(ctx, q, env, a, b, order):
+    f = (lambda x, y: value(ctx.sol[q].n, {**env, a: x, b: y}))
+    return _real(mpmath.diff(f, (env[a], env[b]), order))
+
+
+# ---------------------------------------------------------------- rules: one per law kind
+def _out_power(T, q):
+    """The exponent of quantity q as a factor of term T (None: q is not a factor of T)."""
+    for b, a in T[3]:
+        if b == ("q", q) and not isinstance(a, tuple):
+            return Fr(a)
+    return None
+
+
+def rule_balance(ctx, q, node, env):
+    """Sum of terms = 0. Where q enters as q^a with an even denominator (sqrt(q) = rest), the solution extends the
+    relation beyond the rest's sign, so the relation is compared as q^num = (-rest/S)^den, S the terms' factor of q^a."""
+    vals = [term_value(T, env) for T in node[3]]
+    powers = {_out_power(T, q) for T in node[3]} - {None}
+    if len(powers) == 1 and next(iter(powers)).denominator % 2 == 0:
+        a = next(iter(powers))
+        S = mpmath.fsum(v / _pow(env[q], mp(a)) for T, v in zip(node[3], vals) if _out_power(T, q) is not None)
+        rest = [v for T, v in zip(node[3], vals) if _out_power(T, q) is None]
+        if S == 0:
+            raise Skip
+        lhs, rhs = _pow(env[q], mp(a.numerator)), _pow(-mpmath.fsum(rest) / S, mp(a.denominator))
+        scale = abs(lhs) + _pow(mpmath.fsum(abs(v) for v in rest) / abs(S), mp(a.denominator))
+        return [("balance (rationalized)", lhs - rhs, scale)]
+    return [("balance", mpmath.fsum(vals), mpmath.fsum(abs(v) for v in vals))]
+
+
+def _rates(ctx, q, node, env, d):
+    """(y, t, y', y'' or None) along the solution, from the law's solution for its slot quantity."""
+    y, t, role = d["y"][1], d["t"][1], node[2]
+    second = node[0] == "R2"
+    if role == "dependent":
+        y1 = _diff(ctx, q, env, t)
+        y2 = _diff(ctx, q, env, t, 2) if second else None
+    elif role == "independent":
+        T1 = _diff(ctx, q, env, y)
+        if T1 == 0:
+            raise Skip
+        y1 = 1 / T1
+        y2 = -_diff(ctx, q, env, y, 2) / T1 ** 3 if second else None
+    else:
+        Pt, Py = _diff2(ctx, q, env, t, y, (1, 0)), _diff2(ctx, q, env, t, y, (0, 1))
+        if Py == 0:
+            raise Skip
+        y1 = -Pt / Py
+        y2 = None
+        if second:
+            Ptt, Pty, Pyy = (_diff2(ctx, q, env, t, y, o) for o in ((2, 0), (1, 1), (0, 2)))
+            y2 = -(Ptt + 2 * Pty * y1 + Pyy * y1 * y1) / Py
+    return env[y], env[t], y1, y2
+
+
+def rule_rate1(ctx, q, node, env):
+    d = node[3]
+    yv, tv, y1, _ = _rates(ctx, q, node, env, d)
+    rv = term_value(d["r"], env) if d["r"] is not None else mpmath.mpf(0)
+    parts = [term_value(T, env) * _pow(yv - rv, mp(a)) * _pow(tv, mp(b)) for a, b, T in d["terms"]]
+    p = Fr(d["p"])
+    lhs = _real(y1 ** p.numerator)
+    rhs = _real(mpmath.fsum(parts) ** p.denominator)
+    out = [("rate law", lhs - rhs, abs(lhs) + mpmath.fsum(abs(x) for x in parts) ** p.denominator)]
+    py, _ = D.plans(d)
+    role = node[2]
+    if py["name"] not in D.PHASE and role != "parameter":   # the constant is an initial value: y(t0) = y0
+        y0 = env[d["y0"][1]] if d["y0"] is not None else mpmath.mpf(0)
+        t0 = env[d["t0"][1]] if d["t0"] is not None else mpmath.mpf(0)
+        if role == "dependent":
+            at = value(ctx.sol[q].n, {**env, d["t"][1]: t0})
+            out.append(("initial value", at - y0, abs(at) + abs(y0) + abs(rv)))
+        else:
+            at = value(ctx.sol[q].n, {**env, d["y"][1]: y0})
+            out.append(("initial value", at - t0, abs(at) + abs(t0)))
+    return out
+
+
+def rule_rate2(ctx, q, node, env):
+    d = node[3]
+    yv, tv, y1, y2 = _rates(ctx, q, node, env, d)
+    rv = term_value(d["r"], env) if d["r"] is not None else mpmath.mpf(0)
+    parts = []
+    for dep, a, b, T in d["terms"]:
+        c = term_value(T, env)
+        parts.append(c * (yv - rv) if dep == "u" else c * y1 if dep == "v" else c)
+    rhs = mpmath.fsum(parts)
+    return [("force law", y2 - rhs, abs(y2) + mpmath.fsum(abs(x) for x in parts))]
+
+
+def rule_diff(ctx, q, node, env):
+    s = node[2][1]
+    f = (lambda x: value(ctx.xsol[q].n, {**env, s: x}))
+    part = _real(mpmath.diff(f, env[s]))
+    return [("rate", env[q] - part, abs(env[q]) + abs(part))]
+
+
+def rule_network(ctx, q, node, env):
+    """No check at a trajectory point: the law's value is its readout by construction. A network is checked at states
+    of the network itself (_network_point)."""
+    return []
+
+
+RULES = {"BAL": rule_balance, "R1": rule_rate1, "R2": rule_rate2, "DIFF": rule_diff, "NET": rule_network}
+
+
+# ---------------------------------------------------------------- networks: states on the premises' solution set
+def _paths(nodes, edges, s, t):
+    out = []
+
+    def walk(x, path):
+        if x == t:
+            out.append(list(path))
+            return
+        for i, (a, b) in enumerate(edges):
+            if a == x and i not in path:
+                walk(b, path + [i])
+    walk(s, [])
+    return out
+
+
+def network_state(d, rng):
+    """A state of a network that satisfies its premises, as exact rationals plus the laws that complete it: node
+    potentials decreasing along every passive component (so every difference, the drop along the component, is
+    positive) and flows summed from positive flows along source-to-sink paths through the passive components (node
+    balance). Each coefficient follows from its law f = c e^p (network_values)."""
+    m = len(d["exponents"])
+    nodes, edges = N.layout(d["topology"], m)
+    passive, (sa, sb) = edges[:m], edges[m]
+    order, indeg = [], [0] * nodes                             # topological order of the passive components' graph
+    for a, b in passive:
+        indeg[b] += 1
+    ready = [v for v in range(nodes) if indeg[v] == 0]
+    while ready:
+        v = ready.pop(0)
+        order.append(v)
+        for a, b in passive:
+            if a == v:
+                indeg[b] -= 1
+                if indeg[b] == 0:
+                    ready.append(b)
+    if len(order) != nodes or order[0] != sb or order[-1] != sa:
+        raise Unsupported("network layout")
+    levels = sorted({Fr(int(rng.integers(1, 1000)), 37) for _ in range(4 * nodes)}, reverse=True)[:nodes]
+    if len(levels) < nodes:
+        raise Unsupported("network potentials")
+    phi = {v: levels[i] for i, v in enumerate(order)}
+    flow = [Fr(0)] * (m + 1)
+    for path in _paths(nodes, passive, sb, sa):
+        w = Fr(int(rng.integers(1, 20)), int(rng.integers(1, 20)))
+        for i in path:
+            flow[i] += w
+        flow[m] += w
+    if any(f == 0 for f in flow):
+        raise Unsupported("a component on no source-to-sink path")
+    return {"phi": phi, "flow": flow, "passive": passive, "source": (sa, sb)}
+
+
+def network_values(d, state):
+    """Every coefficient, difference and flow of the state, at the working precision."""
+    m, (sa, sb), phi, flow = len(d["exponents"]), state["source"], state["phi"], state["flow"]
+    vals = {}
+    for k, (a, b) in enumerate(state["passive"]):
+        e_k = mp(phi[a] - phi[b])
+        vals[d["differences"][k][1]], vals[d["flows"][k][1]] = e_k, mp(flow[k])
+        vals[d["coefficients"][k][1]] = mp(flow[k]) / _pow(e_k, mp(Fr(d["exponents"][k])))
+    vals[d["differences"][m][1]], vals[d["flows"][m][1]] = mp(phi[sb] - phi[sa]), mp(flow[m])
+    return vals
+
+
+def _network_point(node, state):
+    d, t = node[3], node[1][1]
+    vals = network_values(d, state)
+    v = value(d["readout"].n, vals)
+    return [("network state", vals[t] - v, abs(vals[t]) + abs(v))]
+
+
+# ---------------------------------------------------------------- the check
+def _holds(res, scale, floor=0):
+    return abs(res) <= max(TOL * scale, FLOOR, floor)
+
+
+def _ok(c):
+    """A check (name, residual, scale[, float floor]) holds."""
+    return _holds(c[1], c[2], c[3] if len(c) > 3 else 0)
+
+
+PRECISIONS = (DPS, 160, 640)    # a check that fails is evaluated again at more digits before it counts as failing
+FLOAT_EPS = 1e-15               # relative move of every float literal that measures a check's float error (about 9 ulp)
+UPSTREAM, OWN, LARGE = "upstream", "own", "large"   # why a law is not evaluable at a point: an input is not real
+# there, its own value is not, or a value is too large (TooLarge)
+
+
+def _evaluate(ctx, q, n, env):
+    if any(x not in env for x in ctx.needs[q] - {q}):
+        return UPSTREAM
+    if q not in env:
+        return ctx.why.get(q, OWN)
+    try:
+        return RULES[n[0]](ctx, q, n, env)
+    except TooLarge:
+        return LARGE
+    except Skip:
+        return OWN
+
+
+def _point(ctx, leaves, only=None):
+    """{law: [(check, residual, scale)], or UPSTREAM / OWN where it is not evaluable at this point} and the
+    composition's (key None), at the working precision; only: the laws to check (default all)."""
+    env = ctx.values({q: mp(v) for q, v in leaves.items()})
+    out = {}
+    for q, n in ctx.rel.items():
+        if only is not None and q not in only:
+            continue
+        out[q] = _evaluate(ctx, q, n, env)
+    if ctx.root not in env:
+        out[None] = UPSTREAM
+    else:
+        try:
+            ev, rv = value(ctx.e.n, env), env[ctx.root]
+            out[None] = [("composition", ev - rv, abs(ev) + abs(rv))]
+        except TooLarge:
+            out[None] = LARGE
+        except Skip:
+            out[None] = OWN
+    return out
+
+
+def _settle(compute, res=None, precisions=PRECISIONS, floor=True):
+    """compute() at each precision in turn until every check holds. A check that still fails gets a float floor: how
+    far its residual moves when every float literal of the solutions and the formula moves by FLOAT_EPS. The generator
+    folds float constants (a fitted coefficient times 1/2, say), so a solution carries their rounding, and a steep
+    function (exp of a large argument) can raise it above TOL; a wrong solution leaves residuals far above the floor."""
+    if res is not None and (not isinstance(res, list) or all(_ok(c) for c in res)):
+        return res
+    for dps in precisions[1 if res is not None else 0:]:
+        with mpmath.workdps(dps):
+            res = compute()
+        if not isinstance(res, list) or all(_ok(c) for c in res):
+            return res
+    if not floor:
+        return res
+    with mpmath.workdps(PRECISIONS[1]):
+        JITTER["eps"] = FLOAT_EPS
+        try:
+            moved = compute()
+        except Skip:                                           # TooLarge included
+            moved = None
+        finally:
+            JITTER["eps"] = 0
+    if not isinstance(moved, list) or len(moved) != len(res):
+        return res
+    return [c if _ok(c) else (*c[:3], abs(m[1] - c[1])) for c, m in zip(res, moved)]
+
+
+def _leaf(rng, wide=False):
+    """A random positive rational leaf: p/q with p, q in 1..30, times 10^k with k in -4..4 when wide (to reach the
+    narrow regions where some laws are real or hold, such as a decay before it reaches zero)."""
+    v = Fr(int(rng.integers(1, 31)), int(rng.integers(1, 31)))
+    return v * Fr(10) ** int(rng.integers(-4, 5)) if wide else v
+
+
+def _open(L):
+    """More points could change this law's verdict: real nowhere yet, or a check that held nowhere yet."""
+    return (not L["holds"] + L["fails"] and L["own"]) or any(f and not h for h, f in L["checks"].values())
+
+
+def check(tr, e=None, rng=None, min_points=3, max_points=16, extra_points=200, ctx=None):
+    """Replay one draw (trajectory tr, formula e as derive.sample returns them). Returns a dict: verdict, laws (one
+    entry per law: q, kind, role, holds, fails, skipped, own, float, verdict, worst relative residual, checks: {name:
+    [holds, fails]}), composition (the same fields), notes.
+
+    Every law is evaluated at min_points points or more (up to max_points). A law that is real at none of them, or
+    has a check that holds at none of them, gets up to extra_points more points, with leaves spread over eight decades,
+    before its verdict."""
+    import numpy as np
+    rng = np.random.default_rng(0) if rng is None else rng
+    ctx = Context(tr, e) if ctx is None else ctx
+    laws = {q: _rec(q, n[0], n[2] if n[0] != "DIFF" else "rate") for q, n in ctx.rel.items()}
+    laws[None] = _rec(None, "composition", "")
+    notes = []
+    for q, n in ctx.rel.items():
+        if n[0] == "DIFF":
+            held = [x for x in ctx.inputs[q] if x != n[2][1] and ctx.depends(x, n[2][1])]
+            if held:
+                notes.append(f"q{q} = d q{n[3][1][1]} / d q{n[2][1]} holds q{held} fixed, which depend on q{n[2][1]}")
+        if n[0] == "NET":
+            for _ in range(3):
+                state = network_state(n[3], rng)
+                _record(laws[q], _settle(lambda: _network_point(n, state)))
+
+    def sweep(only, search=False):
+        """One point. In the search for a rarer region the leaves spread wider and a failing check is evaluated
+        again at 160 digits only (no float floor): a hold found there decides, a miss costs little."""
+        leaves = {q: _leaf(rng, search) for q in ctx.leaves}
+        with mpmath.workdps(DPS):
+            first = _point(ctx, leaves, only=None if only is None else only - {None})
+        ladder = dict(precisions=PRECISIONS[:2], floor=False) if search else {}
+        for q, res in first.items():
+            if only is None or q in only:
+                _record(laws[q], _settle(lambda: _point(ctx, leaves, only={q} - {None})[q], res, **ladder))
+
+    for _ in range(max_points):
+        if all(L["holds"] + L["fails"] >= min_points for L in laws.values()):
+            break
+        sweep(None)
+    for _ in range(extra_points):
+        targets = {q for q, L in laws.items() if _open(L)}
+        if not targets:
+            break
+        sweep(targets, search=True)
+    comp = laws.pop(None)
+    for L in [*laws.values(), comp]:
+        L["verdict"] = _verdict(L)
+    vs = {L["verdict"] for L in [*laws.values(), comp]}
+    verdict = next(v for v in VERDICTS if v in vs)
+    return {"verdict": verdict, "laws": list(laws.values()), "composition": comp, "notes": notes}
+
+
+VERDICTS = ("fail", "no real point", "partial", "unevaluated", "pass")   # a draw takes the first one any law has
+
+
+def _rec(q, kind, role):
+    return {"q": q, "kind": kind, "role": role, "holds": 0, "fails": 0, "skipped": 0, "own": 0, "large": 0,
+            "float": 0, "worst": 0.0, "checks": {}}
+
+
+def _record(rec, results):
+    """Count one point's results for a law: its checks, or why it was not evaluable there."""
+    if not isinstance(results, list):
+        rec["skipped"] += 1
+        rec["own"] += results == OWN
+        rec["large"] += results == LARGE
+        return
+    for c in results:
+        ok = _ok(c)
+        rec["holds" if ok else "fails"] += 1
+        rec["float"] += ok and not _holds(c[1], c[2])            # held only within its float floor
+        rel = float(abs(c[1]) / c[2]) if c[2] else float(abs(c[1]))
+        if not ok:
+            rec["worst"] = max(rec["worst"], rel)
+        h = rec["checks"].setdefault(c[0], [0, 0])
+        h[0 if ok else 1] += 1
+
+
+def _verdict(rec):
+    """fail: some check of the law holds at no evaluated point; partial: some check fails at some points."""
+    if any(c[1] and not c[0] for c in rec["checks"].values()) or (rec["fails"] and not rec["holds"]):
+        return "fail"
+    if rec["fails"]:
+        return "partial"
+    if rec["holds"]:
+        return "pass"
+    return "no real point" if rec["own"] else "unevaluated"

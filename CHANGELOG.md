@@ -26,6 +26,12 @@ All notable changes to `symbolic-data` are documented here. The format follows
   C2 outcomes so their priced rates hold) and then its rate law or the draw (`NoUnitCompletion`). `Gen.unit_stats`
   counts the accepted tree's terms and completions, `Gen.unit_tries` the discarded attempts; the knobs are validated.
   With the flag off, draws are unchanged.
+- **Replay checker for the derivation prior** (`symbolic_data.derivation.replay`, offline; see
+  [docs/derivation.md](docs/derivation.md#replay-checker-symbolic_dataderivationreplay)): `replay.check(tr, e)`
+  writes every law's premise out again from its own data and evaluates it with mpmath at the law's solution
+  (balances, order-1 and order-2 rate laws with their initial values, rates, networks at exact states of the network,
+  and the formula against the laws composed), at random positive rational points; verdicts per law and per draw
+  (`pass`, `partial`, `no real point`, `unevaluated`, `fail`). New relation kinds register a rule in `replay.RULES`.
 - **Power-law noise levels**: `noise.level` and `noise.x.level` accept `{name: power, lo, hi, exponent}`, a level
   density proportional to `level ** exponent` on `[lo, hi]`, and `{name: loguniform, lo, hi}` (see
   [docs/noise.md](docs/noise.md#level-priors)). The `[lo, hi]` pair keeps its meaning and its draws. A composed

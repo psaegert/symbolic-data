@@ -1,0 +1,245 @@
+"""Replay checker for the derivation prior: verdicts on draws, on hand-written laws, and negative controls (a law, a
+network or a formula changed after its solution was drawn must be caught)."""
+from fractions import Fraction as Fr
+
+import mpmath
+import numpy as np
+import pytest
+
+from symbolic_data.derivation import derive as D
+from symbolic_data.derivation import expr as X
+from symbolic_data.derivation import network as N
+from symbolic_data.derivation import replay as R
+
+ARMS = {"derive": lambda rng: D.sample(rng), "bound": lambda rng: D.sample(rng, bind_units=True),
+        "networks": lambda rng: N.sample(rng)}
+
+
+def _draws(arm, n, seed=5):
+    out, i = [], 0
+    while len(out) < n:
+        i += 1
+        try:
+            out.append((i, ARMS[arm](np.random.default_rng([seed, i]))))
+        except Exception:  # noqa: BLE001  a refused draw: the next seed
+            continue
+    return out
+
+
+def _check(tr, e, i, ctx=None):
+    return R.check(tr, e, rng=np.random.default_rng([6, i]), ctx=ctx)
+
+
+@pytest.fixture(scope="module")
+def checked():
+    return {arm: [(i, d, _check(d[0], d[1], i)) for i, d in _draws(arm, 40)] for arm in ARMS}
+
+
+def test_draws_replay_and_most_pass(checked):
+    for arm, rows in checked.items():
+        verdicts = [r["verdict"] for _, _, r in rows]
+        assert set(verdicts) <= set(R.VERDICTS), arm
+        assert verdicts.count("pass") >= 0.8 * len(rows), (arm, verdicts)
+
+
+def test_every_law_kind_is_checked(checked):
+    passed = {(L["kind"]) for rows in checked.values() for _, _, r in rows for L in r["laws"]
+              if L["verdict"] == "pass" and L["holds"] > 0}
+    assert {"BAL", "R1", "R2", "DIFF", "NET"} <= passed
+    assert any(r["composition"]["verdict"] == "pass" for rows in checked.values() for _, _, r in rows)
+
+
+def _passing(checked, kind, arms=("derive", "bound", "networks"), check=None):
+    """(seed, draw, law) for the first passing laws of a kind (with a given check, if any)."""
+    for arm in arms:
+        for i, d, r in checked[arm]:
+            if r["verdict"] != "pass":
+                continue
+            for L in r["laws"]:
+                if L["kind"] == kind and L["verdict"] == "pass" and (check is None or check in L["checks"]):
+                    yield i, d, L
+
+
+def _scaled(T, k=Fr(3, 2)):
+    """Term T with its coefficient multiplied by k."""
+    c = T[2]
+    if c is None:
+        c2 = ("c", "exact", k)
+    elif c[1] == "fit":
+        c2 = ("c", "fit", c[2] * float(k))
+    elif c[1] == "exact":
+        c2 = ("c", "exact", Fr(c[2]) * k)
+    else:
+        c2 = ("c", "named", (Fr(c[2][0]) * k, c[2][1]))
+    return (T[0], T[1], c2, T[3])
+
+
+def _corrupt_and_check(i, d, q, change):
+    ctx = R.Context(d[0], d[1])
+    change(ctx, q)
+    r = _check(d[0], d[1], i, ctx=ctx)
+    return next(L for L in r["laws"] if L["q"] == q), r
+
+
+@pytest.mark.parametrize("kind", ["BAL", "R1", "R2"])
+def test_a_changed_law_is_caught(checked, kind):
+    """A term's coefficient times 3/2 after the solution was drawn: the law no longer holds."""
+    def change(ctx, q):
+        n = ctx.rel[q]
+        if kind == "BAL":
+            terms = list(n[3])
+            j = max(range(len(terms)), key=lambda k: len(terms[k][3]))       # a term with factors (not a bare 1)
+            terms[j] = _scaled(terms[j])
+            ctx.rel[q] = (n[0], n[1], n[2], terms)
+        else:
+            d = dict(n[3])
+            t0 = d["terms"][0]
+            d["terms"] = [t0[:-1] + (_scaled(t0[-1]),)] + list(d["terms"][1:])
+            ctx.rel[q] = (n[0], n[1], n[2], d)
+    tried = 0
+    for i, d, L in _passing(checked, kind):
+        law, _ = _corrupt_and_check(i, d, L["q"], change)
+        assert law["verdict"] in ("fail", "partial"), (kind, i, L["q"], law)
+        tried += 1
+        if tried == 5:
+            break
+    assert tried >= 3, kind
+
+
+def test_a_changed_initial_value_is_caught(checked):
+    """y0 replaced by another quantity: the rate law still holds, the initial value does not, so the law fails."""
+    def change(ctx, q):
+        n = ctx.rel[q]
+        d = dict(n[3])
+        d["y0"] = ("q", d["t"][1])
+        ctx.rel[q] = (n[0], n[1], n[2], d)
+    tried = 0
+    for i, d, L in _passing(checked, "R1", check="initial value"):
+        if R.Context(d[0], d[1]).rel[L["q"]][3]["y0"] is None:
+            continue
+        law, _ = _corrupt_and_check(i, d, L["q"], change)
+        assert law["checks"]["rate law"][1] == 0 and law["verdict"] == "fail", (i, law)
+        tried += 1
+        if tried == 3:
+            break
+    assert tried >= 2
+
+
+def test_a_changed_rate_is_caught(checked):
+    """The differentiated law times 3/2: the rate no longer equals its partial derivative."""
+    def change(ctx, q):
+        ctx.xsol[q] = X.number(Fr(3, 2)) * ctx.xsol[q]
+    tried = 0
+    for i, d, L in _passing(checked, "DIFF"):
+        law, _ = _corrupt_and_check(i, d, L["q"], change)
+        assert law["verdict"] in ("fail", "partial"), (i, law)
+        tried += 1
+        if tried == 3:
+            break
+    assert tried >= 1
+
+
+def test_a_changed_network_is_caught(checked):
+    """One component's exponent changed after the readout was solved: the readout misses the network's states."""
+    def change(ctx, q):
+        n = ctx.rel[q]
+        d = dict(n[3])
+        d["exponents"] = [Fr(d["exponents"][0]) + 1] + list(d["exponents"][1:])
+        ctx.rel[q] = (n[0], n[1], n[2], d)
+    tried = 0
+    for i, d, L in _passing(checked, "NET", arms=("networks",)):
+        law, _ = _corrupt_and_check(i, d, L["q"], change)
+        assert law["verdict"] in ("fail", "partial"), (i, law)
+        tried += 1
+        if tried == 5:
+            break
+    assert tried >= 3
+
+
+def test_a_changed_formula_is_caught(checked):
+    """The formula times 3/2: every law still holds, the composition does not."""
+    tried = 0
+    for arm in ("derive", "networks"):
+        for i, d, r in checked[arm]:
+            if r["verdict"] != "pass":
+                continue
+            ctx = R.Context(d[0], d[1])
+            ctx.e = X.number(Fr(3, 2)) * ctx.e
+            r2 = _check(d[0], d[1], i, ctx=ctx)
+            assert r2["composition"]["verdict"] == "fail" and r2["verdict"] == "fail", (arm, i)
+            tried += 1
+            if tried % 3 == 0:
+                break
+    assert tried == 6
+
+
+def _law(terms):
+    return ("BAL", ("q", 0), "subject", terms)
+
+
+def test_hand_written_balance_passes():
+    """q0^2 = q1^2 + 5/2 q2, solved for q0."""
+    tr = _law([("T", -1, None, [(("q", 0), Fr(2))]), ("T", 1, None, [(("q", 1), Fr(2))]),
+               ("T", 1, ("c", "exact", Fr(5, 2)), [(("q", 2), Fr(1))])])
+    r = R.check(tr)
+    assert r["verdict"] == "pass" and r["laws"][0]["holds"] >= 3
+
+
+def test_a_balance_with_terms_of_one_sign_has_no_real_point():
+    """-q0^2 - q1^2 = 0 has no real solution: its solution is never real at positive values."""
+    tr = _law([("T", -1, None, [(("q", 0), Fr(2))]), ("T", -1, None, [(("q", 1), Fr(2))])])
+    r = R.check(tr, extra_points=20)
+    assert r["verdict"] == "no real point" and r["laws"][0]["verdict"] == "no real point"
+
+
+def test_a_failing_check_is_evaluated_again_at_more_digits():
+    """A residual that cancels only beyond the working precision holds after the precision is raised."""
+    def compute():
+        big = mpmath.mpf(10) ** 60
+        return [("cancellation", (big + 1) - big - 1, mpmath.mpf(1))]
+    with mpmath.workdps(R.DPS):
+        assert not R._holds(*compute()[0][1:])
+    res = R._settle(compute)
+    assert R._holds(*res[0][1:])
+
+
+def test_a_new_node_kind_registers_a_rule(monkeypatch):
+    """New relations (an approximation step, say) plug in through RULES."""
+    tr = _law([("T", -1, None, [(("q", 0), Fr(1))]), ("T", 1, None, [(("q", 1), Fr(1))])])
+    seen = []
+
+    def rule(ctx, q, node, env):
+        seen.append(q)
+        return R.rule_balance(ctx, q, node, env)
+    monkeypatch.setitem(R.RULES, "BAL", rule)
+    assert R.check(tr)["verdict"] == "pass" and seen
+
+
+def _fixed_residual(rel, moved):
+    """A check whose residual does not shrink with precision, and moves by `moved` when the float literals move."""
+    def compute():
+        return [("float", mpmath.mpf(rel) + (moved if R.JITTER["eps"] else 0), mpmath.mpf(1))]
+    return compute
+
+
+def test_a_residual_within_its_float_error_holds_and_is_counted():
+    res = R._settle(_fixed_residual(1e-10, 2e-9))
+    assert R._ok(res[0])
+    rec = R._rec(0, "BAL", "subject")
+    R._record(rec, res)
+    assert rec["holds"] == 1 and rec["float"] == 1
+
+
+def test_a_residual_beyond_its_float_error_fails():
+    res = R._settle(_fixed_residual(1e-3, 1e-15))
+    assert not R._ok(res[0])
+
+
+def test_values_beyond_the_magnitude_bound_are_skipped_apart():
+    """q0 = exp(10^8 q1) is far beyond any float at every leaf: skipped as too large, never read as no real point."""
+    big = ("f", "exp", 1e8, ("T", 1, None, [(("q", 1), Fr(1))]))
+    tr = _law([("T", -1, None, [(("q", 0), Fr(1))]), ("T", 1, None, [(big, Fr(1))])])
+    r = R.check(tr)
+    law = r["laws"][0]
+    assert law["verdict"] == "unevaluated" and law["large"] > 0 and law["own"] == 0
+    assert r["verdict"] == "unevaluated"
