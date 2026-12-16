@@ -267,26 +267,46 @@ and evaluated with mpmath, apart from the generator's solver:
 | composition | the formula at the leaves equals the root law's value computed law by law |
 
 Rates and second derivatives come from the solution by numerical differentiation (implicitly where a law is solved for
-its independent variable or a coefficient). Points are random positive rationals for the leaves, alternating between
-p/q with p, q in 1..30 and the same spread over eight decades, with every intermediate computed from its own law.
-Every law is evaluated at 16 points or more where it is real at all: up to 32 sweeps of all laws, then up to 200 wide
-points for each law still short. An order-1 law whose start-against-reference sign (y0 - r) was unknown when it was
-solved needs 4 points on each side as well, since its solution takes a different form on each. A check holds within a
-relative 1e-12 of its scale. One that misses is evaluated again at 160 and 640 digits, and where the point's values
-exceed 10^600, once more with as many digits as they have (at most 50,000: terms that large can cancel to a small
-residual); then it gets a float floor: how far its residual moves when every float literal of the solutions moves by
-1e-15 (folded float coefficients carry their rounding, which a steep function such as exp of a large argument can
-raise above 1e-12; a wrong solution misses by orders of magnitude more). Holds within the floor are counted per law
-(`float`).
+its independent variable or a coefficient). Points are random positive rationals for the leaves (the generator takes
+every input quantity to be positive), alternating between p/q with p, q in 1..30 and the same spread over eight
+decades, with every intermediate computed from its own law. Every law is evaluated at 16 points or more where it is
+real at all: up to 32 sweeps of all laws, then up to 1,000 wide points for each law still short.
+
+An order-1 law whose start-against-reference sign (y0 - r) was unknown when it was solved needs 4 points on each side
+as well, since its solution takes a different form on each. Each law reports, per side, the points where it is real
+(`sides`) and the points that reached that side (`sides_tried`). A side reached 50 times is given up (the law is real
+at fewer than 4 of them there). A side can also stay out of reach in all the sweeps: positive inputs fix the start's
+sign although the solver could not tell it (y0 - r = q3 + q4, a sum, is not taken to be positive).
+
+A check holds within a relative 1e-12 of its scale. One that misses is evaluated again at 160 and 640 digits, and,
+where the check's own evaluation produces values with more digits than that, once more with as many digits as they
+have plus 60 (at most 50,000: terms that large can cancel to a small residual). Then it gets a float floor: how far its
+residual moves, at the digits of its last evaluation, when every float literal of the solutions moves by 1e-15 (folded
+float coefficients carry their rounding, which a steep function such as exp of a large argument can raise above
+1e-12; a wrong solution misses by orders of magnitude more, and a residual without float literals gets no floor). Holds
+within the floor are counted per law (`float`).
+
+A law solved for a coefficient checks the coefficient's value at the point against the law's solution through the
+start: the solution for y must give the point's y, or the solution for t its t. A direction that misses is judged by
+the coefficient's backward error instead: one Newton step in the coefficient that puts the point on that solution,
+which holds where the step is within 1e-12 of the coefficient. The composition can be ill-conditioned where the
+coefficient's formula is not: dt/dy = c k - K with c a float holds k to the rounding of the float 1/c, and the
+solution y = y0 + t / (c k - K) multiplies that rounding by K / (c k - K). A rate fixed only up to its sign
+((dy/dt)^2 = RHS) has two solutions through the start; the solver's takes the positive root, and a coefficient's
+formula found through it serves both. Where the law is autonomous (no t on its right-hand side), the other solution
+is the solver's reflected in time about t0, and a point on it is counted as `inverse (other branch)`; it holds only
+where the reflected solution's own residual does.
 
 Verdicts per law: `pass` (every check holds at every evaluated point), `fail` (a check misses at an evaluated point),
 `extinction` (every miss is the rate law's at a point past the time its solution reaches the reference state, where
 y - r changes sign or touches zero between t0 and the point's t: a decay that reaches zero in finite time, as
-(sqrt(y0) - k t / 2)^2 from dy/dt = -k sqrt(y), continued past it; the law holds everywhere else), `no real point`
-(the law's solution is real at no point where its inputs are), `unevaluated` (its inputs are never real, or its values
-lie beyond about 10^39456, far outside any float; such points are skipped and counted per law as `large`). A draw
-takes the first of fail, no real point, unevaluated, extinction, pass that any of its laws has. Notes flag a rate
-whose held quantities themselves depend on the differentiation variable.
+(sqrt(y0) - k t / 2)^2 from dy/dt = -k sqrt(y), continued past it; the law holds everywhere else). The extinction time
+is searched by a scan of [t0, t] spaced evenly and geometrically towards each end, down to 10^-35 of the interval
+(a fast decay reaches its reference just after t0), a sign change counting only where it is a zero rather than a
+pole. `no real point` (the law's solution is real at no point where its inputs are), `unevaluated` (its inputs are
+never real, or its values lie beyond about 10^39456, far outside any float; such points are skipped and counted per
+law as `large`). A draw takes the first of fail, no real point, unevaluated, extinction, pass that any of its laws
+has. Notes flag a rate whose held quantities themselves depend on the differentiation variable.
 
 New relation kinds plug in through `replay.RULES`: `rule(ctx, q, node, env) -> [(check name, residual, scale)]`,
 raising `replay.Skip` where a point is outside the law's real domain.

@@ -414,7 +414,7 @@ def _inverse(ctx, q, d, env, yv, tv):
             return back
         if mirror:
             try:
-                other = (value(sol.n, {**env, tq: 2 * t0 - tv}) if s != tq else 2 * t0 - at)
+                other = _reflected(sol, env, s == tq, tq, t0, at, tv)
             except (Skip, ZeroDivisionError):
                 continue
             if _holds(other - v, abs(other) + abs(v)):
@@ -422,6 +422,13 @@ def _inverse(ctx, q, d, env, yv, tv):
     if not res or open_:
         raise Skip
     return res[0]
+
+
+def _reflected(sol, env, for_t, tq, t0, at, tv):
+    """The other solution through the start of an autonomous law with an even rate power, at the point: the solver's
+    solution reflected in time about t0, y(2 t0 - t) for the solution for y, 2 t0 - t(y) for the solution for t (at:
+    the solver's solution at the point, tv: the point's t)."""
+    return 2 * t0 - at if for_t else value(sol.n, {**env, tq: 2 * t0 - tv})
 
 
 def _backward(sol, env, p, miss, v):
@@ -691,7 +698,8 @@ def _settle(compute, res=None, precisions=PRECISIONS, floor=True):
     values of 2^m with more digits than the last precision, once more at that many digits plus 60 (at most MAX_DPS):
     terms of that size can cancel to a check's small residual, which fewer digits cannot resolve. A check that still
     fails gets a float floor: how far its residual moves when every float literal of the solutions and the formula
-    moves by FLOAT_EPS. The generator folds float constants (a fitted coefficient times 1/2, say), so a solution
+    moves by FLOAT_EPS, at the digits of its last evaluation (so a residual that has no float literal moves by nothing
+    and gets no floor). The generator folds float constants (a fitted coefficient times 1/2, say), so a solution
     carries their rounding, and a steep function (exp of a large argument) can raise it above TOL; a wrong solution
     leaves residuals far above the floor."""
     if res is not None and (not isinstance(res, list) or all(_ok(c) for c in res)):
@@ -707,7 +715,7 @@ def _settle(compute, res=None, precisions=PRECISIONS, floor=True):
             return res
     if not floor:
         return res
-    with mpmath.workdps(PRECISIONS[1]):
+    with mpmath.workdps(ladder[-1] if ladder else precisions[0]):
         JITTER["eps"] = FLOAT_EPS
         try:
             moved = compute()
@@ -741,7 +749,7 @@ def _leaf(rng, wide=False):
     return v * Fr(10) ** int(rng.integers(-4, 5)) if wide else v
 
 
-def check(tr, e=None, rng=None, min_points=16, max_points=32, extra_points=200, side_points=4, side_tries=50,
+def check(tr, e=None, rng=None, min_points=16, max_points=32, extra_points=1000, side_points=4, side_tries=50,
           ctx=None):
     """Replay one draw (trajectory tr, formula e as derive.sample returns them). Returns a dict: verdict, laws (one
     entry per law: q, kind, role, holds, fails, skipped, own, float, verdict, worst relative residual, checks: {name:
@@ -750,12 +758,13 @@ def check(tr, e=None, rng=None, min_points=16, max_points=32, extra_points=200, 
     Points alternate between narrow leaves and leaves spread over eight decades. Sweeps of every law run until each
     law is evaluated at min_points points (at most max_points sweeps). A law still short of min_points, or an order-1
     law whose start-against-reference sign was unknown when it was solved and that is evaluated on fewer than
-    side_points points of a side, then gets up to extra_points more wide points of its own. A side reached
-    side_tries times without a point where the law is real is given up (laws: sides, the points where the law is real
-    on each side; sides_tried, the points that reached each side). Leaves are positive, as the generator takes every
-    input quantity to be, so a side can also stay out of reach: a start whose sign the inputs fix although the solver
-    could not tell it (y0 - r = -1/(q3^2 q11) with q3 a signed intermediate). A check that misses is evaluated again
-    at more digits, and then gets its float floor, before it counts."""
+    side_points points of a side, then gets up to extra_points more wide points of its own (laws: sides, the points
+    where the law is real on each side; sides_tried, the points that reached each side). A side reached side_tries
+    times is given up: the law is real at fewer than side_points of them. Leaves are positive, as the generator takes
+    every input quantity to be, so a side can also stay out of reach in all the sweeps: a start whose sign the inputs
+    fix although the solver could not tell it (y0 - r = q3 + q4, a sum, is not known positive; y0 - r = -1/(q3^2 q11)
+    with q3 a signed intermediate). A check that misses is evaluated again at more digits, and then gets its float
+    floor, before it counts."""
     import numpy as np
     rng = np.random.default_rng(0) if rng is None else rng
     ctx = Context(tr, e) if ctx is None else ctx
