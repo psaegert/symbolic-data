@@ -400,6 +400,30 @@ def test_a_residual_beyond_its_float_error_fails():
     assert not R._ok(res[0])
 
 
+@pytest.mark.parametrize("offset,holds", [(Fr(1, 10 ** 11), True), (Fr(1, 10 ** 9), False)])
+def test_the_float_floor_moves_literals_in_several_patterns(monkeypatch, offset, holds):
+    """(x - y) M + offset with x, y adjacent floats that the first pattern moves together, so their moves cancel there
+    (a floor near 1e-27); in a pattern that moves them apart the residual moves by about 4e-11. An offset of 1e-11 holds
+    within that floor, though not with the first pattern alone; one of 1e-9 misses under every pattern."""
+    import math
+    for x in (k / 10 for k in range(1, 100)):
+        y = math.nextafter(x, 1.0e9)
+        signs = []
+        for pattern in range(R.FLOAT_PATTERNS):
+            R.JITTER["pattern"] = pattern
+            signs.append(R._jitter_sign(x) == R._jitter_sign(y))
+        R.JITTER["pattern"] = 0
+        if signs[0] and not all(signs):
+            break
+    M = R.mp(2 * 10 ** 4) / R.mp(x)                            # moved apart: 1e-15 (x + y) M, about 4e-11
+
+    def compute():
+        return [("float", (R.value(("n", x), {}) - R.value(("n", y), {})) * M + R.mp(offset), R.mp(1))]
+    assert R._ok(R._settle(compute)[0]) == holds
+    monkeypatch.setattr(R, "FLOAT_PATTERNS", 1)
+    assert not R._ok(R._settle(compute)[0])
+
+
 def test_values_beyond_the_magnitude_bound_are_skipped_apart():
     """q0 = exp(10^14 q1) is far beyond any float at every leaf (q1 >= 1/30 * 10^-4): skipped as too large, never read
     as no real point."""

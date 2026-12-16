@@ -89,7 +89,13 @@ def _real(v):
     return v
 
 
-JITTER = {"eps": 0}    # a relative change of every float literal in a solution (the float error a check can carry)
+JITTER = {"eps": 0, "pattern": 0}   # a relative change of every float literal (the float error a check can carry)
+FLOAT_PATTERNS = 4                   # patterns of directions in which the literals move, for a check's float floor
+
+
+def _jitter_sign(x):
+    """The direction (+1 or -1) in which float literal x moves under the current pattern."""
+    return 1 if hash(x if not JITTER["pattern"] else (x, JITTER["pattern"])) & 1 else -1
 
 
 TRACK = {"on": False, "mag": 0}   # while on: the largest binary magnitude of any value the evaluation produces
@@ -108,7 +114,7 @@ def _value(n, env):
     if k == "n":
         v = mp(n[1])
         if JITTER["eps"] and isinstance(n[1], float):
-            v *= 1 + JITTER["eps"] * (1 if hash(n[1]) & 1 else -1)
+            v *= 1 + JITTER["eps"] * _jitter_sign(n[1])
         return v
     if k == "pi":
         return +mpmath.pi
@@ -710,9 +716,10 @@ def _settle(compute, res=None, precisions=PRECISIONS, floor=True):
     terms of that size can cancel to a check's small residual, which fewer digits cannot resolve. A check that still
     fails gets a float floor: how far its residual moves when every float literal of the solutions and the formula
     moves by FLOAT_EPS, at the digits of its last evaluation (so a residual that has no float literal moves by nothing
-    and gets no floor). The generator folds float constants (a fitted coefficient times 1/2, say), so a solution
-    carries their rounding, and a steep function (exp of a large argument) can raise it above TOL; a wrong solution
-    leaves residuals far above the floor."""
+    and gets no floor). Each literal moves up or down; the floor is the largest move over FLOAT_PATTERNS patterns of
+    these directions, since in any one pattern the moves of two literals can cancel. The generator folds float
+    constants (a fitted coefficient times 1/2, say), so a solution carries their rounding, and a steep function (exp
+    of a large argument) can raise it above TOL; a wrong solution leaves residuals far above the floor."""
     if res is not None and (not isinstance(res, list) or all(_ok(c) for c in res)):
         return res
     ladder = list(precisions[1 if res is not None else 0:])
@@ -726,17 +733,21 @@ def _settle(compute, res=None, precisions=PRECISIONS, floor=True):
             return res
     if not floor:
         return res
+    moves = []
     with mpmath.workdps(ladder[-1] if ladder else precisions[0]):
-        JITTER["eps"] = FLOAT_EPS
-        try:
-            moved = compute()
-        except Skip:                                           # TooLarge included
-            moved = None
-        finally:
-            JITTER["eps"] = 0
-    if not isinstance(moved, list) or len(moved) != len(res):
+        for pattern in range(FLOAT_PATTERNS):
+            JITTER["eps"], JITTER["pattern"] = FLOAT_EPS, pattern
+            try:
+                moved = compute()
+            except Skip:                                       # TooLarge included
+                moved = None
+            finally:
+                JITTER["eps"], JITTER["pattern"] = 0, 0
+            if isinstance(moved, list) and len(moved) == len(res):
+                moves.append(moved)
+    if not moves:
         return res
-    return [c if _ok(c) else (*c[:3], abs(m[1] - c[1])) for c, m in zip(res, moved)]
+    return [c if _ok(c) else (*c[:3], max(abs(m[i][1] - c[1]) for m in moves)) for i, c in enumerate(res)]
 
 
 def _magnitude(compute, dps):
