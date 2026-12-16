@@ -14,6 +14,7 @@ length (bits). tau in [0, 1] relaxes the constraints per draw instead (Factorise
 """
 from fractions import Fraction as Fr
 import collections
+import itertools
 import numpy as np
 from symbolic_data.derivation import expr as X
 
@@ -93,6 +94,19 @@ def reachable_units(w):
     """Distinct non-zero units that unit_comp can draw (components with positive weight, D dimensions)."""
     support = [c for c, p in w["unit_comp"].items() if p > 0]
     return len(support) ** D - (1 if 0 in support else 0)
+
+
+def unit_weights(w):
+    """Every dimensional unit unit_comp can draw and its probability under rand_unit (the product of its
+    components'), in a fixed order."""
+    comp = {c: p for c, p in w["unit_comp"].items() if p > 0}
+    total = sum(comp.values())
+    units, probs = [], []
+    for u in itertools.product(comp, repeat=D):
+        if any(u):
+            units.append(tuple(Fr(c) for c in u))
+            probs.append(float(np.prod([comp[c] / total for c in u])))
+    return units, np.array(probs)
 
 
 def check_binding(w):
@@ -182,12 +196,18 @@ class Gen:
 
     def setting(self):
         """Binding units: the setting's kinds, drawn before any relation: 1 + Poisson(setting_kinds) distinct
-        dimensional units (by unit_comp) and the dimensionless kind."""
-        k, kinds = min(1 + self.pois(self.W["setting_kinds"]), reachable_units(self.W)), []
-        while len(kinds) < k:
-            u = self.rand_unit()
-            if u != Z and u not in kinds:
-                kinds.append(u)
+        dimensional units and the dimensionless kind. The units are drawn one by one without replacement, each with
+        its unit_comp probability renormalized over the units not yet drawn: the distribution of drawing rand_unit
+        until a new dimensional unit comes up, at a cost that does not grow as the dimensional units get rare."""
+        k = min(1 + self.pois(self.W["setting_kinds"]), reachable_units(self.W))
+        units, p = unit_weights(self.W)
+        kinds = []
+        for _ in range(k):
+            q = p / p.sum()
+            i = int(self.rng.choice(len(units), p=q))
+            self.bits += -np.log2(q[i])
+            kinds.append(units[i])
+            p[i] = 0.0
         return kinds + [Z]
 
     def fresh_unit(self):

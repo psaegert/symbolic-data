@@ -68,8 +68,10 @@ something new: a fresh constant or a fresh input carrying exactly the leftover u
 ends up with a unit of its own. With `bind_units: true`:
 
 - **The setting comes first.** Before any relation, the draw fixes its units: 1 + Poisson(`setting_kinds`) distinct
-  dimensional units (each drawn by `unit_comp`), plus dimensionless. `setting_kinds` defaults to 1.5, a mean of 2.5
-  dimensional units per draw. It is a modelling premise (a physical setting has a few base dimensions), not a value
+  dimensional units, plus dimensionless. The units are drawn one by one without replacement, each with its
+  `unit_comp` probability renormalized over the dimensional units not yet drawn (the distribution of drawing units by
+  `unit_comp` until a new dimensional one comes up, at a cost that does not depend on how rare they are).
+  `setting_kinds` defaults to 1.5, a mean of 2.5 dimensional units per draw. It is a modelling premise (a physical setting has a few base dimensions), not a value
   fitted to any benchmark.
 - **Fresh quantities take a unit of the setting.** Every site that drew a fresh unit (a fresh input, a rate law's
   quantity and independent variable, a balance's inner quantity, a rate factor, the output, a function's argument, a
@@ -92,8 +94,8 @@ ends up with a unit of its own. With `bind_units: true`:
   | Prior (info only) | C1 share of incomplete terms (→ unbound) | C2 share of terms (→ unbound) |
   |---|---|---|
   | unbound | 0.064 | 0.025 |
-  | bound, defaults | 0.059 | 0.023 |
-  | bound, `scales: 0` | 0.060 | 0.023 |
+  | bound, defaults | 0.062 | 0.024 |
+  | bound, `scales: 0` | 0.063 | 0.026 |
 
 The knobs are checked when the catalog is configured and when a generator is built: `term_tries` an integer >= 1,
 `scales` an integer >= 0, `setting_kinds` a number >= 0, and `unit_comp` must reach at least one dimensional unit;
@@ -108,20 +110,26 @@ target; a guard that stays 0). `Gen.unit_tries` counts the discarded attempts: `
 used all its tries) and `rate law redrawn` (a rate law drawn again for a failed term). The solver's own conditioning
 stays in `Gen.redraws`.
 
-Measured on 2,000 seeded generator draws at the defaults (before simplification): completions split 30 % existing
-quantity, 39 % new quantity of a setting unit, 31 % declared scale. Term redraws average 0.31 per completion and 0.21
+The C1 and C2 shares above are close to the unbound prior's, not equal to it by construction. Three selection paths
+remain, each too small to measure at these sample sizes: C4 (a variable exponent) is rolled again when a term is
+drawn again; a C1 site whose roll kept the term complete drops out of the count when the term drawn again needs no
+completion; and a rate law or draw that fails for want of a completion discards its sites, and only terms C1 did not
+relax can fail that way.
+
+Measured on 2,000 seeded generator draws at the defaults (before simplification): completions split 31 % existing
+quantity, 39 % new quantity of a setting unit, 30 % declared scale. Term redraws average 0.35 per completion and 0.24
 per term (a term's count includes its function argument's); 6.3 % of terms need at least one, the 99th percentile is
-5 and the 99.9th is 23. 10 of 11,628 terms used all 30 tries: 9 redrew a rate law and 1 failed its draw (1 draw in
-2,000). A heavier tail would show as generator time. Generator time stays at the unbound value (8.9 against 8.6 ms
-per draw in this run), and lengths as written stay close: median 34 against 35 tokens, 90th percentile 183 against
-177, 99th 1,604 against 1,423. Each draw has about 2.0 dimensional units against 5.9 unbound, and 2.8 distinct units
-among 7.3 inputs against 6.4 among 8.6. The setting size moves these as follows (same seeds):
+5 and the 99.9th is 30, the cap. 16 of 11,963 terms used all 30 tries; each redrew its rate law, and no draw failed.
+A heavier tail would show as generator time. Generator time stays at the unbound value (10.9 against 10.9 ms per draw
+in this run), and lengths as written stay close: median 35 against 35 tokens, 90th percentile 183 against 177, 99th
+1,554 against 1,423. Each draw has about 2.1 dimensional units against 5.9 unbound, and 2.8 distinct units among 7.6
+inputs against 6.4 among 8.6. The setting size moves these as follows (same seeds):
 
 | `setting_kinds` (info only) | dimensional units per draw (info only) | completions existing / new / scale, % (info only) | term redraws per completion (↓) | terms out of tries (↓) | draws failed (↓) |
 |---|---|---|---|---|---|
-| 1 | 1.8 | 33 / 41 / 26 | 0.23 | 10 | 0 |
-| 1.5 (default) | 2.0 | 30 / 39 / 31 | 0.31 | 10 | 1 |
-| 3 | 2.6 | 25 / 37 / 38 | 0.62 | 34 | 3 |
+| 1 | 1.8 | 34 / 41 / 25 | 0.27 | 13 | 0 |
+| 1.5 (default) | 2.1 | 31 / 39 / 30 | 0.35 | 16 | 0 |
+| 3 | 2.6 | 25 / 36 / 39 | 0.60 | 31 | 3 |
 
 ## Networks (`derivation.networks`)
 
@@ -220,8 +228,8 @@ from symbolic_data.derivation import derive, replay
 
 tr, e, tokens, names = derive.sample(np.random.default_rng(0))
 report = replay.check(tr, e, rng=np.random.default_rng(1))
-report["verdict"]        # pass | partial | no real point | unevaluated | fail
-report["laws"]           # one entry per law: kind, role, verdict, checks {name: [holds, fails]}, worst residual
+report["verdict"]        # pass | extinction | unevaluated | no real point | fail
+report["laws"]           # one entry per law: kind, role, verdict, points, checks {name: [holds, fails]}, worst residual
 report["composition"]    # the formula against the root law's value
 ```
 
@@ -231,29 +239,33 @@ and evaluated with mpmath, apart from the generator's solver:
 | law (info only) | what is checked (info only) |
 |---|---|
 | balance | the sum of its terms vanishes at the law's solution (where the solved quantity enters under an even root, as q^num = (-rest / S)^den) |
-| order-1 rate law | (dy/dt)^num = (sum_k c_k (y - r)^a_k t^b_k)^den for p = num/den along the solution, and y(t0) = y0 where the integration constant is an initial value |
+| order-1 rate law | (dy/dt)^num = (sum_k c_k (y - r)^a_k t^b_k)^den for p = num/den along the solution, and y(t0) = y0 (t(y0) = t0 when solved for t) where the integration constant is an initial value; solved for a coefficient, the law's solution for y meets y(t0) = y0 and the coefficient's value at the point puts the point on it (or on the solution for t) |
 | order-2 law | y'' = sum c_u (y - r) + sum c_v y' + sum c_s along the solution |
 | rate | the quantity equals the partial derivative of the differentiated law, the law's other quantities held fixed |
 | network | the readout equals the target at exact states of the network (potentials falling along every passive component, positive path flows, the coefficients their laws give), points on the solution set of the network's premises |
 | composition | the formula at the leaves equals the root law's value computed law by law |
 
 Rates and second derivatives come from the solution by numerical differentiation (implicitly where a law is solved for
-its independent variable or a coefficient). Points are random positive rationals for the leaves, with every
-intermediate computed from its own law; a law is checked at 3 to 16 points. A check holds within a relative 1e-12 of
-its scale. One that misses is evaluated again at 160 and 640 digits, then gets a float floor: how far its residual
-moves when every float literal of the solutions moves by 1e-15 (folded float coefficients carry their rounding, which
-a steep function such as exp of a large argument can raise above 1e-12; a wrong solution misses by orders of
-magnitude more). Holds within the floor are counted per law (`float`).
+its independent variable or a coefficient). Points are random positive rationals for the leaves, alternating between
+p/q with p, q in 1..30 and the same spread over eight decades, with every intermediate computed from its own law.
+Every law is evaluated at 16 points or more where it is real at all: up to 32 sweeps of all laws, then up to 200 wide
+points for each law still short. An order-1 law whose start-against-reference sign (y0 - r) was unknown when it was
+solved needs 4 points on each side as well, since its solution takes a different form on each. A check holds within a
+relative 1e-12 of its scale. One that misses is evaluated again at 160 and 640 digits, and where the point's values
+exceed 10^600, once more with as many digits as they have (at most 50,000: terms that large can cancel to a small
+residual); then it gets a float floor: how far its residual moves when every float literal of the solutions moves by
+1e-15 (folded float coefficients carry their rounding, which a steep function such as exp of a large argument can
+raise above 1e-12; a wrong solution misses by orders of magnitude more). Holds within the floor are counted per law
+(`float`).
 
-Verdicts per law: `pass` (every check holds at every point), `partial` (a check holds at some points and not at
-others: the solution extends the premise beyond its real domain, as y = x^2 from sqrt(y) = x at x < 0, or a decay
-continued past the time it reaches zero), `no real point` (the law's solution is real at no point where its inputs
-are), `unevaluated` (its inputs are never real, or its values lie beyond about 10^39456, far outside any float;
-such points are skipped and counted per law as `large`), `fail` (a check holds at no point). A law that is real
-nowhere or fails everywhere at the first points gets up to 200 more points, with leaves spread over eight decades and
-a failing check evaluated again at 160 digits only, before its verdict. A draw takes the first of fail, no real point,
-partial, unevaluated, pass that any of its laws has. Notes flag a rate whose held quantities themselves depend on the
-differentiation variable.
+Verdicts per law: `pass` (every check holds at every evaluated point), `fail` (a check misses at an evaluated point),
+`extinction` (every miss is the rate law's at a point past the time its solution reaches the reference state, where
+y - r changes sign or touches zero between t0 and the point's t: a decay that reaches zero in finite time, as
+(sqrt(y0) - k t / 2)^2 from dy/dt = -k sqrt(y), continued past it; the law holds everywhere else), `no real point`
+(the law's solution is real at no point where its inputs are), `unevaluated` (its inputs are never real, or its values
+lie beyond about 10^39456, far outside any float; such points are skipped and counted per law as `large`). A draw
+takes the first of fail, no real point, unevaluated, extinction, pass that any of its laws has. Notes flag a rate
+whose held quantities themselves depend on the differentiation variable.
 
 New relation kinds plug in through `replay.RULES`: `rule(ctx, q, node, env) -> [(check name, residual, scale)]`,
 raising `replay.Skip` where a point is outside the law's real domain.

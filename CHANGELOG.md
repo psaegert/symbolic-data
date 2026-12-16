@@ -20,7 +20,8 @@ All notable changes to `symbolic-data` are documented here. The format follows
   worker. `derivation.weights` overrides the prior's weights.
 - **Binding units in the derivation prior** (`derivation.weights.bind_units`, default off; see
   [docs/derivation.md](docs/derivation.md#binding-units-derivationweightsbind_units)): a draw first fixes the units
-  of its setting (1 + Poisson(`setting_kinds`) dimensional units, default 1.5); every fresh quantity, networks
+  of its setting (1 + Poisson(`setting_kinds`) dimensional units, default 1.5, drawn without replacement by
+  `unit_comp`); every fresh quantity, networks
   included, takes one of them; a term's leftover unit is completed only by a quantity that matches, existing or new,
   or by at most `scales` declared scales per relation, else the term is drawn again (`term_tries`, keeping its C1 and
   C2 outcomes so their priced rates hold) and then its rate law or the draw (`NoUnitCompletion`). `Gen.unit_stats`
@@ -34,9 +35,11 @@ All notable changes to `symbolic-data` are documented here. The format follows
 - **Replay checker for the derivation prior** (`symbolic_data.derivation.replay`, offline; see
   [docs/derivation.md](docs/derivation.md#replay-checker-symbolic_dataderivationreplay)): `replay.check(tr, e)`
   writes every law's premise out again from its own data and evaluates it with mpmath at the law's solution
-  (balances, order-1 and order-2 rate laws with their initial values, rates, networks at exact states of the network,
-  and the formula against the laws composed), at random positive rational points; verdicts per law and per draw
-  (`pass`, `partial`, `no real point`, `unevaluated`, `fail`). New relation kinds register a rule in `replay.RULES`.
+  (balances, order-1 and order-2 rate laws with their initial values, also when solved for a coefficient, rates,
+  networks at exact states of the network, and the formula against the laws composed), at random positive rational
+  points, 16 or more per law and both sides of a reference state whose sign the solver did not know; verdicts per
+  law and per draw (`pass`, `extinction` for a decay continued past zero, `unevaluated`, `no real point`, `fail` for
+  any other miss). New relation kinds register a rule in `replay.RULES`.
 - **Power-law noise levels**: `noise.level` and `noise.x.level` accept `{name: power, lo, hi, exponent}`, a level
   density proportional to `level ** exponent` on `[lo, hi]`, and `{name: loguniform, lo, hi}` (see
   [docs/noise.md](docs/noise.md#level-priors)). The `[lo, hi]` pair keeps its meaning and its draws. A composed
