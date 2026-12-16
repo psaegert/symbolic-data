@@ -27,6 +27,12 @@ All notable changes to `symbolic-data` are documented here. The format follows
   C2 outcomes so their priced rates hold) and then its rate law or the draw (`NoUnitCompletion`). `Gen.unit_stats`
   counts the accepted tree's terms and completions, `Gen.unit_tries` the discarded attempts; the knobs are validated.
   With the flag off, draws are unchanged.
+- **Derivation prior: sums collect like terms.** `expr.add` combines terms equal but for their numeric coefficient,
+  functions included, so +r - r cancels instead of reaching the solver as a zero coefficient (a rate law in y t whose
+  terms cancel was solved as y = y0) or the simplified target as 0 r, which is undefined wherever r is. A rate law
+  whose whole group of terms of equal exponents cancels is refused. The written formula changes for 8.5 to 19.1 % of
+  draws (1,700 seeds per configuration), the simplified target for 2.4 to 6.4 %, almost all the same function respelled
+  or renamed; 0.7 to 1.8 % of draws now pass the written-length limit.
 - **Derivation prior: even roots on the branch through the initial value.** Solving an order-1 rate law through an
   even power or an absolute value (`expr.isolate(..., at=...)`) now takes the root whose sign the base has at the
   initial value; before, the principal root was taken even where the start was negative, so y(t0) = y0 held nowhere

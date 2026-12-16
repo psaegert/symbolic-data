@@ -22,6 +22,21 @@ interval 1.1 to 2.3 %), 27 of 1,698 with `bind_units` (1.6 %), 10 of 1,035 accep
 for networks and 39 for both; the length median is unchanged. No draw on these seeds moved between accepted and
 refused, but one can: a formula that was real nowhere can come out longer than the size limit, for instance.
 
+Sums collect like terms: terms equal but for their numeric coefficient combine, whatever they hold (q t - q t = 0,
+cosh(q1 q2) q3 - cosh(q1 q2) q3 = 0, 2 r + r = 3 r), so a pair that cancels leaves the formula rather than reaching
+the solver as a zero coefficient or the written form as r - r. The simplifier's strict mode does not drop such a pair
+by itself: it keeps 0 r, which is undefined wherever r is (0 acos(x) for |x| > 1, or r beyond the float range). A rate
+law in which a whole group of terms of equal exponents cancels (q2 y t - q2 y t) is refused. Measured on the same
+1,700 seeds per configuration before and after: the written formula changes for 16.2 % of draws by default (95 %
+interval 14.6 to 18.1 %), 19.1 % with `bind_units`, 9.0 % of accepted network draws and 8.5 % with both, and is shorter
+by a mean of 49, 78, 273 and 60 tokens where it changes. The simplified target changes for 6.4, 6.1, 2.7 and 2.4 %. Of
+those that are within the written-length limit both before and after (137), 89 are the same function written
+differently, 42 the same up to the names of the variables (names are drawn for the quantities the formula keeps), 2
+take the same values and are defined at more points (a 0 r term gone), 3 have no point tried where both are finite (all
+3 had a 0 r term or an overflowed literal before), and 1 is a different draw (its random stream diverges inside
+the generator). No draw moved between accepted and refused in the generator. At the written-length limit (128
+tokens), 1.8, 1.5, 0.7 and 0.8 % of the draws now pass that were refused.
+
 ## Config
 
 A `type: derivation` catalog takes every key of a `lample_charton` catalog (engine, `variables`, `sample_strategy`,

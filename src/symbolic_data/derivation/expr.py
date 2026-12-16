@@ -85,6 +85,8 @@ def Q(q):
 
 
 def add(*xs):
+    """Flatten, fold numbers, and collect like terms: terms equal but for their numeric coefficient combine into one
+    (q t - q t = 0, 2 cosh(x) q + cosh(x) q = 3 cosh(x) q); a term that has no like term is kept as written."""
     terms, c = [], Fr(0)
     for x in map(wrap, xs):
         for t in (x.n[1] if x.n[0] == "+" else (x.n,)):
@@ -92,11 +94,42 @@ def add(*xs):
                 c = _bounded(c + t[1])
             else:
                 terms.append(t)
+    terms = _collect(terms)
+    if any(t[0] == "+" for t in terms):                       # a collected c (a + b) with c = 1: flatten it again
+        return add(*map(E, terms), E(("n", c)))
     if c != 0:
         terms.append(("n", c))
     if not terms:
         return ZERO
     return E(terms[0]) if len(terms) == 1 else E(("+", tuple(terms)))
+
+
+def _split(t):
+    """A term as (its numeric coefficient, the rest)."""
+    if t[0] == "*" and t[1][0][0] == "n":
+        rest = t[1][1:]
+        return t[1][0][1], rest[0] if len(rest) == 1 else ("*", rest)
+    return Fr(1), t
+
+
+def _collect(terms):
+    """Combine terms with equal rests (_split), in the order the rests first appear; a combined coefficient of 0
+    drops the rest."""
+    groups = {}
+    for t in terms:
+        k, rest = _split(t)
+        groups.setdefault(rest, []).append((k, t))
+    out = []
+    for rest, members in groups.items():
+        if len(members) == 1:
+            out.append(members[0][1])
+            continue
+        k = Fr(0)
+        for kk, _ in members:
+            k = _bounded(k + kk)
+        if k != 0:
+            out.append(rest if k == 1 else mul(E(("n", k)), E(rest)).n)
+    return out
 
 
 def mul(*xs):

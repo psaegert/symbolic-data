@@ -783,6 +783,9 @@ def _groups(d):
         if yt & set(quantities(T)):                            # a coefficient that varies with y or t (a C4 exponent)
             raise Unsolvable("a coefficient depends on the state or the time")
         keys.setdefault((a, b), []).append(T)
+    for Ts in keys.values():                                   # y t - y t: a group whose coefficients cancel
+        if len(Ts) > 1 and X.add(*[ex(T) for T in Ts]) == X.ZERO:
+            raise Unsolvable("terms of equal exponents cancel")
     As, Bs = {a for a, _ in keys}, {b for _, b in keys}
     if len(Bs) == 1:
         (b,) = Bs

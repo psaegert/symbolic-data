@@ -367,9 +367,10 @@ def _decode(x):
 
 
 def test_formulas_through_the_start_pass_where_principal_roots_fail(monkeypatch):
-    """The 76 draws (of 1,700 seeds in each of four configurations) whose formula changes when even roots are inverted
-    through the start. Solved on the principal branch, every formula that differs in value from the one through the
-    start fails the checker; solved through the start, no law of any of them fails."""
+    """Draws whose formula changes when even roots are inverted through the start: 76 of 1,700 seeds in each of four
+    configurations, and 77 of a second seed series (3,000 draws, 1,000 with bound units, 800 networks) whose formula or
+    random stream changes. Solved on the principal branch, every formula that differs in value from the one through
+    the start fails the checker; solved through the start, no law of any of them fails."""
     rows = [json.loads(line) for line in START_BRANCH.read_text().splitlines()]
     solve = D._solve
     counts = {"differs": 0, "old fail": 0}
@@ -384,4 +385,30 @@ def test_formulas_through_the_start_pass_where_principal_roots_fail(monkeypatch)
             counts["differs"] += 1
             counts["old fail"] += old["verdict"] == "fail"
             assert old["verdict"] == "fail", (k, old["verdict"])
-    assert len(rows) == 76 and counts["differs"] == 55
+    assert len(rows) == 153 and counts["differs"] == 99
+
+
+def test_like_terms_cancel_and_combine_whatever_they_hold():
+    """Terms equal but for their numeric coefficient combine, functions included (q t - q t = 0, cosh(q1 q2) q3 -
+    cosh(q1 q2) q3 = 0, 2 r + r = 3 r); terms that differ stay as written, in order."""
+    q1, q2, q3 = X.Q(1), X.Q(2), X.Q(3)
+    r = X.mul(X.F("cosh", X.mul(q1, q2)), q3)
+    assert X.add(r, X.mul(X.number(-1), r)) == X.ZERO
+    assert X.add(X.mul(q1, q2), X.mul(X.number(-1), q1, q2)) == X.ZERO
+    assert X.add(X.mul(X.number(2), r), r) == X.mul(X.number(3), r)
+    assert X.add(q1, r, X.mul(X.number(-1), r)) == q1
+    assert X.add(q1, q2).n == ("+", (q1.n, q2.n)) and X.add(q2, q1).n == ("+", (q2.n, q1.n))
+    assert X.add(r, X.mul(X.number(-1), X.F("cosh", X.mul(q1, q3)), q3)) != X.ZERO
+
+
+@pytest.mark.parametrize("second,cancels", [(("q", 2), True), (("q", 6), False)])
+def test_a_rate_law_whose_terms_of_equal_exponents_cancel_is_refused(second, cancels):
+    """dy/dt = q2 y t - q2 y t + q5 t: the group of exponents (1, 1) has no coefficient, which the solver must not take
+    for an affine law in y. Refused (Unsolvable); the same law with q2 y t - q6 y t solves."""
+    tr = _rate1([(Fr(1), Fr(1), ("T", 1, None, [(("q", 2), Fr(1))])), (Fr(1), Fr(1), ("T", -1, None, [(second, Fr(1))])),
+                 (Fr(0), Fr(1), ("T", 1, None, [(("q", 5), Fr(1))]))])
+    if cancels:
+        with pytest.raises(D.Unsolvable):
+            D.ex(tr)
+    else:
+        D.ex(tr)
