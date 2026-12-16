@@ -32,9 +32,13 @@ All notable changes to `symbolic-data` are documented here. The format follows
   writes every law's premise out again from its own data and evaluates it with mpmath at the law's solution
   (balances, order-1 and order-2 rate laws with their initial values, also when solved for a coefficient, rates,
   networks at exact states of the network, and the formula against the laws composed), at random positive rational
-  points, 16 or more per law and both sides of a reference state whose sign the solver did not know; verdicts per
-  law and per draw (`pass`, `extinction` for a decay continued past zero, `unevaluated`, `no real point`, `fail` for
-  any other miss). New relation kinds register a rule in `replay.RULES`.
+  points, 16 or more per law and both sides of a reference state whose sign the solver did not know (a side no
+  positive input reaches, or where the law is never real, is reported per law); verdicts per law and per draw
+  (`pass`, `extinction` for a decay continued past zero, however soon after the start, `unevaluated`, `no real point`,
+  `fail` for any other miss). A coefficient's value is judged by its backward error where the solution is
+  ill-conditioned in it, and on both solutions of an autonomous law with an even rate power. A miss is evaluated again
+  at more digits, up to as many as the check's own values have, before it counts. New relation kinds register a rule
+  in `replay.RULES`.
 - **Power-law noise levels**: `noise.level` and `noise.x.level` accept `{name: power, lo, hi, exponent}`, a level
   density proportional to `level ** exponent` on `[lo, hi]`, and `{name: loguniform, lo, hi}` (see
   [docs/noise.md](docs/noise.md#level-priors)). The `[lo, hi]` pair keeps its meaning and its draws. A composed
