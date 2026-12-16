@@ -37,7 +37,24 @@ take the same values and are defined at more points (a 0 r term gone), 3 have no
 the generator). No draw moved between accepted and refused in the generator. The refusal of a cancelled group fires
 on one seed of the 1,700 by default, one with `bind_units`, none for networks and one for both; each time the
 generator retries and the draw is accepted. At the written-length limit (128 tokens), 1.7, 1.5, 0.7 and 0.8 % of the
-draws now pass that were refused.
+draws now pass that were refused. Like terms whose float coefficients do not sum to a finite float (1e308 r +
+1e308 r) stay as written. Two cases are not collected: factors written in another order are not recognized as like
+(q1 q2 - q2 q1 stays), and float coefficients that cancel only up to rounding leave a tiny term (0.1 r + 0.2 r - 0.3 r
+gives 5.55e-17 r).
+
+Where the signs of a law's terms leave its discriminant open, the drawn regime decides between complex roots, two real
+roots and a double root (weights 0.70, 0.25, 0.05). A double root needs c0 = c1^2 / 4 between the coefficients, which
+free coefficients meet only by chance, so it is built where it is taken. An order-2 law y'' = Uc (y - r) + Vc y' + S
+in the double-root case has its restoring terms replaced by -(1/4) (sum of the damping terms)^2, expanded term by term
+with equal bases merged, so that (A + B t) e^(-c1 t / 2) solves it identically (a fitted damping coefficient k gives
+the restoring coefficient as the float k^2 / 4); a law solved for a parameter in the restoring force is redrawn. An
+order-1 law whose quadratic integrand would need c0 = c1^2 / (4 c2) is redrawn instead (the law is drawn again with
+its slot fixed, as for any law the solver refuses). Draws without such a law are unchanged. On two sets of 1,700 seeds per configuration (13,600 draws), one draw has
+an order-2 law in the double-root case (default configuration); its formula is unchanged, since the solution depends
+on the damping alone, and its law now holds. No order-1 law took the double-root row, no formula changed and no draw
+moved between accepted and refused. With the regime forced to the double root (weight 1, 300 draws), 3 draws have such
+an order-2 law, which failed their force law before and now hold, and 2 had the order-1 row, which failed their rate
+law before and are now redrawn.
 
 ## Config
 
@@ -269,7 +286,8 @@ and evaluated with mpmath, apart from the generator's solver:
 | composition | the formula at the leaves equals the root law's value computed law by law |
 
 Rates and second derivatives come from the solution by numerical differentiation (implicitly where a law is solved for
-its independent variable or a coefficient). Points are random positive rationals for the leaves (the generator takes
+its independent variable or a coefficient), with a step relative to the variable's size (a fixed step rounds away at
+large values: t + h = t at the working precision, and the derivative comes out 0). Points are random positive rationals for the leaves (the generator takes
 every input quantity to be positive), alternating between p/q with p, q in 1..30 and the same spread over eight
 decades, with every intermediate computed from its own law. Every law is evaluated at 16 points or more where it is
 real at all: up to 32 sweeps of all laws, then up to 1,000 wide points for each law still short.
@@ -297,35 +315,36 @@ solution y = y0 + t / (c k - K) multiplies that rounding by K / (c k - K). A rat
 ((dy/dt)^2 = RHS) has two solutions through the start; the solver's takes the positive root, and a coefficient's
 formula found through it serves both. Where the law is autonomous (no t on its right-hand side), the other solution
 is the solver's reflected in time about t0, and a point on it is counted as `inverse (other branch)`; it holds only
-where the reflected solution's own residual does.
+where the reflected solution's own residual does: the solver's solution at the reflected time must follow the root
+form of its own branch, dy/dt = +RHS^(1/k). A point past the reflected solution's zero, where it rises again (a
+solution of the squared law only through y = r), misses that residual and fails as `inverse (other branch): own
+residual`. Both reflected checks carry their own float floor: the largest move of their residual when the float
+literals of the coefficient's formula and of the solution move by 1e-15 (the reflected solution subtracts nearly
+equal terms where the formula holds the coefficient to a float's rounding, as above).
 
 Verdicts per law: `pass` (every check holds at every evaluated point), `fail` (a check misses at an evaluated point),
 `extinction` (every miss is the rate law's at a point past the time its solution reaches the reference state, where
 y - r changes sign or touches zero between t0 and the point's t: a decay that reaches zero in finite time, as
-(sqrt(y0) - k t / 2)^2 from dy/dt = -k sqrt(y), continued past it; the law holds everywhere else). The extinction time
-is searched by a scan of [t0, t] spaced evenly and geometrically towards each end, down to 10^-35 of the interval
-(a fast decay reaches its reference just after t0), a sign change counting only where it is a zero rather than a
-pole. `no real point` (the law's solution is real at no point where its inputs are), `unevaluated` (its inputs are
-never real, or its values lie beyond about 10^39456, far outside any float; such points are skipped and counted per
-law as `large`). A draw takes the first of fail, no real point, unevaluated, extinction, pass that any of its laws
-has. Notes flag a rate whose held quantities themselves depend on the differentiation variable.
+(sqrt(y0) - k t / 2)^2 from dy/dt = -k sqrt(y), continued past it; the law holds everywhere else). Extinction needs a
+law that can stop at its reference state: the rate RHS^(1/p) must vanish at y = r (every exponent a_k / p > 0, so
+that y = r is a solution too) and reach it in finite time (its leading power near r below 1). A rate with a term that
+does not vanish there (dy/dt = -k) passes through r and follows the law on the other side, so a formula that turns
+back at r fails. The extinction time is searched by a scan of [t0, t] spaced evenly and geometrically towards each
+end, a decade at a time, down to the working precision: until the point equals the end, or the solution there has
+equalled its value at the end within 10^-38 for three decades in a row (a fast decay can reach its reference within
+10^-5000 of the interval after t0 = 0). A sign change counts only where it is a zero rather than a pole. `no real
+point` (the law's solution is real at no point where its inputs are), `unevaluated` (its inputs are never real, or
+its values lie beyond about 10^39456, far outside any float; such points are skipped and counted per law as `large`).
+A point where the law's formula is not real, or too large to evaluate, while the law itself has a real solution there
+is a fail (`no real formula`, `formula too large`), so neither bucket can hide a wrong formula where that is decided:
+a balance is decided exactly (its quantity enters every term as a power, so with v = q^(1/m) the balance is a
+polynomial in v whose real roots in the quantity's domain Sturm's theorem counts; too large fails where all its real
+solutions lie below 2^131071), and an order-2 law in the dependent role by the condition of its declared case at the
+point (the regime's sign of c0 - c1^2/4, of Uc for an oscillation; it is linear, so its declared case has a real
+solution for every t where the condition holds). Order-1 laws, other roles, rates and network states are not decided
+(an order-1 law's real solution at t needs it to exist from the start up to t), and such points stay skipped. A draw
+takes the first of fail, no real point, unevaluated, extinction, pass that any of its laws has. Notes flag a rate
+whose held quantities themselves depend on the differentiation variable.
 
 New relation kinds plug in through `replay.RULES`: `rule(ctx, q, node, env) -> [(check name, residual, scale)]`,
 raising `replay.Skip` where a point is outside the law's real domain.
-
-Measured on 1,000 accepted draws per configuration (seconds per draw on one core):
-
-| configuration (info only) | pass (info only) | extinction (info only) | no real point (↓) | unevaluated (info only) | fail (→ 0) | s per draw, median / p99 (↓) |
-|---|---|---|---|---|---|---|
-| default | 946 | 4 | 50 | 0 | 0 | 0.047 / 3.6 |
-| `bind_units` | 951 | 1 | 48 | 0 | 0 | 0.046 / 3.8 |
-| networks | 966 | 1 | 32 | 1 | 0 | 0.035 / 2.1 |
-| networks + `bind_units` | 965 | 2 | 33 | 0 | 0 | 0.040 / 1.6 |
-
-Every extinction is a decay continued past the time it reaches zero. Most laws without a real point are balances whose
-terms all have one sign (q from -q^2 - x^2 = 0; 93 of the 172 such laws); a draw with one has a formula that is real
-nowhere. Such a law takes the whole budget of 1,000 further points, which sets the p99 time. Of the 418 order-1 laws
-whose start had a sign the solver could not tell, 333 are evaluated at 4 points or more on each side, 37 have a side
-that no positive inputs reach, 20 have a side reached 50 times without a real point there, and 28 are real nowhere or
-never evaluated. Points on the reflected solution of an even rate count for 9 laws (114 points), and 3 draws hold a
-check only within its float floor.
