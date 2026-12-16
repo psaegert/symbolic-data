@@ -11,7 +11,10 @@ Where solving an order-1 law inverts an even power or an absolute value, the sol
 initial value: for b^e = R with an even numerator of e, b = R^(1/e) if b is known positive at the start, -R^(1/e) if
 known negative, and b0 (R / b0^e)^(1/e) with b0 = b at the start if its sign is unknown (real wherever the solution
 is, with b0's sign). So y' = -k / (y - r) from y0 = 0 below a positive r gives y = r - sqrt(r^2 - 2 k t), not
-r + sqrt(r^2 - 2 k t).
+r + sqrt(r^2 - 2 k t). A start known negative changes only a sign; a start of unknown sign carries b0 and costs tokens.
+Measured on 1,700 seeds per configuration, 0.7 to 1.8 % of draws differ from the principal-root solution, with a
+median of 8 to 72 tokens added per differing draw (default 12, `bind_units` 8, networks 33, both 72) and the length
+median unchanged.
 
 ## Config
 
