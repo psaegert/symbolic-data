@@ -362,3 +362,21 @@ whose held quantities themselves depend on the differentiation variable.
 
 New relation kinds plug in through `replay.RULES`: `rule(ctx, q, node, env) -> [(check name, residual, scale)]`,
 raising `replay.Skip` where a point is outside the law's real domain.
+
+Measured in two seed sets (seconds per draw on one core). Set 1 draws with seed `[9, i]` and replays with `[10, i]`,
+up to the first 1,000 accepted draws per configuration. Set 2 draws with `[41, i]` and replays with `[6, i]` for every
+i in 0..2499; a draw the generator refuses is not replayed. The last row draws networks as the catalog prior does at
+`derivation.networks.share: 1.0`: one random number for the share, then the network draw (`network.sample` itself does
+not read `share`, so passing it there gives the networks row).
+
+| seed set (info only) | configuration (info only) | replayed / refused (info only) | pass (info only) | extinction (info only) | no real point (info only) | unevaluated (info only) | fail (→ 0) | s per draw, median / p99 (↓) |
+|---|---|---|---|---|---|---|---|---|
+| 1 | default | 1,000 / 0 | 946 | 4 | 50 | 0 | 0 | 0.047 / 4.0 |
+| 1 | `bind_units` | 1,000 / 2 | 951 | 1 | 48 | 0 | 0 | 0.048 / 3.9 |
+| 1 | networks | 1,000 / 642 | 966 | 1 | 32 | 1 | 0 | 0.034 / 2.6 |
+| 1 | networks + `bind_units` | 1,000 / 629 | 965 | 2 | 33 | 0 | 0 | 0.037 / 2.6 |
+| 2 | default | 2,500 / 0 | 2,351 | 6 | 143 | 0 | 0 | 0.042 / 3.0 |
+| 2 | `bind_units` | 2,499 / 1 | 2,372 | 6 | 121 | 0 | 0 | 0.038 / 3.0 |
+| 2 | networks | 1,505 / 995 | 1,456 | 3 | 45 | 1 | 0 | 0.026 / 2.1 |
+| 2 | networks + `bind_units` | 1,484 / 1,016 | 1,434 | 1 | 49 | 0 | 0 | 0.029 / 2.2 |
+| 2 | networks, as the catalog prior draws them | 1,523 / 977 | 1,478 | 0 | 44 | 1 | 0 | 0.028 / 2.4 |
