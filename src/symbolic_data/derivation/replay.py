@@ -434,11 +434,14 @@ def _force_real(node, env):
     case the solver declared (from the terms' signs and the regime) is real where its condition holds at the
     coefficients' values: Vc != 0 (drag), -Uc > 0 (oscillation), Uc > 0 (hyperbolic), c0 - c1^2/4 > 0 (damped) or
     < 0 (two real roots), with c0 = -Uc, c1 = -Vc; the double root holds by construction; and Uc != 0 where a source
-    sets the equilibrium."""
+    sets the equilibrium. The law has no real solution where a coefficient, the source or the reference state r is
+    not real itself: term_value raises Skip there, and the point stays undecided."""
     d = node[3]
     pl = D.plan2(d)
     case, G = pl["case"], pl["G"]
     sm = {k: mpmath.fsum(term_value(T, env) for T in G[k]) if k in G else None for k in ("u", "v", "src")}
+    if d["r"] is not None:
+        term_value(d["r"], env)
     Uc, Vc = sm["u"], sm["v"]
     if case == "free":
         return True

@@ -616,11 +616,21 @@ def test_a_balance_has_a_real_solution_where_its_polynomial_has_a_real_root_in_t
         assert R._balance_real(_law(terms), 0, {1: R.mp(2)}, False) == real
 
 
-def _oscillator(terms, regime="complex"):
-    """y'' = Uc y with Uc the given restoring terms, solved as q3 cos(sqrt(-Uc) q1) in the oscillating case."""
-    d = {"y": ("q", 0), "t": ("q", 1), "r": None, "terms": [("u", Fr(1), Fr(0), T) for T in terms], "param": None,
+def _oscillator(terms, regime="complex", r=None):
+    """y'' = Uc (y - r) with Uc the given restoring terms, solved as r + q3 cos(sqrt(-Uc) q1) in the oscillating
+    case."""
+    d = {"y": ("q", 0), "t": ("q", 1), "r": r, "terms": [("u", Fr(1), Fr(0), T) for T in terms], "param": None,
          "regime": regime, "form": "cos", "A": ("q", 3), "B": None, "phi": None}
     return ("R2", ("q", 0), "dependent", d)
+
+
+def test_an_oscillator_is_not_real_where_its_reference_state_is_not():
+    """y'' = -q2 (y - r) with r = acos(q5) q6: where q5 > 1 the reference state is not real, so neither is the law,
+    and the points are skipped, not failed, although the oscillating case holds there."""
+    r = ("T", 1, None, [(("f", "acos", 1, ("T", 1, None, [(("q", 5), Fr(1))])), Fr(1)), (("q", 6), Fr(1))])
+    tr = _oscillator([("T", -1, None, [(("q", 2), Fr(1))])], r=r)
+    law = R.check(tr, rng=np.random.default_rng(4))["laws"][0]
+    assert law["verdict"] == "pass" and law["own"] > 0 and law["points"] >= 16
 
 
 def test_an_oscillator_fails_where_its_case_is_real_and_skips_where_it_is_not():
