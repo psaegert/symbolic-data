@@ -32,7 +32,7 @@ All notable changes to `symbolic-data` are documented here. The format follows
   terms cancel was solved as y = y0) or the simplified target as 0 r, which is undefined wherever r is. A rate law
   whose whole group of terms of equal exponents cancels is refused. The written formula changes for 8.5 to 19.1 % of
   draws (1,700 seeds per configuration), the simplified target for 2.4 to 6.4 %, almost all the same function respelled
-  or renamed; 0.7 to 1.8 % of draws now pass the written-length limit. Pinned draws are re-pinned (18 of 100 by
+  or renamed; 0.7 to 1.7 % of draws now pass the written-length limit. Pinned draws are re-pinned (18 of 100 by
   default, 22 with `bind_units`, 4 of 100 networks; none moved between accepted and refused).
 - **Derivation prior: even roots on the branch through the initial value.** Solving an order-1 rate law through an
   even power or an absolute value (`expr.isolate(..., at=...)`) now takes the root whose sign the base has at the
