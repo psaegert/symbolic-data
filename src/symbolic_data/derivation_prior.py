@@ -54,6 +54,8 @@ def check_derivation_params(params: dict[str, Any]) -> None:
     unknown = sorted(set(weights) - set(D.W))
     if unknown:
         raise ValueError(f"derivation.weights: unknown keys {unknown}; valid keys are {sorted(D.W)}")
+    if weights.get("bind_units"):
+        D.check_binding({**D.W, **weights})
     if params.get("networks") is not None:
         N.check_params(params["networks"])
     max_redraws = params.get("max_redraws", MAX_REDRAWS)

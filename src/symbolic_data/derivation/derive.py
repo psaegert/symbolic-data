@@ -70,7 +70,8 @@ W = dict(
     setting_kinds=1.5,       # kinds in the setting: 1 + Poisson(setting_kinds) distinct dimensional units, plus
                              # dimensionless; every quantity drawn fresh takes one of them (mean 2.5 dimensional kinds)
     scales=1,                # declared scales (a dimensional coefficient) per relation, the last way to complete
-    term_tries=30,           # tries for a term to complete its unit before the draw is redrawn
+    term_tries=30,           # tries for a term to complete its unit, then NoUnitCompletion (its rate law or the
+                             # draw is redrawn)
     # ---- realism constraints: C2 functions by the family weights; C4 exponents by the exponent table
     fam_w=FAM_W, ref_exp=REF_EXP, varexp=0.1,
     rel={"C1": 1.0, "C2": 0.4, "C3": 1.0, "C4": 1.0},     # relative site rates
@@ -88,6 +89,25 @@ def uscale(a, k):
     return tuple(x * Fr(k) for x in a)
 
 
+def reachable_units(w):
+    """Distinct non-zero units that unit_comp can draw (components with positive weight, D dimensions)."""
+    support = [c for c, p in w["unit_comp"].items() if p > 0]
+    return len(support) ** D - (1 if 0 in support else 0)
+
+
+def check_binding(w):
+    """Refuse malformed binding-units knobs (ValueError naming them)."""
+    tries, scales, lam = w["term_tries"], w["scales"], w["setting_kinds"]
+    if isinstance(tries, bool) or not isinstance(tries, int) or tries < 1:
+        raise ValueError(f"derivation.weights.term_tries must be an integer >= 1 (got {tries!r})")
+    if isinstance(scales, bool) or not isinstance(scales, int) or scales < 0:
+        raise ValueError(f"derivation.weights.scales must be an integer >= 0 (got {scales!r})")
+    if isinstance(lam, bool) or not isinstance(lam, (int, float)) or not lam >= 0:
+        raise ValueError(f"derivation.weights.setting_kinds must be a number >= 0 (got {lam!r})")
+    if reachable_units(w) < 1:
+        raise ValueError("derivation.weights.unit_comp reaches no dimensional unit, so binding units has no setting")
+
+
 class Gen:
     def __init__(self, rng, tau=0.0, **kw):
         self.rng, self.W, self.tau = rng, {**W, **kw}, tau
@@ -99,9 +119,11 @@ class Gen:
         self.tau_of = {}                                       # id(relation node) -> tau it was drawn at (explorer)
         self.redraws, self.solved = collections.Counter(), collections.Counter()   # solver conditioning
         self.rate_of, self.law_of = {}, {}                     # rate quantity -> (quantity, independent); eliminated -> law
-        self.unit_stats = collections.Counter()                # binding units: how each incomplete term was completed
-        self.kinds, self.scale_budget = None, 0
+        self.unit_stats = collections.Counter()                # terms of the accepted tree, how incomplete ones were completed
+        self.unit_tries = collections.Counter()                # binding units: attempts discarded for want of a completion
+        self.kinds, self.scale_budget, self.sites = None, 0, []    # sites: the C1/C2 rolls of the terms being drawn
         if self.W["bind_units"]:
+            check_binding(self.W)
             self.kinds = self.setting()
 
     # ---------------------------------------------------------------- primitives
@@ -112,6 +134,22 @@ class Gen:
         """A site of constraint kind (C1-C4): broken with probability eps * rel[kind]. Both outcomes are priced."""
         p = min(1.0, self.eps * self.W["rel"][kind])
         hit = p > 0 and self.r() < p
+        self.bits += -np.log2(p if hit else 1 - p) if 0 < p < 1 else 0.0
+        if hit:
+            self.violations[kind] += 1
+        return hit
+
+    def relax_site(self, kind):
+        """relax() once per term site: a term drawn again (binding units) keeps its site's C1 and C2 outcomes, so the
+        retries cannot select the relaxed outcome and the priced rates hold. A reused outcome is priced again, since
+        the retry restored the code length and the violations."""
+        if not self.sites:
+            return self.relax(kind)
+        site = self.sites[-1]
+        if kind not in site:
+            site[kind] = self.relax(kind)
+            return site[kind]
+        hit, p = site[kind], min(1.0, self.eps * self.W["rel"][kind])
         self.bits += -np.log2(p if hit else 1 - p) if 0 < p < 1 else 0.0
         if hit:
             self.violations[kind] += 1
@@ -145,7 +183,7 @@ class Gen:
     def setting(self):
         """Binding units: the setting's kinds, drawn before any relation: 1 + Poisson(setting_kinds) distinct
         dimensional units (by unit_comp) and the dimensionless kind."""
-        k, kinds = 1 + self.pois(self.W["setting_kinds"]), []
+        k, kinds = min(1 + self.pois(self.W["setting_kinds"]), reachable_units(self.W)), []
         while len(kinds) < k:
             u = self.rand_unit()
             if u != Z and u not in kinds:
@@ -197,18 +235,23 @@ class Gen:
     def term(self, U, excl, sign=1, min_free=0, coef_ok=True, pre=()):
         """A signed monomial completed to unit U (C1 relaxed: left incomplete). C2 relaxed: one factor may be a
         function, from the full vocabulary, of a term of any unit. Under binding units a term that cannot complete its
-        unit is drawn again (term_tries times, then the draw is redrawn: Unsolvable)."""
+        unit, or whose function argument finds no completion, is drawn again with its site's C1 and C2 outcomes kept
+        (term_tries times, then NoUnitCompletion, an Unsolvable: a rate law is redrawn, else the draw)."""
         if self.kinds is None:
             return self._term(U, excl, sign, min_free, coef_ok, pre)
-        for _ in range(self.W["term_tries"]):
-            snap, budget = self.snapshot(), self.scale_budget
-            try:
-                return self._term(U, excl, sign, min_free, coef_ok, pre)
-            except UnitsUnbound:
-                self.restore(snap)
-                self.scale_budget = budget
-                self.unit_stats["term redrawn"] += 1
-        self.unit_stats["draw redrawn"] += 1
+        self.sites.append({})
+        try:
+            for _ in range(self.W["term_tries"]):
+                snap, budget = self.snapshot(), self.scale_budget
+                try:
+                    return self._term(U, excl, sign, min_free, coef_ok, pre)
+                except (UnitsUnbound, NoUnitCompletion):          # the latter: the function argument's own term failed
+                    self.restore(snap)
+                    self.scale_budget = budget
+                    self.unit_tries["term redrawn"] += 1
+        finally:
+            self.sites.pop()
+        self.unit_tries["term failed"] += 1
         raise NoUnitCompletion("units: a term found no completion")
 
     def _term(self, U, excl, sign, min_free, coef_ok, pre):
@@ -216,7 +259,7 @@ class Gen:
         for b, _ in pre:
             if b[0] == "q":
                 self.count[b[1]] += 1
-        if self.relax("C2"):                                  # C2: a function atom
+        if self.relax_site("C2"):                             # C2: a function atom
             arg = self.term(self.fresh_unit(), used, min_free=1)
             facs.append((("f", self.cat(self.W["fam_w"]), 1, arg), Fr(1)))
         k = self.W["root_free_factors" if self.at_root else "free_factors"]
@@ -229,7 +272,11 @@ class Gen:
         for b, a in facs:
             if b[0] == "q" and not isinstance(a, tuple):
                 res = uadd(res, uscale(self.unit[b[1]], a), -1)
-        if res != Z and not self.relax("C1"):                 # C1: complete the unit
+        self.unit_stats["terms"] += 1
+        if res != Z:
+            self.unit_stats["incomplete terms"] += 1
+        relaxed = res != Z and self.relax_site("C1")
+        if res != Z and not relaxed:                          # C1: complete the unit
             if self.kinds is not None:
                 coef = self.bind(res, used, facs)
             else:
@@ -246,6 +293,14 @@ class Gen:
                     q = self.newq(uscale(res, 1 / a))
                     self.count[q] += 1
                     facs.append((("q", q), a))
+        if self.kinds is not None and not relaxed and not any(isinstance(a, tuple) for _, a in facs):
+            left = U
+            for b, a in facs:
+                if b[0] == "q":
+                    left = uadd(left, uscale(self.unit[b[1]], a), -1)
+            scaled = coef is not None
+            if left != (res if scaled else Z):
+                self.unit_stats["unit check failed"] += 1
         if coef is None and coef_ok:
             coef = self.coefficient()
         return ("T", sign, coef, facs)
@@ -256,7 +311,7 @@ class Gen:
         of a setting kind could match too, as before), else a new quantity of a setting kind. Else the relation's
         declared scale, a fitted coefficient carrying res (at most `scales` per relation). Else UnitsUnbound: the term
         is drawn again. A rescue (no existing quantity matches, where the unbound prior invented a quantity or a
-        constant) is counted however it ends."""
+        constant) is counted with the term's completion, so only on the accepted tree."""
         free = [q for q in self.unit if q not in used and q not in self.dead and q not in self.outs]
         old = [(q, a) for q in free for a in MATCH if uscale(self.unit[q], a) == res]
         new = [(k, a) for k in self.kinds for a in MATCH if uscale(k, a) == res]
@@ -349,11 +404,12 @@ class Gen:
     # ---------------------------------------------------------------- order-1 rate laws
     def snapshot(self):
         return (dict(self.unit), dict(self.count), dict(self.role), set(self.dead), set(self.outs), dict(self.rate_of),
-                collections.Counter(self.violations), self.bits)
+                collections.Counter(self.violations), self.bits, collections.Counter(self.unit_stats))
 
     def restore(self, s):
         self.unit, self.count, self.role, self.dead, self.outs = dict(s[0]), dict(s[1]), dict(s[2]), set(s[3]), set(s[4])
         self.rate_of, self.violations, self.bits = dict(s[5]), collections.Counter(s[6]), s[7]
+        self.unit_stats = collections.Counter(s[8])
 
     def rate1(self, U, out, role, force=None):
         """An order-1 rate law solved by the declared solver. A relation the solver cannot solve for the slot's quantity
@@ -371,7 +427,10 @@ class Gen:
                 except (Unsolvable, X.NotIsolable, ZeroDivisionError) as e:
                     self.restore(snap)
                     self.scale_budget = budget
-                    self.redraws[f"order 1, {role}: {e}"[:80]] += 1
+                    if isinstance(e, NoUnitCompletion):
+                        self.unit_tries["rate law redrawn"] += 1
+                    else:
+                        self.redraws[f"order 1, {role}: {e}"[:80]] += 1
         finally:
             self.at_root = root
 
@@ -439,7 +498,10 @@ class Gen:
                 except (Unsolvable, X.NotIsolable, ZeroDivisionError) as e:
                     self.restore(snap)
                     self.scale_budget = budget
-                    self.redraws[f"order 2, {role}: {e}"[:80]] += 1
+                    if isinstance(e, NoUnitCompletion):
+                        self.unit_tries["rate law redrawn"] += 1
+                    else:
+                        self.redraws[f"order 2, {role}: {e}"[:80]] += 1
         finally:
             self.at_root = root
 

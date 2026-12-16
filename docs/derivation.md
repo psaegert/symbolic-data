@@ -70,23 +70,49 @@ ends up with a unit of its own. With `bind_units: true`:
 - **A term's leftover unit is completed**, in this order: by an existing quantity raised to an exponent in
   ±1, ±2, ±1/2 (with probability `complete_match` when a new quantity could match too); by a new quantity of a
   setting unit raised to such an exponent; or by the relation's declared scale, a fitted coefficient carrying the
-  leftover unit, at most `scales` (default 1) per relation. Otherwise the term is drawn again with the generator's
-  state restored, up to `term_tries` (default 30) times, and then the draw is redrawn (`NoUnitCompletion`, counted by
-  the catalog as `generator error NoUnitCompletion`).
-- Deliberate violations keep their rate: a term left incomplete on purpose (constraint C1, at `eps * rel["C1"]` per
-  site) stays incomplete. Binding governs how a term is completed, not whether.
+  leftover unit, at most `scales` (default 1) per relation (a rate law drawn again starts with its budget full).
+  Otherwise the term is drawn again with the generator's state restored, up to `term_tries` (default 30) times; a
+  term whose function argument finds no completion is drawn again too. A term that uses all its tries raises
+  `NoUnitCompletion`: inside a rate law the rate law is drawn again, elsewhere the draw fails, which the catalog
+  counts as `generator error NoUnitCompletion` and redraws.
+- **Deliberate violations keep their rate.** A term drawn again keeps its site's outcomes for C1 (left incomplete,
+  at `eps * rel["C1"]`) and C2 (a function factor): each is rolled once per term site, so the retries cannot select
+  the relaxed outcome. Binding governs how a term is completed, not whether. Measured on 3,000 seeded draws (shares
+  of the accepted trees' sites, standard errors about 0.002 for C1 and 0.001 for C2):
 
-Counters, per draw, in `Gen.unit_stats` (the generator of the last draw is `derive.LAST["gen"]`):
-`matched an existing quantity`, `matched a new quantity of a setting kind`, `declared scale`, `term redrawn`,
-`draw redrawn`, and `rescue` (no existing quantity matched where an unbound draw would have invented a quantity or a
-constant; counted per attempt, redrawn attempts included).
+  | Prior (info only) | C1 share of incomplete terms (→ unbound) | C2 share of terms (→ unbound) |
+  |---|---|---|
+  | unbound | 0.064 | 0.025 |
+  | bound, defaults | 0.059 | 0.023 |
+  | bound, `scales: 0` | 0.060 | 0.023 |
+
+The knobs are checked when the catalog is configured and when a generator is built: `term_tries` an integer >= 1,
+`scales` an integer >= 0, `setting_kinds` a number >= 0, and `unit_comp` must reach at least one dimensional unit;
+a setting larger than the units `unit_comp` can reach is capped at that count.
+
+Counters, per draw (the generator of the last draw is `derive.LAST["gen"]`). `Gen.unit_stats` describes the accepted
+tree: `terms`, `incomplete terms` (terms whose factors left a unit to complete), the completions `matched an existing
+quantity`, `matched a new quantity of a setting kind` and `declared scale` (they sum to the incomplete terms less those
+C1 left incomplete, `violations["C1"]`), `rescue` (completions where no existing quantity matched, where an unbound
+draw would have invented a quantity or a constant) and `unit check failed` (a completed term whose unit misses its
+target; a guard that stays 0). `Gen.unit_tries` counts the discarded attempts: `term redrawn`, `term failed` (a term
+used all its tries) and `rate law redrawn` (a rate law drawn again for a failed term). The solver's own conditioning
+stays in `Gen.redraws`.
 
 Measured on 2,000 seeded generator draws at the defaults (before simplification): completions split 30 % existing
-quantity, 39 % new quantity of a setting unit, 32 % declared scale. Term redraws average 0.23 per completion and 0.16
-per term; 6.4 % of terms need at least one, the 99th percentile is 4, the 99.9th is 11 and the largest seen was 26
-of the 30 allowed; no draw was redrawn. A heavier tail would show as generator time. Lengths and generator time stay
-at the unbound values (median 33 against 35 tokens as written, about 12 ms per draw). Each draw has about 2.0
-dimensional units against 5.9 unbound, and 2.7 distinct units among 7.3 inputs against 6.4 among 8.6.
+quantity, 39 % new quantity of a setting unit, 31 % declared scale. Term redraws average 0.31 per completion and 0.21
+per term (a term's count includes its function argument's); 6.3 % of terms need at least one, the 99th percentile is
+5 and the 99.9th is 23. 10 of 11,628 terms used all 30 tries: 9 redrew a rate law and 1 failed its draw (1 draw in
+2,000). A heavier tail would show as generator time. Generator time stays at the unbound value (8.9 against 8.6 ms
+per draw in this run), and lengths as written stay close: median 34 against 35 tokens, 90th percentile 183 against
+177, 99th 1,604 against 1,423. Each draw has about 2.0 dimensional units against 5.9 unbound, and 2.8 distinct units
+among 7.3 inputs against 6.4 among 8.6. The setting size moves these as follows (same seeds):
+
+| `setting_kinds` (info only) | dimensional units per draw (info only) | completions existing / new / scale, % (info only) | term redraws per completion (↓) | terms out of tries (↓) | draws failed (↓) |
+|---|---|---|---|---|---|
+| 1 | 1.8 | 33 / 41 / 26 | 0.23 | 10 | 0 |
+| 1.5 (default) | 2.0 | 30 / 39 / 31 | 0.31 | 10 | 1 |
+| 3 | 2.6 | 25 / 37 / 38 | 0.62 | 34 | 3 |
 
 ## Networks (`derivation.networks`)
 
@@ -122,7 +148,8 @@ the source across the ends). m is 2 to 5 for series and parallel, 5 for a bridge
 series and parallel networks, where every quantity of a state driven by a positive source is positive.
 
 **Units.** Each network draws one across unit and one through unit with the generator's unit machinery
-(`Gen.rand_unit`), so every across-through product has one shared unit; a coefficient's unit follows from its law,
+(`Gen.fresh_unit`: a setting unit under binding units), so every across-through product has one shared unit; a
+coefficient's unit follows from its law,
 unit(f) - p unit(e).
 
 **Direction.** The target is a flow, a difference or a coefficient (equal weights), chosen among the network's
