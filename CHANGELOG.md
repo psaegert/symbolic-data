@@ -20,7 +20,8 @@ All notable changes to `symbolic-data` are documented here. The format follows
   worker. `derivation.weights` overrides the prior's weights.
 - **Binding units in the derivation prior** (`derivation.weights.bind_units`, default off; see
   [docs/derivation.md](docs/derivation.md#binding-units-derivationweightsbind_units)): a draw first fixes the units
-  of its setting (1 + Poisson(`setting_kinds`) dimensional units, default 1.5); every fresh quantity, networks
+  of its setting (1 + Poisson(`setting_kinds`) dimensional units, default 1.5, drawn without replacement by
+  `unit_comp`); every fresh quantity, networks
   included, takes one of them; a term's leftover unit is completed only by a quantity that matches, existing or new,
   or by at most `scales` declared scales per relation, else the term is drawn again (`term_tries`, keeping its C1 and
   C2 outcomes so their priced rates hold) and then its rate law or the draw (`NoUnitCompletion`). `Gen.unit_stats`

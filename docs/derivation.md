@@ -59,8 +59,10 @@ something new: a fresh constant or a fresh input carrying exactly the leftover u
 ends up with a unit of its own. With `bind_units: true`:
 
 - **The setting comes first.** Before any relation, the draw fixes its units: 1 + Poisson(`setting_kinds`) distinct
-  dimensional units (each drawn by `unit_comp`), plus dimensionless. `setting_kinds` defaults to 1.5, a mean of 2.5
-  dimensional units per draw. It is a modelling premise (a physical setting has a few base dimensions), not a value
+  dimensional units, plus dimensionless. The units are drawn one by one without replacement, each with its
+  `unit_comp` probability renormalized over the dimensional units not yet drawn (the distribution of drawing units by
+  `unit_comp` until a new dimensional one comes up, at a cost that does not depend on how rare they are).
+  `setting_kinds` defaults to 1.5, a mean of 2.5 dimensional units per draw. It is a modelling premise (a physical setting has a few base dimensions), not a value
   fitted to any benchmark.
 - **Fresh quantities take a unit of the setting.** Every site that drew a fresh unit (a fresh input, a rate law's
   quantity and independent variable, a balance's inner quantity, a rate factor, the output, a function's argument, a
@@ -83,8 +85,8 @@ ends up with a unit of its own. With `bind_units: true`:
   | Prior (info only) | C1 share of incomplete terms (→ unbound) | C2 share of terms (→ unbound) |
   |---|---|---|
   | unbound | 0.064 | 0.025 |
-  | bound, defaults | 0.059 | 0.023 |
-  | bound, `scales: 0` | 0.060 | 0.023 |
+  | bound, defaults | 0.062 | 0.024 |
+  | bound, `scales: 0` | 0.063 | 0.026 |
 
 The knobs are checked when the catalog is configured and when a generator is built: `term_tries` an integer >= 1,
 `scales` an integer >= 0, `setting_kinds` a number >= 0, and `unit_comp` must reach at least one dimensional unit;
@@ -99,20 +101,26 @@ target; a guard that stays 0). `Gen.unit_tries` counts the discarded attempts: `
 used all its tries) and `rate law redrawn` (a rate law drawn again for a failed term). The solver's own conditioning
 stays in `Gen.redraws`.
 
-Measured on 2,000 seeded generator draws at the defaults (before simplification): completions split 30 % existing
-quantity, 39 % new quantity of a setting unit, 31 % declared scale. Term redraws average 0.31 per completion and 0.21
+The C1 and C2 shares above are close to the unbound prior's, not equal to it by construction. Three selection paths
+remain, each too small to measure at these sample sizes: C4 (a variable exponent) is rolled again when a term is
+drawn again; a C1 site whose roll kept the term complete drops out of the count when the term drawn again needs no
+completion; and a rate law or draw that fails for want of a completion discards its sites, and only terms C1 did not
+relax can fail that way.
+
+Measured on 2,000 seeded generator draws at the defaults (before simplification): completions split 31 % existing
+quantity, 39 % new quantity of a setting unit, 30 % declared scale. Term redraws average 0.35 per completion and 0.24
 per term (a term's count includes its function argument's); 6.3 % of terms need at least one, the 99th percentile is
-5 and the 99.9th is 23. 10 of 11,628 terms used all 30 tries: 9 redrew a rate law and 1 failed its draw (1 draw in
-2,000). A heavier tail would show as generator time. Generator time stays at the unbound value (8.9 against 8.6 ms
-per draw in this run), and lengths as written stay close: median 34 against 35 tokens, 90th percentile 183 against
-177, 99th 1,604 against 1,423. Each draw has about 2.0 dimensional units against 5.9 unbound, and 2.8 distinct units
-among 7.3 inputs against 6.4 among 8.6. The setting size moves these as follows (same seeds):
+5 and the 99.9th is 30, the cap. 16 of 11,963 terms used all 30 tries; each redrew its rate law, and no draw failed.
+A heavier tail would show as generator time. Generator time stays at the unbound value (10.9 against 10.9 ms per draw
+in this run), and lengths as written stay close: median 35 against 35 tokens, 90th percentile 183 against 177, 99th
+1,554 against 1,423. Each draw has about 2.1 dimensional units against 5.9 unbound, and 2.8 distinct units among 7.6
+inputs against 6.4 among 8.6. The setting size moves these as follows (same seeds):
 
 | `setting_kinds` (info only) | dimensional units per draw (info only) | completions existing / new / scale, % (info only) | term redraws per completion (↓) | terms out of tries (↓) | draws failed (↓) |
 |---|---|---|---|---|---|
-| 1 | 1.8 | 33 / 41 / 26 | 0.23 | 10 | 0 |
-| 1.5 (default) | 2.0 | 30 / 39 / 31 | 0.31 | 10 | 1 |
-| 3 | 2.6 | 25 / 37 / 38 | 0.62 | 34 | 3 |
+| 1 | 1.8 | 34 / 41 / 25 | 0.27 | 13 | 0 |
+| 1.5 (default) | 2.1 | 31 / 39 / 30 | 0.35 | 16 | 0 |
+| 3 | 2.6 | 25 / 36 / 39 | 0.60 | 31 | 3 |
 
 ## Networks (`derivation.networks`)
 

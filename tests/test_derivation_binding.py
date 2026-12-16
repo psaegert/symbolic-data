@@ -18,7 +18,7 @@ COMPLETIONS = ("matched an existing quantity", "matched a new quantity of a sett
 
 # sha256 over the prefix tokens of the first 100 bound draws (rng [SEED, i], setting_kinds 1.5 given explicitly);
 # independent of PYTHONHASHSEED (checked with two seeds).
-BOUND_GOLDEN = "d6bae41a7aad28184b90e556dc0b5efc16ada13e8ab48ee8ce32f5fb3addfb32"
+BOUND_GOLDEN = "d3574d417225182de4a07be5512d88194e7f62f341baf4f541a778c408bd80b1"
 
 
 def _rank(units):
@@ -227,6 +227,34 @@ def test_the_setting_is_capped_at_the_reachable_units():
         assert len(_dims(g)) <= 7
 
 
+def test_setting_units_follow_unit_comp():
+    """A one-unit setting is a unit with its unit_comp probability renormalized over the dimensional units (what
+    drawing rand_unit until a dimensional unit comes up gives); a uniform draw over the units would fail this."""
+    comp = D.W["unit_comp"]
+    total = sum(comp.values())
+
+    def prob(u):                                               # rand_unit's probability of u, renormalized without Z
+        return np.prod([comp[int(c)] / total for c in u]) / (1 - (comp[0] / total) ** D.D)
+    n, counts = 3000, Counter()
+    for i in range(n):
+        g = D.Gen(np.random.default_rng([SEED, i]), **BOUND, setting_kinds=0)
+        assert len(g.kinds) == 2
+        counts[g.kinds[0]] += 1
+    likeliest = sorted(counts, key=lambda u: -prob(u))[:6]
+    assert len(likeliest) == 6
+    for u in likeliest:
+        pu = prob(u)
+        assert abs(counts[u] / n - pu) < 4 * (pu * (1 - pu) / n) ** 0.5, (u, counts[u] / n, pu)
+
+
+def test_rare_dimensional_units_draw_without_retries():
+    """Every setting unit takes one draw however rare the dimensional units are (no rejection loop)."""
+    w = {"unit_comp": {0: 0.999999, 1: 1e-6}, "setting_kinds": 50}
+    for i in range(5):
+        g = D.Gen(np.random.default_rng([SEED, i]), **BOUND, **w)
+        assert len(_dims(g)) == len(set(_dims(g))) <= 7
+
+
 def test_the_catalog_passes_the_flag_and_counts_unit_failures(monkeypatch):
     from test_derivation_prior import _config
     catalog = DerivationCatalog.from_config(_config(weights={"bind_units": True, "setting_kinds": 1.5}))
@@ -237,9 +265,11 @@ def test_the_catalog_passes_the_flag_and_counts_unit_failures(monkeypatch):
     def unbound(self, res, used, facs):
         raise D.UnitsUnbound(res)
     monkeypatch.setattr(D.Gen, "bind", unbound)
-    for _ in range(5):
+    for _ in range(100):                                       # a draw fails only where a term needs a completion
         try:
             catalog.draw_skeleton(rng)
         except Exception:                                      # noqa: BLE001 -- every draw may be redrawn
             pass
+        if catalog.derivation_redrawn["generator error NoUnitCompletion"]:
+            break
     assert catalog.derivation_redrawn["generator error NoUnitCompletion"] > 0
