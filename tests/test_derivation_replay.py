@@ -568,6 +568,87 @@ def test_a_float_floor_comes_only_from_moves_of_the_same_checks():
     assert not R._ok(R._settle(compute)[0])
 
 
+def _steep(A):
+    """A check sqrt(sin(A c)) - sqrt(sin(A c (1 + 10^-24))) with c the float literal 0.1, where A c is near 3.1e15 and
+    sin(A c) near sin(pi/4): a relative miss near 1e-9, which no number of digits removes; moving c by FLOAT_EPS turns
+    the sine by about pi (to its negative: the square root is then not real, UPSTREAM)."""
+    def compute():
+        c = R.value(("n", 0.1), {})
+        s = mpmath.sin(A * c)
+        if s <= 0:
+            return R.UPSTREAM
+        e = mpmath.sqrt(mpmath.sin(A * mpmath.mpf(0.1) * (1 + mpmath.mpf(10) ** -24)))
+        return [("steep", mpmath.sqrt(s) - e, mpmath.sqrt(s) + e)]
+    return compute
+
+
+def _steep_A():
+    """The A of _steep: an integer near pi 10^16 with A * 0.1 at pi/4 + 2 pi k (to 0.06)."""
+    with mpmath.workdps(60):
+        A = int(mpmath.pi * 10 ** 16)
+        while abs(mpmath.fmod(A * mpmath.mpf(0.1), 2 * mpmath.pi) - mpmath.pi / 4) > 0.06:
+            A += 1
+    return mpmath.mpf(A)
+
+
+def test_a_float_floor_is_measured_at_a_smaller_move_where_every_pattern_leaves_the_domain():
+    """sin of an argument near 3e15 that carries a float literal: moving the literal by FLOAT_EPS turns the sine by
+    about pi and takes the point out of its domain under every pattern, which left no floor and a miss far within
+    the check's float error. The floor is measured at FLOAT_EPS / 16 (a turn of about pi / 16) and scaled back."""
+    compute = _steep(_steep_A())
+    with mpmath.workdps(R.DPS):
+        assert not R._ok(compute()[0])
+        for pattern in range(R.FLOAT_PATTERNS):
+            R.JITTER["eps"], R.JITTER["pattern"] = R.FLOAT_EPS, pattern
+            try:
+                assert compute() == R.UPSTREAM
+            finally:
+                R.JITTER["eps"], R.JITTER["pattern"] = 0, 0
+    res = R._settle(compute)
+    assert R._ok(res[0]) and len(res[0]) == 4
+
+
+def test_a_check_whose_every_move_leaves_the_domain_keeps_its_miss():
+    """Where the moved literals leave the domain at every move tried, there is still no floor: the miss stays."""
+    def compute():
+        return R.UPSTREAM if R.JITTER["eps"] else [("steep", R.mp(1e-9), R.mp(1))]
+    assert not R._ok(R._settle(compute)[0])
+
+
+def test_the_reflected_floor_is_measured_at_a_smaller_move_too():
+    """The reflected branch's two floors (_reflection_floor) use the same smaller moves: with the check of _steep for
+    both residuals, a move of FLOAT_EPS raises Skip under every pattern, and the floors come from FLOAT_EPS / 16."""
+    from types import SimpleNamespace
+    compute = _steep(_steep_A())
+
+    def checks(env):
+        r = compute()
+        if not isinstance(r, list):
+            raise R.Skip
+        return (r[0][1], r[0][2]), (r[0][1], r[0][2])
+    ctx = SimpleNamespace(sol={0: SimpleNamespace(n=("n", 1.0))})
+    with mpmath.workdps(R.DPS):
+        (m, _), (o, _) = checks({})
+        fm, fo = R._reflection_floor(ctx, 0, {}, checks, m, o)
+    assert fm > 100 * abs(m) and fo > 100 * abs(o)
+
+
+@pytest.mark.parametrize("bits,expect", [(200000, "large"), (5000, "holds")])
+def test_a_check_failing_with_values_beyond_the_magnitude_bound_is_skipped_as_too_large(bits, expect):
+    """dy/dt = q2 from y0 = q3: y = q3 + q2 t. At q3 = 2^200000 (beyond 2^131071, about 10^39456) and q2 = 10^-12 the
+    rate cancels in the finite difference below 60,000 digits, more than any rung evaluates; the check fails at every
+    rung, and its values lie beyond the bound the checker evaluates, so the point is skipped as too large (as a power
+    beyond the bound is), not failed. At q3 = 2^5000 the rung sized to its values holds the law."""
+    tr = _rate1([(Fr(0), Fr(0), ("T", 1, None, [(("q", 2), Fr(1))]))])
+    ctx = R.Context(tr)
+    leaves = {1: Fr(1, 2), 2: Fr(1, 10 ** 12), 3: Fr(2) ** bits}
+    res = R._settle(lambda: R._point(ctx, leaves, only={0})[0])
+    if expect == "large":
+        assert res == R.LARGE
+    else:
+        assert isinstance(res, list) and all(R._ok(c) for c in res)
+
+
 def test_values_beyond_the_magnitude_bound_are_skipped_apart():
     """q0 = exp(10^14 q1) is far beyond any float at every leaf (q1 >= 1/30 * 10^-4): skipped as too large, never read
     as no real point."""
@@ -667,6 +748,21 @@ def test_a_balance_whose_terms_share_one_power_of_its_quantity_has_only_zero_as_
     terms = [("T", -1, None, [(("q", 0), Fr(1)), (("q", 1), Fr(1))]), ("T", 1, None, [(("q", 0), Fr(1)), (("q", 2), Fr(1))])]
     with mpmath.workdps(R.DPS):
         assert R._balance_real(_law(terms), 0, {1: R.mp(2), 2: R.mp(3)}, False) is True
+
+
+def test_a_balance_in_a_square_root_holds_where_its_solution_is_zero():
+    """-sqrt(q0) - sqrt(q2) + q1 sqrt(q2) = 0 in q0: q0 = (q1 - 1)^2 q2, which is 0 at q1 = 1. The balance compares
+    q0 = ((sqrt(q2) - q1 sqrt(q2)) / S)^2 with S the cofactor of sqrt(q0); reading S as the term's value divided by
+    sqrt(q0) is 0/0 there, and the point failed as having no real formula."""
+    tr = _law([("T", -1, None, [(("q", 0), Fr(1, 2))]), ("T", -1, None, [(("q", 2), Fr(1, 2))]),
+               ("T", 1, None, [(("q", 1), Fr(1)), (("q", 2), Fr(1, 2))])])
+    ctx = R.Context(tr)
+    with mpmath.workdps(R.DPS):
+        env = ctx.values({1: R.mp(1), 2: R.mp(Fr(5, 24))})
+        assert env[0] == 0
+        res = R._evaluate(ctx, 0, tr, env)
+    assert isinstance(res, list) and all(R._ok(c) for c in res)
+    assert R.check(tr)["verdict"] == "pass"
 
 
 def test_a_solution_too_small_to_evaluate_leaves_a_too_large_formula_undecided():

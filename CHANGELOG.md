@@ -62,7 +62,9 @@ All notable changes to `symbolic-data` are documented here. The format follows
   order-2 laws; order-1 laws and other kinds are not decided). A coefficient's value is judged by its backward error
   where the solution is ill-conditioned in it, and on both solutions of an autonomous law with an even rate power,
   the reflected one only where its own residual holds. Derivatives take a step scaled to the variable (fixed up to 1, relative above). A miss is
-  evaluated again at more digits, up to as many as the check's own values have, before it counts. New relation kinds
+  evaluated again at more digits, up to as many as the check's own values have, before it counts; one that still
+  misses with values beyond the magnitude bound is skipped as `large`. A float floor where every move of the literals
+  leaves the domain is measured at smaller moves, scaled back. New relation kinds
   register a rule in `replay.RULES`.
 - **Power-law noise levels**: `noise.level` and `noise.x.level` accept `{name: power, lo, hi, exponent}`, a level
   density proportional to `level ** exponent` on `[lo, hi]`, and `{name: loguniform, lo, hi}` (see

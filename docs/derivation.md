@@ -302,11 +302,17 @@ sign although the solver could not tell it (y0 - r = q3 + q4, a sum, is not take
 
 A check holds within a relative 1e-12 of its scale. One that misses is evaluated again at 160 and 640 digits, and,
 where the check's own evaluation produces values with more digits than that, once more with as many digits as they
-have plus 60 (at most 50,000: terms that large can cancel to a small residual). Then it gets a float floor: how far its
-residual moves, at the digits of its last evaluation, when every float literal of the solutions moves by 1e-15 (folded
-float coefficients carry their rounding, which a steep function such as exp of a large argument can raise above
-1e-12; a wrong solution misses by orders of magnitude more, and a residual without float literals gets no floor). Holds
-within the floor are counted per law (`float`).
+have plus 60 (terms that large can cancel to a small residual). A check that still misses while those values lie
+beyond the magnitude bound (about 10^39456) is skipped as `large`, as a power beyond it is; within the bound, the last
+evaluation has every digit its values need. Then it gets a float floor: how far its residual moves, at the digits of
+its last evaluation, when every float literal of the solutions moves by 1e-15 (folded float coefficients carry their
+rounding, which a steep function such as exp of a large argument can raise above 1e-12; a wrong solution misses by
+orders of magnitude more, and a residual without float literals gets no floor). Each literal moves up or down, in four
+patterns of directions, and the floor is the largest move. Where every pattern takes a value out of its domain or the
+check onto another branch (sin of an argument near 10^16, which a move of 1e-15 turns by several radians), the moves
+are made 16, 256, then 4,096 times smaller, and the first that evaluates gives the floor, scaled back to 1e-15
+linearly. Such a floor can reach the check's own scale, and the point then decides nothing; the law is decided at
+its other points. Holds within the floor are counted per law (`float`).
 
 A law solved for a coefficient checks the coefficient's value at the point against the law's solution through the
 start: the solution for y must give the point's y, or the solution for t its t. A direction that misses is judged by
@@ -321,8 +327,8 @@ where the reflected solution's own residual does: the solver's solution at the r
 form of its own branch, dy/dt = +RHS^(1/k). A point past the reflected solution's zero, where it rises again (a
 solution of the squared law only through y = r), misses that residual and fails as `inverse (other branch): own
 residual`. Both reflected checks carry their own float floor: the largest move of their residual when the float
-literals of the coefficient's formula and of the solution move by 1e-15 (the reflected solution subtracts nearly
-equal terms where the formula holds the coefficient to a float's rounding, as above).
+literals of the coefficient's formula and of the solution move by 1e-15, or by the smaller moves above (the reflected
+solution subtracts nearly equal terms where the formula holds the coefficient to a float's rounding, as above).
 
 Verdicts per law: `pass` (every check holds at every evaluated point), `fail` (a check misses at an evaluated point),
 `extinction` (every miss is the rate law's at a point past the time its solution reaches the reference state, where
@@ -340,7 +346,9 @@ its values lie beyond about 10^39456, far outside any float; such points are ski
 A point where the law's formula is not real, or too large to evaluate, while the law itself has a real solution there
 is a fail (`no real formula`, `formula too large`), so neither bucket can hide a wrong formula where that is decided:
 a balance is decided exactly (its quantity enters every term as a power, so with v = q^(1/m) the balance is a
-polynomial in v whose real roots in the quantity's domain Sturm's theorem counts), and an order-2 law in the
+polynomial in v whose real roots in the quantity's domain Sturm's theorem counts; a balance in a root of its quantity
+is compared with that quantity's cofactor, each term read without its factor of the quantity, so a solution of 0
+is evaluated, not divided by), and an order-2 law in the
 dependent role by the condition of its declared case at the point (the regime's sign of c0 - c1^2/4, of Uc for an
 oscillation; it is linear, so its declared case has a real solution for every t where the condition holds) and by its
 coefficients, source and reference state being real there. A formula too large to evaluate fails only where every

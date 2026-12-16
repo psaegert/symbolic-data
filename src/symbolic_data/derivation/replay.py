@@ -93,6 +93,7 @@ def _real(v):
 
 JITTER = {"eps": 0, "pattern": 0}   # a relative change of every float literal (the float error a check can carry)
 FLOAT_PATTERNS = 4                   # patterns of directions in which the literals move, for a check's float floor
+FLOAT_SHRINK = (1, 2 ** 4, 2 ** 8, 2 ** 12)   # divisors of FLOAT_EPS, tried in turn where no pattern evaluates
 
 
 def _jitter_sign(x):
@@ -325,14 +326,23 @@ def _out_power(T, q):
     return None
 
 
+def _cofactor(T, q):
+    """Term T without its factor q^a (the one _out_power reads)."""
+    for i, (b, a) in enumerate(T[3]):
+        if b == ("q", q) and not isinstance(a, tuple):
+            return (*T[:3], T[3][:i] + T[3][i + 1:])
+    return T
+
+
 def rule_balance(ctx, q, node, env):
     """Sum of terms = 0. Where q enters as q^a with an even denominator (sqrt(q) = rest), the solution extends the
-    relation beyond the rest's sign, so the relation is compared as q^num = (-rest/S)^den, S the terms' factor of q^a."""
+    relation beyond the rest's sign, so the relation is compared as q^num = (-rest/S)^den, S the sum of the terms'
+    cofactors of q^a (each term evaluated without that factor, so that the comparison also holds at q = 0)."""
     vals = [term_value(T, env) for T in node[3]]
     powers = {_out_power(T, q) for T in node[3]} - {None}
     if len(powers) == 1 and next(iter(powers)).denominator % 2 == 0:
         a = next(iter(powers))
-        S = mpmath.fsum(v / _pow(env[q], mp(a)) for T, v in zip(node[3], vals) if _out_power(T, q) is not None)
+        S = mpmath.fsum(term_value(_cofactor(T, q), env) for T in node[3] if _out_power(T, q) is not None)
         rest = [v for T, v in zip(node[3], vals) if _out_power(T, q) is None]
         if S == 0:
             raise Skip
@@ -631,22 +641,39 @@ def _own_residual(sol, d, env, for_t, t0, tv):
     return rate - root, abs(rate) + mpmath.fsum(abs(x) for x in parts) ** mp(Fr(pw.denominator, pw.numerator))
 
 
+def _float_moves(measure, valid=lambda r: True):
+    """measure() with every float literal moved by FLOAT_EPS / s, once per pattern of directions, keeping the results
+    that evaluate (no Skip) and are valid; for the first s in FLOAT_SHRINK at which any is kept. Returns (results, s);
+    a floor is s times the largest move of a residual over them, the move scaled back to FLOAT_EPS (linearly). Where
+    a value is steep in a literal (sin of an argument near 10^16, which 9 ulp of a literal turn by a few radians),
+    every pattern at FLOAT_EPS can take a value out of its domain or the check onto another branch; a smaller move
+    then measures the same float error. ([], 1) where no move evaluates."""
+    for s in FLOAT_SHRINK:
+        out = []
+        for pattern in range(FLOAT_PATTERNS):
+            JITTER["eps"], JITTER["pattern"] = FLOAT_EPS / s, pattern
+            try:
+                r = measure()
+            except (Skip, ZeroDivisionError):                 # TooLarge included
+                continue
+            finally:
+                JITTER["eps"], JITTER["pattern"] = 0, 0
+            if valid(r):
+                out.append(r)
+        if out:
+            return out, s
+    return [], 1
+
+
 def _reflection_floor(ctx, q, env, checks, m, o):
     """The float floors of the two reflected-branch checks: the largest move of each residual over FLOAT_PATTERNS
     patterns in which every float literal of the coefficient's formula (its value at the point is evaluated again) and
-    of the solution moves by FLOAT_EPS. The reflected solution subtracts nearly equal terms where the formula holds
-    the coefficient to a float's rounding (1/c folded to a float with c a literal of the law), as the principal
-    direction does (_backward)."""
-    fm = fo = mpmath.mpf(0)
-    for pattern in range(FLOAT_PATTERNS):
-        JITTER["eps"], JITTER["pattern"] = FLOAT_EPS, pattern
-        try:
-            (mj, _), (oj, _) = checks({**env, q: value(ctx.sol[q].n, env)})
-        except (Skip, ZeroDivisionError):                     # TooLarge included
-            continue
-        finally:
-            JITTER["eps"], JITTER["pattern"] = 0, 0
-        fm, fo = max(fm, abs(mj - m)), max(fo, abs(oj - o))
+    of the solution moves by FLOAT_EPS (_float_moves). The reflected solution subtracts nearly equal terms where the
+    formula holds the coefficient to a float's rounding (1/c folded to a float with c a literal of the law), as the
+    principal direction does (_backward)."""
+    moves, s = _float_moves(lambda: checks({**env, q: value(ctx.sol[q].n, env)}))
+    fm = s * max((abs(mj - m) for (mj, _), _ in moves), default=mpmath.mpf(0))
+    fo = s * max((abs(oj - o) for _, (oj, _) in moves), default=mpmath.mpf(0))
     return fm, fo
 
 
@@ -946,14 +973,14 @@ def _wider(ctx, q, n, env):
     that or are not real: a formula whose intermediate values overflow while its value and the law's do not (x e^K /
     (y e^K)) is evaluated there, and holds or fails by its checks."""
     global MAG_MAX
-    saved = MAG_MAX
-    MAG_MAX = saved * WIDER
+    saved, on = MAG_MAX, TRACK["on"]
+    MAG_MAX, TRACK["on"] = saved * WIDER, False                # its values lie beyond the bound: they size nothing
     try:
         return RULES[n[0]](ctx, q, n, env if q in env else {**env, q: value(ctx.sol[q].n, env)})
     except (Skip, ZeroDivisionError):
         return None
     finally:
-        MAG_MAX = saved
+        MAG_MAX, TRACK["on"] = saved, on
 
 
 def _point(ctx, leaves, only=None, sides=None):
@@ -996,16 +1023,20 @@ def _settle(compute, res=None, precisions=PRECISIONS, floor=True):
     """compute() at each precision in turn until every check holds; then, where the check's own evaluation produces
     values of 2^m with more digits than the last precision, once more at that many digits plus 60 (at most MAX_DPS):
     terms of that size can cancel to a check's small residual, which fewer digits cannot resolve. A check that still
-    fails gets a float floor: how far its residual moves when every float literal of the solutions and the formula
-    moves by FLOAT_EPS, at the digits of its last evaluation (so a residual that has no float literal moves by nothing
-    and gets no floor). Each literal moves up or down; the floor is the largest move over FLOAT_PATTERNS patterns of
-    these directions, since in any one pattern the moves of two literals can cancel. The generator folds float
+    fails while those values exceed 2^MAG_MAX (beyond about 10^39456, as a power beyond the bound) is not decided at
+    the point: LARGE, skipped as such. Within that bound the last rung has the digits the values need (at most about
+    39,500, below MAX_DPS). A check that still fails gets a float floor: how far its residual moves when every float
+    literal of the solutions and the formula moves by FLOAT_EPS, at the digits of its last evaluation (so a residual
+    that has no float literal moves by nothing and gets no floor). Each literal moves up or down; the floor is the
+    largest move over FLOAT_PATTERNS patterns of these directions, since in any one pattern the moves of two literals
+    can cancel; where no pattern evaluates, a smaller move scaled back (_float_moves). The generator folds float
     constants (a fitted coefficient times 1/2, say), so a solution carries their rounding, and a steep function (exp
     of a large argument) can raise it above TOL; a wrong solution leaves residuals far above the floor."""
     if res is not None and (not isinstance(res, list) or all(_ok(c) for c in res)):
         return res
     ladder = list(precisions[1 if res is not None else 0:])
-    need = int(_magnitude(compute, precisions[0]) * 0.30103) + 60
+    mag = _magnitude(compute, precisions[0])
+    need = int(mag * 0.30103) + 60
     if precisions[-1] < need <= MAX_DPS:
         ladder.append(need)
     for dps in ladder:
@@ -1013,29 +1044,22 @@ def _settle(compute, res=None, precisions=PRECISIONS, floor=True):
             res = compute()
         if not isinstance(res, list) or all(_ok(c) for c in res):
             return res
+    if mag > MAG_MAX:                                          # values beyond the magnitudes the checker evaluates
+        return LARGE
     if not floor:
         return res
-    moves = []
+    names = [c[0] for c in res]                                # the same checks (a branch can change with the literals)
     with mpmath.workdps(ladder[-1] if ladder else precisions[0]):
-        for pattern in range(FLOAT_PATTERNS):
-            JITTER["eps"], JITTER["pattern"] = FLOAT_EPS, pattern
-            try:
-                moved = compute()
-            except Skip:                                       # TooLarge included
-                moved = None
-            finally:
-                JITTER["eps"], JITTER["pattern"] = 0, 0
-            if isinstance(moved, list) and [c[0] for c in moved] == [c[0] for c in res]:
-                moves.append(moved)                            # the same checks (a branch can change with the literals)
+        moves, s = _float_moves(compute, lambda m: isinstance(m, list) and [c[0] for c in m] == names)
     if not moves:
         return res
-    return [c if _ok(c) else (*c[:3], max(abs(m[i][1] - c[1]) for m in moves)) for i, c in enumerate(res)]
+    return [c if _ok(c) else (*c[:3], s * max(abs(m[i][1] - c[1]) for m in moves)) for i, c in enumerate(res)]
 
 
 def _magnitude(compute, dps):
     """The largest binary magnitude of the values compute() produces at dps digits (the quantities' own values, which
-    each law's check reads, included; the evaluation of the quantities from the leaves and the extinction scan
-    excluded)."""
+    each law's check reads, included; the evaluation of the quantities from the leaves, the extinction scan and the
+    evaluation at the wider bound (_wider) excluded)."""
     TRACK["on"], TRACK["mag"] = True, 0
     try:
         with mpmath.workdps(dps):
