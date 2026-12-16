@@ -292,12 +292,14 @@ class Context:
 
 
 def _d(f, x, n):
-    """The n-th derivative of f at x by central differences with a step relative to |x|, 2^-(prec + 10) |x|
-    (mpmath's own default step is 2^-(prec + 10) whatever x is: at |x| above about 2^(prec + 30), x plus that step
-    rounds to x at mpmath's working precision and the derivative comes out 0)."""
+    """The n-th derivative of f at x by central differences with the step 2^-(prec + 10) max(|x|, 1): mpmath's own
+    default, 2^-(prec + 10) whatever x is, where |x| <= 1, and a step relative to |x| above. A fixed step rounds away
+    at large x (above about 2^(prec + 30), x plus the step is x at mpmath's working precision, and the derivative comes
+    out 0); a relative step at a tiny x (10^-4000) is so small that f(x + h) - f(x) cancels below the working
+    precision wherever f varies on a scale near 1, and the derivative comes out 0 again."""
     if n == 0:
         return f(x)
-    if not x:
+    if abs(x) <= 1:
         return mpmath.diff(f, x, n)
     return mpmath.diff(f, x, n, h=abs(x) * mpmath.ldexp(1, -mpmath.mp.prec - 10))
 
@@ -308,7 +310,7 @@ def _diff(ctx, q, env, var, n=1):
 
 
 def _diff2(ctx, q, env, a, b, order):
-    """The mixed derivative d^i/da^i d^j/db^j of q's solution (order = (i, j)), each with its own relative step."""
+    """The mixed derivative d^i/da^i d^j/db^j of q's solution (order = (i, j)), each variable with its own step."""
     i, j = order
     inner = (lambda x: _d(lambda y: value(ctx.sol[q].n, {**env, a: x, b: y}), env[b], j))
     return _real(_d(inner, env[a], i))
@@ -377,6 +379,8 @@ def _variations(chain, x):
 def _real_roots(P, lo, hi):
     """The number of distinct real roots of P (exact coefficients, lowest degree first, P(lo), P(hi) nonzero) in
     (lo, hi], by Sturm's theorem; lo, hi Fractions or ("inf", -1) / ("inf", 1)."""
+    if len(P) < 2:                                             # a nonzero constant has no roots
+        return 0
     chain = [P, [i * c for i, c in enumerate(P)][1:]]
     while len(chain[-1]) > 1:
         r = _poly_rem(chain[-2], chain[-1])
@@ -392,8 +396,9 @@ def _balance_real(node, q, env, large):
     of the exponents and v = q^(1/m), the balance is a polynomial in v (times v^-k), whose real roots in q's domain
     (q >= 0 where an exponent is not an integer, as a power of a negative base is not real; q != 0 where an exponent
     is negative) Sturm's theorem counts exactly from the coefficients as evaluated. large: the formula is too large to
-    evaluate here; then the balance counts as solvable only where all its real solutions are below 2^(MAG_MAX - 1).
-    None where q enters otherwise (a variable exponent, inside a function)."""
+    evaluate here; then the balance counts as solvable only where each of its nonzero real solutions lies within the
+    magnitudes the checker evaluates, 2^-(MAG_MAX - 1) to 2^(MAG_MAX - 1) (a solution too small is as far outside as one
+    too large). None where q enters otherwise (a variable exponent, inside a function)."""
     coef = {}
     for T in node[3]:
         if any(b[0] != "q" and q in D.quantities(b) for b, _ in T[3]):
@@ -424,8 +429,8 @@ def _balance_real(node, q, env, large):
         return False
     if not large:
         return True
-    within = _real_roots(P, Fr(0), big) + (0 if positive else _real_roots(P, -big, Fr(0)))
-    return within == roots and (roots or zero)
+    within = _real_roots(P, 1 / big, big) + (0 if positive else _real_roots(P, -big, -1 / big))
+    return within == roots and bool(roots or zero)
 
 
 def _force_real(node, env):
@@ -925,8 +930,30 @@ def _evaluate(ctx, q, n, env):
     except (Skip, ZeroDivisionError):
         real = None
     if real:
+        if why == LARGE:                                       # an intermediate value may overflow, not the formula's
+            res = _wider(ctx, q, n, env)
+            if isinstance(res, list) and all(_ok(c) for c in res):
+                return res
         return [("formula too large" if why == LARGE else "no real formula", mpmath.mpf(1), mpmath.mpf(1))]
     return why
+
+
+WIDER = 16    # a formula too large to evaluate is evaluated once more with a magnitude bound this many times as wide
+
+
+def _wider(ctx, q, n, env):
+    """The law's checks with the magnitude bound WIDER times as wide (MAG_MAX), or None where its values exceed even
+    that or are not real: a formula whose intermediate values overflow while its value and the law's do not (x e^K /
+    (y e^K)) is evaluated there, and holds or fails by its checks."""
+    global MAG_MAX
+    saved = MAG_MAX
+    MAG_MAX = saved * WIDER
+    try:
+        return RULES[n[0]](ctx, q, n, env if q in env else {**env, q: value(ctx.sol[q].n, env)})
+    except (Skip, ZeroDivisionError):
+        return None
+    finally:
+        MAG_MAX = saved
 
 
 def _point(ctx, leaves, only=None, sides=None):

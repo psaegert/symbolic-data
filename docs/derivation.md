@@ -286,8 +286,10 @@ and evaluated with mpmath, apart from the generator's solver:
 | composition | the formula at the leaves equals the root law's value computed law by law |
 
 Rates and second derivatives come from the solution by numerical differentiation (implicitly where a law is solved for
-its independent variable or a coefficient), with a step relative to the variable's size (a fixed step rounds away at
-large values: t + h = t at the working precision, and the derivative comes out 0). Points are random positive rationals for the leaves (the generator takes
+its independent variable or a coefficient), with the step 2^-(prec + 10) max(|x|, 1): fixed where the variable is
+at most 1 and relative to it above. A fixed step rounds away at large values (t + h = t at the working precision),
+and a relative step at a tiny value (10^-4000) is too small for a solution that varies on a scale near 1 there; in
+both cases the derivative comes out 0. Points are random positive rationals for the leaves (the generator takes
 every input quantity to be positive), alternating between p/q with p, q in 1..30 and the same spread over eight
 decades, with every intermediate computed from its own law. Every law is evaluated at 16 points or more where it is
 real at all: up to 32 sweeps of all laws, then up to 1,000 wide points for each law still short.
@@ -338,11 +340,15 @@ its values lie beyond about 10^39456, far outside any float; such points are ski
 A point where the law's formula is not real, or too large to evaluate, while the law itself has a real solution there
 is a fail (`no real formula`, `formula too large`), so neither bucket can hide a wrong formula where that is decided:
 a balance is decided exactly (its quantity enters every term as a power, so with v = q^(1/m) the balance is a
-polynomial in v whose real roots in the quantity's domain Sturm's theorem counts; too large fails where all its real
-solutions lie below 2^131071), and an order-2 law in the dependent role by the condition of its declared case at the
-point (the regime's sign of c0 - c1^2/4, of Uc for an oscillation; it is linear, so its declared case has a real
-solution for every t where the condition holds). Order-1 laws, other roles, rates and network states are not decided
-(an order-1 law's real solution at t needs it to exist from the start up to t), and such points stay skipped. A draw
+polynomial in v whose real roots in the quantity's domain Sturm's theorem counts), and an order-2 law in the
+dependent role by the condition of its declared case at the point (the regime's sign of c0 - c1^2/4, of Uc for an
+oscillation; it is linear, so its declared case has a real solution for every t where the condition holds) and by its
+coefficients, source and reference state being real there. A formula too large to evaluate fails only where every
+nonzero real solution of its balance lies within the magnitudes the checker evaluates (2^-131071 to 2^131071: a
+solution too small is as far outside as one too large), and only after it is evaluated once more with a bound 16
+times as wide: an intermediate value can overflow where the formula's value does not (x e^K / (y e^K)), and there it
+holds or fails by its own checks. Order-1 laws, other roles, rates and network states are not decided (an order-1
+law's real solution at t needs it to exist from the start up to t), and such points stay skipped. A draw
 takes the first of fail, no real point, unevaluated, extinction, pass that any of its laws has. Notes flag a rate
 whose held quantities themselves depend on the differentiation variable.
 

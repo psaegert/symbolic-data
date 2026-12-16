@@ -448,15 +448,16 @@ def test_extinction_needs_a_rate_that_vanishes_at_the_reference_and_reaches_it(a
     assert R._reaches(d) == reaches
 
 
-@pytest.mark.parametrize("t", [Fr(10 ** 60), Fr(10 ** 100), Fr(10 ** 300)])
-def test_a_rate_is_differentiated_with_a_step_relative_to_the_time(t):
+@pytest.mark.parametrize("t", ["1e60", "1e100", "1e300", "1e-300", "1e-4413"])
+def test_a_rate_is_differentiated_with_a_step_scaled_to_the_time(t):
     """dy/dt = q2 sqrt(y) from y0 = q3 grows as (sqrt(q3) + q2 t / 2)^2 for every t > 0. At t above about 2^(prec + 30)
-    (10^49 at 40 digits) a fixed finite-difference step rounds away (t + h = t) and the derivative comes out 0; the
-    step relative to |t| holds the law at the working precision."""
+    (10^49 at 40 digits) a fixed finite-difference step rounds away (t + h = t) and the derivative comes out 0; at a
+    tiny t a step relative to t is too small for the solution, which varies on a scale near 1 there, and the
+    difference cancels to 0. The step 2^-(prec + 10) max(|t|, 1) holds the law at both ends."""
     tr = _rate1([(Fr(1, 2), Fr(0), ("T", 1, None, [(("q", 2), Fr(1))]))])
     ctx = R.Context(tr)
     with mpmath.workdps(R.DPS):
-        env = ctx.values({1: R.mp(t), 2: R.mp(Fr(1, 3)), 3: R.mp(2)})
+        env = ctx.values({1: mpmath.mpf(t), 2: R.mp(Fr(1, 3)), 3: R.mp(2)})
         assert all(R._ok(c) for c in R.rule_rate1(ctx, 0, tr, env))
 
 
@@ -645,6 +646,39 @@ def test_an_oscillator_fails_where_its_case_is_real_and_skips_where_it_is_not():
     ctx.e = ctx.sol[0]
     law = R.check(tr, rng=np.random.default_rng(4), ctx=ctx, extra_points=50)["laws"][0]
     assert law["verdict"] == "fail" and law["checks"]["no real formula"][1] > 0
+
+
+def test_a_formula_whose_intermediate_values_overflow_is_evaluated_at_a_wider_bound():
+    """q0 q2 = q1 with the formula q1 e^K / (q2 (sinh K + cosh K)), K = 10^5: the value is q1 / q2, but e^K is beyond
+    the magnitude bound, so the formula is too large to evaluate there while the balance's solution is not. It is
+    evaluated once more at a wider bound, where it holds: no fail."""
+    tr = _law([("T", -1, None, [(("q", 0), Fr(1)), (("q", 2), Fr(1))]), ("T", 1, None, [(("q", 1), Fr(1))])])
+    ctx = R.Context(tr)
+    K = X.number(10 ** 5)
+    ctx.sol[0] = X.Q(1) * X.F("exp", K) * X.power(X.Q(2) * (X.F("sinh", K) + X.F("cosh", K)), -1)
+    ctx.e = ctx.sol[0]
+    law = R.check(tr, rng=np.random.default_rng(3), ctx=ctx)["laws"][0]
+    assert law["verdict"] == "pass" and law["points"] >= 16 and "formula too large" not in law["checks"]
+
+
+def test_a_balance_whose_terms_share_one_power_of_its_quantity_has_only_zero_as_a_root():
+    """-q0 q1 + q0 q2 = 0 in q0: every term holds q0^1, so the polynomial in q0 is q0 (q2 - q1), a constant after q0
+    is taken out; its only real root is q0 = 0."""
+    terms = [("T", -1, None, [(("q", 0), Fr(1)), (("q", 1), Fr(1))]), ("T", 1, None, [(("q", 0), Fr(1)), (("q", 2), Fr(1))])]
+    with mpmath.workdps(R.DPS):
+        assert R._balance_real(_law(terms), 0, {1: R.mp(2), 2: R.mp(3)}, False) is True
+
+
+def test_a_solution_too_small_to_evaluate_leaves_a_too_large_formula_undecided():
+    """q1 = q0 q2^3 at q1 = 2^-100000, q2 = 2^33000: both coefficients are within the magnitudes the checker evaluates
+    (2^+-131071), but the solution q0 = q1 / q2^3 = 2^-199000 is below them as far as 2^199000 would be above, so a
+    formula too large to evaluate there is not a fail."""
+    terms = [("T", -1, None, [(("q", 1), Fr(1))]), ("T", 1, None, [(("q", 0), Fr(1)), (("q", 2), Fr(3))])]
+    with mpmath.workdps(R.DPS):
+        env = {1: mpmath.mpf(2) ** -100000, 2: mpmath.mpf(2) ** 33000}
+        assert R._balance_real(_law(terms), 0, env, False) is True
+        assert R._balance_real(_law(terms), 0, env, True) is False
+        assert R._balance_real(_law(terms), 0, {1: R.mp(2), 2: R.mp(3)}, True) is True
 
 
 def test_a_balance_that_is_real_nowhere_still_has_no_real_point():
