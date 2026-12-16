@@ -457,8 +457,10 @@ class NotIsolable(ValueError):
     pass
 
 
-def isolate(L, R, q):
-    """Solve L = R for quantity q (PRESS: collection, then isolation by path inversion). Principal branches."""
+def isolate(L, R, q, at=None):
+    """Solve L = R for quantity q (PRESS: collection, then isolation by path inversion). Principal branches, except
+    where at (q's value at a point of the wanted solution, such as an initial value) is given: an even power or abs is
+    then inverted on the branch with the sign its base has at that point (see _even_root)."""
     L, R = wrap(L), wrap(R)
     if L.n[0] == "+":
         terms = args_add(L)
@@ -468,32 +470,58 @@ def isolate(L, R, q):
             if any(p is None for p in parts) or len({p[0] for p in parts}) != 1:
                 raise NotIsolable("several occurrences that do not collect")
             rest = add(*[t for t in terms if not count(t, q)])
-            return power((R - rest) / add(*[s for _, s in parts]), 1 / parts[0][0])
+            return _root(Q(q), number(parts[0][0]), (R - rest) / add(*[s for _, s in parts]), q, at)
     if count(L, q) != 1:
         raise NotIsolable(f"{count(L, q)} occurrences")
-    return _iso(L, R, q)
+    return _iso(L, R, q, at)
 
 
-def _iso(L, R, q):
+def _branch(b, root, q, at, carry):
+    """root: the non-negative solution for b (an even root, or R from |b| = R). Where at (q's value at a point of the
+    wanted solution) is given, the solution takes the sign b has there: root if b is known positive (or zero) at
+    q = at, -root if known negative, carry(b0) if unknown, with b0 = b at q = at (a form of b0's sign that is real
+    wherever the solution is)."""
+    if at is None:
+        return root
+    b0 = subst(b, q, at)
+    if positive(b0.n) or (isnum(b0) and b0.n[1] == 0):
+        return root
+    if positive((-b0).n):
+        return -root
+    return carry(b0)
+
+
+def _root(b, e, R, q, at):
+    """b from b^e = R: R^(1/e), on the branch through q = at where e has an even numerator."""
+    inv = power(e, -1)
+    if not (isnum(e) and Fr(e.n[1]).numerator % 2 == 0):
+        return power(R, inv)
+    return _branch(b, power(R, inv), q, at,
+                   lambda b0: b0 * power(add(*[t / power(b0, e) for t in args_add(R)]), inv))
+
+
+def _iso(L, R, q, at=None):
     k = L.n[0]
     if k == "s":
         return R
     if k == "+":
         ts = args_add(L)
         (T,) = [t for t in ts if count(t, q)]
-        return _iso(T, R - add(*[t for t in ts if t is not T]), q)
+        return _iso(T, R - add(*[t for t in ts if t is not T]), q, at)
     if k == "*":
         fs = args_mul(L)
         (f,) = [x for x in fs if count(x, q)]
-        return _iso(f, R / mul(*[x for x in fs if x is not f]), q)
+        return _iso(f, R / mul(*[x for x in fs if x is not f]), q, at)
     if k == "^":
         b, e = E(L.n[1]), E(L.n[2])
         if count(b, q):
-            return _iso(b, power(R, power(e, -1)), q)
-        return _iso(e, F("log", R) / F("log", b), q)
+            return _iso(b, _root(b, e, R, q, at), q, at)
+        return _iso(e, F("log", R) / F("log", b), q, at)
     if k == "f":
         name, a = L.n[1], E(L.n[2])
-        return _iso(a, R if name == "abs" else F(INV[name], R), q)
+        if name == "abs":                                      # |a| = R: a = R on the branch of a's sign at q = at
+            return _iso(a, _branch(a, R, q, at, lambda a0: a0 * R / F("abs", a0)), q, at)
+        return _iso(a, F(INV[name], R), q, at)
     raise NotIsolable(k)
 
 

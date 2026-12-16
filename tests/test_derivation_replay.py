@@ -243,3 +243,38 @@ def test_values_beyond_the_magnitude_bound_are_skipped_apart():
     law = r["laws"][0]
     assert law["verdict"] == "unevaluated" and law["large"] > 0 and law["own"] == 0
     assert r["verdict"] == "unevaluated"
+
+
+@pytest.mark.parametrize("start", ["negative number", "negative quantity", "sign unknown", "positive quantity"])
+def test_an_even_power_keeps_the_sign_of_its_start(start):
+    """U^2 = U0^2 - t solved for U takes the root with U0's sign: U(0) = U0, and U keeps that sign while real."""
+    c = {"negative number": X.number(-3), "negative quantity": -X.Q(2), "sign unknown": X.Q(2) - X.Q(3),
+         "positive quantity": X.Q(2)}[start]
+    G = {"A": X.ONE, "name": "pow", "e": Fr(2), "inner": lambda v: v}
+    sol = D._solve(G, X.Q(0), -X.Q(1), 0, c=c, at=c)
+    with mpmath.workdps(R.DPS):
+        _assert_root_branch(c, sol)
+
+
+def _assert_root_branch(c, sol):
+    for q2, q3 in ((5, 2), (2, 5)):
+        env = {1: mpmath.mpf(0), 2: mpmath.mpf(q2), 3: mpmath.mpf(q3)}
+        u0 = R.value(c.n, env)
+        assert abs(R.value(sol.n, env) - u0) < 1e-30
+        env[1] = u0 ** 2 / 2
+        u = R.value(sol.n, env)
+        assert mpmath.sign(u) == mpmath.sign(u0) and abs(u * u - u0 * u0 / 2) < 1e-30
+
+
+@pytest.mark.parametrize("at, want", [(None, (1, 1)), (X.ZERO, (1, -1)), (X.Q(1) * 2, (1, 1)), (X.Q(3), None)])
+def test_abs_is_inverted_on_the_branch_through_the_start(at, want):
+    """|q0 - q1| = q2 for q0: q1 + q2 without a start (as before); with a start, the branch of q0 - q1's sign there."""
+    sol = X.isolate(X.F("abs", X.Q(0) - X.Q(1)), X.Q(2), 0, at=at)
+    env = {1: mpmath.mpf(5), 2: mpmath.mpf(2), 3: mpmath.mpf(7)}
+    got = R.value(sol.n, env)
+    if want is not None:
+        assert got == want[0] * env[1] + want[1] * env[2]
+    else:                                                     # sign unknown: q3 - q1 = 2 > 0 here, so q1 + q2
+        assert got == env[1] + env[2]
+        env[3] = mpmath.mpf(3)                                # q3 - q1 = -2 < 0: q1 - q2
+        assert R.value(sol.n, env) == env[1] - env[2]

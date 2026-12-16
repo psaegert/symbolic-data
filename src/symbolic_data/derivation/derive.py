@@ -919,19 +919,20 @@ def _delta(Gs, v, c):
     return A * (_outer(Gs, v) - _outer(Gs, c))
 
 
-def _solve(Gs, V, R, q, c=None, phase=None):
-    """Solve A (outer(V) - outer(c)) = R, or A (outer(V) - phase) = R, for quantity q (once in V)."""
+def _solve(Gs, V, R, q, c=None, phase=None, at=None):
+    """Solve A (outer(V) - outer(c)) = R, or A (outer(V) - phase) = R, for quantity q (once in V). at: q's value at
+    the start (V = c), so an even power is inverted on the branch through the start."""
     n, A = Gs["name"], Gs["A"]
     if n == "sum":
         raise X.NotIsolable("termwise integral")
     if n == "ratio":
         r1, r2 = Gs["roots"]
         E = X.F("exp", X.F("log", (c - r1) / (c - r2)) + R / A)   # folds to ((c - r1)/(c - r2)) exp(R/A)
-        return X.isolate(V, X.moebius(E, r1, r2), q)
+        return X.isolate(V, X.moebius(E, r1, r2), q, at)
     if n == "log":
-        return X.isolate(X.F("log", Gs["inner"](V)), X.F("log", Gs["inner"](c)) + R / A, q)
+        return X.isolate(X.F("log", Gs["inner"](V)), X.F("log", Gs["inner"](c)) + R / A, q, at)
     K0 = phase if phase is not None else _outer(Gs, c)
-    return X.isolate(_outer(Gs, V), K0 + R / A, q)
+    return X.isolate(_outer(Gs, V), K0 + R / A, q, at)
 
 
 def ex_r1(n):
@@ -950,8 +951,9 @@ def ex_r1(n):
         phase, U0 = None, opt(d["y0"], X.ZERO) - r
     if role == "independent":
         dG = Gy["A"] * (_outer(Gy, U) - phase) if phase is not None else _delta(Gy, U, U0)
-        return _solve(Gt, T, dG, d["t"][1], c=T0)
-    sol = _solve(Gy, U, _delta(Gt, T, T0), d["y"][1], c=U0, phase=phase)
+        return _solve(Gt, T, dG, d["t"][1], c=T0, at=T0)
+    sol = _solve(Gy, U, _delta(Gt, T, T0), d["y"][1], c=U0, phase=phase,
+                 at=None if phase is not None else opt(d["y0"], X.ZERO))
     if role == "dependent":
         return sol
     return X.isolate(sol, Y, d["param"][1])

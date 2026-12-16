@@ -22,7 +22,7 @@ P, Q = S.Poly, X.Q
 
 # sha256 over the first 100 network draws (rng [SEED, i], networks {share: 1}): the prefix tokens of an accepted draw,
 # or the cause of a refused one, one line per draw.
-NET_GOLDEN = "f2b5e6f57087a700f3844e53cfd8fabcea3d842036bbead147b397ddd1abf972"
+NET_GOLDEN = "0d33e6ed83b3680a2009318e47925530a010f878142587d2be27abf362adb5b4"
 
 CAUSES = {"network singular", "network inconsistent", "network too large", "network no state", "consequence zero",
           "target cancels", "readout zero", "consequence divisible by target", "readout degree > 2",

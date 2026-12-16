@@ -16,11 +16,11 @@ from symbolic_data.errors import NoValidSampleFoundError
 
 SEED = 20261216
 
-# sha256 over the prefix tokens of the first 100 draws of derive.sample (rng [SEED, i]), one line per draw. The 17-name
-# value was computed from the generator's source before it moved into this package, so it pins the draws byte for byte;
-# the 24-name value pins the n_names path. Both are independent of PYTHONHASHSEED (checked with two seeds).
-GOLDEN = {17: "44fdd62f8e40a3e1170ef011a098280921a9552134b8bf3d8cd0746242129790",
-          24: "4aba83f742e2f073615e292a4e1f74a3f29685c57686edbf64a5fe38c183318b"}
+# sha256 over the prefix tokens of the first 100 draws of derive.sample (rng [SEED, i]), one line per draw; the
+# 24-name value pins the n_names path. Both are independent of PYTHONHASHSEED (checked with two seeds). Re-pinned when
+# even powers began to be inverted on the branch through the initial value (draw 29 changed, the other 99 did not).
+GOLDEN = {17: "3f580c10bc6235a1b6be8dc70bbe0958eeffca5c251829ab07aca707273b417b",
+          24: "9c99dd784d4271571ec26cbe3784ece3bf390c45ba5531fe4639e7719801fed9"}
 
 
 def _draws_hash(n_names: int, n: int = 100) -> str:

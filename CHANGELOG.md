@@ -26,6 +26,11 @@ All notable changes to `symbolic-data` are documented here. The format follows
   C2 outcomes so their priced rates hold) and then its rate law or the draw (`NoUnitCompletion`). `Gen.unit_stats`
   counts the accepted tree's terms and completions, `Gen.unit_tries` the discarded attempts; the knobs are validated.
   With the flag off, draws are unchanged.
+- **Derivation prior: even roots on the branch through the initial value.** Solving an order-1 rate law through an
+  even power or an absolute value (`expr.isolate(..., at=...)`) now takes the root whose sign the base has at the
+  initial value; before, the principal root was taken even where the start was negative, so y(t0) = y0 held nowhere
+  (about 0.2 % of draws) or only where the start happened to be positive. 1 to 2 % of draws change; the pinned draws
+  are re-pinned (one in a hundred changed per set).
 - **Replay checker for the derivation prior** (`symbolic_data.derivation.replay`, offline; see
   [docs/derivation.md](docs/derivation.md#replay-checker-symbolic_dataderivationreplay)): `replay.check(tr, e)`
   writes every law's premise out again from its own data and evaluates it with mpmath at the law's solution
