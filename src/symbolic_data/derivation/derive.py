@@ -118,8 +118,16 @@ def check_binding(w):
         raise ValueError(f"derivation.weights.scales must be an integer >= 0 (got {scales!r})")
     if isinstance(lam, bool) or not isinstance(lam, (int, float)) or not lam >= 0:
         raise ValueError(f"derivation.weights.setting_kinds must be a number >= 0 (got {lam!r})")
+    comp = w["unit_comp"]
+    if not isinstance(comp, dict) or any(isinstance(p, bool) or not isinstance(p, (int, float)) or not 0 <= p < float("inf")
+                                         for p in comp.values()):
+        raise ValueError(f"derivation.weights.unit_comp must map components to finite weights >= 0 (got {comp!r})")
     if reachable_units(w) < 1:
         raise ValueError("derivation.weights.unit_comp reaches no dimensional unit, so binding units has no setting")
+    _, probs = unit_weights(w)
+    if not (np.all(np.isfinite(probs)) and np.all(probs > 0)):
+        raise ValueError("derivation.weights.unit_comp gives some dimensional unit a probability that underflows to 0 "
+                         "(a weight too small against the others); binding units draws the setting from these")
 
 
 class Gen:

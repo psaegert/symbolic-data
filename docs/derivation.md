@@ -12,9 +12,15 @@ initial value: for b^e = R with an even numerator of e, b = R^(1/e) if b is know
 known negative, and b0 (R / b0^e)^(1/e) with b0 = b at the start if its sign is unknown (real wherever the solution
 is, with b0's sign). So y' = -k / (y - r) from y0 = 0 below a positive r gives y = r - sqrt(r^2 - 2 k t), not
 r + sqrt(r^2 - 2 k t). A start known negative changes only a sign; a start of unknown sign carries b0 and costs tokens.
-Measured on 1,700 seeds per configuration, 0.7 to 1.8 % of draws differ from the principal-root solution, with a
-median of 8 to 72 tokens added per differing draw (default 12, `bind_units` 8, networks 33, both 72) and the length
-median unchanged.
+A non-integer even exponent (b^(2/3)) is real only for b >= 0, so its root is the non-negative one, and a start where
+b is known negative lies outside the law's real domain (the law is redrawn). Measured on 1,700 seeds per
+configuration, the same seeds before and after: 27 of 1,700 draws get a different formula by default (1.6 %, 95 %
+interval 1.1 to 2.3 %), 27 of 1,698 with `bind_units` (1.6 %), 10 of 1,035 accepted network draws (1.0 %) and 12 of
+1,041 with both (1.2 %). Of these 76, 55 differ in value somewhere; 13 are the same function written differently
+(laws solved for a parameter, whose inverse does not depend on the branch), 7 are real at none of the points tried and
+1 differs only in where it is real. A differing draw adds a median of 12 tokens by default, 16 with `bind_units`, 33
+for networks and 39 for both; the length median is unchanged. No draw on these seeds moved between accepted and
+refused, but one can: a formula that was real nowhere can come out longer than the size limit, for instance.
 
 ## Config
 

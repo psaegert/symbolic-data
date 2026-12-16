@@ -17,6 +17,7 @@ Nodes (tuples inside E):
   ("f", name, arg)      an elementary function, or abs
   ("core", toks, vars)  an arbitrary core as prefix tokens; vars maps its variable tokens to nodes (PHI)
 """
+import collections
 from fractions import Fraction as Fr
 
 
@@ -476,15 +477,32 @@ def isolate(L, R, q, at=None):
     return _iso(L, R, q, at)
 
 
+def _zero(x):
+    """x is zero as written: the number 0, or a sum whose terms cancel (equal parts with coefficients summing to 0)."""
+    if isnum(x):
+        return x.n[1] == 0
+    if x.n[0] != "+":
+        return False
+    parts = collections.Counter()
+    for t in x.n[1]:
+        c, rest = Fr(1), t
+        if t[0] == "*" and t[1][0][0] == "n" and isinstance(t[1][0][1], Fr):
+            c, rest = t[1][0][1], (t[1][1] if len(t[1]) == 2 else ("*", t[1][1:]))
+        elif t[0] == "n":
+            return False
+        parts[rest] += c
+    return all(v == 0 for v in parts.values())
+
+
 def _branch(b, root, q, at, carry):
     """root: the non-negative solution for b (an even root, or R from |b| = R). Where at (q's value at a point of the
     wanted solution) is given, the solution takes the sign b has there: root if b is known positive (or zero) at
     q = at, -root if known negative, carry(b0) if unknown, with b0 = b at q = at (a form of b0's sign that is real
-    wherever the solution is)."""
+    wherever the solution is). A b0 that is zero as written (_zero) takes root: carry(b0) would be 0 * infinity."""
     if at is None:
         return root
     b0 = subst(b, q, at)
-    if positive(b0.n) or (isnum(b0) and b0.n[1] == 0):
+    if positive(b0.n) or _zero(b0):
         return root
     if positive((-b0).n):
         return -root
@@ -492,9 +510,15 @@ def _branch(b, root, q, at, carry):
 
 
 def _root(b, e, R, q, at):
-    """b from b^e = R: R^(1/e), on the branch through q = at where e has an even numerator."""
+    """b from b^e = R: R^(1/e), on the branch through q = at where e has an even numerator. A non-integer e (2/3, say)
+    makes b^e real only for b >= 0, so the root is the non-negative one; a start where b is known negative lies outside
+    the law's real domain and raises NotIsolable."""
     inv = power(e, -1)
     if not (isnum(e) and Fr(e.n[1]).numerator % 2 == 0):
+        return power(R, inv)
+    if Fr(e.n[1]).denominator != 1:
+        if at is not None and positive((-subst(b, q, at)).n):
+            raise NotIsolable("the start lies where a non-integer power of its base is not real")
         return power(R, inv)
     return _branch(b, power(R, inv), q, at,
                    lambda b0: b0 * power(add(*[t / power(b0, e) for t in args_add(R)]), inv))

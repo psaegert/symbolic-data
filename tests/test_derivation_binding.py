@@ -211,7 +211,9 @@ def test_networks_take_units_from_the_setting():
 
 
 @pytest.mark.parametrize("bad", [{"term_tries": 0}, {"term_tries": 2.5}, {"scales": -1}, {"scales": 1.5},
-                                 {"setting_kinds": -1}, {"unit_comp": {0: 1.0}}])
+                                 {"setting_kinds": -1}, {"unit_comp": {0: 1.0}},
+                                 {"unit_comp": {0: 0.5, 1: 1e-200, -1: 0.5}}, {"unit_comp": {0: 0.5, 1: float("nan")}},
+                                 {"unit_comp": {0: 1.0, 1: -0.1}}])
 def test_binding_knobs_are_validated(bad):
     with pytest.raises(ValueError):
         D.Gen(np.random.default_rng(SEED), **BOUND, **bad)

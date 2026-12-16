@@ -1,6 +1,8 @@
 """Replay checker for the derivation prior: verdicts on draws, on hand-written laws, and negative controls (a law, a
 network or a formula changed after its solution was drawn must be caught)."""
+import json
 from fractions import Fraction as Fr
+from pathlib import Path
 
 import mpmath
 import numpy as np
@@ -333,3 +335,53 @@ def test_abs_is_inverted_on_the_branch_through_the_start(at, want):
         assert got == env[1] + env[2]
         env[3] = mpmath.mpf(3)                                # q3 - q1 = -2 < 0: q1 - q2
         assert R.value(sol.n, env) == env[1] - env[2]
+
+
+def test_a_start_that_is_zero_as_written_takes_the_plain_root():
+    """b0 = q2 - q2 at the start: the sign-carrying form would be 0 * infinity, so the root is the non-negative one."""
+    root = X.sqrt(X.Q(3))
+    assert X._branch(X.Q(1) - X.Q(2), root, 1, X.Q(2), lambda b0: pytest.fail("carried a zero start")) == root
+
+
+def test_a_non_integer_even_power_keeps_the_non_negative_root():
+    """(q1 - q2)^(2/3) = q3 is real only for q1 >= q2: solved for q1 from a start of unknown sign, the non-negative
+    root q2 + q3^(3/2); from a start known below q2 (outside the law's real domain), refused."""
+    L = X.power(X.Q(1) - X.Q(2), Fr(2, 3))
+    assert set(X.isolate(L, X.Q(3), 1, at=X.Q(4)).n[1]) == set((X.Q(2) + X.power(X.Q(3), Fr(3, 2))).n[1])
+    with pytest.raises(X.NotIsolable):
+        X.isolate(L, X.Q(3), 1, at=X.ZERO)
+
+
+START_BRANCH = Path(__file__).parent / "data" / "derivation_start_branch.jsonl"
+
+
+def _decode(x):
+    """The fixture's trajectory encoding: F a fraction, t a tuple, d a dict (as pairs), E an expression."""
+    if isinstance(x, list):
+        return [_decode(v) for v in x]
+    if isinstance(x, dict):
+        ((k, v),) = x.items()
+        return {"F": lambda: Fr(*v), "t": lambda: tuple(_decode(u) for u in v),
+                "d": lambda: {_decode(a): _decode(b) for a, b in v}, "E": lambda: X.E(_decode(v))}[k]()
+    return x
+
+
+def test_formulas_through_the_start_pass_where_principal_roots_fail(monkeypatch):
+    """The 76 draws (of 1,700 seeds in each of four configurations) whose formula changes when even roots are inverted
+    through the start. Solved on the principal branch, every formula that differs in value from the one through the
+    start fails the checker; solved through the start, no law of any of them fails."""
+    rows = [json.loads(line) for line in START_BRANCH.read_text().splitlines()]
+    solve = D._solve
+    counts = {"differs": 0, "old fail": 0}
+    for k, row in enumerate(rows):
+        tr = _decode(row["tr"])
+        new = R.check(tr, rng=np.random.default_rng([11, k]))
+        assert new["verdict"] != "fail", (k, [L for L in new["laws"] if L["verdict"] == "fail"])
+        with monkeypatch.context() as m:
+            m.setattr(D, "_solve", lambda *a, **kw: solve(*a, **{**kw, "at": None}))
+            old = R.check(tr, rng=np.random.default_rng([11, k]))
+        if row["values"] == "differs":
+            counts["differs"] += 1
+            counts["old fail"] += old["verdict"] == "fail"
+            assert old["verdict"] == "fail", (k, old["verdict"])
+    assert len(rows) == 76 and counts["differs"] == 55
