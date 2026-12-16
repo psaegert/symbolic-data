@@ -34,8 +34,10 @@ those that are within the written-length limit both before and after (137), 89 a
 differently, 42 the same up to the names of the variables (names are drawn for the quantities the formula keeps), 2
 take the same values and are defined at more points (a 0 r term gone), 3 have no point tried where both are finite (all
 3 had a 0 r term or an overflowed literal before), and 1 is a different draw (its random stream diverges inside
-the generator). No draw moved between accepted and refused in the generator. At the written-length limit (128
-tokens), 1.8, 1.5, 0.7 and 0.8 % of the draws now pass that were refused.
+the generator). No draw moved between accepted and refused in the generator. The refusal of a cancelled group fires
+on one seed of the 1,700 by default, one with `bind_units`, none for networks and one for both; each time the
+generator retries and the draw is accepted. At the written-length limit (128 tokens), 1.8, 1.5, 0.7 and 0.8 % of the
+draws now pass that were refused.
 
 ## Config
 
