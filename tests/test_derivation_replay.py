@@ -257,6 +257,115 @@ def test_a_start_of_unknown_sign_is_checked_on_both_sides():
     assert min(law["sides"].values()) >= 4 and law["points"] >= 16
 
 
+def test_a_side_no_positive_input_reaches_is_reported():
+    """dy/dt = -k / (y - r) with r = -q4: y0 - r = q3 + q4 is a sum, which the solver does not take to be positive,
+    so both sides are swept for; positive inputs never reach the side below r, and the law reports that side as never
+    reached (no point, no try) while it holds on the other."""
+    tr = _rate1([(Fr(-1), Fr(0), ("T", 1, None, [(("q", 2), Fr(1))]))], r=("T", -1, None, [(("q", 4), Fr(1))]))
+    law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
+    assert law["verdict"] == "pass" and law["points"] >= 16
+    assert law["sides"][-1] == 0 and law["sides_tried"][-1] == 0 and law["sides"][1] >= 16
+
+
+def _param_law(terms, p):
+    """An order-1 law in q0(q1) from q0(0) = q3, solved for the parameter q4."""
+    d = {"y": ("q", 0), "t": ("q", 1), "p": p, "r": None, "terms": terms, "param": ("q", 4), "regime": "real",
+         "tanh": False, "y0": ("q", 3), "t0": None}
+    return ("R1", ("q", 4), "parameter", d)
+
+
+def _from_another_start(tr):
+    """The law's context with the parameter's formula solved from the start q0(0) = q1 instead."""
+    ctx = R.Context(tr)
+    d = dict(tr[3])
+    d["y0"] = ("q", d["t"][1])
+    ctx.sol[tr[1][1]] = D.ex((tr[0], tr[1], tr[2], d))
+    return ctx
+
+
+def test_an_ill_conditioned_inverse_is_judged_by_its_backward_error(monkeypatch):
+    """dt/dy = c q4 - K with c a float: the parameter's formula holds q4 to the rounding of the float 1/c, and the
+    solution y = q3 + t / (c q4 - K) amplifies that rounding by K / (c q4 - K). Judged by the parameter's backward
+    error the law passes; judged by the solution alone it misses at a point; and a parameter solved from another start
+    misses under either judgement."""
+    tr = _param_law([(Fr(0), Fr(0), ("T", 1, ("c", "fit", 2.26593040682922), [(("q", 4), Fr(1))])),
+                     (Fr(0), Fr(0), ("T", -1, None, [(("q", 5), Fr(2)), (("q", 6), Fr(1)), (("q", 7), Fr(1))]))],
+                    Fr(-1))
+    law = R.check(tr, rng=np.random.default_rng(5))["laws"][0]
+    assert law["verdict"] == "pass" and law["checks"]["inverse"] == [16, 0]
+    other = R.check(tr, rng=np.random.default_rng(5), ctx=_from_another_start(tr))["laws"][0]
+    assert other["verdict"] == "fail" and other["checks"]["inverse"][1] > 0
+    monkeypatch.setattr(R, "_backward", lambda *a, **kw: None)
+    law = R.check(tr, rng=np.random.default_rng(5))["laws"][0]
+    assert law["verdict"] == "fail" and law["checks"]["inverse"][1] > 0
+
+
+def test_an_even_rate_inverse_holds_on_the_reflected_solution(monkeypatch):
+    """(dy/dt)^2 = q4 q5 + q6 has two solutions through the start, q3 + t sqrt(q4 q5 + q6) and its reflection in time,
+    q3 - t sqrt(...); the parameter's formula (in (y - q3)^2) serves both. Points on the reflected one hold there
+    (counted apart); without the reflection they miss; a parameter solved from another start misses on both."""
+    tr = _param_law([(Fr(0), Fr(0), ("T", 1, None, [(("q", 4), Fr(1)), (("q", 5), Fr(1))])),
+                     (Fr(0), Fr(0), ("T", 1, None, [(("q", 6), Fr(1))]))], Fr(2))
+    law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
+    assert law["verdict"] == "pass" and law["checks"]["inverse (other branch)"][0] > 0
+    other = R.check(tr, rng=np.random.default_rng(1), ctx=_from_another_start(tr))["laws"][0]
+    assert other["verdict"] == "fail" and other["checks"]["inverse"][1] > 0
+
+    def unreflected(*a, **kw):
+        raise R.Skip
+    monkeypatch.setattr(R, "_reflected", unreflected)
+    law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
+    assert law["verdict"] == "fail" and law["checks"]["inverse"][1] > 0
+
+
+@pytest.mark.parametrize("k,t,extinct", [(10 ** 9, 10 ** 9, True), (1, 5, True), (1, Fr(1, 1000), False)])
+def test_extinction_is_found_however_close_to_the_start(k, t, extinct):
+    """dy/dt = -k q2 sqrt(y) from y0 = 1 reaches zero at t = 2 / (k q2): at 10^-18 of the interval [0, t] for k = t =
+    10^9, inside it for k = 1, t = 5; past t = 1/1000 for k = 1, where a miss is not extinction."""
+    tr = _rate1([(Fr(1, 2), Fr(0), ("T", -1, ("c", "exact", Fr(k)), [(("q", 2), Fr(1))]))])
+    with mpmath.workdps(R.DPS):
+        env = {0: R.mp(0), 1: R.mp(t), 2: R.mp(1), 3: R.mp(1)}
+        assert R._extinct(D.ex(tr), tr[3], env, R.mp(0), R.mp(0)) == extinct
+
+
+def test_the_extinction_scan_does_not_grow_with_the_digits(monkeypatch):
+    """The scan evaluates the solution as often at 2,000 digits as at 40, and its values (here near 10^6) leave the
+    magnitude that sizes the precision rung untouched."""
+    tr = _rate1([(Fr(1, 2), Fr(0), ("T", -1, ("c", "exact", Fr(1)), [(("q", 2), Fr(1))]))])
+    calls, value = [0], R.value
+
+    def counted(*a):
+        calls[0] += 1
+        return value(*a)
+    monkeypatch.setattr(R, "value", counted)
+    seen = []
+    for dps in (R.DPS, 2000):
+        calls[0] = 0
+        with mpmath.workdps(dps):
+            env = {0: R.mp(0), 1: R.mp(Fr(1, 1000)), 2: R.mp(1), 3: R.mp(10 ** 6)}
+            R.TRACK["on"], R.TRACK["mag"] = True, 0
+            try:
+                assert not R._extinct(D.ex(tr), tr[3], env, R.mp(0), R.mp(0))
+            finally:
+                R.TRACK["on"] = False
+        assert R.TRACK["mag"] == 0
+        seen.append(calls[0])
+    assert seen[0] == seen[1] > 0
+
+
+@pytest.mark.parametrize("c,holds", [(-1, True), (-2, False)])
+def test_a_check_is_settled_at_the_digits_its_own_values_need(c, holds):
+    """1 + e^20000 - e^20000 + c: terms of 8,686 digits cancel, so the residual is right only at that many digits.
+    The check is evaluated there (c = -1: zero, holds); a wrong residual (c = -2: -1) still misses, and with no float
+    literal it gets no float floor."""
+    big = ("f", "exp", ("n", Fr(20000)))
+    node = ("+", (("n", Fr(1)), big, ("*", (("n", Fr(-1)), big)), ("n", Fr(c))))
+    compute = lambda: [("residual", R.value(node, {}), mpmath.mpf(1))]  # noqa: E731
+    with mpmath.workdps(R.DPS):
+        assert not R._ok(compute()[0])
+        assert R._ok(R._settle(compute)[0]) == holds
+
+
 def test_a_new_node_kind_registers_a_rule(monkeypatch):
     """New relations (an approximation step, say) plug in through RULES."""
     tr = _law([("T", -1, None, [(("q", 0), Fr(1))]), ("T", 1, None, [(("q", 1), Fr(1))])])
@@ -287,6 +396,30 @@ def test_a_residual_within_its_float_error_holds_and_is_counted():
 def test_a_residual_beyond_its_float_error_fails():
     res = R._settle(_fixed_residual(1e-3, 1e-15))
     assert not R._ok(res[0])
+
+
+@pytest.mark.parametrize("offset,holds", [(Fr(1, 10 ** 11), True), (Fr(1, 10 ** 9), False)])
+def test_the_float_floor_moves_literals_in_several_patterns(monkeypatch, offset, holds):
+    """(x - y) M + offset with x, y adjacent floats that the first pattern moves together, so their moves cancel there
+    (a floor near 1e-27); in a pattern that moves them apart the residual moves by about 4e-11. An offset of 1e-11 holds
+    within that floor, though not with the first pattern alone; one of 1e-9 misses under every pattern."""
+    import math
+    for x in (k / 10 for k in range(1, 100)):
+        y = math.nextafter(x, 1.0e9)
+        signs = []
+        for pattern in range(R.FLOAT_PATTERNS):
+            R.JITTER["pattern"] = pattern
+            signs.append(R._jitter_sign(x) == R._jitter_sign(y))
+        R.JITTER["pattern"] = 0
+        if signs[0] and not all(signs):
+            break
+    M = R.mp(2 * 10 ** 4) / R.mp(x)                            # moved apart: 1e-15 (x + y) M, about 4e-11
+
+    def compute():
+        return [("float", (R.value(("n", x), {}) - R.value(("n", y), {})) * M + R.mp(offset), R.mp(1))]
+    assert R._ok(R._settle(compute)[0]) == holds
+    monkeypatch.setattr(R, "FLOAT_PATTERNS", 1)
+    assert not R._ok(R._settle(compute)[0])
 
 
 def test_values_beyond_the_magnitude_bound_are_skipped_apart():

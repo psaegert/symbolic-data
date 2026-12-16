@@ -89,16 +89,32 @@ def _real(v):
     return v
 
 
-JITTER = {"eps": 0}    # a relative change of every float literal in a solution (the float error a check can carry)
+JITTER = {"eps": 0, "pattern": 0}   # a relative change of every float literal (the float error a check can carry)
+FLOAT_PATTERNS = 4                   # patterns of directions in which the literals move, for a check's float floor
+
+
+def _jitter_sign(x):
+    """The direction (+1 or -1) in which float literal x moves under the current pattern."""
+    return 1 if hash(x if not JITTER["pattern"] else (x, JITTER["pattern"])) & 1 else -1
+
+
+TRACK = {"on": False, "mag": 0}   # while on: the largest binary magnitude of any value the evaluation produces
 
 
 def value(n, env):
-    """An expr.py node at quantity values env (id -> mpf)."""
+    """An expr.py node at quantity values env (id -> mpf). While TRACK is on, also the largest magnitude seen."""
+    v = _value(n, env)
+    if TRACK["on"] and v and mpmath.isfinite(v):
+        TRACK["mag"] = max(TRACK["mag"], int(mpmath.mag(v)))
+    return v
+
+
+def _value(n, env):
     k = n[0]
     if k == "n":
         v = mp(n[1])
         if JITTER["eps"] and isinstance(n[1], float):
-            v *= 1 + JITTER["eps"] * (1 if hash(n[1]) & 1 else -1)
+            v *= 1 + JITTER["eps"] * _jitter_sign(n[1])
         return v
     if k == "pi":
         return +mpmath.pi
@@ -372,9 +388,23 @@ def _inverse(ctx, q, d, env, yv, tv):
     there gives the point's y, or the solution for t (where the solver has one) gives its t. Either direction may be
     the one that is a function along the whole solution (t(y) is, for dt/dy = k (y - r), on both sides of r). A point
     where one direction misses and the other is not real or not finite there (a parameter of exactly 0, say) is left
-    undecided (Skip)."""
+    undecided (Skip).
+
+    Where a direction misses, it is judged by the parameter's backward error instead (_backward): how far the
+    parameter's value must move to put the point on that solution. The composition can be ill-conditioned where the
+    parameter's formula is not: a formula that holds its parameter to the rounding of a float literal (1/c folded to
+    a float, say) can give a solution for y that is off by its whole size, where the solution subtracts two nearly
+    equal terms that the parameter enters (c p - K with K far above c p - K).
+
+    A rate fixed only up to its sign ((dy/dt)^k = RHS with k even) has two solutions through the start, of either
+    sign of dy/dt; the solver's is the one with the positive root, and a parameter's formula found through it (in y^2,
+    say) serves both. Where the law is autonomous (its right-hand side holds no t), the other solution is the solver's
+    reflected in time about t0, y(2 t0 - t), and a point it reaches is counted as "inverse (other branch)"."""
     res, open_ = [], False
-    for sol, s, v in ((ctx.ysol[q], d["y"][1], yv), (ctx.tsol.get(q), d["t"][1], tv)):
+    p, tq = d["param"][1], d["t"][1]
+    t0 = env[d["t0"][1]] if d["t0"] is not None else mpmath.mpf(0)
+    mirror = Fr(d["p"]).numerator % 2 == 0 and all(b == 0 for _, b, _ in d["terms"])
+    for sol, s, v in ((ctx.ysol[q], d["y"][1], yv), (ctx.tsol.get(q), tq, tv)):
         if sol is None:
             continue
         try:
@@ -385,21 +415,70 @@ def _inverse(ctx, q, d, env, yv, tv):
         res.append(("inverse", at - v, abs(at) + abs(v)))
         if _holds(at - v, res[-1][2]):
             return res[-1]
+        back = _backward(sol, env, p, at - v, v)
+        if back is not None and _ok(back):
+            return back
+        if mirror:
+            try:
+                other = _reflected(sol, env, s == tq, tq, t0, at, tv)
+            except (Skip, ZeroDivisionError):
+                continue
+            if _holds(other - v, abs(other) + abs(v)):
+                return ("inverse (other branch)", other - v, abs(other) + abs(v))
     if not res or open_:
         raise Skip
     return res[0]
 
 
+def _reflected(sol, env, for_t, tq, t0, at, tv):
+    """The other solution through the start of an autonomous law with an even rate power, at the point: the solver's
+    solution reflected in time about t0, y(2 t0 - t) for the solution for y, 2 t0 - t(y) for the solution for t (at:
+    the solver's solution at the point, tv: the point's t)."""
+    return 2 * t0 - at if for_t else value(sol.n, {**env, tq: 2 * t0 - tv})
+
+
+def _backward(sol, env, p, miss, v):
+    """The parameter's backward error for a direction that misses by `miss`: one Newton step in the parameter,
+    step = miss / (d sol / d p), taken only where the solution at the stepped value meets v (|sol - v| within TOL);
+    then the check (inverse, step, |p| + |p - step|), which holds where the step is within TOL of the parameter's
+    value. None where the derivative is not real, finite and nonzero, or the step does not land on the solution."""
+    pv = env[p]
+    try:
+        slope = _real(mpmath.diff(lambda x: value(sol.n, {**env, p: x}), pv))
+        if not slope or not mpmath.isfinite(slope):
+            return None
+        step = miss / slope
+        landed = value(sol.n, {**env, p: pv - step})
+    except (Skip, ZeroDivisionError):
+        return None
+    if not _holds(landed - v, abs(landed) + abs(v)):
+        return None
+    return ("inverse", step, abs(pv) + abs(pv - step))
+
+
 EXTINCT = mpmath.mpf(10) ** -10     # |y - r| at the extinction time, relative to its values at the ends of [t0, t]
+NEAR = 35                           # the extinction scan comes within 10^-NEAR of the interval of either end
 
 
 def _extinct(ysol, d, env, rv, t0):
     """Does the solution y(s) reach the reference state r (y - r = 0) strictly between t0 and the point's t? Then a
     rate law that misses at t misses past the extinction time: the solution of a decay that reaches its reference in
     finite time, continued past it, where the formula no longer follows the rate law (it rises again, as
-    (sqrt(y0) - k t / 2)^2 from dy/dt = -k sqrt(y)). Found as a sign change of y - r over [t0, t], or a minimum of
-    |y - r| (golden section) inside the interval that is zero within EXTINCT of its values at the ends, both of which
-    must be clear of zero (a solution that starts at its reference state has not reached it)."""
+    (sqrt(y0) - k t / 2)^2 from dy/dt = -k sqrt(y)). Both ends must be clear of zero (a solution that starts at its
+    reference state has not reached it). Found as a sign change of y - r between the ends or between points of a
+    scan of the interval, or as a minimum of |y - r| inside it that is zero within EXTINCT of its values at the ends.
+    The scan spaces its points evenly and also geometrically towards each end, down to a distance of 10^-NEAR of the
+    interval: a fast decay reaches its reference within a tiny fraction of the interval after t0. Its values are not
+    tracked for the precision rung (_magnitude): the scan decides where y - r reaches zero, and the values it passes on
+    the way (near a pole, say) are not the check's."""
+    on, TRACK["on"] = TRACK["on"], False
+    try:
+        return _scan(ysol, d, env, rv, t0)
+    finally:
+        TRACK["on"] = on
+
+
+def _scan(ysol, d, env, rv, t0):
     tq = d["t"][1]
     lo, hi = sorted((mp(t0), mp(env[tq])))
     if lo == hi:
@@ -411,19 +490,28 @@ def _extinct(ysol, d, env, rv, t0):
         except Skip:
             return None
     ua, ub = u(lo), u(hi)
-    if ua is None or ub is None:
+    if ua is None or ub is None or not ua or not ub:
         return False
-    if ua * ub < 0:
-        return True
-    if not ua or not ub:
+    zero = EXTINCT * min(abs(ua), abs(ub))
+    width = hi - lo
+    near = [mpmath.mpf(10) ** -k for k in range(NEAR, 0, -1)]
+    fractions = sorted(set(near + [mpmath.mpf(i) / 64 for i in range(1, 64)] + [1 - w for w in near]))
+    scan = [(lo, ua)] + [(lo + w * width, u(lo + w * width)) for w in fractions] + [(hi, ub)]
+    scan = [(x, ux) for x, ux in scan if ux is not None]
+    for (x1, u1), (x2, u2) in zip(scan, scan[1:]):
+        if u1 * u2 < 0 and _crosses_zero(u, x1, u1, x2, u2, zero):
+            return True
+    k = min(range(1, len(scan) - 1), key=lambda i: abs(scan[i][1]), default=None)
+    if k is None:
         return False
+    a, b = scan[k - 1][0], scan[k + 1][0]
     g = (mpmath.sqrt(5) - 1) / 2
-    a, b = lo, hi
     c, e = b - g * (b - a), a + g * (b - a)
     uc, ue = u(c), u(e)
+    m, um = scan[k]
     for _ in range(120):
         if uc is None or ue is None:
-            return False
+            break
         if abs(uc) < abs(ue):
             b, e, ue = e, c, uc
             c = b - g * (b - a)
@@ -432,9 +520,29 @@ def _extinct(ysol, d, env, rv, t0):
             a, c, uc = c, e, ue
             e = a + g * (b - a)
             ue = u(e)
-    m, um = (c, uc) if uc is not None and (ue is None or abs(uc) <= abs(ue)) else (e, ue)
-    edge = EXTINCT * (hi - lo)
-    return (um is not None and lo + edge < m < hi - edge and abs(um) <= EXTINCT * min(abs(ua), abs(ub)))
+        for x, ux in ((c, uc), (e, ue)):
+            if ux is not None and abs(ux) < abs(um):
+                m, um = x, ux
+    return lo < m < hi and abs(um) <= zero
+
+
+def _crosses_zero(u, x1, u1, x2, u2, zero):
+    """Is the sign change of u between x1 and x2 a zero (|u| at most `zero` where it changes sign) rather than a pole?
+    Bisection to the working precision."""
+    for _ in range(4 * mpmath.mp.prec):
+        m = (x1 + x2) / 2
+        if m in (x1, x2):
+            break
+        um = u(m)
+        if um is None:
+            return False
+        if not um:
+            return True
+        if (um < 0) == (u1 < 0):
+            x1, u1 = m, um
+        else:
+            x2, u2 = m, um
+    return min(abs(u1), abs(u2)) <= zero
 
 
 def rule_rate2(ctx, q, node, env):
@@ -570,8 +678,11 @@ def _point(ctx, leaves, only=None, sides=None):
     """{law: [(check, residual, scale)], or UPSTREAM / OWN where it is not evaluable at this point} and the
     composition's (key None), at the working precision; only: the laws to check (default all). sides (a dict) gets,
     for each law in ctx.sides evaluated here, the sign of y0 - r at the point."""
-    env = ctx.values({q: mp(v) for q, v in leaves.items()})
-    ctx.mag = max((int(mpmath.mag(v)) for v in env.values() if v and mpmath.isfinite(v)), default=0)
+    on, TRACK["on"] = TRACK["on"], False                       # the values of the quantities: each law has its own
+    try:
+        env = ctx.values({q: mp(v) for q, v in leaves.items()})
+    finally:
+        TRACK["on"] = on
     out = {}
     if sides is not None:
         for q in ctx.sides:
@@ -599,21 +710,22 @@ def _point(ctx, leaves, only=None, sides=None):
     return out
 
 
-def _settle(compute, res=None, precisions=PRECISIONS, floor=True, mag=None):
-    """compute() at each precision in turn until every check holds, then, where the point's values reach 2^mag() with
-    more digits than the last precision, once more at that many digits plus 60 (at most MAX_DPS): terms of that size
-    can cancel to a check's small residual, which fewer digits cannot resolve. A check that still fails gets a float
-    floor: how far its residual moves when every float literal of the solutions and the formula moves by FLOAT_EPS.
-    The generator folds float constants (a fitted coefficient times 1/2, say), so a solution carries their rounding,
-    and a steep function (exp of a large argument) can raise it above TOL; a wrong solution leaves residuals far above
-    the floor."""
+def _settle(compute, res=None, precisions=PRECISIONS, floor=True):
+    """compute() at each precision in turn until every check holds; then, where the check's own evaluation produces
+    values of 2^m with more digits than the last precision, once more at that many digits plus 60 (at most MAX_DPS):
+    terms of that size can cancel to a check's small residual, which fewer digits cannot resolve. A check that still
+    fails gets a float floor: how far its residual moves when every float literal of the solutions and the formula
+    moves by FLOAT_EPS, at the digits of its last evaluation (so a residual that has no float literal moves by nothing
+    and gets no floor). Each literal moves up or down; the floor is the largest move over FLOAT_PATTERNS patterns of
+    these directions, since in any one pattern the moves of two literals can cancel. The generator folds float
+    constants (a fitted coefficient times 1/2, say), so a solution carries their rounding, and a steep function (exp
+    of a large argument) can raise it above TOL; a wrong solution leaves residuals far above the floor."""
     if res is not None and (not isinstance(res, list) or all(_ok(c) for c in res)):
         return res
     ladder = list(precisions[1 if res is not None else 0:])
-    if mag is not None:
-        need = int(mag() * 0.30103) + 60
-        if precisions[-1] < need <= MAX_DPS:
-            ladder.append(need)
+    need = int(_magnitude(compute, precisions[0]) * 0.30103) + 60
+    if precisions[-1] < need <= MAX_DPS:
+        ladder.append(need)
     for dps in ladder:
         with mpmath.workdps(dps):
             res = compute()
@@ -621,17 +733,36 @@ def _settle(compute, res=None, precisions=PRECISIONS, floor=True, mag=None):
             return res
     if not floor:
         return res
-    with mpmath.workdps(PRECISIONS[1]):
-        JITTER["eps"] = FLOAT_EPS
-        try:
-            moved = compute()
-        except Skip:                                           # TooLarge included
-            moved = None
-        finally:
-            JITTER["eps"] = 0
-    if not isinstance(moved, list) or len(moved) != len(res):
+    moves = []
+    with mpmath.workdps(ladder[-1] if ladder else precisions[0]):
+        for pattern in range(FLOAT_PATTERNS):
+            JITTER["eps"], JITTER["pattern"] = FLOAT_EPS, pattern
+            try:
+                moved = compute()
+            except Skip:                                       # TooLarge included
+                moved = None
+            finally:
+                JITTER["eps"], JITTER["pattern"] = 0, 0
+            if isinstance(moved, list) and len(moved) == len(res):
+                moves.append(moved)
+    if not moves:
         return res
-    return [c if _ok(c) else (*c[:3], abs(m[1] - c[1])) for c, m in zip(res, moved)]
+    return [c if _ok(c) else (*c[:3], max(abs(m[i][1] - c[1]) for m in moves)) for i, c in enumerate(res)]
+
+
+def _magnitude(compute, dps):
+    """The largest binary magnitude of the values compute() produces at dps digits (the quantities' own values, which
+    each law's check reads, included; the evaluation of the quantities from the leaves and the extinction scan
+    excluded)."""
+    TRACK["on"], TRACK["mag"] = True, 0
+    try:
+        with mpmath.workdps(dps):
+            compute()
+    except (Skip, ZeroDivisionError):                          # TooLarge included
+        pass
+    finally:
+        TRACK["on"] = False
+    return TRACK["mag"]
 
 
 def _leaf(rng, wide=False):
@@ -641,16 +772,22 @@ def _leaf(rng, wide=False):
     return v * Fr(10) ** int(rng.integers(-4, 5)) if wide else v
 
 
-def check(tr, e=None, rng=None, min_points=16, max_points=32, extra_points=200, side_points=4, ctx=None):
+def check(tr, e=None, rng=None, min_points=16, max_points=32, extra_points=1000, side_points=4, side_tries=50,
+          ctx=None):
     """Replay one draw (trajectory tr, formula e as derive.sample returns them). Returns a dict: verdict, laws (one
     entry per law: q, kind, role, holds, fails, skipped, own, float, verdict, worst relative residual, checks: {name:
     [holds, fails]}), composition (the same fields), notes.
 
     Points alternate between narrow leaves and leaves spread over eight decades. Sweeps of every law run until each
     law is evaluated at min_points points (at most max_points sweeps). A law still short of min_points, or an order-1
-    law whose start-against-reference sign was unknown when it was solved and that is evaluated on one side only (or on
-    fewer than side_points points of a side), then gets up to extra_points more wide points of its own. A check that
-    misses is evaluated again at more digits, and then gets its float floor, before it counts."""
+    law whose start-against-reference sign was unknown when it was solved and that is evaluated on fewer than
+    side_points points of a side, then gets up to extra_points more wide points of its own (laws: sides, the points
+    where the law is real on each side; sides_tried, the points that reached each side). A side reached side_tries
+    times is given up: the law is real at fewer than side_points of them. Leaves are positive, as the generator takes
+    every input quantity to be, so a side can also stay out of reach in all the sweeps: a start whose sign the inputs
+    fix although the solver could not tell it (y0 - r = q3 + q4, a sum, is not known positive; y0 - r = -1/(q3^2 q11)
+    with q3 a signed intermediate). A check that misses is evaluated again at more digits, and then gets its float
+    floor, before it counts."""
     import numpy as np
     rng = np.random.default_rng(0) if rng is None else rng
     ctx = Context(tr, e) if ctx is None else ctx
@@ -668,6 +805,7 @@ def check(tr, e=None, rng=None, min_points=16, max_points=32, extra_points=200, 
                 _record(laws[q], _settle(lambda: _network_point(n, state)))
 
     side_count = {q: {1: 0, -1: 0} for q in ctx.sides}
+    side_tried = {q: {1: 0, -1: 0} for q in ctx.sides}
 
     def sweep(only, wide):
         leaves = {q: _leaf(rng, wide) for q in ctx.leaves}
@@ -676,13 +814,16 @@ def check(tr, e=None, rng=None, min_points=16, max_points=32, extra_points=200, 
             first = _point(ctx, leaves, only=None if only is None else only - {None}, sides=sides)
         for q, res in first.items():
             if only is None or q in only:
-                _record(laws[q], _settle(lambda: _point(ctx, leaves, only={q} - {None})[q], res,
-                                         mag=lambda: ctx.mag))
-                if q in sides and isinstance(res, list):
-                    side_count[q][sides[q]] += 1
+                _record(laws[q], _settle(lambda: _point(ctx, leaves, only={q} - {None})[q], res))
+                if q in sides:
+                    side_tried[q][sides[q]] += 1
+                    side_count[q][sides[q]] += isinstance(res, list)
+
+    def side_short(q):
+        return q in side_count and any(side_count[q][s] < side_points and side_tried[q][s] < side_tries for s in (1, -1))
 
     def short(q, L):
-        return L["points"] < min_points or (q in side_count and min(side_count[q].values()) < side_points)
+        return L["points"] < min_points or side_short(q)
 
     for i in range(max_points):
         if all(L["points"] >= min_points for L in laws.values()):
@@ -695,6 +836,7 @@ def check(tr, e=None, rng=None, min_points=16, max_points=32, extra_points=200, 
         sweep(targets, wide=True)
     for q, n in side_count.items():
         laws[q]["sides"] = n
+        laws[q]["sides_tried"] = side_tried[q]
     comp = laws.pop(None)
     for L in [*laws.values(), comp]:
         L["verdict"] = _verdict(L)
