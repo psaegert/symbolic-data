@@ -41,6 +41,13 @@ All notable changes to `symbolic-data` are documented here. The format follows
   start takes the non-negative root; a non-integer even exponent keeps the non-negative root and redraws a law whose
   start is known negative. 1.0 to 1.6 % of draws change formula (1,700 seeds per configuration; 55 of the 76 in
   value); the pinned draws are re-pinned (one in a hundred changed per set).
+- **Derivation prior: a double root holds by construction.** Where the regime takes the double root of an open
+  discriminant, an order-2 law's restoring terms are built as -(1/4)(sum of the damping terms)^2, so that
+  (A + B t) e^(-c1 t / 2) solves it; before, free coefficients were kept and the law held nowhere. An order-1 law whose
+  quadratic integrand would need c0 = c1^2 / (4 c2) is redrawn. One draw in 13,600 seeds changes its law (its
+  formula is unchanged); no formula changes on those seeds (see
+  [docs/derivation.md](docs/derivation.md)). Like terms whose float coefficients do
+  not sum to a finite float stay as written.
 - **Replay checker for the derivation prior** (`symbolic_data.derivation.replay`, offline; see
   [docs/derivation.md](docs/derivation.md#replay-checker-symbolic_dataderivationreplay)): `replay.check(tr, e)`
   writes every law's premise out again from its own data and evaluates it with mpmath at the law's solution
@@ -48,11 +55,15 @@ All notable changes to `symbolic-data` are documented here. The format follows
   networks at exact states of the network, and the formula against the laws composed), at random positive rational
   points, 16 or more per law and both sides of a reference state whose sign the solver did not know (a side no
   positive input reaches, or where the law is never real, is reported per law); verdicts per law and per draw
-  (`pass`, `extinction` for a decay continued past zero, however soon after the start, `unevaluated`, `no real point`,
-  `fail` for any other miss). A coefficient's value is judged by its backward error where the solution is
-  ill-conditioned in it, and on both solutions of an autonomous law with an even rate power. A miss is evaluated again
-  at more digits, up to as many as the check's own values have, before it counts. New relation kinds register a rule
-  in `replay.RULES`.
+  (`pass`, `extinction` for a decay continued past zero by a law whose rate vanishes at its reference state, found
+  however soon after the start down to where the solution differs from its start value at the working precision,
+  `unevaluated`, `no real point`, `fail` for any other miss). A point where the formula is not real or too large to
+  evaluate while the law has a real solution there is a fail (decided exactly for balances, by the declared case for
+  order-2 laws; order-1 laws and other kinds are not decided). A coefficient's value is judged by its backward error
+  where the solution is ill-conditioned in it, and on both solutions of an autonomous law with an even rate power,
+  the reflected one only where its own residual holds. Derivatives take a step relative to the variable. A miss is
+  evaluated again at more digits, up to as many as the check's own values have, before it counts. New relation kinds
+  register a rule in `replay.RULES`.
 - **Power-law noise levels**: `noise.level` and `noise.x.level` accept `{name: power, lo, hi, exponent}`, a level
   density proportional to `level ** exponent` on `[lo, hi]`, and `{name: loguniform, lo, hi}` (see
   [docs/noise.md](docs/noise.md#level-priors)). The `[lo, hi]` pair keeps its meaning and its draws. A composed

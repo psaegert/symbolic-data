@@ -18,6 +18,7 @@ Nodes (tuples inside E):
   ("core", toks, vars)  an arbitrary core as prefix tokens; vars maps its variable tokens to nodes (PHI)
 """
 import collections
+import math
 from fractions import Fraction as Fr
 
 
@@ -114,7 +115,7 @@ def _split(t):
 
 def _collect(terms):
     """Combine terms with equal rests (_split), in the order the rests first appear; a combined coefficient of 0
-    drops the rest."""
+    drops the rest. Terms whose float coefficients do not sum to a finite float (1e308 r + 1e308 r) stay as written."""
     groups = {}
     for t in terms:
         k, rest = _split(t)
@@ -127,6 +128,9 @@ def _collect(terms):
         k = Fr(0)
         for kk, _ in members:
             k = _bounded(k + kk)
+        if isinstance(k, float) and not math.isfinite(k):
+            out.extend(t for _, t in members)
+            continue
         if k != 0:
             out.append(rest if k == 1 else mul(E(("n", k)), E(rest)).n)
     return out

@@ -44,6 +44,8 @@ where the point is outside the law's domain.
 """
 from fractions import Fraction as Fr
 
+import math
+
 import mpmath
 
 from symbolic_data.derivation import derive as D
@@ -289,14 +291,27 @@ class Context:
         return env
 
 
+def _d(f, x, n):
+    """The n-th derivative of f at x by central differences with a step relative to |x|, 2^-(prec + 10) |x|
+    (mpmath's own default step is 2^-(prec + 10) whatever x is: at |x| above about 2^(prec + 30), x plus that step
+    rounds to x at mpmath's working precision and the derivative comes out 0)."""
+    if n == 0:
+        return f(x)
+    if not x:
+        return mpmath.diff(f, x, n)
+    return mpmath.diff(f, x, n, h=abs(x) * mpmath.ldexp(1, -mpmath.mp.prec - 10))
+
+
 def _diff(ctx, q, env, var, n=1):
     f = (lambda x: value(ctx.sol[q].n, {**env, var: x}))
-    return _real(mpmath.diff(f, env[var], n))
+    return _real(_d(f, env[var], n))
 
 
 def _diff2(ctx, q, env, a, b, order):
-    f = (lambda x, y: value(ctx.sol[q].n, {**env, a: x, b: y}))
-    return _real(mpmath.diff(f, (env[a], env[b]), order))
+    """The mixed derivative d^i/da^i d^j/db^j of q's solution (order = (i, j)), each with its own relative step."""
+    i, j = order
+    inner = (lambda x: _d(lambda y: value(ctx.sol[q].n, {**env, a: x, b: y}), env[b], j))
+    return _real(_d(inner, env[a], i))
 
 
 # ---------------------------------------------------------------- rules: one per law kind
@@ -323,6 +338,135 @@ def rule_balance(ctx, q, node, env):
         scale = abs(lhs) + _pow(mpmath.fsum(abs(v) for v in rest) / abs(S), mp(a.denominator))
         return [("balance (rationalized)", lhs - rhs, scale)]
     return [("balance", mpmath.fsum(vals), mpmath.fsum(abs(v) for v in vals))]
+
+
+# ---------------------------------------------------------------- does the premise have a real solution here?
+def _exact(x):
+    """A finite mpf as an exact Fraction (mpf.man_exp drops the sign)."""
+    sign, man, exp, _ = mpmath.mpf(x)._mpf_
+    v = Fr(int(man)) * Fr(2) ** int(exp)
+    return -v if sign else v
+
+
+def _poly_rem(a, b):
+    """The remainder of polynomial a by b (coefficient lists, lowest degree first, exact)."""
+    a = list(a)
+    while len(a) >= len(b):
+        f, k = a[-1] / b[-1], len(a) - len(b)
+        for i, c in enumerate(b):
+            a[i + k] -= f * c
+        a.pop()
+        while a and a[-1] == 0:
+            a.pop()
+    return a
+
+
+def _variations(chain, x):
+    """Sign changes of the Sturm chain at x (a Fraction, or +-1 for +-infinity as ("inf", sign))."""
+    signs = []
+    for P in chain:
+        if isinstance(x, tuple):
+            v = P[-1] * (x[1] ** (len(P) - 1))
+        else:
+            v = sum(c * x ** i for i, c in enumerate(P))
+        if v:
+            signs.append(v > 0)
+    return sum(1 for u, w in zip(signs, signs[1:]) if u != w)
+
+
+def _real_roots(P, lo, hi):
+    """The number of distinct real roots of P (exact coefficients, lowest degree first, P(lo), P(hi) nonzero) in
+    (lo, hi], by Sturm's theorem; lo, hi Fractions or ("inf", -1) / ("inf", 1)."""
+    chain = [P, [i * c for i, c in enumerate(P)][1:]]
+    while len(chain[-1]) > 1:
+        r = _poly_rem(chain[-2], chain[-1])
+        if not r:
+            break
+        chain.append([-c for c in r])
+    return _variations(chain, lo) - _variations(chain, hi)
+
+
+def _balance_real(node, q, env, large):
+    """Has the balance sum_i C_i q^a_i = 0 a real solution q at this point (the other quantities at their values)?
+    q enters every term only as a power factor (the generator draws it so), so with m the lowest common denominator
+    of the exponents and v = q^(1/m), the balance is a polynomial in v (times v^-k), whose real roots in q's domain
+    (q >= 0 where an exponent is not an integer, as a power of a negative base is not real; q != 0 where an exponent
+    is negative) Sturm's theorem counts exactly from the coefficients as evaluated. large: the formula is too large to
+    evaluate here; then the balance counts as solvable only where all its real solutions are below 2^(MAG_MAX - 1).
+    None where q enters otherwise (a variable exponent, inside a function)."""
+    coef = {}
+    for T in node[3]:
+        if any(b[0] != "q" and q in D.quantities(b) for b, _ in T[3]):
+            return None
+        a = _out_power(T, q)
+        if a is None and q in D.quantities(T):
+            return None
+        a = a if a is not None else Fr(0)
+        coef[a] = coef.get(a, 0) + _exact(term_value(T, {**env, q: mpmath.mpf(1)}))
+    coef = {a: c for a, c in coef.items() if c != 0}
+    if not any(a != 0 for a in coef):
+        return None
+    m = 1
+    for a in coef:
+        m = m * a.denominator // math.gcd(m, a.denominator)
+    n = {int(a * m): c for a, c in coef.items()}
+    k = min(n)
+    if max(n) - k > 24:                                        # a degree Sturm's exact chain would take too long on
+        return None
+    P = [Fr(0)] * (max(n) - k + 1)
+    for e, c in n.items():
+        P[e - k] = c
+    zero = k > 0                                               # v = 0 (q = 0) is a root only if every power is positive
+    positive = m > 1
+    big = Fr(2) ** ((MAG_MAX - 1) // m)
+    roots = _real_roots(P, Fr(0), ("inf", 1)) + (0 if positive else _real_roots(P, ("inf", -1), Fr(0)))
+    if not roots and not zero:
+        return False
+    if not large:
+        return True
+    within = _real_roots(P, Fr(0), big) + (0 if positive else _real_roots(P, -big, Fr(0)))
+    return within == roots and (roots or zero)
+
+
+def _force_real(node, env):
+    """Has the order-2 law y'' = Uc (y - r) + Vc y' + S (dependent role) a real solution of its declared case at this
+    point? It is linear with constant coefficients, so a real solution through any real start exists for all t; the
+    case the solver declared (from the terms' signs and the regime) is real where its condition holds at the
+    coefficients' values: Vc != 0 (drag), -Uc > 0 (oscillation), Uc > 0 (hyperbolic), c0 - c1^2/4 > 0 (damped) or
+    < 0 (two real roots), with c0 = -Uc, c1 = -Vc; the double root holds by construction; and Uc != 0 where a source
+    sets the equilibrium."""
+    d = node[3]
+    pl = D.plan2(d)
+    case, G = pl["case"], pl["G"]
+    sm = {k: mpmath.fsum(term_value(T, env) for T in G[k]) if k in G else None for k in ("u", "v", "src")}
+    Uc, Vc = sm["u"], sm["v"]
+    if case == "free":
+        return True
+    if case == "drag":
+        return Vc != 0
+    if sm["src"] is not None and not Uc:
+        return False
+    if case == "osc":
+        return -Uc > 0
+    if case == "hyp":
+        return Uc > 0
+    if case == "double":
+        return True
+    disc = -Uc - Vc * Vc / 4
+    return disc > 0 if case == "damped" else disc < 0
+
+
+def _premise_real(ctx, q, node, env, large=False):
+    """Where the law's formula is not real (or too large to evaluate, large) at a point: has the law itself (the
+    premise) a real solution for its quantity there? True: yes, so the point is a fail; False: no; None: not decided.
+    Balances are decided exactly (_balance_real), order-2 laws in the dependent role by the condition of their
+    declared case (_force_real; too large is not decided for them); order-1 laws, the other roles, rates and network
+    states are not decided: a real solution of an order-1 law at t needs it to exist from the start up to t."""
+    if node[0] == "BAL":
+        return _balance_real(node, q, env, large)
+    if node[0] == "R2" and node[2] == "dependent" and not large:
+        return _force_real(node, env)
+    return None
 
 
 def _rates(ctx, q, node, env, d):
@@ -368,7 +512,8 @@ def rule_rate1(ctx, q, node, env):
     y0 = env[d["y0"][1]] if d["y0"] is not None else mpmath.mpf(0)
     t0 = env[d["t0"][1]] if d["t0"] is not None else mpmath.mpf(0)
     ysol = ctx.sol[q] if role == "dependent" else ctx.ysol.get(q)
-    if not _holds(law[1], law[2]) and ysol is not None and py["name"] not in D.PHASE and _extinct(ysol, d, env, rv, t0):
+    if not _holds(law[1], law[2]) and ysol is not None and py["name"] not in D.PHASE and _reaches(d) and \
+            _extinct(ysol, d, env, rv, t0):
         law = ("rate law past extinction",) + law[1:]
     out = [law]
     if role == "parameter":
@@ -399,7 +544,8 @@ def _inverse(ctx, q, d, env, yv, tv):
     A rate fixed only up to its sign ((dy/dt)^k = RHS with k even) has two solutions through the start, of either
     sign of dy/dt; the solver's is the one with the positive root, and a parameter's formula found through it (in y^2,
     say) serves both. Where the law is autonomous (its right-hand side holds no t), the other solution is the solver's
-    reflected in time about t0, y(2 t0 - t), and a point it reaches is counted as "inverse (other branch)"."""
+    reflected in time about t0, y(2 t0 - t), and a point it reaches is counted as "inverse (other branch)" where the
+    reflected solution also follows the law there (_reflection)."""
     res, open_ = [], False
     p, tq = d["param"][1], d["t"][1]
     t0 = env[d["t0"][1]] if d["t0"] is not None else mpmath.mpf(0)
@@ -420,21 +566,80 @@ def _inverse(ctx, q, d, env, yv, tv):
             return back
         if mirror:
             try:
-                other = _reflected(sol, env, s == tq, tq, t0, at, tv)
+                other = _reflection(ctx, q, d, sol, env, s == tq, t0, tv, v)
             except (Skip, ZeroDivisionError):
                 continue
-            if _holds(other - v, abs(other) + abs(v)):
-                return ("inverse (other branch)", other - v, abs(other) + abs(v))
+            if other is not None:
+                return other
     if not res or open_:
         raise Skip
     return res[0]
 
 
-def _reflected(sol, env, for_t, tq, t0, at, tv):
-    """The other solution through the start of an autonomous law with an even rate power, at the point: the solver's
-    solution reflected in time about t0, y(2 t0 - t) for the solution for y, 2 t0 - t(y) for the solution for t (at:
-    the solver's solution at the point, tv: the point's t)."""
-    return 2 * t0 - at if for_t else value(sol.n, {**env, tq: 2 * t0 - tv})
+def _reflection(ctx, q, d, sol, env, for_t, t0, tv, v):
+    """The point on the other solution through the start of an autonomous law with an even rate power: the solver's
+    solution reflected in time about t0, y(2 t0 - t) for the solution for y, 2 t0 - t(y) for the solution for t (tv:
+    the point's t, v: the point's value of the direction). Two checks: the reflected solution meets the point, and its
+    own residual (_own_residual) holds there: the solver's solution at the reflected point follows its own branch,
+    dy/dt = +RHS^(1/k), so that a point past the reflected solution's zero (where it rises again, a solution of the
+    squared law only through y = r) is not on it. Each has its own float floor (_reflection_floor). Returns the check
+    to report: "inverse (other branch)" where both hold, the own residual (failing) where only the first does, None
+    where the point is not on the reflected solution."""
+    tq = d["t"][1]
+
+    def checks(env):
+        other = 2 * t0 - value(sol.n, env) if for_t else value(sol.n, {**env, tq: 2 * t0 - tv})
+        return (other - v, abs(other) + abs(v)), _own_residual(sol, d, env, for_t, t0, tv)
+    (m, ms), (o, os_) = checks(env)
+    fm = fo = 0
+    if not (_holds(m, ms) and _holds(o, os_)) and not JITTER["eps"]:
+        fm, fo = _reflection_floor(ctx, q, env, checks, m, o)
+    if not _holds(m, ms, fm):
+        return None
+    if not _holds(o, os_, fo):
+        return ("inverse (other branch): own residual", o, os_, fo)
+    return ("inverse (other branch)", m, ms, fm)
+
+
+def _own_residual(sol, d, env, for_t, t0, tv):
+    """The residual of the root form dy/dt = +RHS^(1/k) of the law (dy/dt)^k = RHS^j (the solver's branch, of the
+    positive root) for the solver's solution at the reflected point: at y(2 t0 - t) for the solution for y (where the
+    reflected solution has the opposite rate, -dy/dt, and so follows the law's other root), at the point's y for the
+    solution for t (dy/dt = 1 / (dt/dy)). Skip where the right-hand side's root is not real there."""
+    yq, tq, pw = d["y"][1], d["t"][1], Fr(d["p"])
+    rv = term_value(d["r"], env) if d["r"] is not None else mpmath.mpf(0)
+    if for_t:
+        yat = env[yq]
+        slope = _real(_d(lambda y: value(sol.n, {**env, yq: y}), yat, 1))
+        if not slope:
+            raise Skip
+        rate = 1 / slope
+    else:
+        s = 2 * t0 - tv
+        yat = value(sol.n, {**env, tq: s})
+        rate = _real(_d(lambda x: value(sol.n, {**env, tq: x}), s, 1))
+    parts = [term_value(T, env) * _pow(yat - rv, mp(a)) for a, _, T in d["terms"]]
+    root = _pow(_real(mpmath.fsum(parts) ** pw.denominator), mp(Fr(1, pw.numerator)))
+    return rate - root, abs(rate) + mpmath.fsum(abs(x) for x in parts) ** mp(Fr(pw.denominator, pw.numerator))
+
+
+def _reflection_floor(ctx, q, env, checks, m, o):
+    """The float floors of the two reflected-branch checks: the largest move of each residual over FLOAT_PATTERNS
+    patterns in which every float literal of the coefficient's formula (its value at the point is evaluated again) and
+    of the solution moves by FLOAT_EPS. The reflected solution subtracts nearly equal terms where the formula holds
+    the coefficient to a float's rounding (1/c folded to a float with c a literal of the law), as the principal
+    direction does (_backward)."""
+    fm = fo = mpmath.mpf(0)
+    for pattern in range(FLOAT_PATTERNS):
+        JITTER["eps"], JITTER["pattern"] = FLOAT_EPS, pattern
+        try:
+            (mj, _), (oj, _) = checks({**env, q: value(ctx.sol[q].n, env)})
+        except (Skip, ZeroDivisionError):                     # TooLarge included
+            continue
+        finally:
+            JITTER["eps"], JITTER["pattern"] = 0, 0
+        fm, fo = max(fm, abs(mj - m)), max(fo, abs(oj - o))
+    return fm, fo
 
 
 def _backward(sol, env, p, miss, v):
@@ -444,7 +649,7 @@ def _backward(sol, env, p, miss, v):
     value. None where the derivative is not real, finite and nonzero, or the step does not land on the solution."""
     pv = env[p]
     try:
-        slope = _real(mpmath.diff(lambda x: value(sol.n, {**env, p: x}), pv))
+        slope = _real(_d(lambda x: value(sol.n, {**env, p: x}), pv, 1))
         if not slope or not mpmath.isfinite(slope):
             return None
         step = miss / slope
@@ -457,25 +662,61 @@ def _backward(sol, env, p, miss, v):
 
 
 EXTINCT = mpmath.mpf(10) ** -10     # |y - r| at the extinction time, relative to its values at the ends of [t0, t]
-NEAR = 35                           # the extinction scan comes within 10^-NEAR of the interval of either end
+STILL = 3                           # decades in a row at which the scan's solution equals its value at the end
+
+
+def _reaches(d):
+    """Can a solution of (dy/dt)^p = sum c_k (y - r)^a_k t^b_k reach the reference state r in finite time and stay
+    there, so that a formula continued past it is extinction rather than a wrong formula? The rate RHS^(1/p) must
+    vanish at y = r (every a_k / p > 0: y = r is then a solution too), and its leading power near r, e = a_k / p
+    (the smallest for p > 0, the largest for p < 0), must be below 1, where the time to reach r, the integral of
+    dy / (y - r)^e, is finite. A rate with a term that does not vanish at r (dy/dt = -k, a = 0) passes through r
+    and follows the law on the other side, and one with e >= 1 approaches r without reaching it."""
+    p = Fr(d["p"])
+    es = []
+    for a, _, _ in d["terms"]:
+        if isinstance(a, tuple):
+            return False
+        es.append(Fr(a) / p)
+    if not es or min(es) <= 0:
+        return False
+    return (min(es) if p > 0 else max(es)) < 1
 
 
 def _extinct(ysol, d, env, rv, t0):
     """Does the solution y(s) reach the reference state r (y - r = 0) strictly between t0 and the point's t? Then a
     rate law that misses at t misses past the extinction time: the solution of a decay that reaches its reference in
     finite time, continued past it, where the formula no longer follows the rate law (it rises again, as
-    (sqrt(y0) - k t / 2)^2 from dy/dt = -k sqrt(y)). Both ends must be clear of zero (a solution that starts at its
-    reference state has not reached it). Found as a sign change of y - r between the ends or between points of a
-    scan of the interval, or as a minimum of |y - r| inside it that is zero within EXTINCT of its values at the ends.
-    The scan spaces its points evenly and also geometrically towards each end, down to a distance of 10^-NEAR of the
-    interval: a fast decay reaches its reference within a tiny fraction of the interval after t0. Its values are not
-    tracked for the precision rung (_magnitude): the scan decides where y - r reaches zero, and the values it passes on
-    the way (near a pole, say) are not the check's."""
+    (sqrt(y0) - k t / 2)^2 from dy/dt = -k sqrt(y)). Asked only where the law can reach r (_reaches). Both ends must
+    be clear of zero (a solution that starts at its reference state has not reached it). Found as a sign change of
+    y - r between the ends or between points of a scan of the interval, or as a minimum of |y - r| inside it that is
+    zero within EXTINCT of its values at the ends. The scan spaces its points evenly and also geometrically towards
+    each end, a decade at a time, down to the working precision: until the point equals the end, or the solution there
+    has equalled its value at the end within 10^-(DPS - 2) for STILL decades in a row (DPS, not the digits of a
+    precision rung, so that the scan is as long at 2,000 digits as at 40). A fast decay reaches its reference within a
+    tiny fraction of the interval after t0 (10^-5000 of it, say, where t0 = 0). Its values are not tracked for the
+    precision rung (_magnitude): the scan decides where y - r reaches zero, and the values it passes on the way (near
+    a pole, say) are not the check's."""
     on, TRACK["on"] = TRACK["on"], False
     try:
         return _scan(ysol, d, env, rv, t0)
     finally:
         TRACK["on"] = on
+
+
+def _towards(u, end, toward, width, uend):
+    """Scan points end + toward * 10^-k * width for k = 1, 2, ... down to the working precision (_extinct)."""
+    out, still, eps, k = [], 0, mpmath.mpf(10) ** (2 - DPS), 1
+    while True:
+        x = end + toward * mpmath.mpf(10) ** -k * width
+        if x == end:
+            return out
+        ux = u(x)
+        out.append((x, ux))
+        still = still + 1 if ux is not None and abs(ux - uend) <= eps * abs(uend) else 0
+        if still >= STILL:
+            return out
+        k += 1
 
 
 def _scan(ysol, d, env, rv, t0):
@@ -494,10 +735,10 @@ def _scan(ysol, d, env, rv, t0):
         return False
     zero = EXTINCT * min(abs(ua), abs(ub))
     width = hi - lo
-    near = [mpmath.mpf(10) ** -k for k in range(NEAR, 0, -1)]
-    fractions = sorted(set(near + [mpmath.mpf(i) / 64 for i in range(1, 64)] + [1 - w for w in near]))
-    scan = [(lo, ua)] + [(lo + w * width, u(lo + w * width)) for w in fractions] + [(hi, ub)]
-    scan = [(x, ux) for x, ux in scan if ux is not None]
+    scan = [(lo, ua), (hi, ub)] + [(lo + mpmath.mpf(i) / 64 * width, None) for i in range(1, 64)]
+    scan = [(x, ux if ux is not None or x in (lo, hi) else u(x)) for x, ux in scan]
+    scan += _towards(u, lo, 1, width, ua) + _towards(u, hi, -1, width, ub)
+    scan = sorted(((x, ux) for x, ux in scan if ux is not None and lo <= x <= hi), key=lambda p: p[0])
     for (x1, u1), (x2, u2) in zip(scan, scan[1:]):
         if u1 * u2 < 0 and _crosses_zero(u, x1, u1, x2, u2, zero):
             return True
@@ -560,7 +801,7 @@ def rule_rate2(ctx, q, node, env):
 def rule_diff(ctx, q, node, env):
     s = node[2][1]
     f = (lambda x: value(ctx.xsol[q].n, {**env, s: x}))
-    part = _real(mpmath.diff(f, env[s]))
+    part = _real(_d(f, env[s], 1))
     return [("rate", env[q] - part, abs(env[q]) + abs(part))]
 
 
@@ -662,16 +903,27 @@ UPSTREAM, OWN, LARGE = "upstream", "own", "large"   # why a law is not evaluable
 
 
 def _evaluate(ctx, q, n, env):
+    """The law's checks at the point; UPSTREAM where an input is not real, OWN / LARGE where its own value or one its
+    check needs is not real / too large, unless the law itself has a real solution there (_premise_real): then the
+    point fails ("no real formula" / "formula too large")."""
     if any(x not in env for x in ctx.needs[q] - {q}):
         return UPSTREAM
     if q not in env:
-        return ctx.why.get(q, OWN)
+        why = ctx.why.get(q, OWN)
+    else:
+        try:
+            return RULES[n[0]](ctx, q, n, env)
+        except TooLarge:
+            why = LARGE
+        except (Skip, ZeroDivisionError):                      # a value the check needs is not real (or infinite) here
+            why = OWN
     try:
-        return RULES[n[0]](ctx, q, n, env)
-    except TooLarge:
-        return LARGE
-    except (Skip, ZeroDivisionError):                          # a value the check needs is not real (or infinite) here
-        return OWN
+        real = _premise_real(ctx, q, n, {x: v for x, v in env.items() if x != q}, why == LARGE)
+    except (Skip, ZeroDivisionError):
+        real = None
+    if real:
+        return [("formula too large" if why == LARGE else "no real formula", mpmath.mpf(1), mpmath.mpf(1))]
+    return why
 
 
 def _point(ctx, leaves, only=None, sides=None):
@@ -743,8 +995,8 @@ def _settle(compute, res=None, precisions=PRECISIONS, floor=True):
                 moved = None
             finally:
                 JITTER["eps"], JITTER["pattern"] = 0, 0
-            if isinstance(moved, list) and len(moved) == len(res):
-                moves.append(moved)
+            if isinstance(moved, list) and [c[0] for c in moved] == [c[0] for c in res]:
+                moves.append(moved)                            # the same checks (a branch can change with the literals)
     if not moves:
         return res
     return [c if _ok(c) else (*c[:3], max(abs(m[i][1] - c[1]) for m in moves)) for i, c in enumerate(res)]

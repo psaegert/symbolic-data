@@ -504,6 +504,8 @@ class Gen:
              "param": ("q", out) if role == "parameter" else None,
              "regime": self.cat(self.W["regime"]), "tanh": self.r() < self.W["p_tanh"]}
         py, pt = plans(d)                                      # raises Unsolvable outside the integral table
+        if any(pl.get("open") and pl["sq"] == 0 for pl in (py, pt)):
+            raise Unsolvable("a double root the terms do not make")   # c0 = c1^2 / (4 c2) would hold only by chance
         if py["name"] in PHASE:                                # the constant is a phase inside a periodic/hyperbolic function
             d["y0"] = None if self.r() < self.W["y0_zero"] else self.use(self.newq(Z))
         else:                                                  # ... else an initial value
@@ -575,6 +577,8 @@ class Gen:
         d = {"y": ("q", y), "t": ("q", t), "r": r, "terms": terms, "param": ("q", out) if role == "parameter" else None,
              "regime": self.cat(self.W["regime"]), "form": self.cat(self.W["sup_form"])}
         case, form = plan2(d)["case"], d["form"]
+        if case == "double":                                   # a double root holds by construction, not by chance
+            d["terms"] = critical(d["terms"], d["param"])
         need_B = case in ("free", "double", "drag", "real") or (case in ("osc", "damped") and form == "cos+sin") or \
             (case == "hyp" and form in ("cos+sin", "phase"))
         if case in ("free", "drag"):                           # an additive initial position, zero where allowed
@@ -834,12 +838,14 @@ def integral(P, m, regime, tanh):
         s2 = sg[2]
         if s2 == 0:
             raise Unsolvable("quadratic coefficient of unknown sign")
+        opened = False
         if keys == [0, 2] and sg[0] != 0:
             sq = sg[0] * s2                                    # the sign of q = K/c2 follows from the terms' signs
         elif keys == [1, 2]:
             sq = -1                                            # K = -c1^2/(4 c2): two real roots
         else:
             sq = {"complex": 1, "real": -1, "double": 0}[regime]   # the discriminant's sign is open: the regime decides
+            opened = True
         if m == -1:
             name = "atan" if sq > 0 else ("atanh" if tanh else "ratio") if sq < 0 else "pow"
         elif s2 > 0:
@@ -848,7 +854,7 @@ def integral(P, m, regime, tanh):
             name = "asin"
         else:
             raise Unsolvable("root of a negative quadratic")
-        return {"row": "quad", "sq": sq, "name": name}
+        return {"row": "quad", "sq": sq, "name": name, "open": opened}
     raise Unsolvable(f"outside the integral table: {[str(k) for k in keys]} at m = {m}")
 
 
@@ -991,6 +997,46 @@ def ex_r1(n):
 
 
 # ---------------------------------------------------------------- the declared solver, order 2
+def coef_mul(c1, c2, k=Fr(1)):
+    """The coefficient c1 * c2 * k of a product of two terms (None for 1; k a positive Fraction): exact and pi factors
+    stay exact, a fitted factor makes the product a fitted value."""
+    parts = [c for c in (c1, c2) if c is not None]
+    if any(c[1] == "fit" for c in parts):
+        v = float(k)
+        for c in parts:
+            v *= float(c[2]) if c[1] != "pi" else float(c[2][0]) * float(np.pi) ** float(c[2][1])
+        return ("c", "fit", v)
+    q, a = Fr(k), Fr(0)
+    for c in parts:
+        if c[1] == "exact":
+            q *= Fr(c[2])
+        else:
+            q, a = q * Fr(c[2][0]), a + Fr(c[2][1])
+    if a != 0:
+        return ("c", "pi", (q, a))
+    return None if q == 1 else ("c", "exact", q)
+
+
+def critical(terms, param):
+    """The force law y'' = Uc (y - r) + Vc y' + S made critically damped: its restoring terms are replaced by
+    -(1/4) (sum of the damping terms)^2, expanded term by term, so that c0 = c1^2 / 4 holds identically (c0 = -Uc,
+    c1 = -Vc) and the double root's solution (A + B t) exp(-c1 t / 2) solves it. The units agree by construction. A
+    law solved for a parameter that sits in a restoring term is not taken (Unsolvable)."""
+    vs = [T for dep, a, b, T in terms if dep == "v"]
+    if param is not None and any(dep == "u" and param[1] in quantities(T) for dep, a, b, T in terms):
+        raise Unsolvable("a double root with the parameter in the restoring force")
+    us = []
+    for i, Ti in enumerate(vs):
+        for j in range(i, len(vs)):
+            Tj = vs[j]
+            pw = {}
+            for base, e in list(Ti[3]) + list(Tj[3]):
+                pw[base] = pw.get(base, Fr(0)) + e
+            c = coef_mul(Ti[2], Tj[2], Fr(1, 4) if i == j else Fr(1, 2))
+            us.append(("u", Fr(1), Fr(0), ("T", -Ti[1] * Tj[1], c, [(base, e) for base, e in pw.items() if e != 0])))
+    return us + [t for t in terms if t[0] != "u"]
+
+
 def plan2(d):
     """y'' = Uc (y - r) + Vc y' + S with constant coefficients: the case follows from which terms are present and their
     signs; the regime decides only where the signs leave the discriminant open."""
