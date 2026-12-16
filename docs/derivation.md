@@ -95,7 +95,8 @@ so m + 1 quantities are observed).
 
 **Joint solve (`solve.solve_linear`).** A coefficient that is not observed drops its component's law. A non-linear law
 with its coefficient and one of its quantities observed gives the other as a monomial; with neither observed, its
-difference is kept as a parameter (at most one non-linear component). The remaining premises are linear in the
+difference is kept as a parameter, or its flow if the linear premises fix the difference (at most one non-linear
+component). The remaining premises are linear in the
 unknown flows and differences, with exact polynomial coefficients. Before any readout, the rank of the system and of
 its augmented matrix are computed exactly at three random rational points (a Schwartz-Zippel test). A system whose
 rows constrain the observed quantities (a dependent observed set) is refused as `network inconsistent`; one that
@@ -115,7 +116,8 @@ monomial factor is divided out. It is refused as
 - `consequence divisible by target`: t divides the consequence;
 - `readout degree > 2`: the degree in t is above 2;
 - `readout branch not uniform`: a degree-2 root changes branch between sample states;
-- `readout trivial`: the readout has fewer than three quantities (one component's law, or two equal quantities);
+- `readout trivial`: the readout has fewer than three observed quantities: it restates one premise (one component's
+  law, a node or loop with two terms) or equates two quantities;
 - `readout not explicit`: the target occurs other than as a non-negative integer power (not reached by networks);
 - `network too large`, `network expression too large`, `expression too large`: a core above 4 unknowns or a polynomial
   above 4,000 terms;

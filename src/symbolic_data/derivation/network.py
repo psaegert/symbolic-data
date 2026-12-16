@@ -23,13 +23,15 @@ coefficients and the source value, with the target removed and, with probability
 replaced by a flow or a difference; a target among them is always replaced. A coefficient that is not observed drops
 its component's law from the premises. The premises are then linear in the remaining flows and differences: every
 non-linear law has its coefficient and one of its two quantities observed (its other quantity is a monomial of them),
-or it is the one law left out, its difference e treated as a parameter and eliminated afterwards. The linear system
+or it is the one law left out, one of its quantities treated as a parameter and eliminated afterwards: its difference
+e, or its flow f if the linear premises fix e (e treated as free would then contradict them). The linear system
 is solved jointly (``solve.solve_linear``, refused as ``network singular`` or ``network inconsistent`` before any
 readout), the consequence for the target is formed (the target times the common determinant minus its numerator; for
 a coefficient, its law with the solved flow and difference; with a parameter, the resultant of the target's affine
-relation in e and the law raised to an integer power), and ``solve.readout`` reads the target out explicitly (degree
-at most 2 in the target, the root's branch recorded) or refuses it by cause. A readout on fewer than three quantities
-(one component's law, or two equal quantities) is refused as ``readout trivial``. Every accepted readout is checked
+relation in the parameter and the law raised to an integer power), and ``solve.readout`` reads the target out
+explicitly (degree at most 2 in the target, the root's branch recorded) or refuses it by cause. A readout on fewer than
+three observed quantities is refused as ``readout trivial``: it restates one premise (one component's law, a node or
+loop with two terms) or equates two quantities. Every accepted readout is checked
 exactly at sample states that satisfy the premises.
 
 Observed coefficients may then be eliminated by laws of the existing generator, through its substitution step
@@ -232,7 +234,27 @@ def direction(g, net, swap):
 
 
 def consequence(net, t, observed, rng):
-    """The consequence for t as a Poly in t and the observed quantities (see the module docstring)."""
+    """The consequence for t as a Poly in t and the observed quantities (see the module docstring). With a parameter,
+    its difference is tried first and its flow if the linear premises fix the difference (``network inconsistent``
+    with the difference free); a dependent observed set is refused either way."""
+    try:
+        return _consequence(net, t, observed, rng, "e")
+    except S.Rejected as r:
+        if r.cause != "network inconsistent" or _parameter(net, set(observed)) is None:
+            raise
+    return _consequence(net, t, observed, rng, "f")
+
+
+def _parameter(net, obs):
+    """The non-linear component whose coefficient is observed and whose difference and flow are not, or None."""
+    for k in range(net.m):
+        if net.p[k] != 1 and net.c[k] in obs and net.e[k] not in obs and net.f[k] not in obs:
+            return k
+    return None
+
+
+def _consequence(net, t, observed, rng, side):
+    """The consequence with the parameter's difference (side "e") or flow (side "f") as a free symbol."""
     obs = set(observed)
     known = {q: S.Poly.var(q) for q in observed}
     rows, param = net.premises(law_of=[k for k in range(net.m) if net.c[k] in obs]), None
@@ -246,9 +268,10 @@ def consequence(net, t, observed, rng):
             known[fk] = S.Poly.var(ck) * S.Poly.var(ek, pk)
         elif fk in obs:
             known[ek] = S.Poly.var(fk, 1 / pk) * S.Poly.var(ck, -1 / pk)
-        else:                                                  # the parameter: e_k, eliminated after the solve
+        else:                                                  # the parameter: e_k or f_k, eliminated after the solve
             param = k
-            known[ek] = S.Poly.var(ek)
+            v = ek if side == "e" else fk
+            known[v] = S.Poly.var(v)
     unknowns = [q for q in net.e + net.f if q not in known]
     system = []
     for terms, const in rows:
@@ -277,16 +300,20 @@ def consequence(net, t, observed, rng):
             rel = T ** b * Ne ** a * De ** (b - k) - Nf ** b * De ** (a - k)
         else:
             rel = T ** b * Ne ** a * Df ** b - Nf ** b * De ** a
-    elif param is not None and t == net.e[param]:
+    elif param is not None and t == v:
         rel = None
     else:
         N, Dn = frac(t)
         rel = T * Dn - N
-    if param is not None:                                      # c v^(a/b) = Nf / Df raised to b, v = e_param
-        k, v = param, net.e[param]
+    if param is not None:                                      # f = c e^(a/b) raised to b, with v = e or v = f
+        k = param
         a, b = net.p[k].numerator, net.p[k].denominator
-        Nf, Df = frac(net.f[k])
-        law = S.Poly.var(net.c[k], b) * S.Poly.var(v, a) * Df ** b - Nf ** b
+        if side == "e":                                        # c^b v^a Df^b = Nf^b, f = Nf / Df
+            Nf, Df = frac(net.f[k])
+            law = S.Poly.var(net.c[k], b) * S.Poly.var(v, a) * Df ** b - Nf ** b
+        else:                                                  # v^b De^a = c^b Ne^a, e = Ne / De
+            Ne, De = frac(net.e[k])
+            law = S.Poly.var(v, b) * De ** a - S.Poly.var(net.c[k], b) * Ne ** a
         if rel is None:                                        # the target is v itself
             rel = law
         else:                                                  # rel = A + B v: v = -A / B into the law

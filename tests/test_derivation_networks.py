@@ -22,7 +22,7 @@ P, Q = S.Poly, X.Q
 
 # sha256 over the first 100 network draws (rng [SEED, i], networks {share: 1}): the prefix tokens of an accepted draw,
 # or the cause of a refused one, one line per draw.
-NET_GOLDEN = "1fbb2a9ec947364e25e12236d7a427d133693d6f849cc9e8a48df2259afaa84b"
+NET_GOLDEN = "f2b5e6f57087a700f3844e53cfd8fabcea3d842036bbead147b397ddd1abf972"
 
 CAUSES = {"network singular", "network inconsistent", "network too large", "network no state", "consequence zero",
           "target cancels", "readout zero", "consequence divisible by target", "readout degree > 2",
@@ -46,7 +46,7 @@ def test_network_draws_are_pinned():
     assert h.hexdigest() == NET_GOLDEN
 
 
-# ================================================================ A1: joint elimination
+# ================================================================ joint elimination
 def _rows(matrix, rhs):
     return [({u: a for u, a in enumerate(row) if a is not None}, b) for row, b in zip(matrix, rhs)]
 
@@ -134,7 +134,7 @@ def test_joint_elimination_core_is_bounded():
         S.solve_linear(_rows(matrix, [qs[0]] * 5), range(5), np.random.default_rng(0))
 
 
-# ================================================================ A2: explicit readout
+# ================================================================ explicit readout
 T = 7     # the target's quantity id
 xp, yp = P.var(100), P.var(101)
 
@@ -195,6 +195,41 @@ LAYOUT = {   # the topologies, restated: passive (a, b): e = phi_a - phi_b, flow
     "parallel": lambda m: (2, [(0, 1)] * m + [(1, 0)]),
     "bridge": lambda m: (4, [(0, 1), (0, 2), (1, 3), (2, 3), (1, 2), (3, 0)]),
 }
+
+
+def _net_case(topology, p, source, observed, target):
+    """A hand-built network (quantity ids: c_k = k, then e_0..e_m, then f_0..f_m; index m is the source) and its
+    readout for the target from the observed quantities, named c0, e1, e_s, f_s and so on."""
+    m = len(p)
+    c, e, f = list(range(m)), list(range(m, 2 * m + 1)), list(range(2 * m + 1, 3 * m + 2))
+    net = N.Net(topology, [Fr(x) for x in p], c, e, f, source)
+    name = {**{f"c{k}": c[k] for k in range(m)}, **{f"e{k}": e[k] for k in range(m)},
+            **{f"f{k}": f[k] for k in range(m)}, "e_s": e[m], "f_s": f[m]}
+    rel = N.consequence(net, name[target], [name[q] for q in observed], np.random.default_rng(0))
+    states = [net.state(np.random.default_rng(i)) for i in range(2)]
+    return net, name, S.readout(rel.coefficients(name[target]), name[target], states)
+
+
+@pytest.mark.parametrize("topology, p, observed, truth", [
+    ("parallel", [1, 2], ["c0", "c1", "e_s"], lambda v: v["c0"] * v["e_s"] + v["c1"] * v["e_s"] ** 2),
+    ("series", [1, 2], ["c1", "e0", "e_s"], lambda v: v["c1"] * (v["e_s"] - v["e0"]) ** 2),
+    ("parallel", [1, Fr(1, 2), 1], ["c0", "c1", "c2", "e_s"],
+     lambda v: (v["c0"] + v["c2"]) * v["e_s"] + v["c1"] * S.root(v["e_s"], Fr(1, 2))),
+])
+def test_a_parameter_fixed_by_the_premises_is_traded_for_its_flow(topology, p, observed, truth):
+    """The non-linear component's difference is fixed by the linear premises (a loop with observed differences): its
+    flow is the parameter instead, and the readout equals the closed form at fresh exact states."""
+    net, name, rd = _net_case(topology, p, "difference", observed, "f_s")
+    for i in range(10, 20):
+        st = net.state(np.random.default_rng(i))
+        v = {q: st[name[q]] for q in name}
+        assert S.value(rd.tree, st) == truth(v) == st[name["f_s"]]
+
+
+def test_a_dependent_observed_set_with_a_parameter_is_still_refused():
+    # e0 and e2 both equal the source's difference: the observed set is dependent with either parameter
+    with pytest.raises(S.Rejected, match="network inconsistent"):
+        _net_case("parallel", [1, 2, 1], "difference", ["c0", "c1", "e0", "e2"], "f_s")
 
 
 def _qs(d, key):

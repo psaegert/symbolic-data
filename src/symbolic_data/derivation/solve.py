@@ -409,7 +409,7 @@ def solve_numeric(rows, unknowns):
     return {U[col]: M[i][n] for i, col in enumerate(piv)}
 
 
-# ================================================================ A1: joint elimination
+# ================================================================ joint elimination
 class Solution:
     """x_j = num[j] / den for every unknown j (Polys)."""
 
@@ -553,7 +553,7 @@ def solve_linear(rows, unknowns, rng):
     return Solution(den, num, len(core_u))
 
 
-# ================================================================ A2: explicit readout
+# ================================================================ explicit readout
 class Readout:
     """An explicit readout t = tree; degree of the consequence in t; branch: None, "+", "-" or "double"."""
 
@@ -605,7 +605,10 @@ def _explicit(a, deg, target, states):
     if a1.is_zero():                                           # t = s sqrt(-a0 / a2): s is the sign of t
         signs = {_sign(Fr(st[target])) for st in states}
     else:                                                      # t = (-a1 + s sqrt(disc)) / (2 a2): 2 a2 t + a1 = s sqrt(disc)
-        signs = {_sign(2 * a2.evaluate(st) * Fr(st[target]) + a1.evaluate(st)) for st in states}
+        try:
+            signs = {_sign(2 * a2.evaluate(st) * Fr(st[target]) + a1.evaluate(st)) for st in states}
+        except NotExact:
+            raise Rejected("readout not exact at a sample state") from None
     if len(signs) != 1 or 0 in signs:
         raise Rejected("readout branch not uniform")
     s = signs.pop()
