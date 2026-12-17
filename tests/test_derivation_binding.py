@@ -273,6 +273,6 @@ def test_the_catalog_passes_the_flag_and_counts_unit_failures(monkeypatch):
             catalog.draw_skeleton(rng)
         except Exception:                                      # noqa: BLE001 -- every draw may be redrawn
             pass
-        if catalog.derivation_redrawn["generator error NoUnitCompletion"]:
+        if catalog.derivation_redrawn["generator refused NoUnitCompletion"]:
             break
-    assert catalog.derivation_redrawn["generator error NoUnitCompletion"] > 0
+    assert catalog.derivation_redrawn["generator refused NoUnitCompletion"] > 0

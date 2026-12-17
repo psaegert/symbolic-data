@@ -11,6 +11,7 @@ import pytest
 from symbolic_data.derivation import derive as D
 from symbolic_data.derivation import expr as X
 from symbolic_data.derivation import network as N
+from symbolic_data.derivation import paths as P
 from symbolic_data.derivation import replay as R
 
 ARMS = {"derive": lambda rng: D.sample(rng), "bound": lambda rng: D.sample(rng, bind_units=True),
@@ -282,11 +283,25 @@ def test_the_critical_restoring_force_is_a_quarter_of_the_damping_squared():
         D.critical([("u", Fr(1), Fr(0), ("T", -1, None, [(("q", 5), Fr(1))]))] + v, ("q", 5))
 
 
+def test_the_critical_restoring_force_takes_a_damping_term_with_a_function_factor():
+    """A damping term -6.556 log(q10 q11) q3: its square has the function factor twice (log(q10 q11)^2), merged like a
+    quantity's factor; the order-2 law it makes holds."""
+    log = ("f", "log", 1, ("T", 1, None, [(("q", 10), Fr(1)), (("q", 11), Fr(1))]))
+    v = [("v", Fr(1), Fr(0), ("T", -1, ("c", "fit", 6.556), [(log, Fr(1)), (("q", 3), Fr(1))]))]
+    terms = D.critical([("u", Fr(1), Fr(0), ("T", -1, None, [(("q", 5), Fr(1))]))] + v, None)
+    (u,) = [T for dep, a, b, T in terms if dep == "u"]
+    assert u[3] == [(log, Fr(2)), (("q", 3), Fr(2))]
+    env = {10: R.mp(Fr(7, 3)), 11: R.mp(5), 3: R.mp(Fr(2, 9))}
+    with mpmath.workdps(R.DPS):
+        damping = R.term_value(v[0][3], env)
+        assert abs(R.term_value(u, env) + damping ** 2 / 4) < 1e-14 * damping ** 2
+
+
 def _rate1(terms, y0=("q", 3), r=None, role="dependent"):
-    """An order-1 law in q0(q1) (q0 solved for in the dependent role) with start q0(0) = y0."""
+    """An order-1 law in q0(q1) with start q0(0) = y0, solved for q0 (dependent) or for its time q1 (independent)."""
     d = {"y": ("q", 0), "t": ("q", 1), "p": Fr(1), "r": r, "terms": terms, "param": None, "regime": "real",
          "tanh": False, "y0": y0, "t0": None}
-    return ("R1", ("q", 0), role, d)
+    return ("R1", ("q", 1) if role == "independent" else ("q", 0), role, d)
 
 
 def test_a_decay_continued_past_zero_is_extinction_not_failure():
@@ -374,7 +389,9 @@ def test_a_point_past_the_reflected_solutions_zero_is_not_on_it(monkeypatch):
     on (sqrt(q3) - sqrt(q4) t / 2)^2 past its zero, where it rises again: a solution of the squared law only through
     q0 = 0, on neither branch through the start. The reflected solution meets those points, and its own residual,
     the root form dy/dt = +sqrt(q4 y) of the solver's solution at the reflected time, misses there; the law's own
-    formula holds on both branches."""
+    formula holds on both branches. Without that residual the law still does not pass: the value check finds the
+    solution through the start at the formula's coefficient reaching the root 0 before t, past which the squared
+    law's solution is not unique, so it decides nothing there (undecided)."""
     tr = _param_law([(Fr(1), Fr(0), ("T", 1, None, [(("q", 4), Fr(1))]))], Fr(2))
     law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
     assert law["verdict"] == "pass" and law["checks"]["inverse (other branch)"][0] > 0
@@ -385,7 +402,55 @@ def test_a_point_past_the_reflected_solutions_zero_is_not_on_it(monkeypatch):
     assert law["verdict"] == "fail" and law["checks"]["inverse (other branch): own residual"][1] == law["points"]
     monkeypatch.setattr(R, "_own_residual", lambda *a, **kw: (R.mpmath.mpf(0), R.mpmath.mpf(1)))
     law = R.check(tr, rng=np.random.default_rng(1), ctx=ctx)["laws"][0]
-    assert law["verdict"] == "pass"
+    assert law["verdict"] == "undecided" and law["fails"] == 0
+    assert law["undecided"] == {"integrated value: branch point": law["points"]}
+
+
+def test_a_coefficient_no_value_of_which_reaches_the_point_is_counted_apart(monkeypatch):
+    """dy/dt = q4 / (y - q5) from q0(0) = q3, solved for q4: (y - q5)^2 = (q3 - q5)^2 + 2 q4 t, so the formula is real
+    at every point, also where y - q5 and q3 - q5 differ in sign. No value of q4 puts such a point on the solution
+    through the start, which cannot pass y = q5 (the rate is infinite there): those points are counted apart (no
+    coefficient value), not failed, and the law passes; a formula solved from another start fails. Without the
+    existence test those points fail."""
+    d = {"y": ("q", 0), "t": ("q", 1), "p": Fr(1), "r": ("T", 1, None, [(("q", 5), Fr(1))]), "param": ("q", 4),
+         "terms": [(Fr(-1), Fr(0), ("T", 1, None, [(("q", 4), Fr(1))]))], "regime": "real", "tanh": False,
+         "y0": ("q", 3), "t0": None}
+    tr = ("R1", ("q", 4), "parameter", d)
+    law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
+    assert law["verdict"] == "pass" and law["past"].get(R.NO_COEFFICIENT, 0) > 0
+    assert law["checks"]["integrated value"][0] > 0
+    other = R.check(tr, rng=np.random.default_rng(1), ctx=_from_another_start(tr))["laws"][0]
+    assert other["verdict"] == "fail" and other["checks"]["integrated value"][1] > 0
+    monkeypatch.setattr(R, "_coefficient1", lambda *a, **kw: True)
+    assert R.check(tr, rng=np.random.default_rng(1))["verdict"] == "fail"
+
+
+@pytest.mark.parametrize("case", ["sign lost", "unreachable"])
+def test_an_order2_coefficient_is_failed_only_where_some_value_reaches_the_point(monkeypatch, case):
+    """y'' = -q2 (y - q5) from y(0) = q5 + q3, y'(0) = 0, solved for q2 in the oscillating case: u = y - q5 is
+    q3 cos(sqrt(q2) t), so u / q3 lies in [-1, 1] for every value of q2 > 0. The formula (pi - acos(u / q3))^2 / t^2
+    (a sign lost in the inversion) follows the force law but puts the point on -u: another value reaches it (a scan
+    of q2 finds one), so the law fails. The formula acosh(u / q3)^2 / t^2 is real only where u / q3 >= 1, which no
+    value reaches but at its edge: no value is found, so its value check is not decided there (never a pass; the
+    force law fails it on its own)."""
+    o = _oscillator([("T", -1, None, [(("q", 2), Fr(1))])], r=("T", 1, None, [(("q", 5), Fr(1))]))
+    tr = ("R2", ("q", 2), "parameter", {**o[3], "param": ("q", 2)})
+    assert R.check(tr, rng=np.random.default_rng(2))["verdict"] == "pass"
+    v = (X.Q(0) - X.Q(5)) / X.Q(3)
+    if case == "sign lost":
+        f = X.power(X.F("acos", X.number(-1)) - X.F("acos", v), 2) * X.power(X.Q(1), -2)
+    else:
+        f = X.power(X.F("acosh", v), 2) * X.power(X.Q(1), -2)
+    ctx = _replaced(tr, 2, lambda _: f)
+    law = R.check(tr, rng=np.random.default_rng(2), ctx=ctx)["laws"][0]
+    if case == "sign lost":
+        assert law["verdict"] == "fail" and law["checks"]["force law"][1] == 0
+        assert law["checks"]["integrated value"][1] > 0
+        monkeypatch.setattr(R, "_coefficient2", lambda *a, **kw: None)
+        assert R.check(tr, rng=np.random.default_rng(2), ctx=_replaced(tr, 2, lambda _: f))["verdict"] == "undecided"
+    else:
+        assert law["checks"].get("integrated value", [0, 0])[1] == 0
+        assert law["undecided"].get("integrated value: coefficient not decided", 0) > 0
 
 
 def _cancelling_reflection():
@@ -633,20 +698,25 @@ def test_the_reflected_floor_is_measured_at_a_smaller_move_too():
     assert fm > 100 * abs(m) and fo > 100 * abs(o)
 
 
-@pytest.mark.parametrize("bits,expect", [(200000, "large"), (5000, "holds")])
-def test_a_check_failing_with_values_beyond_the_magnitude_bound_is_skipped_as_too_large(bits, expect):
+@pytest.mark.parametrize("bits,expect", [(200000, "undecided"), (5000, "holds")])
+def test_a_check_failing_where_a_sum_exceeds_the_magnitude_bound_is_undecided(bits, expect):
     """dy/dt = q2 from y0 = q3: y = q3 + q2 t. At q3 = 2^200000 (beyond 2^131071, about 10^39456) and q2 = 10^-12 the
-    rate cancels in the finite difference below 60,000 digits, more than any rung evaluates; the check fails at every
-    rung, and its values lie beyond the bound the checker evaluates, so the point is skipped as too large (as a power
-    beyond the bound is), not failed. At q3 = 2^5000 the rung sized to its values holds the law."""
+    rate cancels in the finite difference below 60,000 digits, more than any rung evaluates, and the finite
+    difference completely: every rung and twice its digits read a rate of 0, the same miss. The values that cancel
+    lie beyond the bound, so the miss is not decided (LARGE_MISS), and a law with such a point is undecided, not
+    failed and not passed. At q3 = 2^5000 the rung sized to its values holds the law."""
     tr = _rate1([(Fr(0), Fr(0), ("T", 1, None, [(("q", 2), Fr(1))]))])
     ctx = R.Context(tr)
     leaves = {1: Fr(1, 2), 2: Fr(1, 10 ** 12), 3: Fr(2) ** bits}
     res = R._settle(lambda: R._point(ctx, leaves, only={0})[0])
-    if expect == "large":
-        assert res == R.LARGE
-    else:
+    if expect == "holds":
         assert isinstance(res, list) and all(R._ok(c) for c in res)
+        return
+    assert res == R.LARGE_MISS
+    rec = R._rec(0, "R1", "dependent")
+    R._record(rec, [("rate law", mpmath.mpf(0), mpmath.mpf(1))])
+    R._record(rec, res)
+    assert R._verdict(rec) == "undecided" and rec["undecided"] == {"large": 1}
 
 
 def test_values_beyond_the_magnitude_bound_are_skipped_apart():
@@ -775,6 +845,19 @@ def test_a_solution_too_small_to_evaluate_leaves_a_too_large_formula_undecided()
         assert R._balance_real(_law(terms), 0, env, False) is True
         assert R._balance_real(_law(terms), 0, env, True) is False
         assert R._balance_real(_law(terms), 0, {1: R.mp(2), 2: R.mp(3)}, True) is True
+
+
+def test_a_solution_beyond_the_bound_leaves_a_too_large_order1_formula_undecided():
+    """dy/dt = q2 y from q3 = 1: the solution exp(q2 t) at q2 t = 2 10^6 is about 2^2885390, beyond the magnitudes the
+    checker evaluates, so a formula too large to evaluate there is not a fail; at q2 t = 1 it is within them, and a
+    formula too large to evaluate there is wrong."""
+    tr = _rate1([(Fr(1), Fr(0), ("T", 1, None, [(("q", 2), Fr(1))]))])
+    ctx = R.Context(tr)
+    with mpmath.workdps(R.DPS):
+        far = {1: mpmath.mpf(2 * 10 ** 6), 2: mpmath.mpf(1), 3: mpmath.mpf(1)}
+        assert R._rate1_real(ctx, 0, ctx.rel[0], far) is True
+        assert R._rate1_real(ctx, 0, ctx.rel[0], far, True) == (False, "beyond the magnitude bound")
+        assert R._rate1_real(ctx, 0, ctx.rel[0], {**far, 1: mpmath.mpf(1)}, True) is True
 
 
 def test_a_balance_that_is_real_nowhere_still_has_no_real_point():
@@ -908,3 +991,245 @@ def test_a_rate_law_whose_terms_of_equal_exponents_cancel_is_refused(second, can
             D.ex(tr)
     else:
         D.ex(tr)
+
+
+# ---------------------------------------------------------------- the solution through the start
+CUT = Fr(314159, 100000)    # a switch point no rational leaf p/q 10^k (p, q <= 30) equals
+
+
+def _switch(q):
+    """s = (x + |x|) / (2 |x|) with x = q - CUT: 0 before CUT, 1 after it, as a raw node (no folding)."""
+    x = X.Q(q) - X.number(CUT)
+    return (x + X.F("abs", x)) / (X.number(2) * X.F("abs", x))
+
+
+def _step(kind, w, s):
+    """A step of size w where s is 1: plain, or w (E E)(F F) with E = exp(60000 s), F = exp(-60000 s), whose
+    intermediates exceed 2^131071 where s is 1 (the product is w at any number of digits); or exp(10^10 (x + |x|)) - 1,
+    whose value is beyond the bound there."""
+    if kind == "plain":
+        return ("*", (("n", w), s.n))
+    if kind == "E E":
+        E, F = X.F("exp", X.number(60000) * s), X.F("exp", X.number(-60000) * s)
+        return ("*", (("n", w), s.n, ("*", (E.n, E.n)), ("*", (F.n, F.n))))
+    x = X.Q(1) - X.number(CUT)
+    return (X.F("exp", X.number(10 ** 10) * (x + X.F("abs", x))) - X.number(1)).n
+
+
+def _replaced(tr, q, f):
+    """The trajectory's context with law q's solution replaced by f(solution) (the formula changed after the draw)."""
+    ctx = R.Context(tr)
+    ctx.sol[q] = f(ctx.sol[q])
+    if q == ctx.root:
+        ctx.e = ctx.sol[q]
+    return ctx
+
+
+@pytest.mark.parametrize("kind,w", [("plain", Fr(1, 1000)), ("plain", Fr(1)), ("E E", Fr(1, 1000)), ("E E", Fr(1)),
+                                    ("exp", None)])
+def test_an_order1_formula_that_jumps_between_solutions_fails(kind, w):
+    """dy/dt = -q2 from q0(0) = q3: q3 - q2 q1 plus a step after q1 = CUT. The step is constant where the formula is
+    evaluated, so the rate law and the start hold at every point; the value check reads the formula's value against
+    the solution through the start and fails after the step. Where the step's intermediates or value exceed the
+    magnitude bound, the miss is still decided: they occur only inside a product, which no sum cancels (E E), or the
+    formula is too large where the law's solution is a moderate number (exp)."""
+    tr = _rate1([(Fr(0), Fr(0), ("T", -1, None, [(("q", 2), Fr(1))]))])
+    assert R.check(tr, rng=np.random.default_rng(2))["verdict"] == "pass"
+    ctx = _replaced(tr, 0, lambda f: X.E(("+", (f.n, _step(kind, w, _switch(1))))))
+    law = R.check(tr, rng=np.random.default_rng(2), ctx=ctx)["laws"][0]
+    assert law["verdict"] == "fail"
+    assert law["checks"]["rate law"][1] == 0 and law["checks"]["initial value"][1] == 0
+    assert law["checks"]["integrated value" if kind != "exp" else "formula too large"][1] > 0
+
+
+@pytest.mark.parametrize("kind", ["plain", "E E"])
+def test_an_order2_formula_that_jumps_between_solutions_fails(kind):
+    """y'' = -q2 (y - 0) solved as q3 cos(sqrt(q2) q1), times 1 + s after q1 = CUT: still a solution of the force
+    law on each side, but not the one through the start (y(0), y'(0)) after the step."""
+    tr = _oscillator([("T", -1, None, [(("q", 2), Fr(1))])])
+    assert R.check(tr, rng=np.random.default_rng(2))["verdict"] == "pass"
+    ctx = _replaced(tr, 0, lambda f: X.E(("+", (f.n, ("*", (f.n, _step(kind, Fr(1, 2), _switch(1))))))))
+    law = R.check(tr, rng=np.random.default_rng(2), ctx=ctx)["laws"][0]
+    assert law["verdict"] == "fail" and law["checks"]["force law"][1] == 0
+    assert law["checks"]["integrated value"][1] > 0
+
+
+def test_a_balance_with_an_overflowing_intermediate_fails():
+    """-q0 + q1 + q2 = 0 with the formula q1 + q2 + w s (E E)(F F), s switching on at q1 = CUT: where s is 1 its
+    intermediates exceed 2^131071 but only inside a product, whose rounding is relative to its own size (w at any
+    number of digits): no sum cancels them, so the miss is decided, not skipped as too large."""
+    tr = _law([("T", -1, None, [(("q", 0), Fr(1))]), ("T", 1, None, [(("q", 1), Fr(1))]),
+               ("T", 1, None, [(("q", 2), Fr(1))])])
+    for w in (Fr(1, 1000), Fr(1)):
+        ctx = _replaced(tr, 0, lambda f: X.E(("+", (f.n, _step("E E", w, _switch(1))))))
+        law = R.check(tr, rng=np.random.default_rng(2), ctx=ctx)["laws"][0]
+        assert law["verdict"] == "fail" and law["checks"]["balance"][1] > 0, law
+
+
+def test_a_decay_past_its_extinction_is_extinction_for_the_value_check_too():
+    """dy/dt = -q2 sqrt(y) from q3: the solution reaches 0 at 2 sqrt(q3) / q2; the formula (sqrt(q3) - q2 q1 / 2)^2
+    rises again after that, and its points there are past extinction for the value check (not fails)."""
+    tr = _rate1([(Fr(1, 2), Fr(0), ("T", -1, None, [(("q", 2), Fr(1))]))])
+    law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
+    assert law["verdict"] == "extinction" and law["fails"] == 0
+    assert law["checks"]["integrated value"][0] > 0 and law["extinct"] > law["checks"].get("rate law", [0, 0])[1]
+
+
+def test_a_start_on_a_root_the_solution_may_leave_is_undecided():
+    """dy/dt = q2 sqrt(y) from y(0) = 0: y = 0 and y = (q2 t / 2)^2 both solve it (the root is not Lipschitz), so the
+    value check decides nothing at any point and the law neither passes nor fails."""
+    tr = _rate1([(Fr(1, 2), Fr(0), ("T", 1, None, [(("q", 2), Fr(1))]))], y0=None)
+    law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
+    assert law["verdict"] == "undecided" and law["fails"] == 0
+    assert law["undecided"] == {"integrated value: start on a branch point": law["points"]}
+
+
+def test_a_start_on_a_root_the_solution_never_leaves_is_the_constant_solution():
+    """dy/dt = q2 y from y(0) = 0: the root is Lipschitz, so y = 0 is the only solution; its formula 0 holds, and the
+    formula q2 q1 (zero at the start, wrong after it) fails."""
+    with mpmath.workdps(50):
+        law = P.Law1({Fr(1): mpmath.mpf(3)}, {Fr(0): mpmath.mpf(1)}, 1)
+        assert law.start(mpmath.mpf(0)) == "constant"
+        assert law.check(mpmath.mpf(0), 0, mpmath.mpf(0), mpmath.mpf(2))[1] == 0
+        assert law.check(mpmath.mpf(0), 0, mpmath.mpf(6), mpmath.mpf(2))[1] == 6
+
+
+def test_a_formula_not_real_where_the_order1_solution_is_fails():
+    """dy/dt = -q2 y from q3 has a real solution at every t. A formula that equals it but is not real after q1 = CUT
+    (plus 0 sqrt(CUT - q1)) has too small a domain: where it is not real the law's solution is, and the point fails."""
+    tr = _rate1([(Fr(1), Fr(0), ("T", -1, None, [(("q", 2), Fr(1))]))])
+    assert R.check(tr, rng=np.random.default_rng(2))["verdict"] == "pass"
+    cut = X.sqrt(X.number(CUT) - X.Q(1)).n
+    ctx = _replaced(tr, 0, lambda f: X.E(("+", (f.n, ("*", (("n", Fr(0)), cut))))))
+    law = R.check(tr, rng=np.random.default_rng(2), ctx=ctx)["laws"][0]
+    assert law["verdict"] == "fail" and law["checks"]["no real formula"][1] > 0
+    assert law["checks"]["integrated value"][1] == 0
+
+
+def test_a_formula_not_real_past_the_blow_up_is_right():
+    """dy/dt = y^2 from q3 blows up at 1/q3. The formula 1/(1/q3 - q1) plus 0 sqrt(1/q3 - q1) is the solution before
+    that and not real after it, where the law has no solution either: those points are skipped (the premise finds the
+    blow-up), and the law passes."""
+    tr = _rate1([(Fr(2), Fr(0), ("T", 1, None, []))])
+    cut = X.sqrt(X.Q(3) ** -1 - X.Q(1)).n
+    ctx = _replaced(tr, 0, lambda f: X.E(("+", (f.n, ("*", (("n", Fr(0)), cut))))))
+    law = R.check(tr, rng=np.random.default_rng(2), ctx=ctx)["laws"][0]
+    assert law["verdict"] == "pass" and law["own"] > 0
+    assert law["premise"].get("no real solution: blow-up", 0) == law["own"]
+
+
+def test_a_formula_real_past_its_blow_up_is_counted_apart():
+    """dy/dt = 1 + y^2 is solved as tan(q1 + atan-phase): tan is real again past its pole, where the law's solution
+    has blown up. Those points are neither held nor failed: counted apart (past blow-up)."""
+    tr = _rate1([(Fr(0), Fr(0), ("T", 1, None, [])), (Fr(2), Fr(0), ("T", 1, None, []))])
+    law = R.check(tr, rng=np.random.default_rng(2))["laws"][0]
+    assert law["past"].get("blow-up", 0) > 0 and law["verdict"] == "pass"
+
+
+def test_a_law_past_its_step_budget_is_undecided():
+    """With a budget of 50 steps the logistic law's value check (a quadrature) runs out: the points that follow are
+    not decided (cap), and the law does not pass; without a budget it passes."""
+    tr = _rate1([(Fr(1), Fr(0), ("T", 1, None, [])), (Fr(2), Fr(0), ("T", -1, None, [(("q", 2), Fr(1))]))])
+    assert R.check(tr, rng=np.random.default_rng(2), cap=None)["verdict"] == "pass"
+    law = R.check(tr, rng=np.random.default_rng(2), cap=50)["laws"][0]
+    assert law["verdict"] == "undecided" and law["fails"] == 0
+    assert sum(n for k, n in law["undecided"].items() if k.endswith("cap")) > 0
+
+
+@pytest.mark.parametrize("case", ["never reached", "reached before the blow-up"])
+def test_a_time_formula_fails_only_where_the_solution_reaches_the_point(case):
+    """Solved for t, the point's y is given. dy/dt = -q2 (y - q5)^3 from q3: the formula
+    t = ((y - q5)^-2 - (q3 - q5)^-2) / (2 q2) is real also where y - q5 and q3 - q5 differ in sign, which the solution
+    (never crossing y = q5) never reaches: no time is right there, and those points are counted apart (never
+    reached); the law passes. dy/dt = y^2 from q3 blows up at 1/q3 and reaches every y > q3 before that: the formula
+    t = 1/q3 - 1/y shifted by 1/q3 where y > 2 q3 (a step that the rate law and the start do not see) puts those
+    points past the blow-up, and they fail, since the solution reaches them at another time."""
+    if case == "never reached":
+        tr = _rate1([(Fr(3), Fr(0), ("T", -1, None, [(("q", 2), Fr(1))]))], r=("T", 1, None, [(("q", 5), Fr(1))]),
+                    role="independent")
+        law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
+        assert law["verdict"] == "pass" and law["past"].get(R.NEVER_REACHED, 0) > 0
+        assert law["checks"]["integrated value"][0] > 0
+    else:
+        tr = _rate1([(Fr(2), Fr(0), ("T", 1, None, []))], role="independent")
+        assert R.check(tr, rng=np.random.default_rng(1))["verdict"] == "pass"
+        x = X.Q(0) - X.number(2) * X.Q(3)
+        s = (x + X.F("abs", x)) / (X.number(2) * X.F("abs", x))
+        ctx = _replaced(tr, 1, lambda f: X.E(("+", (f.n, (s * X.Q(3) ** -1).n))))
+        law = R.check(tr, rng=np.random.default_rng(1), ctx=ctx)["laws"][0]
+        assert law["verdict"] == "fail" and law["checks"]["integrated value"][1] > 0
+        assert law["checks"]["rate law"][1] == 0 and law["checks"]["initial value"][1] == 0
+
+
+def test_a_root_many_orders_below_its_bracket_is_found_in_few_steps():
+    """f(u) = u - 2^-900 between 2^-1000 and 2^1000: the root is isolated exactly and refined by bisection on the
+    exact sign; a bracket that spans many orders is split near its geometric mean, so the root is reached in a few
+    hundred steps (halving it would take about 1,900), each on short integers."""
+    one = mpmath.mpf(1)
+    with mpmath.workdps(50):
+        side = P.Side({Fr(0): -mpmath.ldexp(one, -900), Fr(1): one}, Fr(-1), False)
+        P.STEPS["left"] = 10 ** 6
+        try:
+            (x, mu), = side.roots(mpmath.ldexp(one, -1000), mpmath.ldexp(one, 1000))
+            used = 10 ** 6 - P.STEPS["left"]
+        finally:
+            P.STEPS["left"] = None
+        assert mu == 1 and abs(x / mpmath.ldexp(one, -900) - 1) < mpmath.mpf(10) ** -45
+        assert used < 400, used
+
+
+def test_a_root_of_g_reverses_an_odd_law_and_may_switch_an_even_ones_branch():
+    """dy/dt = u (1 - t) from u(0) = 1: g = 1 - t vanishes at t = 1, where the motion reverses, and ln u = t - t^2 / 2
+    holds through it (u(2) = 1). (dy/dt)^2 = u^2 (1 - t)^2: dy/dt = +-u |1 - t| vanishes at t = 1, and past it the
+    solution may keep its sign (u(2) = e) or switch (u(2) = 1), so no point past t = 1 is decided."""
+    one, two, e = mpmath.mpf(1), mpmath.mpf(2), mpmath.e
+    with mpmath.workdps(50):
+        odd = P.Law1({Fr(1): one}, {Fr(0): one, Fr(1): -one}, Fr(1))
+        assert abs(odd.check(one, 0, one, two, tol=1e-12)[1]) < 1e-40
+        assert abs(odd.check(one, 0, e, two, tol=1e-12)[1]) > 0.1
+        even = P.Law1({Fr(2): one}, {Fr(0): one, Fr(1): -two, Fr(2): one}, Fr(1, 2))
+        assert abs(even.check(one, 0, mpmath.exp(mpmath.mpf(3) / 8), mpmath.mpf(1) / 2, tol=1e-12)[1]) < 1e-40
+        for u in (e, one):
+            with pytest.raises(P.Undecided, match="g root"):
+                even.check(one, 0, u, two, tol=1e-12)
+
+
+@pytest.mark.parametrize("r", [None, ("T", 1, None, [(("q", 4), Fr(1))])])
+def test_a_value_below_the_magnitude_bound_is_evaluated_with_a_wider_bound(monkeypatch, r):
+    """dy/dt = -q2 (y - r) from q3: the formula r + (q3 - r) exp(-q2 q1) has an intermediate below 2^-131071 where q2
+    q1 exceeds about 90,852, while its value (about r) need not be. Such a point is evaluated once more with a bound 16
+    times as wide, and holds there; it is neither skipped nor failed as a formula too large."""
+    wider = []
+
+    def counted(*a, **kw):
+        wider.append(R._wider.__wrapped__(*a, **kw))
+        return wider[-1]
+    counted.__wrapped__ = R._wider
+    monkeypatch.setattr(R, "_wider", counted)
+    tr = _rate1([(Fr(1), Fr(0), ("T", -1, None, [(("q", 2), Fr(1))]))], r=r)
+    law = R.check(tr, rng=np.random.default_rng(1), extra_points=200)["laws"][0]
+    assert law["verdict"] == "pass" and law["large"] == 0 and law["skipped"] == 0
+    assert any(isinstance(res, list) and res for res in wider)
+
+
+@pytest.mark.parametrize("law", ["balance", "order 1"])
+@pytest.mark.parametrize("kind", ["times F", "plus F minus F"])
+def test_a_formula_below_the_magnitude_bound_where_the_law_has_a_solution_is_undecided(law, kind):
+    """F = exp(-10^10 (x + |x|)), x = q1 - CUT, is 1 before CUT and below 2^-131071 after it, even for a bound 16
+    times as wide, where the law's solution (a balance's q1 + q2; dy/dt = -q2's from q3) is a moderate number. The
+    formula times F is wrong there, the formula plus F minus F right, and neither can be told without F's digits: those
+    points are not decided (small). The law does not pass, and does not fail by a formula too large."""
+    x = X.Q(1) - X.number(CUT)
+    F = X.F("exp", X.number(-10 ** 10) * (x + X.F("abs", x)))
+    if law == "balance":
+        tr = _law([("T", -1, None, [(("q", 0), Fr(1))]), ("T", 1, None, [(("q", 1), Fr(1))]),
+                   ("T", 1, None, [(("q", 2), Fr(1))])])
+    else:
+        tr = _rate1([(Fr(0), Fr(0), ("T", -1, None, [(("q", 2), Fr(1))]))])
+    if kind == "times F":
+        ctx = _replaced(tr, 0, lambda f: X.E(("*", (f.n, F.n))))
+    else:
+        ctx = _replaced(tr, 0, lambda f: X.E(("+", (f.n, F.n, ("*", (("n", Fr(-1)), F.n))))))
+    out = R.check(tr, rng=np.random.default_rng(2), ctx=ctx)["laws"][0]
+    assert out["verdict"] == "undecided" and out["fails"] == 0 and out["holds"] > 0
+    assert set(out["undecided"]) == {"small"} and out["undecided"]["small"] > 0

@@ -125,7 +125,7 @@ ends up with a unit of its own. With `bind_units: true`:
   Otherwise the term is drawn again with the generator's state restored, up to `term_tries` (default 30) times; a
   term whose function argument finds no completion is drawn again too. A term that uses all its tries raises
   `NoUnitCompletion`: inside a rate law the rate law is drawn again, elsewhere the draw fails, which the catalog
-  counts as `generator error NoUnitCompletion` and redraws.
+  counts as `generator refused NoUnitCompletion` and redraws.
 - **Deliberate violations keep their rate.** A term drawn again keeps its site's outcomes for C1 (left incomplete,
   at `eps * rel["C1"]`) and C2 (a function factor): each is rolled once per term site, so the retries cannot select
   the relaxed outcome. Binding governs how a term is completed, not whether. Measured on 3,000 seeded draws (shares
@@ -268,7 +268,7 @@ from symbolic_data.derivation import derive, replay
 
 tr, e, tokens, names = derive.sample(np.random.default_rng(0))
 report = replay.check(tr, e, rng=np.random.default_rng(1))
-report["verdict"]        # pass | extinction | unevaluated | no real point | fail
+report["verdict"]        # pass | extinction | unevaluated | no real point | undecided | fail
 report["laws"]           # one entry per law: kind, role, verdict, points, checks {name: [holds, fails]}, worst residual
 report["composition"]    # the formula against the root law's value
 ```
@@ -279,8 +279,8 @@ and evaluated with mpmath, apart from the generator's solver:
 | law (info only) | what is checked (info only) |
 |---|---|
 | balance | the sum of its terms vanishes at the law's solution (where the solved quantity enters under an even root, as q^num = (-rest / S)^den) |
-| order-1 rate law | (dy/dt)^num = (sum_k c_k (y - r)^a_k t^b_k)^den for p = num/den along the solution, and y(t0) = y0 (t(y0) = t0 when solved for t) where the integration constant is an initial value; solved for a coefficient, the law's solution for y meets y(t0) = y0 and the coefficient's value at the point puts the point on it (or on the solution for t) |
-| order-2 law | y'' = sum c_u (y - r) + sum c_v y' + sum c_s along the solution |
+| order-1 rate law | (dy/dt)^num = (sum_k c_k (y - r)^a_k t^b_k)^den for p = num/den along the solution, and y(t0) = y0 (t(y0) = t0 when solved for t) where the integration constant is an initial value; solved for a coefficient, the law's solution for y meets y(t0) = y0 and the coefficient's value at the point puts the point on it (or on the solution for t); the point lies on the law's solution through its start (value check, below) |
+| order-2 law | y'' = sum c_u (y - r) + sum c_v y' + sum c_s along the solution; the point lies on the solution through y(0), y'(0) (value check, below) |
 | rate | the quantity equals the partial derivative of the differentiated law, the law's other quantities held fixed |
 | network | the readout equals the target at exact states of the network (potentials falling along every passive component, positive path flows, the coefficients their laws give), points on the solution set of the network's premises |
 | composition | the formula at the leaves equals the root law's value computed law by law |
@@ -302,14 +302,19 @@ sign although the solver could not tell it (y0 - r = q3 + q4, a sum, is not take
 
 A check holds within a relative 1e-12 of its scale. One that misses is evaluated again at 160 and 640 digits, and,
 where the check's own evaluation produces values with more digits than that, once more with as many digits as they
-have plus 60 (terms that large can cancel to a small residual). A check that still misses while those values lie
-beyond the magnitude bound (about 10^39456) is skipped as `large`, as a power beyond it is; within the bound, the last
-evaluation has every digit its values need. Then it gets a float floor: how far its residual moves, at the digits of
+have plus 60 (terms that large can cancel to a small residual). The magnitude bound, 2^131071 (about 10^39456), is the
+largest for which that last evaluation stays within 50,000 digits. Beyond it, only values that enter a sum need the
+digits: a product, a power or a function value is rounded relative to its own size, and only a sum can cancel. So
+values beyond the bound inside products size nothing; the evaluation is sized by the values that enter a sum (an
+operand of a sum in a formula, the value of a formula or a term, which the checks add and subtract). A formula w
+exp(K s)^2 exp(-K s)^2 is w at any K, and a check that misses with it is decided. Where values beyond the bound enter a
+sum, no evaluation has the digits the check needs, and a check that still misses is not decided: the point counts
+as a `large` miss, and the law cannot pass (`undecided`, below). Then a check that misses gets a float floor: how far its residual moves, at the digits of
 its last evaluation, when every float literal of the solutions moves by 1e-15 (folded float coefficients carry their
 rounding, which a steep function such as exp of a large argument can raise above 1e-12; a wrong solution misses by
 orders of magnitude more, and a residual without float literals gets no floor). Each literal moves up or down, in four
-patterns of directions, and the floor is the largest move. Where every pattern takes a value out of its domain or the
-check onto another branch (sin of an argument near 10^16, which a move of 1e-15 turns by several radians), the moves
+patterns of directions, and the floor is the largest move of that check over the patterns that evaluate it. Where
+every pattern takes a value out of its domain or the check onto another branch (sin of an argument near 10^16, which a move of 1e-15 turns by several radians), the moves
 are made 16, 256, then 4,096 times smaller, and the first that evaluates gives the floor, scaled back to 1e-15
 linearly. Such a floor can reach the check's own scale, and the point then decides nothing; the law is decided at
 its other points. Holds within the floor are counted per law (`float`).
@@ -330,6 +335,63 @@ residual`. Both reflected checks carry their own float floor: the largest move o
 literals of the coefficient's formula and of the solution move by 1e-15, or by the smaller moves above (the reflected
 solution subtracts nearly equal terms where the formula holds the coefficient to a float's rounding, as above).
 
+**Value check.** A rate law and its start can hold at every point of a formula that jumps from one solution of the
+law to another between the points (a step w s with s a sign switch, constant wherever the formula is evaluated). So
+each point of an order-1 or order-2 law is also checked against the law's solution through its start, found apart
+from the generator's integral table and its inversion (`integrated value`).
+
+An order-1 law is separable, y'^p = f(u) g(t) with u = y - r and f, g sums of powers (one of them a single power). It
+is integrated as Phi(u) = int f^(-1/p) du from the start's u0 = y0 - r and Gamma(t) = int g^(1/p) dt from t0, and the
+point lies on the solution where Phi(u) = Gamma(t), within Phi of the band u -+ 1e-12 (|y| + |r|). Phi is integrated
+in pieces between the obstacles of f: its roots (isolated exactly by Sturm sequences, then bisected on P's exact
+sign to the working precision relative to the root, however small), 0 and infinity; in closed form on
+tails where one power dominates, by quadrature at 50 digits elsewhere. The integrand's local power kappa at an
+obstacle decides exactly whether the solution reaches it in finite time (kappa > -1 at a point, kappa < -1 at
+infinity). Reached, it ends the solution: an extinction (a root of f where the rate vanishes, as for dy/dt = -k
+sqrt(y)), a blow-up (the value or the rate becomes infinite), or the end of the domain (0 under a fractional power).
+A point past an extinction counts as extinction, as for the rate law. A point past a blow-up or the end of the
+domain, where the formula is real but the law's solution no longer exists (tan continued through its pole), is
+counted apart (`past`) and is neither a hold nor a miss. For an even numerator of p (y'^2 = ...) the solution can
+turn at a root of f (the sine through its maximum), so a point past such a turn whose value misses is not decided
+(`branch point`); and its sign can switch wherever g vanishes, so no point past a root of g is decided (`g root`).
+For an odd numerator a root of g only reverses the motion, and Phi(u) = Gamma(t) holds through it. A start on a root of f that is not Lipschitz (kappa > -1 there) has more than one
+solution (y = 0 and y = (k t / 2)^2 from dy/dt = k sqrt(y), y(0) = 0): not decided (`start on a branch point`),
+never a pass or a fail; a start on a Lipschitz root is the constant solution. The check runs in every role: the
+point's y and t are read from the leaves and the formula, and a coefficient's value from its formula.
+
+Solved for t, the point's y is given and the formula's t is checked. A point whose y the solution through the start
+never reaches (beyond an obstacle it does not pass, as y = r for dy/dt = -k (y - r)^3, whose t formula is real on
+both sides of r) has no time on the law: counted apart (`past`, `never reached`). A point it reaches, given a time
+past the solution's end, fails: the solution is there at another time.
+
+Solved for a coefficient, a point that misses is a fail only where some value of the coefficient puts it on the
+solution through the start: the formula then gives the wrong one. Where none does, the law itself has no solution at
+the point, and a formula real there is counted apart (`past`, `no coefficient value`), as a value past a blow-up is.
+For an order-1 law of a single power, y'^p = C u^a t^b, this is decided exactly: C is affine in the coefficient, so it
+takes every real value, and the obstacles of f lie at u = 0 whatever C is; a point beyond one from the start (on
+the other side of y = r from dt/dy = k u t, say, where the formula depends on u^2 only) has no coefficient, and
+otherwise C^(-1/p) Phi_1(u) = Gamma_1(t) gives every candidate, each checked as above. For an order-2 law the
+coefficient is scanned, 8 steps per decade over 12 decades either side of its value and of both signs, outward from
+it, in the law's declared case; a sign change of the propagated value minus the point's, narrowed by bisection to a
+value that meets the point within 1e-12, shows a coefficient exists and the miss stays a fail. Other points that miss
+(several powers, a start that is a phase, nothing found by the scan) are not decided (`coefficient not decided`).
+This runs once per point that still misses after more digits and its float floor.
+
+An order-2 law, y'' = Uc (y - r) + Vc y' + S with constant coefficients (every one the generator draws, homogeneous
+or with a constant source), is propagated from its start at t = 0, where its constants are set (y(0) and y'(0) from
+the solver's solution for y), to the point's t by the matrix exponential of z' = M z, z = (y, y', 1), at as many
+digits as the cancellation among its parts needs (more than 50,000: not decided, `large`).
+
+A value below the magnitude bound in size (exp of an argument below -90,852, a power of a number near 0) raises the
+same way as one above it; the formula's value need not be small (r + (y0 - r) e^(-K t) is about r). Such a point is
+evaluated once more with a bound 16 times as wide and holds there, or, where the law has a solution at the point
+(decided as for a formula too large, below), is not decided (`small`): a formula that fails there (its value times
+e^(-K s), with s a sign switch) cannot be told from one that holds (plus e^(-K s)) without those digits.
+
+Each law has a budget of 2,000,000 steps over all its points (an integrand value, a quadrature or bisection step, a
+propagation; `replay.check(..., cap=...)`, `None` for no limit), so its time is bounded by work, not by the clock, and
+decides the same way on any machine. Once the budget is spent, its remaining points are not decided (`cap`).
+
 Verdicts per law: `pass` (every check holds at every evaluated point), `fail` (a check misses at an evaluated point),
 `extinction` (every miss is the rate law's at a point past the time its solution reaches the reference state, where
 y - r changes sign or touches zero between t0 and the point's t: a decay that reaches zero in finite time, as
@@ -340,24 +402,34 @@ does not vanish there (dy/dt = -k) passes through r and follows the law on the o
 back at r fails. The extinction time is searched by a scan of [t0, t] spaced evenly and geometrically towards each
 end, a decade at a time, down to the working precision: until the point equals the end, or the solution there has
 equalled its value at the end within 10^-38 for three decades in a row (a fast decay can reach its reference within
-10^-5000 of the interval after t0 = 0). A sign change counts only where it is a zero rather than a pole. `no real
-point` (the law's solution is real at no point where its inputs are), `unevaluated` (its inputs are never real, or
-its values lie beyond about 10^39456, far outside any float; such points are skipped and counted per law as `large`).
+10^-5000 of the interval after t0 = 0). A sign change counts only where it is a zero rather than a pole. `undecided` (no check misses,
+but at some point one is not decided: a `large` miss, a `small` value where the law has a solution, the step budget
+spent, or a value check the path does not decide, counted per law by reason in `undecided`; a law that is not
+decided does not pass). `no real point` (the
+law's solution is real at no point where its inputs are), `unevaluated` (its inputs are never real, or its values lie
+beyond about 10^39456, far outside any float; such points are skipped and counted per law as `large`).
 A point where the law's formula is not real, or too large to evaluate, while the law itself has a real solution there
-is a fail (`no real formula`, `formula too large`), so neither bucket can hide a wrong formula where that is decided:
-a balance is decided exactly (its quantity enters every term as a power, so with v = q^(1/m) the balance is a
-polynomial in v whose real roots in the quantity's domain Sturm's theorem counts; a balance in a root of its quantity
-is compared with that quantity's cofactor, each term read without its factor of the quantity, so a solution of 0
-is evaluated, not divided by), and an order-2 law in the
-dependent role by the condition of its declared case at the point (the regime's sign of c0 - c1^2/4, of Uc for an
-oscillation; it is linear, so its declared case has a real solution for every t where the condition holds) and by its
-coefficients, source and reference state being real there. A formula too large to evaluate fails only where every
+is a fail (`no real formula`, `formula too large`). Where that premise is not decided, the point is skipped and
+counted per law with the reason (`premise`). A point whose law's own solution lies beyond the magnitude bound too is
+skipped as well (`large`): nothing is evaluated there, so a formula wrong only at such points is not caught. The
+`premise` and `large` counts report how many points a wrong formula could hide behind; they are not assumed away. A
+miss is never skipped: one the checker cannot decide makes the law `undecided`, not `pass`. The premise is decided exactly for a
+balance (its quantity enters every term as a power, so with v = q^(1/m) the balance is a polynomial in v whose real
+roots in the quantity's domain Sturm's theorem counts; a balance in a root of its quantity is compared with that
+quantity's cofactor, each term read without its factor of the quantity, so a solution of 0 is evaluated, not divided
+by); for an order-2 law in the dependent role by the condition of its declared case at the point (the regime's sign
+of c0 - c1^2/4, of Uc for an oscillation; it is linear, so its declared case has a real solution for every t where
+the condition holds) and by its coefficients, source and reference state being real there; and for an order-1 law by
+integrating it from its start, as in the value check: solved for y, a real solution exists at t iff the integration
+reaches t with real, finite values (a blow-up, an extinction or the end of the domain before t means none); solved
+for t, iff the solution reaches the point's y at a real time. A formula too large to evaluate fails only where every
 nonzero real solution of its balance lies within the magnitudes the checker evaluates (2^-131071 to 2^131071: a
-solution too small is as far outside as one too large), and only after it is evaluated once more with a bound 16
-times as wide: an intermediate value can overflow where the formula's value does not (x e^K / (y e^K)), and there it
-holds or fails by its own checks. Order-1 laws, other roles, rates and network states are not decided (an order-1
-law's real solution at t needs it to exist from the start up to t), and such points stay skipped. A draw
-takes the first of fail, no real point, unevaluated, extinction, pass that any of its laws has. Notes flag a rate
+solution too small is as far outside as one too large), or where an order-1 solution exists at t with y - r within
+them (an odd numerator; its two solutions leave an even one undecided), and only after it is evaluated once more with
+a bound 16 times as wide: an intermediate value can overflow where the formula's value does not (x e^K / (y e^K)),
+and there it holds or fails by its own checks. Laws solved for a coefficient, order-2 laws in other roles, rates and
+network states are not decided, and such points stay skipped (`not decided: ...`). A draw takes the first of fail,
+undecided, no real point, unevaluated, extinction, pass that any of its laws has. Notes flag a rate
 whose held quantities themselves depend on the differentiation variable.
 
 New relation kinds plug in through `replay.RULES`: `rule(ctx, q, node, env) -> [(check name, residual, scale)]`,

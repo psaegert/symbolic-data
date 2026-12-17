@@ -116,7 +116,10 @@ class DerivationCatalog(LampleChartonCatalog):
             except S.Rejected as ex:  # a refused network or readout, by cause
                 redraw(ex.cause)
                 continue
-            except Exception as ex:   # noqa: BLE001 -- any generator error is a redraw
+            except D.REFUSED as ex:   # a draw the generator refuses (no solution in its table, a term too large)
+                redraw("generator refused " + type(ex).__name__)
+                continue
+            except Exception as ex:   # noqa: BLE001 -- an unexpected generator error: a redraw, counted apart
                 redraw("generator error " + type(ex).__name__)
                 continue
             raw = [str(t) for t in raw]

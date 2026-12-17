@@ -95,7 +95,7 @@ def test_catalog_draws_and_counts_redraws():
     assert set(catalog.derivation_redrawn) <= {
         "longer than max_written as written", "every variable cancelled", "a stored skeleton",
         "longer than max_length simplified", "non-finite literal", "infix failed"} | {
-        k for k in catalog.derivation_redrawn if k.startswith(("generator error ", "simplify "))}
+        k for k in catalog.derivation_redrawn if k.startswith(("generator refused ", "simplify "))}
 
 
 def test_max_written_default_and_off():
@@ -167,6 +167,25 @@ def test_a_config_that_accepts_no_draw_stops_with_the_counts():
     with pytest.raises(NoValidSampleFoundError, match=r"50 consecutive.*'longer than max_written as written': 50"):
         catalog.draw_skeleton(np.random.default_rng(SEED))
     assert catalog.derivation_redrawn["longer than max_written as written"] == 50
+
+
+@pytest.mark.parametrize("raised,cause", [
+    (D.Unsolvable("outside the integral table"), "generator refused Unsolvable"),
+    (D.NoUnitCompletion("units"), "generator refused NoUnitCompletion"),
+    (D.CyclicElimination("cyclic elimination"), "generator refused CyclicElimination"),
+    (TypeError("unhashable type: 'list'"), "generator error TypeError"),
+    (KeyError(3), "generator error KeyError")])
+def test_refusals_and_unexpected_generator_errors_are_counted_apart(monkeypatch, raised, cause):
+    """A draw the generator refuses on purpose (REFUSED) is redrawn as a refusal; any other exception is an
+    unexpected generator error, redrawn too but under its own cause, so that a count of them can be required to be
+    zero (a bug turned into a redraw would otherwise look like a refusal)."""
+    def broken(*args, **kwargs):
+        raise raised
+    monkeypatch.setattr(D, "sample", broken)
+    catalog = DerivationCatalog.from_config(_config(max_redraws=3))
+    with pytest.raises(NoValidSampleFoundError):
+        catalog.draw_skeleton(np.random.default_rng(SEED))
+    assert dict(catalog.derivation_redrawn) == {cause: 3}
 
 
 def test_generator_errors_count_toward_the_bound(monkeypatch):

@@ -773,7 +773,16 @@ class Unsolvable(ValueError):
 
 class NoUnitCompletion(Unsolvable):
     """Binding units: a term found no completion in term_tries tries. Raised as an unsolvable relation, so a rate
-    law's retry catches it, and otherwise the catalog redraws the draw (cause `generator error NoUnitCompletion`)."""
+    law's retry catches it, and otherwise the catalog redraws the draw (cause `generator refused NoUnitCompletion`)."""
+
+
+class CyclicElimination(RecursionError):
+    """Eliminating the intermediates did not finish in 100 rounds (a law that refers to itself through others)."""
+
+
+# The generator's deliberate refusals of a draw: the catalog redraws them as "generator refused <name>". Any other
+# exception that escapes sample() is unexpected, redrawn as "generator error <name>" and counted apart.
+REFUSED = (Unsolvable, X.NotIsolable, X.ExpressionTooLarge, X.NumberTooLarge, CyclicElimination)
 
 
 PHASE = {"atan", "asin", "asinh", "acosh", "atanh"}     # outer functions whose integration constant is written as a phase
@@ -1029,11 +1038,15 @@ def critical(terms, param):
     for i, Ti in enumerate(vs):
         for j in range(i, len(vs)):
             Tj = vs[j]
-            pw = {}
-            for base, e in list(Ti[3]) + list(Tj[3]):
-                pw[base] = pw.get(base, Fr(0)) + e
+            pw = []                                            # (base, exponent) with equal bases merged; a function
+            for base, e in list(Ti[3]) + list(Tj[3]):          # factor's base holds lists, so it is compared, not hashed
+                k = next((k for k, (b, f) in enumerate(pw) if b == base and not isinstance(f, tuple)), None)
+                if k is None or isinstance(e, tuple):          # a variable exponent stays a factor of its own
+                    pw.append((base, e))
+                else:
+                    pw[k] = (base, pw[k][1] + e)
             c = coef_mul(Ti[2], Tj[2], Fr(1, 4) if i == j else Fr(1, 2))
-            us.append(("u", Fr(1), Fr(0), ("T", -Ti[1] * Tj[1], c, [(base, e) for base, e in pw.items() if e != 0])))
+            us.append(("u", Fr(1), Fr(0), ("T", -Ti[1] * Tj[1], c, [(base, e) for base, e in pw if e != 0])))
     return us + [t for t in terms if t[0] != "u"]
 
 
@@ -1118,7 +1131,7 @@ def _resolve(e, memo):
             return e
         for p in sorted(pending):
             e = X.subst(e, p, memo[p])
-    raise RecursionError("cyclic elimination")
+    raise CyclicElimination("cyclic elimination")
 
 
 def execute(tr, signed_out=None):

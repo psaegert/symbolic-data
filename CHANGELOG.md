@@ -13,7 +13,9 @@ All notable changes to `symbolic-data` are documented here. The format follows
   draw is redrawn when the generator raises, when it is longer than `derivation.max_written` tokens as written
   (default 128; `null` turns the check off), when simplification fails or removes every variable, when it is longer
   than `max_length` simplified, or when a literal is non-finite; redraws are counted by cause
-  (`DerivationCatalog.derivation_redrawn`). After `derivation.max_redraws` consecutive redraws (default 10,000)
+  (`DerivationCatalog.derivation_redrawn`): a draw the generator refuses on purpose (`derive.REFUSED`: no solution in
+  its table, a number or tree beyond its bounds, units with no completion) as `generator refused <name>`, any other
+  exception as `generator error <name>`, so that unexpected errors can be required to be zero. After `derivation.max_redraws` consecutive redraws (default 10,000)
   the draw raises `NoValidSampleFoundError` with the counts. Unknown keys in `derivation` or its `weights` are
   refused. Exact numbers beyond 64 bits and substitutions beyond 100,000 nodes are
   generator errors, so the rare draw whose exact arithmetic grows without bound is redrawn instead of hanging a
@@ -57,13 +59,25 @@ All notable changes to `symbolic-data` are documented here. The format follows
   positive input reaches, or where the law is never real, is reported per law); verdicts per law and per draw
   (`pass`, `extinction` for a decay continued past zero by a law whose rate vanishes at its reference state, found
   however soon after the start down to where the solution differs from its start value at the working precision,
-  `unevaluated`, `no real point`, `fail` for any other miss). A point where the formula is not real or too large to
-  evaluate while the law has a real solution there is a fail (decided exactly for balances, by the declared case for
-  order-2 laws; order-1 laws and other kinds are not decided). A coefficient's value is judged by its backward error
+  `undecided` where a point is not decided, `unevaluated`, `no real point`, `fail` for any other miss). Every point
+  of an order-1 or order-2 law is also checked against the law's solution through its start (`integrated value`):
+  order-1 laws integrated as separated integrals between the exactly located obstacles of their rate, with blow-up,
+  extinction, the end of the domain and branch points decided from the integrand's local power; order-2 laws
+  propagated from y(0), y'(0) by the matrix exponential. A per-law step budget (`replay.check(..., cap=...)`) bounds
+  this work deterministically. A point where the formula is not real or too large to evaluate while the law has a
+  real solution there is a fail (decided exactly for balances, by the declared case for order-2 laws in the dependent
+  role, and by integration from the start for order-1 laws; other roles and kinds are not decided and are counted by
+  reason). Solved for a coefficient, a value-check miss is a fail only where some value of the coefficient reaches
+  the point (exactly for an order-1 law of a single power, by a scan of the coefficient for order 2); a point no value
+  reaches is counted apart (`no coefficient value`), and one not decided is `undecided`. Solved for t, a point
+  whose y the solution never reaches is counted apart (`never reached`). A value below 2^-131071
+  is evaluated once more with a wider bound, and is not decided (`small`) where the law has a solution there. A
+  coefficient's value is judged by its backward error
   where the solution is ill-conditioned in it, and on both solutions of an autonomous law with an even rate power,
   the reflected one only where its own residual holds. Derivatives take a step scaled to the variable (fixed up to 1, relative above). A miss is
-  evaluated again at more digits, up to as many as the check's own values have, before it counts; one that still
-  misses with values beyond the magnitude bound is skipped as `large`. A float floor where every move of the literals
+  evaluated again at more digits, up to as many as the check's own values that enter a sum have, before it counts;
+  values beyond the magnitude bound only inside products size nothing, and a miss where they enter a sum is not
+  decided (the law is `undecided`). A float floor where every move of the literals
   leaves the domain is measured at smaller moves, scaled back. New relation kinds
   register a rule in `replay.RULES`.
 - **Power-law noise levels**: `noise.level` and `noise.x.level` accept `{name: power, lo, hi, exponent}`, a level
