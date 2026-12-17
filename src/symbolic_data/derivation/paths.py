@@ -458,8 +458,12 @@ class Law1:
             raise Undecided(switch)
         return "value", res, scale, None
 
-    def premise_t(self, u0, t0, t):
-        """Has the law a real solution through the start at time t? True, or (False, why); raises Undecided."""
+    def premise_t(self, u0, t0, t, sigma=0, unread="branch not read"):
+        """Has the law a real solution through the start at time t? True, or (False, why); raises Undecided. For an
+        even numerator two solutions leave the start, y' = sigma |f g|^E with sigma = +-1, and sigma (the sign of the
+        formula's own rate at the start) picks the formula's. Where sigma is not read (0), only a no that holds on both
+        solutions is decided (no direction has a real rate, or both end before t); else Undecided(unread): accepting
+        whichever solution passes would decide for the formula by default."""
         if self.start(u0) == "constant":
             return True
         gp = self._gpath(t0, t)
@@ -471,13 +475,19 @@ class Law1:
             sg = _sgn(self.g.value(t)) or _sgn(self.g.value(t0))
             if all(self.toward(u0, d, "value") * sg <= 0 for d in (1, -1)):
                 return False, "not real on the path"
-            if abs(G) < max(hi, -lo):
+            if not sigma:                                      # decided only where both solutions say no
+                res = [self.premise_t(u0, t0, t, s) for s in (1, -1)]
+                if any(r is True for r in res):
+                    raise Undecided(unread)
+                return res[0]
+            end, kind = (hi, khi) if sigma * G >= 0 else (-lo, klo)  # the formula's solution: Phi(u) = sigma Gamma(t)
+            if abs(G) < end:
                 return True
-            if _near(abs(G), max(hi, -lo)):
+            if _near(abs(G), end):
                 raise Undecided("at the end")
-            if "branch" in (klo, khi):
+            if kind == "branch":
                 raise Undecided("branch point")
-            return False, khi if hi >= -lo else klo
+            return False, kind
         if _near(gmin, lo) or _near(gmax, hi):
             raise Undecided("at the end")
         if gmin <= lo:
@@ -486,20 +496,38 @@ class Law1:
             return False, khi
         return True
 
-    def premise_u(self, u0, t0, u):
-        """Is u on the solution through the start at some time (the law solved for t)? True, or (False, why); raises
-        Undecided."""
+    def premise_u(self, u0, t0, u, sigma=0, unread="branch not read"):
+        """Is u on the solution through the start at some time t >= t0 (the law solved for t)? True, or (False, why);
+        raises Undecided. Only times from the start on count: a law starts at t0, and a time before it is outside the
+        derivation's premises. For an even numerator the rate is real only where f g >= 0 on the way (f's sign toward
+        u, g's after t0); where it is not, the solution through the start has no real rate toward u (`not real on the
+        path`). Its two solutions leave the start toward the two sides of u0, y' = sigma |f g|^E, and sigma (the
+        direction of the formula's own, the sign of its dt/dy at the start) picks the formula's: a u on the other side
+        is never reached on it, unless it reaches a branch point of f on its way, where it may turn (Undecided("branch
+        point")). Where sigma is not read (0), only a no that holds on both solutions is decided; else Undecided(unread):
+        accepting whichever solution passes would decide for the formula by default."""
         if self.start(u0) == "constant":
             return True if u == u0 else (False, "never reached")
+        if self.even and u != u0:
+            if not sigma:                                      # decided only where both solutions say no
+                res = [self.premise_u(u0, t0, u, s) for s in (_sgn(u - u0), -_sgn(u - u0))]
+                if any(r is True for r in res):
+                    raise Undecided(unread)
+                return res[0]
+            if _sgn(u - u0) != sigma:
+                x, kind, finite = self.obstacle(u0, sigma)
+                if kind == "branch" and finite and self.premise_u(u0, t0, x, sigma) is True:
+                    raise Undecided("branch point")            # it may turn there and come back toward u
+                return False, "never reached"
         f, g = self.f, self.g
+        sf = self.toward(u0, _sgn(u - u0) or 1, "value") if self.even else 1
         if u != u0:
             ob = self.obstacle(u0, _sgn(u - u0), upto=u)
             if ob is not None:
                 return False, ob[1] if ob[2] else "never reached"
         P = f.integral(u0, u)
-        reach = [mpmath.mpf(0)]
-        lo_t, hi_t = self._tspan(t0)
-        for end in (lo_t, hi_t):                               # Gamma along each direction of time from t0
+        reach, real = [mpmath.mpf(0)], not self.even
+        for end in self._ends(t0):                             # Gamma forward in time from t0
             if end == t0:
                 continue
             d = _sgn(end - t0)
@@ -509,6 +537,11 @@ class Law1:
                 roots.sort(key=lambda r: d * r[0])
             if roots and self.even:
                 raise Undecided("g root")                      # y' = 0 there: the solution may switch branch
+            if self.even:
+                probe = (t0 + end) / 2 if end not in (INF, -INF) else t0 + d * max(abs(t0), 1)
+                if sf * (_sgn(g.value(probe)) or 1) < 0:
+                    continue                                   # y'^2 = f g < 0 this way in time: no real rate
+                real = True
             reach += [g.integral(t0, x) for x, _ in roots]
             if _finite_at(g.kappa(end), end):
                 reach.append(g.integral(t0, end))
@@ -516,6 +549,8 @@ class Law1:
                 last = roots[-1][0] if roots else t0
                 probe = (last + end) / 2 if end not in (INF, -INF) else last + d * max(abs(last), 1)
                 reach.append(INF * d * (_sgn(g.phi(probe)) or 1))
+        if not real:
+            return False, "not real on the path"
         if self.even:
             return True if abs(P) < max(abs(x) for x in reach) else (False, "never reached")
         return True if min(reach) < P < max(reach) else (False, "never reached")
@@ -565,6 +600,10 @@ class Law1:
         if between(near) and beyond(near) and not (between(after) and beyond(after)):
             return False
         return True
+
+    def _ends(self, t0):
+        """The end of the times the law covers from its start: forward only (t >= t0, the derivation's premises)."""
+        return (self._tspan(t0)[1],)
 
     def _tspan(self, t0):
         """The times around t0 at which g is real and finite: 0 ends them where an exponent is fractional or

@@ -354,8 +354,9 @@ def _from_another_start(tr):
 def test_an_ill_conditioned_inverse_is_judged_by_its_backward_error(monkeypatch):
     """dt/dy = c q4 - K with c a float: the parameter's formula holds q4 to the rounding of the float 1/c, and the
     solution y = q3 + t / (c q4 - K) amplifies that rounding by K / (c q4 - K). Judged by the parameter's backward
-    error the law passes; judged by the solution alone it misses at a point; and a parameter solved from another start
-    misses under either judgement."""
+    error the law passes; judged by the solution alone a point is not decided (the literal's rounding, measured where
+    it acts linearly, moves the check by more than its whole scale: "float"), so the law cannot pass; and a parameter
+    solved from another start misses under either judgement."""
     tr = _param_law([(Fr(0), Fr(0), ("T", 1, ("c", "fit", 2.26593040682922), [(("q", 4), Fr(1))])),
                      (Fr(0), Fr(0), ("T", -1, None, [(("q", 5), Fr(2)), (("q", 6), Fr(1)), (("q", 7), Fr(1))]))],
                     Fr(-1))
@@ -365,7 +366,7 @@ def test_an_ill_conditioned_inverse_is_judged_by_its_backward_error(monkeypatch)
     assert other["verdict"] == "fail" and other["checks"]["inverse"][1] > 0
     monkeypatch.setattr(R, "_backward", lambda *a, **kw: None)
     law = R.check(tr, rng=np.random.default_rng(5))["laws"][0]
-    assert law["verdict"] == "fail" and law["checks"]["inverse"][1] > 0
+    assert law["verdict"] == "undecided" and law["undecided"].get("inverse: float", 0) > 0
 
 
 def test_an_even_rate_inverse_holds_on_the_reflected_solution(monkeypatch):
@@ -423,6 +424,31 @@ def test_a_coefficient_no_value_of_which_reaches_the_point_is_counted_apart(monk
     assert other["verdict"] == "fail" and other["checks"]["integrated value"][1] > 0
     monkeypatch.setattr(R, "_coefficient1", lambda *a, **kw: True)
     assert R.check(tr, rng=np.random.default_rng(1))["verdict"] == "fail"
+
+
+def test_an_order1_coefficient_off_only_by_its_float_literal_is_judged_by_its_backward_error():
+    """dy/dt = 1.1 q4 / q2 + q2 / q5 from q0(0) = q3, solved for q4 = ((y - q3) / t - q2 / q5) q2 / 1.1, with 1 / 1.1
+    folded to the float 0.9090909090909091. At q2 = 5e22, q5 = 1.7e-5 the rate cancels 3e27 to -6e5, so the float's
+    rounding (1e-17) is 3e10 in the rate, and the solution through the start with the formula's q4 misses the point by
+    everything, under every move of the literals too. The formula's q4 is within 1e-17 of the q4 that reaches the
+    point: by that backward error the check holds, as the inverse check does; a q4 off by 1e-9 still fails."""
+    d = {"y": ("q", 0), "t": ("q", 1), "p": Fr(1), "r": None, "param": ("q", 4), "regime": "real", "tanh": False,
+         "terms": [(Fr(0), Fr(0), ("T", 1, ("c", "fit", 1.1), [(("q", 4), Fr(1)), (("q", 2), Fr(-1))])),
+                   (Fr(0), Fr(0), ("T", 1, None, [(("q", 2), Fr(1)), (("q", 5), Fr(-1))]))],
+         "y0": ("q", 3), "t0": None}
+    ctx = R.Context(("R1", ("q", 4), "parameter", d))
+    leaves = {0: Fr(160000, 9), 1: Fr(16, 15), 2: Fr(5135948793441370) * 10 ** 7, 3: Fr(701780), 5: Fr(4, 230000)}
+    res = R._settle(lambda: R._point(ctx, leaves, only={4})[4])
+    assert any(c[0] == R.VALUE and not R._ok(c) for c in res)
+    out = R._coefficient(ctx, 4, leaves, res)
+    assert all(R._ok(c) for c in out) and any(c[0] == R.VALUE for c in out)
+    sol = ctx.sol[4]
+    ctx.sol[4] = type(sol)(("*", (("n", 1 + 1e-9), sol.n))) if hasattr(sol, "_replace") else sol
+    if ctx.sol[4] is sol:
+        from types import SimpleNamespace
+        ctx.sol[4] = SimpleNamespace(n=("*", (("n", Fr(10 ** 9 + 1, 10 ** 9)), sol.n)))
+    res = R._settle(lambda: R._point(ctx, leaves, only={4})[4])
+    assert not all(R._ok(c) for c in R._coefficient(ctx, 4, leaves, res))
 
 
 @pytest.mark.parametrize("case", ["sign lost", "unreachable"])
@@ -659,7 +685,10 @@ def _steep_A():
 def test_a_float_floor_is_measured_at_a_smaller_move_where_every_pattern_leaves_the_domain():
     """sin of an argument near 3e15 that carries a float literal: moving the literal by FLOAT_EPS turns the sine by
     about pi and takes the point out of its domain under every pattern, which left no floor and a miss far within
-    the check's float error. The floor is measured at FLOAT_EPS / 16 (a turn of about pi / 16) and scaled back."""
+    the check's float error. The floor is measured at smaller moves and scaled back: FLOAT_EPS / 16 (a turn of about
+    pi / 16) is still past the linear regime, FLOAT_EPS / 2^16 is not. The floor there, about 1.9, exceeds the check's
+    scale (1.4): the literals' rounding alone spans every residual the check can have, so it decides nothing at the
+    point (undecided, "float"), neither a pass nor a fail."""
     compute = _steep(_steep_A())
     with mpmath.workdps(R.DPS):
         assert not R._ok(compute()[0])
@@ -669,8 +698,36 @@ def test_a_float_floor_is_measured_at_a_smaller_move_where_every_pattern_leaves_
                 assert compute() == R.UPSTREAM
             finally:
                 R.JITTER["eps"], R.JITTER["pattern"] = 0, 0
+    assert R._settle(compute) == [("steep", "float")]
+    with mpmath.workdps(R.DPS):
+        scale = compute()[0][2]
+    assert scale < R._deep_floor(compute, "steep", scale, R.DPS) < 2 * scale
+
+
+@pytest.mark.parametrize("k", [2, 4])
+def test_a_miss_past_the_linear_regime_of_its_literals_is_not_decided(k):
+    """cos(A c) - cos(A / 10) with c the float literal 0.1 and A = k 10^28 (a phase near 10^27, as a time formula with
+    a phase from an exp has): the literal's rounding turns the phase by about 5 10^10 radians, a move of FLOAT_EPS by
+    10^12, so the residual and its moves are anything up to 2. The largest move over the patterns fell short of the
+    residual (k = 2: a fail) or exceeded it by chance (k = 4: a pass). Measured where the moves are linear (and with
+    literals moved in mpmath: in floats a move below 1e-16 is lost), the floor is about 10^12, beyond the check's
+    scale: the check decides nothing at the point, and the law is undecided."""
+    A = mpmath.mpf(10) ** 28 * k
+
+    def compute():
+        c = R.value(("n", 0.1), {})
+        y, y0 = mpmath.cos(A * c), mpmath.cos(A * R.mp(Fr(1, 10)))
+        return [("phase", y - y0, abs(y) + abs(y0))]
+    with mpmath.workdps(R.DPS):
+        r = compute()[0]
+        moves, s = R._float_moves(compute)
+    shallow = s * max(abs(m[0][1] - r[1]) for m in moves)
+    assert R._holds(r[1], r[2], shallow) == (k == 4)
     res = R._settle(compute)
-    assert R._ok(res[0]) and len(res[0]) == 4
+    assert res == [("phase", "float")]
+    rec = R._rec(0, "R2", "independent")
+    R._record(rec, res)
+    assert R._verdict(rec) == "undecided" and rec["undecided"] == {"phase: float": 1}
 
 
 def test_a_check_whose_every_move_leaves_the_domain_keeps_its_miss():
@@ -847,6 +904,172 @@ def test_a_solution_too_small_to_evaluate_leaves_a_too_large_formula_undecided()
         assert R._balance_real(_law(terms), 0, {1: R.mp(2), 2: R.mp(3)}, True) is True
 
 
+def test_a_cube_root_of_a_negative_number_is_read_as_the_written_form_reads_it(monkeypatch):
+    """x^(1/3) is written rootn(x, 3), which is real for x < 0 (and x^(-1/3) as its inverse); x^(2/3) is written as a
+    power, not real there. dt/dy = -q2 (y - q4)^2 from q3: y = q4 + rootn((q3 - q4)^3 - 3 t / q2, 3), whose argument
+    is negative wherever the start lies below q4, where the solution is real. Read as a power, the formula is not real
+    there while the law is: it fails as `no real formula`."""
+    with mpmath.workdps(R.DPS):
+        env = {0: mpmath.mpf(-8)}
+        assert R.value(X.power(X.Q(0), Fr(1, 3)).n, env) == -2
+        assert R.value(X.power(X.Q(0), Fr(-1, 3)).n, env) == mpmath.mpf(-1) / 2
+        with pytest.raises(R.Skip):
+            R.value(X.power(X.Q(0), Fr(2, 3)).n, env)
+    tr = _rate1([(Fr(2), Fr(0), ("T", -1, None, [(("q", 2), Fr(1))]))], r=("T", 1, None, [(("q", 4), Fr(1))]))
+    tr[3]["p"] = Fr(-1)
+    law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
+    assert law["verdict"] == "pass" and law["checks"]["integrated value"][0] > 0
+    monkeypatch.setattr(R, "CUBE_ROOT", Fr(7, 9))
+    law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
+    assert law["verdict"] == "fail" and law["checks"]["no real formula"][1] > 0
+
+
+def test_a_time_formula_where_the_rate_is_not_real_has_no_real_point():
+    """(dy/dt)^2 = -3 q2 y from q3 > 0, solved for t: y'^2 < 0 for every y > 0, so the solution through the start has
+    no real rate, and its t formula (with sqrt(-y)) is not real either: no real point, not a fail."""
+    tr = _rate1([(Fr(1), Fr(0), ("T", -1, ("c", "exact", Fr(3)), [(("q", 2), Fr(1))]))], role="independent")
+    tr[3]["p"] = Fr(2)
+    law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
+    assert law["verdict"] == "no real point" and law["fails"] == 0
+    assert law["premise"].get("no real solution: not real on the path", 0) > 0
+
+
+def test_a_factor_of_exponent_zero_is_one_at_zero_too():
+    """dy/dt = q2 (a term y^0 t^0) from q3, solved for t: t = (y - q3) / q2 is 0 where y = q3, and the rate law's
+    t^0 there is 1, not 0^0 left undefined (which made the formula's point fail as not real)."""
+    assert R._pow(mpmath.mpf(0), mpmath.mpf(0)) == 1
+    tr = _rate1([(Fr(0), Fr(0), ("T", 1, None, [(("q", 2), Fr(1))]))], role="independent")
+    ctx = R.Context(tr)
+    res = R._point(ctx, {0: Fr(3, 2), 2: Fr(2), 3: Fr(3, 2)}, only={1})[1]
+    assert isinstance(res, list) and res and all(R._ok(c) for c in res)
+
+
+def test_a_division_by_exactly_zero_is_a_pole_counted_apart():
+    """dy/dt = (q2 - q4) y + q5 from q3: y = (q3 + q5 / (q2 - q4)) e^((q2 - q4) t) - q5 / (q2 - q4), whose 1 / (q2 - q4)
+    is a removable singularity at q2 = q4 (the solution there is q3 + q5 t). That point of the inputs decides nothing
+    about the formula: counted apart as a pole, not failed as a formula that is not real."""
+    tr = _rate1([(Fr(1), Fr(0), ("T", 1, None, [(("q", 2), Fr(1))])), (Fr(1), Fr(0), ("T", -1, None, [(("q", 4), Fr(1))])),
+                 (Fr(0), Fr(0), ("T", 1, None, [(("q", 5), Fr(1))]))])
+    ctx = R.Context(tr)
+    assert R._point(ctx, {1: Fr(1, 2), 2: Fr(2), 3: Fr(1), 4: Fr(2), 5: Fr(3)}, only={0})[0] == R.POLE
+    res = R._point(ctx, {1: Fr(1, 2), 2: Fr(2), 3: Fr(1), 4: Fr(3), 5: Fr(3)}, only={0})[0]
+    assert isinstance(res, list) and all(R._ok(c) for c in res)
+    rec = R._rec(0, "R1", "dependent")
+    R._record(rec, R.POLE)
+    assert rec["pole"] == 1 and rec["own"] == 0 and rec["fails"] == 0
+
+
+@pytest.mark.parametrize("sign", [1, -1])
+def test_an_even_law_is_decided_on_the_formula_s_own_branch(sign):
+    """(dy/dt)^2 = q2 / y^2 from q3 at t = 0 has two solutions, y^2 = q3^2 +- 2 sqrt(q2) t. The formula with sign +
+    ends where y reaches 0 (its rate blows up) at t = -q3^2 / (2 sqrt(q2)), the one with sign - at the mirrored time;
+    the other solution is real past that time. Past its own end the formula is not real because its own solution has
+    ended (a blow-up), not because it took the wrong branch: decided on the formula's branch (its rate's sign at the
+    start), the point has no real solution, where either branch made it a fail."""
+    from types import SimpleNamespace
+    tr = _rate1([(Fr(-2), Fr(0), ("T", 1, None, [(("q", 2), Fr(1))]))])
+    tr[3]["p"] = Fr(2)
+    ctx = R.Context(tr)
+    root = ("^", ("s", 2), ("n", Fr(1, 2)))
+    ctx.sol[0] = SimpleNamespace(n=("^", ("+", (("^", ("s", 3), ("n", Fr(2))),
+                                                ("*", (("n", Fr(2 * sign)), root, ("s", 1))))), ("n", Fr(1, 2))))
+    env = {1: R.mp(-sign * 10), 2: R.mp(4), 3: R.mp(2)}             # 4 - 40: past the formula's own end
+    with mpmath.workdps(R.DPS):
+        assert R._branch1(ctx, 0, ctx.rel[0], env, R.mp(0))[0] == sign
+        assert R._rate1_real(ctx, 0, ctx.rel[0], env) == (False, "blow-up")
+        env[1] = R.mp(-sign) / 4                                    # 4 - 2: within it, a real solution
+        assert R._rate1_real(ctx, 0, ctx.rel[0], env) is True
+
+
+@pytest.mark.parametrize("case", ["rate 0", "no rate"])
+def test_an_even_law_whose_branch_is_not_read_is_not_decided(case):
+    """(dy/dt)^2 = q2 t^2 from q3 at t = 0: both solutions, y = q3 +- sqrt(q2) t^2 / 2, leave the start at rate 0, so a
+    formula's rate there does not say which it follows; nor does a formula with no real rate at the start. The
+    premise is then not decided, with the reason, where accepting either solution would pass it by default."""
+    from types import SimpleNamespace
+    tr = _rate1([(Fr(0), Fr(2), ("T", 1, None, [(("q", 2), Fr(1))]))])
+    tr[3]["p"] = Fr(2)
+    ctx = R.Context(tr)
+    half = ("*", (("n", Fr(1, 2)), ("^", ("s", 2), ("n", Fr(1, 2))), ("^", ("s", 1), ("n", Fr(2)))))
+    unreal = ("^", ("+", (("s", 1), ("n", Fr(-1)))), ("n", Fr(1, 2)))   # sqrt(t - 1): not real near t = 0
+    ctx.sol[0] = SimpleNamespace(n=("+", (("s", 3), half)) if case == "rate 0" else unreal)
+    env = {1: R.mp(3), 2: R.mp(4), 3: R.mp(2)}
+    why = R.BRANCH_ZERO if case == "rate 0" else R.BRANCH_UNREAD
+    with mpmath.workdps(R.DPS):
+        assert R._branch1(ctx, 0, ctx.rel[0], env, R.mp(0)) == (0, why)
+        assert R._rate1_real(ctx, 0, ctx.rel[0], env) == (None, why)
+
+
+def test_an_even_law_s_solution_may_turn_at_a_branch_point_and_reach_the_other_side():
+    """(dy/dt)^2 = 1 - u^2 from u = 1/2 at t = 0: the solution going up, u = sin(t + pi/6), reaches the root u = 1 at
+    t = pi/3 with rate 0, where it may stop or turn back down (sin does), so a u below the start is not decided on it.
+    (dy/dt)^2 = 1 + u^2 has no root above the start: going up, it never comes back to a u below."""
+    one, half = mpmath.mpf(1), mpmath.mpf(1) / 2
+    with mpmath.workdps(50):
+        turns = P.Law1({Fr(0): one, Fr(2): -one}, {Fr(0): one}, Fr(1, 2))
+        with pytest.raises(P.Undecided, match="branch point"):
+            turns.premise_u(half, 0, mpmath.mpf(0), 1)
+        assert turns.premise_u(half, 0, mpmath.mpf(0), -1) is True
+        assert P.Law1({Fr(0): one, Fr(2): one}, {Fr(0): one}, Fr(1, 2)).premise_u(half, 0, mpmath.mpf(0), 1) \
+            == (False, "never reached")
+
+
+def test_an_even_law_with_its_branch_not_read_is_decided_where_both_solutions_say_no():
+    """(dy/dt)^2 = (1 + u^2)^2 from u = 0 at t = 0: its two solutions, u = +-tan(t), both blow up at t = pi/2. Without
+    the formula's branch, t = 2 is decided (no real solution there on either), t = 1 is not (both are real there)."""
+    one = mpmath.mpf(1)
+    with mpmath.workdps(50):
+        law = P.Law1({Fr(0): one, Fr(2): 2 * one, Fr(4): one}, {Fr(0): one}, Fr(1, 2))
+        assert law.premise_t(mpmath.mpf(0), 0, mpmath.mpf(2)) == (False, "blow-up")
+        with pytest.raises(P.Undecided, match="unread"):
+            law.premise_t(mpmath.mpf(0), 0, one, 0, "unread")
+
+
+def test_a_point_before_the_law_s_start_is_outside_its_premises():
+    """dy/dt = q2 from q3 at t0 = q4: the law starts at q4 and claims nothing before it. y = q3 + q2 |t - q4| is its
+    solution from the start on and not before; a point with t < q4 is not checked (counted apart, before the start).
+    The checker draws a time read against a start from that start on (the start plus a positive leaf), so every
+    point it draws counts: the law passes on its points without extra ones. Checked before the start, points fail."""
+    from types import SimpleNamespace
+    tr = _rate1([(Fr(0), Fr(0), ("T", 1, None, [(("q", 2), Fr(1))]))])
+    tr[3]["t0"] = ("q", 4)
+    ctx = R.Context(tr)
+    since = ("f", "abs", ("+", (("s", 1), ("*", (("n", Fr(-1)), ("s", 4))))))
+    ctx.sol[0] = SimpleNamespace(n=("+", (("s", 3), ("*", (("s", 2), since)))))
+    q = next(iter(ctx.rel))
+    with mpmath.workdps(R.DPS):
+        assert R._point(ctx, {1: Fr(1), 2: Fr(2), 3: Fr(3), 4: Fr(5)}, only={q})[q] == R.BEFORE
+        assert R._point(ctx, {1: Fr(6), 2: Fr(2), 3: Fr(3), 4: Fr(5)}, only={q})[q] != R.BEFORE
+    assert R._starts(ctx) == [(1, 4)]
+    law = R.check(tr, rng=np.random.default_rng(3), ctx=ctx, extra_points=0)["laws"][0]
+    assert law["verdict"] == "pass" and law["before"] == 0 and law["points"] >= 16
+
+
+@pytest.mark.parametrize("case", ["odd", "odd, wrong", "even, its branch down", "even, its branch up"])
+def test_solved_for_t_only_times_from_the_start_on_count(case):
+    """Solved for t, a point's time on the law is a time from the start on. dy/dt = q2 from q3 at t = 0 reaches y < q3
+    only before the start: t = (y - q3) / q2 gives that time, and such a point has no time on the law (never reached,
+    counted apart), while t = (q3 - y) / q2 gives y > q3 a time before the start, which the law reaches after it: a
+    miss. (dy/dt)^2 = q2 has two solutions, y = q3 +- sqrt(q2) t, and a formula follows one, the direction of its
+    dt/dy at the start: t = (q3 - y) / sqrt(q2) the one down, on which y > q3 is never reached; the solver's, up, on
+    which y < q3 is not. Both pass, with those points counted apart; times before the start checked as any other,
+    the other solution continued backward meets them and nothing is counted apart."""
+    from types import SimpleNamespace
+    tr = _rate1([(Fr(0), Fr(0), ("T", 1, None, [(("q", 2), Fr(1))]))], role="independent")
+    if case.startswith("even"):
+        tr[3]["p"] = Fr(2)
+    ctx = R.Context(tr)
+    if case in ("odd, wrong", "even, its branch down"):
+        rate = ("s", 2) if case == "odd, wrong" else ("^", ("s", 2), ("n", Fr(1, 2)))
+        ctx.sol[1] = SimpleNamespace(n=("*", (("+", (("s", 3), ("*", (("n", Fr(-1)), ("s", 0))))),
+                                              ("^", rate, ("n", Fr(-1))))))
+    law = R.check(tr, rng=np.random.default_rng(4), ctx=ctx)["laws"][0]
+    if case == "odd, wrong":
+        assert law["verdict"] == "fail" and law["checks"]["integrated value"][1] > 0
+    else:
+        assert law["verdict"] == "pass" and law["past"].get(R.NEVER_REACHED, 0) > 0
+
+
 def test_a_solution_beyond_the_bound_leaves_a_too_large_order1_formula_undecided():
     """dy/dt = q2 y from q3 = 1: the solution exp(q2 t) at q2 t = 2 10^6 is about 2^2885390, beyond the magnitudes the
     checker evaluates, so a formula too large to evaluate there is not a fail; at q2 t = 1 it is within them, and a
@@ -935,12 +1158,14 @@ def test_formulas_through_the_start_pass_where_principal_roots_fail(monkeypatch)
     """Draws whose formula changes when even roots are inverted through the start: 76 of 1,700 seeds in each of four
     configurations, and 77 of a second seed series (3,000 draws, 1,000 with bound units, 800 networks) whose formula or
     random stream changes. Solved on the principal branch, every formula that differs in value from the one through
-    the start fails the checker, already at the points drawn before any extra point; solved through the start, no law
-    of any of them fails. One draw holds a rate law whose terms of equal exponents cancel (dt/dy = -q2 y + q2 y), which
+    the start fails the checker, at the points drawn before any extra point, or, for two draws whose law reads its
+    time from a balance (an intermediate, not drawn from the start on as a time leaf is, and before the start at most
+    of those points, which are not checked), once the law has its extra points; solved through the start, no law of
+    any of them fails. One draw holds a rate law whose terms of equal exponents cancel (dt/dy = -q2 y + q2 y), which
     the solver now refuses."""
     rows = [json.loads(line) for line in START_BRANCH.read_text().splitlines()]
     solve = D._solve
-    counts = {"differs": 0, "refused": 0}
+    counts = {"differs": 0, "refused": 0, "extra": 0}
     for k, row in enumerate(rows):
         tr = _decode(row["tr"])
         if row["values"] == "refused":
@@ -954,9 +1179,12 @@ def test_formulas_through_the_start_pass_where_principal_roots_fail(monkeypatch)
             with monkeypatch.context() as m:
                 m.setattr(D, "_solve", lambda *a, **kw: solve(*a, **{**kw, "at": None}))
                 old = R.check(tr, rng=np.random.default_rng([11, k]), extra_points=0)
+                if old["verdict"] != "fail":                   # short of points from the start on: with its extra points
+                    old = R.check(tr, rng=np.random.default_rng([11, k]))
+                    counts["extra"] += 1
             counts["differs"] += 1
             assert old["verdict"] == "fail", (k, old["verdict"])
-    assert len(rows) == 153 and counts["differs"] == 97 and counts["refused"] == 1
+    assert (len(rows), counts) == (153, {"differs": 97, "refused": 1, "extra": 2})
 
 
 def test_like_terms_cancel_and_combine_whatever_they_hold():

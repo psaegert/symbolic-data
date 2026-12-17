@@ -75,6 +75,13 @@ class Skip(Exception):
     """A value at this point is not real or not finite."""
 
 
+class Pole(Skip):
+    """A division by exactly zero (a power of 0 with a negative exponent): the formula or the law has a pole or a
+    removable singularity at this point of its inputs ((e^(k t) - 1) / k at k = 0), a set of measure zero that decides
+    nothing about the formula: counted apart (POLE), never a fail. A value not real on an open set (an even root of a
+    negative number, a log of one) is not such a point."""
+
+
 class TooLarge(Skip):
     """A value beyond 2^MAG_MAX in magnitude (or a trigonometric argument beyond 2^TRIG_MAX): far outside any float,
     and costly to evaluate. Such points are skipped and counted apart (never read as a law without real points)."""
@@ -106,6 +113,8 @@ def _real(v):
 JITTER = {"eps": 0, "pattern": 0}   # a relative change of every float literal (the float error a check can carry)
 FLOAT_PATTERNS = 4                   # patterns of directions in which the literals move, for a check's float floor
 FLOAT_SHRINK = (1, 2 ** 4, 2 ** 8, 2 ** 12)   # divisors of FLOAT_EPS, tried in turn where no pattern evaluates
+SATURATED = 1e-3   # a miss whose residual the moves shift by this share of its scale may be past their linear regime
+DEEP_SHRINK = tuple(2 ** k for k in range(16, 129, 16))   # further divisors of FLOAT_EPS for such a miss (_deep_floor)
 
 
 def _jitter_sign(x):
@@ -147,7 +156,7 @@ def _value(n, env):
     if k == "n":
         v = mp(n[1])
         if JITTER["eps"] and isinstance(n[1], float):
-            v *= 1 + JITTER["eps"] * _jitter_sign(n[1])
+            v *= 1 + mpmath.mpf(JITTER["eps"]) * _jitter_sign(n[1])   # in mpmath: a move below 1e-16 is not lost
         return v
     if k == "pi":
         return +mpmath.pi
@@ -163,15 +172,23 @@ def _value(n, env):
             out *= value(f, env)
         return _real(out)
     if k == "^":
-        return _pow(value(n[1], env), value(n[2], env))
+        b, e = value(n[1], env), value(n[2], env)
+        if b < 0 and n[2][0] == "n" and isinstance(n[2][1], Fr) and abs(n[2][1]) == CUBE_ROOT:
+            return -_pow(-b, e)                                # written as rootn(b, 3): the real cube root
+        return _pow(b, e)
     if k == "f":
         return _fn(n[1], value(n[2], env))
     raise Unsupported(k)
 
 
+CUBE_ROOT = Fr(1, 3)   # x^(+-1/3) is written as rootn(x, 3) (expr._pre), real for x < 0 as the written form reads it
+
+
 def _pow(b, e):
-    if b == 0 and e <= 0:
-        raise Skip
+    if e == 0:
+        return mpmath.mpf(1)                                   # a factor of exponent 0 is absent: t^0 = 1 at t = 0 too
+    if b == 0 and e < 0:
+        raise Pole
     if b < 0 and e != int(e):
         raise Skip
     if b != 0 and abs(e) * abs(mpmath.log(abs(b), 2)) > MAG_MAX:
@@ -320,6 +337,9 @@ class Context:
                 except TooLarge as ex:
                     self.why[q] = SMALL if isinstance(ex, TooSmall) else LARGE
                     raise
+                except (Pole, ZeroDivisionError) as ex:
+                    self.why[q] = POLE
+                    raise Pole from ex
             except Skip:
                 failed.add(q)
                 raise
@@ -559,16 +579,33 @@ def _rate1_real(ctx, q, node, env, large=False):
         u0, t0, _ = _start1(ctx, q, node, env, rv, py)
         with mpmath.workdps(PATH_DPS):
             if role == "dependent":
-                out = law.premise_t(u0, t0, env[d["t"][1]])
+                out = law.premise_t(u0, t0, env[d["t"][1]], *(_branch1(ctx, q, node, env, t0) if law.even else (0,)))
                 if large and out is True and not law.within(u0, t0, env[d["t"][1]], MAG_MAX - 1):
                     out = False, "beyond the magnitude bound"
             else:
-                out = law.premise_u(u0, t0, env[d["y"][1]] - rv)
+                out = law.premise_u(u0, t0, env[d["y"][1]] - rv,
+                                    *(_branch1(ctx, q, node, env, u0 + rv) if law.even else (0,)))
     except P.Undecided as ex:
         return None, ex.reason
     except (P.NotReal, KeyError):
         return None, "not real"
     return out
+
+
+BRANCH_ZERO, BRANCH_UNREAD = "branch not read: rate 0 at the start", "branch not read: no formula rate at the start"
+
+
+def _branch1(ctx, q, node, env, at):
+    """(sign, why): the sign of the formula's own rate y' at the law's start, which picks which of the two solutions
+    of an even numerator it follows: dy/dt at t = t0 (at) in the dependent role, dt/dy at y = y0 (at) solved for t
+    (dt/dy has the sign of y'). 0 where it is not read, with the reason: the rate is 0 there (g(t0) = 0, a start both
+    solutions leave at rate 0), or the formula has no real rate there."""
+    var = node[3]["t" if node[2] == "dependent" else "y"][1]
+    try:
+        sg = _sgn(_real(_d(lambda v: value(ctx.sol[q].n, {**env, var: v}), at, 1)))
+    except (Skip, ZeroDivisionError, KeyError):                # TooLarge included
+        return 0, BRANCH_UNREAD
+    return sg, BRANCH_ZERO
 
 
 def _rates(ctx, q, node, env, d):
@@ -677,18 +714,24 @@ def _integrated1(ctx, q, node, env, rv, py):
     the formula's value against the start at every point. Returns the check (VALUE, residual, scale); a point past
     the time the solution blows up or leaves its domain (VALUE past blow-up / domain end, counted apart) or goes
     extinct (VALUE past extinction, as the rate law's); (VALUE, reason) where the path does not decide the point.
-    Solved for t, a point whose y the solution never reaches (beyond an obstacle it does not pass, or past its end)
-    has no time on the law at all: counted apart (VALUE past NEVER_REACHED); one it reaches, at another time than
-    the formula's (past its end, say), is a miss."""
+    Solved for t, a point whose y the solution never reaches from the start on (beyond an obstacle it does not pass,
+    past its end, or only before the start) has no time on the law at all: counted apart (VALUE past NEVER_REACHED);
+    one it reaches, at another time than the formula's (past its end, or before the start, say), is a miss."""
     d = node[3]
     try:
         law = law1(d, env)
         u0, t0, du0 = _start1(ctx, q, node, env, rv, py)
         yv, tv = env[d["y"][1]], env[d["t"][1]]
         with mpmath.workdps(PATH_DPS):
+            branch = _branch1(ctx, q, node, env, u0 + rv) if law.even and node[2] == "independent" else (0,)
+            if node[2] == "independent" and _before(tv, t0):    # a time before the start: outside the premises
+                reached = law.premise_u(u0, t0, yv - rv, *branch)
+                if reached is not True:                         # not reached from the start on: no time for the point
+                    return (f"{VALUE} past {NEVER_REACHED}", mpmath.mpf(1), mpmath.mpf(1))
+                return (VALUE, mpmath.mpf(1), mpmath.mpf(1))    # reached after the start: the formula's time is wrong
             out = law.check(u0, t0, yv - rv, tv, abs(yv) + abs(rv), du0, TOL)
             if node[2] == "independent" and out[0] in ("past", "beyond"):   # is the point's y reached at all?
-                reached = law.premise_u(u0, t0, yv - rv)
+                reached = law.premise_u(u0, t0, yv - rv, *branch)
                 if reached is not True:                         # never: the law has no time for the point
                     return (f"{VALUE} past {NEVER_REACHED}", mpmath.mpf(1), mpmath.mpf(1))
                 out = ("beyond", None)                          # reached, at another time than the formula's
@@ -709,13 +752,16 @@ NEVER_REACHED = "never reached"           # solved for t: a point's y the soluti
 
 def _coefficient(ctx, q, leaves, res):
     """A law solved for a coefficient whose value check still misses at the point (after more digits and its float
-    floor): is there a value of the coefficient that puts the point on the law's solution through the start? Where
-    there is, the formula gives the wrong one, and the miss stays a fail. Where there is none, the premise has no
+    floor), or that its float floor leaves undecided: is there a value of the coefficient that puts the point on the
+    law's solution through the start? Where the formula's value is within TOL of such a value (order 1, _backward1),
+    the check holds by that backward error. Where there is one and the formula's is not near it, the formula gives the
+    wrong one, and the miss stays a fail (an undecided check stays undecided). Where there is none, the premise has no
     solution at the point: the formula is real where no coefficient is, and the point is counted apart (VALUE past
     NO_COEFFICIENT), as a value past a blow-up is. Where that is not decided, the miss is not decided either (never a
     pass). Decided once per point, at the working precision, within the law's step budget."""
     n = ctx.rel[q]
-    miss = [i for i, c in enumerate(res) if len(c) > 2 and c[0] == VALUE and not _ok(c)] if isinstance(res, list) else []
+    miss = [i for i, c in enumerate(res) if c[0] == VALUE and (len(c) > 2 and not _ok(c) or c[1:] == ("float",))] \
+        if isinstance(res, list) else []                       # a miss, or a check its float floor leaves undecided
     if not miss:
         return res
     on, TRACK["on"] = TRACK["on"], False
@@ -724,16 +770,19 @@ def _coefficient(ctx, q, leaves, res):
         with mpmath.workdps(DPS):
             env = ctx.values({x: mp(v) for x, v in leaves.items()})
             exists = (_coefficient1 if n[0] == "R1" else _coefficient2)(ctx, q, n, env)
+            back = _backward1(n, env, exists) if isinstance(exists, list) else None
         why = "coefficient not decided"
     except P.Undecided as ex:                                  # the step budget is spent
-        exists, why = None, ex.reason
+        exists, why, back = None, ex.reason, None
     except (Skip, ZeroDivisionError, KeyError):
-        exists, why = None, "coefficient not decided"
+        exists, why, back = None, "coefficient not decided", None
     finally:
         TRACK["on"] = on
         if q in ctx.budget:
             ctx.budget[q] = P.STEPS["left"]
         P.STEPS["left"] = None
+    if back is not None:                                       # the formula's value is within TOL of one that reaches
+        return [back if i in miss else c for i, c in enumerate(res)]
     if exists:
         return res
     out = list(res)
@@ -743,7 +792,8 @@ def _coefficient(ctx, q, leaves, res):
 
 
 def _coefficient1(ctx, q, node, env):
-    """Order 1 (see _coefficient): True, False, or None (not decided). Decided where the law is a single power,
+    """Order 1 (see _coefficient): the values of C that put the point on a solution (a non-empty list), False, or None
+    (not decided). Decided where the law is a single power,
     y'^p = C u^a t^b, from a start given as data (not a phase): C is affine in the coefficient (a factor of the first
     term's), so it takes every real value as the coefficient does, and the obstacles of f (all at u = 0) do not move
     with it. A point beyond one of them from the start is on no solution through the start. Otherwise the relation
@@ -777,6 +827,7 @@ def _coefficient1(ctx, q, node, env):
         else:
             mags = [mpmath.sign(x) * abs(x) ** e]
         signs = (1, -1) if unit.even or (E.denominator == 1 and E % 2 == 0) else (1,)
+        found = []
         for m in mags:
             for sg in signs:
                 C = sg * m
@@ -784,8 +835,32 @@ def _coefficient1(ctx, q, node, env):
                     continue
                 out = P.Law1({a: C}, {b: one}, E).check(u0, t0, u, t, du, du0, TOL)
                 if out[0] == "value" and _holds(out[1], out[2]):
-                    return True
-    return False
+                    found.append(C)
+    return found or False
+
+
+def _backward1(node, env, Cs):
+    """The coefficient's backward error for an order-1 value check that misses (_coefficient), as the inverse check
+    has (_backward): the law's single power has the coefficient C, affine in the law's coefficient p where p is a
+    factor of one term, to the first power; each C that puts the point on a solution through the start (Cs, from
+    _coefficient1) gives the p* that does. The composition can be ill-conditioned where the formula is not: a rate
+    that cancels 10^27 to 10^6 carries the rounding of a folded float literal (1 / 1.1 as a float) at its whole size,
+    and the solution through the start with it misses the point by everything. Where the formula's p is within TOL of
+    a p*, the check (VALUE, p - p*, |p| + |p*|) holds; else None."""
+    d, p = node[3], node[3]["param"][1]
+    hit = [T for _, _, T in d["terms"] if any(b == ("q", p) for b, _ in T[3])]
+    if len(hit) != 1 or [x for b, x in hit[0][3] if b == ("q", p)] != [1]:
+        return None
+    alpha = term_value(hit[0], {**env, p: mpmath.mpf(1)})
+    beta = mpmath.fsum(term_value(T, env) for _, _, T in d["terms"] if T is not hit[0])
+    if not alpha or not mpmath.isfinite(alpha):
+        return None
+    for C in Cs:
+        ps = (C - beta) / alpha
+        c = (VALUE, env[p] - ps, abs(env[p]) + abs(ps))
+        if _ok(c):
+            return c
+    return None
 
 
 def _inverse(ctx, q, d, env, yv, tv):
@@ -883,14 +958,14 @@ def _own_residual(sol, d, env, for_t, t0, tv):
     return rate - root, abs(rate) + mpmath.fsum(abs(x) for x in parts) ** mp(Fr(pw.denominator, pw.numerator))
 
 
-def _float_moves(measure, valid=lambda r: True):
+def _float_moves(measure, valid=lambda r: True, shrink=FLOAT_SHRINK):
     """measure() with every float literal moved by FLOAT_EPS / s, once per pattern of directions, keeping the results
     that evaluate (no Skip) and are valid; for the first s in FLOAT_SHRINK at which any is kept. Returns (results, s);
     a floor is s times the largest move of a residual over them, the move scaled back to FLOAT_EPS (linearly). Where
     a value is steep in a literal (sin of an argument near 10^16, which 9 ulp of a literal turn by a few radians),
     every pattern at FLOAT_EPS can take a value out of its domain or the check onto another branch; a smaller move
     then measures the same float error. ([], 1) where no move evaluates."""
-    for s in FLOAT_SHRINK:
+    for s in shrink:
         out = []
         for pattern in range(FLOAT_PATTERNS):
             JITTER["eps"], JITTER["pattern"] = FLOAT_EPS / s, pattern
@@ -1090,6 +1165,8 @@ def _integrated2(ctx, q, node, env, rv):
     if sol is None:
         return (VALUE, "no start")
     tv, yv = env[d["t"][1]], env[d["y"][1]]
+    if _before(tv, 0):                                         # solved for t, a time before the start (t = 0)
+        return (VALUE, "before the start")
 
     def run():
         return _propagated2(d, G, sol, env, tv)
@@ -1282,8 +1359,9 @@ def _ok(c):
 PRECISIONS = (DPS, 160, 640)    # a check that fails is evaluated again at more digits before it counts as failing
 MAX_DPS = 50000                 # the most digits a check is evaluated at, for points with values beyond 10^600
 FLOAT_EPS = 1e-15               # relative move of every float literal that measures a check's float error (about 9 ulp)
-UPSTREAM, OWN, LARGE = "upstream", "own", "large"   # why a law is not evaluable at a point: an input is not real
-# there, its own value is not, or a value is too large (TooLarge)
+UPSTREAM, OWN, LARGE, POLE = "upstream", "own", "large", "pole"   # why a law is not evaluable at a point: an input
+# is not real there, its own value is not, a value is too large (TooLarge), or a division by exactly zero (Pole)
+BEFORE = "before the start"   # the point's time is before the law's start: outside the premises, not checked
 SMALL = "small"             # a value below 2^-MAG_MAX where the law has a solution: not decided (never a fail)
 LARGE_MISS = "large miss"   # a check misses while values exceed 2^MAG_MAX: the miss is not decided (_settle)
 CAP = "cap"                 # the law's step budget is spent (check's cap)
@@ -1317,8 +1395,12 @@ def _evaluate_within(ctx, q, n, env):
             return RULES[n[0]](ctx, q, n, env)
         except TooLarge as ex:
             why = SMALL if isinstance(ex, TooSmall) else LARGE
-        except (Skip, ZeroDivisionError):                      # a value the check needs is not real (or infinite) here
+        except (Pole, ZeroDivisionError):                      # a division by exactly zero: a single point (Pole)
+            why = POLE
+        except Skip:                                           # a value the check needs is not real (or infinite) here
             why = OWN
+    if why == POLE:
+        return POLE
     if why == SMALL:                                           # a value below 2^-MAG_MAX: the formula's may be moderate
         res = _wider(ctx, q, n, env)
         if isinstance(res, list) and all(_ok(c) for c in res):
@@ -1384,7 +1466,7 @@ def _point(ctx, leaves, only=None, sides=None):
     for q, n in ctx.rel.items():
         if only is not None and q not in only:
             continue
-        out[q] = _evaluate(ctx, q, n, env)
+        out[q] = BEFORE if _before_start(n, env) else _evaluate(ctx, q, n, env)
     if ctx.root not in env:
         out[None] = UPSTREAM
     else:
@@ -1396,6 +1478,25 @@ def _point(ctx, leaves, only=None, sides=None):
         except Skip:
             out[None] = OWN
     return out
+
+
+def _before_start(node, env):
+    """Is the point outside the derivation's premises for this law: its time before the law's start (t < t0; an
+    order-2 law starts at t = 0), where t is given (the dependent and parameter roles)? Such a point is not checked
+    (BEFORE, counted apart): the law makes no claim there."""
+    if node[0] not in ("R1", "R2") or node[2] == "independent":
+        return False
+    d = node[3]
+    try:
+        t0 = env[d["t0"][1]] if d.get("t0") is not None else 0
+        return _before(env[d["t"][1]], t0)
+    except KeyError:
+        return False
+
+
+def _before(t, t0):
+    """Is time t before the law's start t0 (outside the derivation's premises)?"""
+    return t < t0
 
 
 def _settle(compute, res=None, precisions=PRECISIONS, floor=True):
@@ -1439,7 +1540,43 @@ def _settle(compute, res=None, precisions=PRECISIONS, floor=True):
         for c in m:
             if len(c) > 2 and c[0] in names:
                 moved.setdefault(c[0], []).append(c[1])
-    return [c if _ok(c) or c[0] not in moved else (*c[:3], s * max(abs(v - c[1]) for v in moved[c[0]])) for c in res]
+    out = []
+    for c in res:
+        if _ok(c) or c[0] not in moved:
+            out.append(c)
+            continue
+        move = max(abs(v - c[1]) for v in moved[c[0]])
+        floor = s * move
+        if move >= SATURATED * c[2]:                           # maybe past the linear regime: measured deeper
+            floor = _deep_floor(compute, c[0], c[2], ladder[-1] if ladder else precisions[0])
+            if floor >= c[2]:                                  # the literals' rounding alone spans the whole scale
+                out.append((c[0], "float"))
+                continue
+        out.append((*c[:3], floor))
+    return out
+
+
+def _deep_floor(compute, name, scale, dps):
+    """The float floor of a miss whose residual the moves at FLOAT_EPS shift by SATURATED of its scale or more, where
+    a move need not be linear in the literals (cos of a phase near 10^28, which 9 ulp of a literal turn by 10^13
+    radians, moves by anything up to 2, so the largest move over the patterns falls short of the residual or exceeds
+    it by chance): the moves at FLOAT_EPS / s for s in DEEP_SHRINK, at digits that resolve them, until one is below
+    SATURATED of the scale; s times it. Infinite where none is. A floor of the check's whole scale or more decides
+    nothing: the check is not decided at the point (_settle)."""
+    for s in DEEP_SHRINK:
+        with mpmath.workdps(dps + int(math.log10(s)) + 10):
+            try:
+                base = compute()
+            except (Skip, ZeroDivisionError):                  # TooLarge included
+                continue
+            b = [c[1] for c in base if len(c) > 2 and c[0] == name] if isinstance(base, list) else []
+            moves, _ = _float_moves(compute, lambda m: isinstance(m, list) and any(c[0] == name for c in m), (s,))
+        vals = [c[1] for m in moves for c in m if len(c) > 2 and c[0] == name]
+        if b and vals:
+            move = max(abs(v - b[0]) for v in vals)
+            if move < SATURATED * scale:
+                return s * move
+    return mpmath.inf
 
 
 def _magnitude(compute, dps):
@@ -1464,6 +1601,31 @@ def _leaf(rng, wide=False):
     return v * Fr(10) ** int(rng.integers(-4, 5)) if wide else v
 
 
+def _starts(ctx):
+    """(time, start) of every law read at a given time against a start, where both are leaves (an order-1 law in the
+    dependent and parameter roles with a start of its own; order 2 and a start at 0 need none: leaves are positive)."""
+    out = []
+    for n in ctx.rel.values():
+        if n[0] in ("R1", "R2") and n[2] != "independent" and n[3].get("t0") is not None:
+            t, t0 = n[3]["t"][1], n[3]["t0"][1]
+            if t in ctx.leaves and t0 in ctx.leaves:
+                out.append((t, t0))
+    return out
+
+
+def _from_starts(leaves, starts, rng, wide):
+    """Times from their laws' starts on, the derivation's premises: a time leaf drawn before a start it is read
+    against is drawn again past the latest of its starts, by a positive leaf, so that the points of a law are not
+    spent before its start (where they are not checked). A time that is itself a start is settled first; the passes
+    are bounded, and a time left before its start is counted apart at the point (`before`)."""
+    for _ in range(len(starts)):
+        late = sorted({t for t, t0 in starts if leaves[t] < leaves[t0]})
+        if not late:
+            return
+        for t in late:
+            leaves[t] = max(leaves[t0] for u, t0 in starts if u == t) + _leaf(rng, wide)
+
+
 CAP_STEPS = 2_000_000   # default step budget per law: path integrand values, bisection steps, scan points
 
 
@@ -1473,7 +1635,8 @@ def check(tr, e=None, rng=None, min_points=16, max_points=32, extra_points=1000,
     entry per law: q, kind, role, holds, fails, skipped, own, float, verdict, worst relative residual, checks: {name:
     [holds, fails]}), composition (the same fields), notes.
 
-    Points alternate between narrow leaves and leaves spread over eight decades. Sweeps of every law run until each
+    Points alternate between narrow leaves and leaves spread over eight decades; a time read against a law's start is
+    drawn from that start on (the start plus a positive leaf), where the law makes its claim. Sweeps of every law run until each
     law is evaluated at min_points points (at most max_points sweeps). A law still short of min_points, or an order-1
     law whose start-against-reference sign was unknown when it was solved and that is evaluated on fewer than
     side_points points of a side, then gets up to extra_points more wide points of its own (laws: sides, the points
@@ -1507,8 +1670,11 @@ def check(tr, e=None, rng=None, min_points=16, max_points=32, extra_points=1000,
     side_count = {q: {1: 0, -1: 0} for q in ctx.sides}
     side_tried = {q: {1: 0, -1: 0} for q in ctx.sides}
 
+    starts = _starts(ctx)
+
     def sweep(only, wide):
         leaves = {q: _leaf(rng, wide) for q in ctx.leaves}
+        _from_starts(leaves, starts, rng, wide)
         sides = {}
         with mpmath.workdps(DPS):
             first = _point(ctx, leaves, only=None if only is None else only - {None}, sides=sides)
@@ -1554,7 +1720,7 @@ VERDICTS = ("fail", "undecided", "no real point", "unevaluated", "extinction", "
 
 def _rec(q, kind, role):
     return {"q": q, "kind": kind, "role": role, "points": 0, "holds": 0, "fails": 0, "extinct": 0, "skipped": 0,
-            "own": 0, "large": 0, "float": 0, "worst": 0.0, "checks": {}, "undecided": {}, "premise": {}, "past": {}}
+            "own": 0, "large": 0, "pole": 0, "before": 0, "float": 0, "worst": 0.0, "checks": {}, "undecided": {}, "premise": {}, "past": {}}
 
 
 def _count(d, key):
@@ -1571,6 +1737,8 @@ def _record(rec, results):
         rec["skipped"] += 1
         rec["own"] += results == OWN
         rec["large"] += results == LARGE
+        rec["pole"] += results == POLE
+        rec["before"] += results == BEFORE
         if results in (LARGE_MISS, CAP, SMALL):
             _count(rec["undecided"], {LARGE_MISS: "large", CAP: "cap", SMALL: "small"}[results])
         if getattr(results, "detail", None):

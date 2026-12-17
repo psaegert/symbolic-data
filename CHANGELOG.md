@@ -66,19 +66,27 @@ All notable changes to `symbolic-data` are documented here. The format follows
   propagated from y(0), y'(0) by the matrix exponential. A per-law step budget (`replay.check(..., cap=...)`) bounds
   this work deterministically. A point where the formula is not real or too large to evaluate while the law has a
   real solution there is a fail (decided exactly for balances, by the declared case for order-2 laws in the dependent
-  role, and by integration from the start for order-1 laws; other roles and kinds are not decided and are counted by
+  role, and by integration from the start for order-1 laws, an even numerator along the formula's own solution; where
+  its rate's sign at the start is not read, only a no that holds on both solutions is decided; other roles and kinds are not decided and are counted by
   reason). Solved for a coefficient, a value-check miss is a fail only where some value of the coefficient reaches
-  the point (exactly for an order-1 law of a single power, by a scan of the coefficient for order 2); a point no value
+  the point (exactly for an order-1 law of a single power, by a scan of the coefficient for order 2), and holds where
+  the formula's coefficient is within TOL of such a value (order 1: its backward error); a point no value
   reaches is counted apart (`no coefficient value`), and one not decided is `undecided`. Solved for t, a point
-  whose y the solution never reaches is counted apart (`never reached`). A value below 2^-131071
-  is evaluated once more with a wider bound, and is not decided (`small`) where the law has a solution there. A
-  coefficient's value is judged by its backward error
-  where the solution is ill-conditioned in it, and on both solutions of an autonomous law with an even rate power,
-  the reflected one only where its own residual holds. Derivatives take a step scaled to the variable (fixed up to 1, relative above). A miss is
+  whose y the solution never reaches from the start on is counted apart (`never reached`), unless an even law's
+  solution may turn back at a root of the rate on its way (`branch point`, not decided); a point whose time is
+  before its law's start is not checked for that law (`before`), and a time leaf read against a start is drawn from
+  that start on (the start plus a positive leaf), so a law's points are not spent before its start. Formulas are evaluated as written (x^(1/3)
+  as rootn, real for x < 0); a factor of exponent 0 is 1 at 0 too; a division by exactly zero is counted apart
+  (`pole`). A value below 2^-131071 is evaluated once more with a wider bound, and is not decided (`small`) where the
+  law has a solution there. A coefficient's value is judged by its backward error where the solution is
+  ill-conditioned in it, and on both solutions of an autonomous law with an even rate power, the reflected one only
+  where its own residual holds. Derivatives take a step scaled to the variable (fixed up to 1, relative above). A miss is
   evaluated again at more digits, up to as many as the check's own values that enter a sum have, before it counts;
   values beyond the magnitude bound only inside products size nothing, and a miss where they enter a sum is not
   decided (the law is `undecided`). A float floor where every move of the literals
-  leaves the domain is measured at smaller moves, scaled back. New relation kinds
+  leaves the domain is measured at smaller moves, scaled back; a floor is measured where the moves are linear in
+  the literals (moved in exact arithmetic), and one that reaches the check's own scale leaves the point not decided
+  (`float`; the law is `undecided`). New relation kinds
   register a rule in `replay.RULES`.
 - **Power-law noise levels**: `noise.level` and `noise.x.level` accept `{name: power, lo, hi, exponent}`, a level
   density proportional to `level ** exponent` on `[lo, hi]`, and `{name: loguniform, lo, hi}` (see

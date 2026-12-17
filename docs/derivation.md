@@ -291,7 +291,12 @@ at most 1 and relative to it above. A fixed step rounds away at large values (t 
 and a relative step at a tiny value (10^-4000) is too small for a solution that varies on a scale near 1 there; in
 both cases the derivative comes out 0. Points are random positive rationals for the leaves (the generator takes
 every input quantity to be positive), alternating between p/q with p, q in 1..30 and the same spread over eight
-decades, with every intermediate computed from its own law. Every law is evaluated at 16 points or more where it is
+decades, with every intermediate computed from its own law. The checker checks a law where the derivation's own
+premises hold: positive leaves, the generator's own constants, and times from the law's start on. A time leaf read
+against a start that is a leaf is drawn from that start on: drawn before it, it is drawn again as the start plus a
+positive leaf (past the latest start, where laws of different starts share it). A point whose time is still before
+a law's start (t < t0; an order-2 law starts at t = 0) is not checked for that law and is counted apart (`before`):
+the law makes no claim there. Every law is evaluated at 16 points or more where it is
 real at all: up to 32 sweeps of all laws, then up to 1,000 wide points for each law still short.
 
 An order-1 law whose start-against-reference sign (y0 - r) was unknown when it was solved needs 4 points on each side
@@ -316,8 +321,14 @@ orders of magnitude more, and a residual without float literals gets no floor). 
 patterns of directions, and the floor is the largest move of that check over the patterns that evaluate it. Where
 every pattern takes a value out of its domain or the check onto another branch (sin of an argument near 10^16, which a move of 1e-15 turns by several radians), the moves
 are made 16, 256, then 4,096 times smaller, and the first that evaluates gives the floor, scaled back to 1e-15
-linearly. Such a floor can reach the check's own scale, and the point then decides nothing; the law is decided at
-its other points. Holds within the floor are counted per law (`float`).
+linearly. A floor is measured where the moves are linear in the literals: where they shift the residual by a
+thousandth of the check's scale or more (cos of a phase near 10^28, which a move of 1e-15 turns by 10^13 radians,
+moves by anything up to 2, so the largest move over the patterns can fall short of the residual or exceed it by
+chance), the moves are made 2^16, 2^32, ..., 2^128 times smaller, at digits that resolve them, until one shifts it by
+less, and that one is scaled back. The literals move in exact arithmetic, so a move below 1e-16 is not lost to double
+rounding. A floor that reaches the check's own scale decides nothing (every residual the check can have lies within
+it): the point is not decided (`float`), and the law cannot pass (`undecided`). Holds within a smaller floor are
+counted per law (`float`).
 
 A law solved for a coefficient checks the coefficient's value at the point against the law's solution through the
 start: the solution for y must give the point's y, or the solution for t its t. A direction that misses is judged by
@@ -359,10 +370,16 @@ solution (y = 0 and y = (k t / 2)^2 from dy/dt = k sqrt(y), y(0) = 0): not decid
 never a pass or a fail; a start on a Lipschitz root is the constant solution. The check runs in every role: the
 point's y and t are read from the leaves and the formula, and a coefficient's value from its formula.
 
-Solved for t, the point's y is given and the formula's t is checked. A point whose y the solution through the start
-never reaches (beyond an obstacle it does not pass, as y = r for dy/dt = -k (y - r)^3, whose t formula is real on
-both sides of r) has no time on the law: counted apart (`past`, `never reached`). A point it reaches, given a time
-past the solution's end, fails: the solution is there at another time.
+Solved for t, the point's y is given and the formula's t is checked, and only times from the start on count. A point
+whose y the solution through the start never reaches from the start on (beyond an obstacle it does not pass, as y = r
+for dy/dt = -k (y - r)^3, whose t formula is real on both sides of r; or only before the start, as y < y0 for
+dy/dt = k) has no time on the law: counted apart (`past`, `never reached`). A point it reaches, given a time past
+the solution's end or before the start, fails: the solution is there at another time. For an even numerator the two
+solutions leave the start toward the two sides of y0, and a formula follows one, the direction of its dt/dy at the
+start: a point on the other side is never reached on it (counted apart), unless that solution reaches a root of f
+on its way, where it may turn back (`branch point`, not decided). Where that direction is not read, only a no that
+holds on both solutions is decided (the side toward the point has no real rate, as for y'^2 = -k y from y0 > 0); a
+point either solution reaches is not decided.
 
 Solved for a coefficient, a point that misses is a fail only where some value of the coefficient puts it on the
 solution through the start: the formula then gives the wrong one. Where none does, the law itself has no solution at
@@ -370,7 +387,12 @@ the point, and a formula real there is counted apart (`past`, `no coefficient va
 For an order-1 law of a single power, y'^p = C u^a t^b, this is decided exactly: C is affine in the coefficient, so it
 takes every real value, and the obstacles of f lie at u = 0 whatever C is; a point beyond one from the start (on
 the other side of y = r from dt/dy = k u t, say, where the formula depends on u^2 only) has no coefficient, and
-otherwise C^(-1/p) Phi_1(u) = Gamma_1(t) gives every candidate, each checked as above. For an order-2 law the
+otherwise C^(-1/p) Phi_1(u) = Gamma_1(t) gives every candidate, each checked as above. Each candidate C gives the
+coefficient's value k* that reaches the point, and where the formula's k lies within 1e-12 of one, the check holds
+by that backward error, as the inverse check does: the solution through the start with the formula's k can miss by
+everything where its rate cancels (1.1 k / A + A / B with A / B = 3e27 and the rate -6e5 carries the 1e-17 rounding
+of the float 1 / 1.1 at 3e10, under every move of the literals too). A check its float floor leaves undecided is judged
+the same way. For an order-2 law the
 coefficient is scanned, 8 steps per decade over 12 decades either side of its value and of both signs, outward from
 it, in the law's declared case; a sign change of the propagated value minus the point's, narrowed by bisection to a
 value that meets the point within 1e-12, shows a coefficient exists and the miss stays a fail. Other points that miss
@@ -408,6 +430,10 @@ spent, or a value check the path does not decide, counted per law by reason in `
 decided does not pass). `no real point` (the
 law's solution is real at no point where its inputs are), `unevaluated` (its inputs are never real, or its values lie
 beyond about 10^39456, far outside any float; such points are skipped and counted per law as `large`).
+Formulas are evaluated as they are written: x^(1/3) is written rootn(x, 3), which is real for x < 0 (x^(-1/3) is its
+inverse); other fractional powers of a negative number are not real. A factor of exponent 0 is 1, at 0 too. A division
+by exactly zero (a pole, or a removable singularity such as (e^(k t) - 1) / k at k = 0) happens at single points of
+the inputs and decides nothing about the formula: such a point is skipped and counted per law as `pole`.
 A point where the law's formula is not real, or too large to evaluate, while the law itself has a real solution there
 is a fail (`no real formula`, `formula too large`). Where that premise is not decided, the point is skipped and
 counted per law with the reason (`premise`). A point whose law's own solution lies beyond the magnitude bound too is
@@ -421,8 +447,14 @@ by); for an order-2 law in the dependent role by the condition of its declared c
 of c0 - c1^2/4, of Uc for an oscillation; it is linear, so its declared case has a real solution for every t where
 the condition holds) and by its coefficients, source and reference state being real there; and for an order-1 law by
 integrating it from its start, as in the value check: solved for y, a real solution exists at t iff the integration
-reaches t with real, finite values (a blow-up, an extinction or the end of the domain before t means none); solved
-for t, iff the solution reaches the point's y at a real time. A formula too large to evaluate fails only where every
+reaches t with real, finite values (a blow-up, an extinction or the end of the domain before t means none; for an
+even numerator, whose two solutions y' = +-|f g|^E leave the start, along the formula's own, the one with its rate's
+sign at the start; where that sign is not read, because the rate is 0 there (g(t0) = 0) or the formula has no real
+rate there, only a no that holds on both solutions is decided (neither direction has a real rate, or both
+solutions end before t), and the point is otherwise not decided, since accepting whichever solution passes would
+decide for the formula by default); solved
+for t, iff the solution reaches the point's y at a real time from the start on with a real rate on the way (for an
+even numerator, f g >= 0 on the way, along the formula's own solution). A formula too large to evaluate fails only where every
 nonzero real solution of its balance lies within the magnitudes the checker evaluates (2^-131071 to 2^131071: a
 solution too small is as far outside as one too large), or where an order-1 solution exists at t with y - r within
 them (an odd numerator; its two solutions leave an even one undecided), and only after it is evaluated once more with
