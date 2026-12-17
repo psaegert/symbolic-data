@@ -645,9 +645,49 @@ def propagate2(Uc, Vc, S, r, y0, v0, t):
     (the sum of their magnitudes: its rounding at the working precision)."""
     tick()
     M = mpmath.matrix([[0, 1, 0], [Uc, Vc, S - Uc * r], [0, 0, 0]])
-    P = mpmath.expm(M * t)
+    P = expm(M * t)
     parts = [P[0, 0] * y0, P[0, 1] * v0, P[0, 2]]
     return mpmath.fsum(parts), mpmath.fsum(abs(x) for x in parts)
+
+
+def product_steps(prec):
+    """The steps one product of 3 x 3 matrices costs at prec bits: about 3 integrand values at the path precision,
+    growing as prec^1.46 past a few thousand bits (measured: 3, 4, 6, 23 and 155 steps at 170, 3,300, 10,000, 33,000
+    and 133,000 bits)."""
+    return 3 + math.ceil(20 * (prec / 33223) ** 1.46)
+
+
+def expm(A):
+    """mpmath.expm(A) (scaling and squaring of the Taylor series, the same arithmetic), with every matrix product
+    counted against the budget (product_steps at its precision). The squarings are counted before they are done: the
+    number of them grows with the norm's binary magnitude (a time of 2^134000 needs 134000 squarings at 268000 more
+    bits), so a propagation that would take hours is not decided (Undecided("cap")) at once; one that needs more
+    steps than the budget has left is not attempted and spends nothing, so the law's other points are still checked."""
+    A = mpmath.matrix(A)
+    prec = mpmath.mp.prec
+    j = int(max(1, mpmath.mag(mpmath.mnorm(A, "inf"))))
+    j += int(0.5 * prec ** 0.5)
+    with mpmath.workprec(prec + 10 + 2 * j):
+        w = product_steps(mpmath.mp.prec)
+        if STEPS["left"] is not None and w * j > STEPS["left"]:
+            raise Undecided("cap")                             # more than the budget left: not attempted
+        tick(w * j)
+        tol = +mpmath.eps
+        A = A / 2 ** j
+        T = A
+        Y = A ** 0 + A
+        k = 2
+        while True:
+            tick(w)
+            T *= A * (1 / mpmath.mpf(k))
+            if mpmath.mnorm(T, "inf") < tol:
+                break
+            Y += T
+            k += 1
+        for _ in range(j):
+            Y = Y * Y
+    Y *= 1
+    return Y
 
 
 # ---------------------------------------------------------------- exact polynomials (lowest degree first)

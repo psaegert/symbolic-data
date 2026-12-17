@@ -39,7 +39,8 @@ Verdicts per law: ``pass`` (every check holds at every evaluated point), ``fail`
 point), ``undecided`` (none misses, but one is not decided at a point: a LARGE_MISS, the law's step budget spent
 (CAP), or a value check the path does not decide), ``extinction`` (every miss is the rate law's past the time its solution reaches the reference state, where
 y - r changes sign or touches zero between t0 and the point's t: a decay continued past zero; the law holds
-everywhere else), ``no real point`` (the law's own solution is not real at any point where its inputs are, such as q
+everywhere else; where every point lies past it, points are drawn before the extinction time, and with none found
+there the law is undecided), ``no real point`` (the law's own solution is not real at any point where its inputs are, such as q
 from q^2 + x^2 = 0), ``unevaluated`` (its inputs are never real, or its values are beyond 2^MAG_MAX, which TooLarge
 skips and counts apart). A draw takes the first verdict of fail, undecided, no real point, unevaluated, extinction,
 pass that any of its laws or its composition has.
@@ -110,15 +111,28 @@ def _real(v):
     return v
 
 
-JITTER = {"eps": 0, "pattern": 0}   # a relative change of every float literal (the float error a check can carry)
+JITTER = {"eps": 0, "pattern": 0, "only": None, "seen": None}   # a relative change of every float literal (the float
+# error a check can carry); only: move this one literal alone (_strict_floor); seen: a set that collects the float
+# literals an evaluation reads
 FLOAT_PATTERNS = 4                   # patterns of directions in which the literals move, for a check's float floor
 FLOAT_SHRINK = (1, 2 ** 4, 2 ** 8, 2 ** 12)   # divisors of FLOAT_EPS, tried in turn where no pattern evaluates
 SATURATED = 1e-3   # a miss whose residual the moves shift by this share of its scale may be past their linear regime
 DEEP_SHRINK = tuple(2 ** k for k in range(16, 129, 16))   # further divisors of FLOAT_EPS for such a miss (_deep_floor)
+EARLY_TRIES, EARLY_DECADES = 50, 30   # points drawn before the extinction time: tries, decades toward the start
+FLOAT_CAP = 400    # evaluations under moved literals per draw (all float floors of a check() together)
+FLOAT_EVALS = {"n": 0, "cap": None}   # the draw's count so far, and its cap (check() sets both)
+
+
+class FloatCapped(Exception):
+    """The draw's float-floor evaluations are spent (FLOAT_CAP): a floor still to be measured is not, and the check
+    it was for is not decided at the point (float), never a hold."""
 
 
 def _jitter_sign(x):
-    """The direction (+1 or -1) in which float literal x moves under the current pattern."""
+    """The direction (+1 or -1) in which float literal x moves under the current pattern; 0 for every literal but
+    JITTER["only"] where that is set (one literal moves alone)."""
+    if JITTER["only"] is not None:
+        return 1 if x == JITTER["only"] else 0
     return 1 if hash(x if not JITTER["pattern"] else (x, JITTER["pattern"])) & 1 else -1
 
 
@@ -155,6 +169,8 @@ def _value(n, env):
     k = n[0]
     if k == "n":
         v = mp(n[1])
+        if JITTER["seen"] is not None and isinstance(n[1], float):
+            JITTER["seen"].add(n[1])
         if JITTER["eps"] and isinstance(n[1], float):
             v *= 1 + mpmath.mpf(JITTER["eps"]) * _jitter_sign(n[1])   # in mpmath: a move below 1e-16 is not lost
         return v
@@ -608,6 +624,20 @@ def _branch1(ctx, q, node, env, at):
     return sg, BRANCH_ZERO
 
 
+def _no_rate(node, env, d):
+    """The exception for a point where the formula gives the rate y' as a division by exactly zero (dt/dy = 0): a
+    Pole where the law's own rate is infinite there (a term (y - r)^a with a < 0 at y = r, or t^b with b < 0 at
+    t = 0), a single point of the inputs that decides nothing about the formula; Skip (a rate that is not real)
+    otherwise, which fails where the law has a real solution there."""
+    if node[0] != "R1":
+        return Skip()
+    rv = term_value(d["r"], env) if d["r"] is not None else 0
+    u, t = env[d["y"][1]] - rv, env[d["t"][1]]
+    if any((a < 0 and u == 0) or (b < 0 and t == 0) for a, b, _ in d["terms"]):
+        return Pole()
+    return Skip()
+
+
 def _rates(ctx, q, node, env, d):
     """(y, t, y', y'' or None) along the solution, from the law's solution for its slot quantity."""
     y, t, role = d["y"][1], d["t"][1], node[2]
@@ -618,13 +648,13 @@ def _rates(ctx, q, node, env, d):
     elif role == "independent":
         T1 = _diff(ctx, q, env, y)
         if T1 == 0:
-            raise Skip
+            raise _no_rate(node, env, d)
         y1 = 1 / T1
         y2 = -_diff(ctx, q, env, y, 2) / T1 ** 3 if second else None
     else:
         Pt, Py = _diff2(ctx, q, env, t, y, (1, 0)), _diff2(ctx, q, env, t, y, (0, 1))
         if Py == 0:
-            raise Skip
+            raise _no_rate(node, env, d)
         y1 = -Pt / Py
         y2 = None
         if second:
@@ -928,7 +958,10 @@ def _reflection(ctx, q, d, sol, env, for_t, t0, tv, v):
     (m, ms), (o, os_) = checks(env)
     fm = fo = 0
     if not (_holds(m, ms) and _holds(o, os_)) and not JITTER["eps"]:
-        fm, fo = _reflection_floor(ctx, q, env, checks, m, o)
+        try:
+            fm, fo = _reflection_floor(ctx, q, env, checks, m, o)
+        except FloatCapped:                                    # not measured: whether the point is on it is open
+            return ("inverse (other branch)", "float")
     if not _holds(m, ms, fm):
         return None
     if not _holds(o, os_, fo):
@@ -964,10 +997,14 @@ def _float_moves(measure, valid=lambda r: True, shrink=FLOAT_SHRINK):
     a floor is s times the largest move of a residual over them, the move scaled back to FLOAT_EPS (linearly). Where
     a value is steep in a literal (sin of an argument near 10^16, which 9 ulp of a literal turn by a few radians),
     every pattern at FLOAT_EPS can take a value out of its domain or the check onto another branch; a smaller move
-    then measures the same float error. ([], 1) where no move evaluates."""
+    then measures the same float error. ([], 1) where no move evaluates. Each evaluation counts against the draw's
+    FLOAT_CAP; past it FloatCapped."""
     for s in shrink:
         out = []
         for pattern in range(FLOAT_PATTERNS):
+            if FLOAT_EVALS["cap"] is not None and FLOAT_EVALS["n"] >= FLOAT_EVALS["cap"]:
+                raise FloatCapped
+            FLOAT_EVALS["n"] += 1
             JITTER["eps"], JITTER["pattern"] = FLOAT_EPS / s, pattern
             try:
                 r = measure()
@@ -1177,8 +1214,7 @@ def _integrated2(ctx, q, node, env, rv):
             need = int(mpmath.log10(size / target)) + 13
             if need > MAX_DPS:
                 return (VALUE, "large")
-            P.tick(need // 100)
-            with mpmath.workdps(need):
+            with mpmath.workdps(need):                             # its products count at their digits
                 at, size = run()
     except P.Undecided as ex:
         return (VALUE, ex.reason)
@@ -1499,7 +1535,7 @@ def _before(t, t0):
     return t < t0
 
 
-def _settle(compute, res=None, precisions=PRECISIONS, floor=True):
+def _settle(compute, res=None, precisions=PRECISIONS, floor=True, strict=True):
     """compute() at each precision in turn until every check holds; then, where the check's own evaluation produces
     values of 2^m with more digits than the last precision, once more at that many digits plus 60 (at most MAX_DPS):
     terms of that size can cancel to a check's small residual, which fewer digits cannot resolve. Within 2^MAG_MAX the
@@ -1533,8 +1569,11 @@ def _settle(compute, res=None, precisions=PRECISIONS, floor=True):
     if not floor:
         return res
     names = {c[0] for c in res if len(c) > 2}                  # a check's floor from the moves that have that check
-    with mpmath.workdps(ladder[-1] if ladder else precisions[0]):   # (a branch can change with the literals)
-        moves, s = _float_moves(compute, lambda m: isinstance(m, list) and any(c[0] in names for c in m))
+    try:
+        with mpmath.workdps(ladder[-1] if ladder else precisions[0]):   # (a branch can change with the literals)
+            moves, s = _float_moves(compute, lambda m: isinstance(m, list) and any(c[0] in names for c in m))
+    except FloatCapped:                                        # the draw's floors are spent: the misses are open
+        return [c if _ok(c) else (c[0], "float") for c in res]
     moved = {}
     for m in moves:
         for c in m:
@@ -1547,13 +1586,94 @@ def _settle(compute, res=None, precisions=PRECISIONS, floor=True):
             continue
         move = max(abs(v - c[1]) for v in moved[c[0]])
         floor = s * move
+        dps = ladder[-1] if ladder else precisions[0]
         if move >= SATURATED * c[2]:                           # maybe past the linear regime: measured deeper
-            floor = _deep_floor(compute, c[0], c[2], ladder[-1] if ladder else precisions[0])
-            if floor >= c[2]:                                  # the literals' rounding alone spans the whole scale
-                out.append((c[0], "float"))
-                continue
+            floor = _deep_floor(compute, c[0], c[2], dps)
+        if strict and floor < c[2] and not _holds(c[1], c[2], floor) and not _apart(c[0]):   # a fail: literal by literal
+            try:
+                floor = max(floor, _strict_floor(compute, c[0], dps))
+            except FloatCapped:                                # not measured: the miss is open
+                floor = mpmath.inf
+        if floor >= c[2]:                                      # the literals' rounding alone spans the whole scale
+            out.append((c[0], "float"))
+            continue
         out.append((*c[:3], floor))
     return out
+
+
+STRICT_SHRINK = tuple(16 ** k for k in range(33))   # divisors of FLOAT_EPS for one literal's move (_strict_floor)
+LINEAR = 2   # moves count as linear where each sixteenth of the move moves the residual by a sixteenth, within this
+
+
+def _apart(name):
+    """Is a miss of this check counted apart from the fails (past the extinction time, a blow-up or the domain's end)?"""
+    return name.endswith("past extinction") or name.startswith(VALUE + " past ")
+
+
+def _strict_floor(compute, name, dps):
+    """The float floor of a miss, measured before it counts as failing: the sum over the float literals the check reads
+    of the move of its residual when that literal alone moves by FLOAT_EPS (a first-order bound, which no two literals
+    can cancel, as they can in every pattern of directions: a literal and its folded inverse, 1.8122826349084997 and
+    -0.5517903116974295, moved in opposite directions leave their product), each measured where it is linear: at
+    FLOAT_EPS / s for the first s in STRICT_SHRINK at which moves 16 and 256 times smaller move the residual 16 and 256
+    times less (each within LINEAR of the last; two such agreements, since one can come by chance where the moves are
+    not linear at all), scaled back by s. A literal whose moves are not linear at FLOAT_EPS can be one whose rounding
+    alone turns a steep function (sin of an argument near 7e19, which half an ulp of a literal turns by 75 radians) by
+    anything within its range, in a term too small in the whole check for the moves to reach SATURATED of its scale.
+    Infinite where some literal's move is not measured (no evaluation, or no linear moves down to FLOAT_EPS / 16^32).
+    Every evaluation counts against the draw's FLOAT_CAP."""
+    def tick():
+        if FLOAT_EVALS["cap"] is not None and FLOAT_EVALS["n"] >= FLOAT_EVALS["cap"]:
+            raise FloatCapped
+        FLOAT_EVALS["n"] += 1
+
+    def residual():
+        tick()
+        try:
+            r = compute()
+        except (Skip, ZeroDivisionError):                      # TooLarge included
+            return None
+        vals = [c[1] for c in r if len(c) > 2 and c[0] == name] if isinstance(r, list) else []
+        return vals[0] if vals else None
+
+    seen = set()
+    JITTER["seen"] = seen
+    try:
+        with mpmath.workdps(dps):
+            base = residual()
+    finally:
+        JITTER["seen"] = None
+    if base is None:
+        return mpmath.inf
+    bases = {}                                                 # the residual at the digits of each move
+
+    def move(x, k):
+        """The residual's move, scaled back by k, when literal x alone moves by FLOAT_EPS / k; None if not evaluated."""
+        d = dps + int(math.log10(k)) + 10
+        with mpmath.workdps(d):
+            if d not in bases:
+                bases[d] = residual()
+            JITTER["eps"], JITTER["only"] = FLOAT_EPS / k, x
+            try:
+                r = residual()
+            finally:
+                JITTER["eps"], JITTER["only"] = 0, None
+        return None if r is None or bases[d] is None else k * abs(r - bases[d])
+
+    def linear(a, b):
+        return a is not None and b is not None and (a == b == 0 or (a and b and 1 / LINEAR <= b / a <= LINEAR))
+
+    total = mpmath.mpf(0)
+    for x in sorted(seen):
+        got = [move(x, STRICT_SHRINK[0]), move(x, STRICT_SHRINK[1])]
+        for i in range(2, len(STRICT_SHRINK)):
+            got.append(move(x, STRICT_SHRINK[i]))
+            if linear(got[-3], got[-2]) and linear(got[-2], got[-1]):
+                total += got[-3]
+                break
+        else:
+            return mpmath.inf
+    return total
 
 
 def _deep_floor(compute, name, scale, dps):
@@ -1570,7 +1690,10 @@ def _deep_floor(compute, name, scale, dps):
             except (Skip, ZeroDivisionError):                  # TooLarge included
                 continue
             b = [c[1] for c in base if len(c) > 2 and c[0] == name] if isinstance(base, list) else []
-            moves, _ = _float_moves(compute, lambda m: isinstance(m, list) and any(c[0] == name for c in m), (s,))
+            try:
+                moves, _ = _float_moves(compute, lambda m: isinstance(m, list) and any(c[0] == name for c in m), (s,))
+            except FloatCapped:                                # not measured: the check is not decided (float)
+                return mpmath.inf
         vals = [c[1] for m in moves for c in m if len(c) > 2 and c[0] == name]
         if b and vals:
             move = max(abs(v - b[0]) for v in vals)
@@ -1630,7 +1753,7 @@ CAP_STEPS = 2_000_000   # default step budget per law: path integrand values, bi
 
 
 def check(tr, e=None, rng=None, min_points=16, max_points=32, extra_points=1000, side_points=4, side_tries=50,
-          ctx=None, cap=CAP_STEPS):
+          ctx=None, cap=CAP_STEPS, float_cap=FLOAT_CAP):
     """Replay one draw (trajectory tr, formula e as derive.sample returns them). Returns a dict: verdict, laws (one
     entry per law: q, kind, role, holds, fails, skipped, own, float, verdict, worst relative residual, checks: {name:
     [holds, fails]}), composition (the same fields), notes.
@@ -1648,8 +1771,19 @@ def check(tr, e=None, rng=None, min_points=16, max_points=32, extra_points=1000,
     floor, before it counts.
 
     cap: the step budget of each law over all its points (None: no limit): every integrand value of its value check,
-    bisection step of a root search, propagation and point of its extinction scan is one step. A law that spends it is
-    not decided at the points that follow (CAP), and its verdict is undecided."""
+    bisection step of a root search, propagation and point of its extinction scan is one step, and every matrix
+    product of an order-2 propagation counts as the steps its digits cost (paths.product_steps). A law that spends it is
+    not decided at the points that follow (CAP), and its verdict is undecided. float_cap: the evaluations under moved
+    literals that all float floors of the draw may take together (None: no limit); a miss whose floor is still to be
+    measured past it is not decided at its point (float), never a hold. The cap holds only within the call."""
+    FLOAT_EVALS["n"], FLOAT_EVALS["cap"] = 0, float_cap
+    try:
+        return _check(tr, e, rng, min_points, max_points, extra_points, side_points, side_tries, ctx, cap)
+    finally:
+        FLOAT_EVALS["cap"] = None
+
+
+def _check(tr, e, rng, min_points, max_points, extra_points, side_points, side_tries, ctx, cap):
     import numpy as np
     rng = np.random.default_rng(0) if rng is None else rng
     ctx = Context(tr, e) if ctx is None else ctx
@@ -1680,7 +1814,7 @@ def check(tr, e=None, rng=None, min_points=16, max_points=32, extra_points=1000,
             first = _point(ctx, leaves, only=None if only is None else only - {None}, sides=sides)
         for q, res in first.items():
             if only is None or q in only:
-                res = _settle(lambda: _point(ctx, leaves, only={q} - {None})[q], res)
+                res = _settle(lambda: _point(ctx, leaves, only={q} - {None})[q], res, strict=not laws[q]["fails"])
                 if q is not None and ctx.rel[q][0] in ("R1", "R2") and ctx.rel[q][2] == "parameter":
                     res = _coefficient(ctx, q, leaves, res)
                 _record(laws[q], res)
@@ -1703,6 +1837,39 @@ def check(tr, e=None, rng=None, min_points=16, max_points=32, extra_points=1000,
         if not targets:
             break
         sweep(targets, wide=True)
+
+    def early(q, L):
+        """Points of law q before its extinction time, for a law whose every rate-law point lies past it: the time
+        drawn from the start on, then moved toward the start a decade at a time (t0 + (t - t0) 10^-k, k up to
+        EARLY_DECADES) until the point is not past extinction; one point recorded per try, up to EARLY_TRIES tries, until
+        the rate law holds at one. Only where the law's time (and its start) are leaves."""
+        d = ctx.rel[q][3]
+        t = d["t"][1]
+        if t not in ctx.leaves or (d.get("t0") is not None and d["t0"][1] not in ctx.leaves):
+            return
+        for _ in range(EARLY_TRIES):
+            leaves = {x: _leaf(rng, True) for x in ctx.leaves}
+            _from_starts(leaves, starts, rng, True)
+            base = max([leaves[t0] for u, t0 in starts if u == t] + ([leaves[d["t0"][1]]] if d.get("t0") else [0]))
+            off = leaves[t] - base
+            for k in range(1, EARLY_DECADES + 1):
+                leaves[t] = base + off / Fr(10) ** k
+                with mpmath.workdps(DPS):
+                    res = _point(ctx, leaves, only={q})[q]
+                res = _settle(lambda: _point(ctx, leaves, only={q})[q], res, strict=not laws[q]["fails"])
+                if not isinstance(res, list):
+                    break                                      # not evaluable at this point: the next try
+                if not any(len(c) > 2 and not _ok(c) and c[0].endswith("past extinction") for c in res):
+                    _record(L, res)
+                    break
+            if L["checks"].get("rate law", (0, 0))[0]:
+                return
+
+    for q, L in laws.items():
+        if q is not None and L["extinct"] and not L["checks"].get("rate law", (0, 0))[0]:
+            early(q, L)
+            if not L["checks"].get("rate law", (0, 0))[0]:
+                _count(L["undecided"], "no point before extinction")
     for q, n in side_count.items():
         laws[q]["sides"] = n
         laws[q]["sides_tried"] = side_tried[q]
@@ -1768,12 +1935,12 @@ def _record(rec, results):
 def _verdict(rec):
     """fail: a check misses at an evaluated point; undecided: none misses, but one is not decided at a point (a miss
     beyond 2^MAG_MAX, the step budget spent, a value check the path does not decide), so the law does not pass;
-    extinction: every miss is past its extinction time and the rate law holds at other points (with none there, the
-    misses count as failures); pass: it holds at every evaluated point; else no real point (its own value is never
-    real) or unevaluated."""
-    if rec["fails"] or (rec["extinct"] and not rec["checks"].get("rate law", (0, 0))[0]):
+    extinction: every miss is past its extinction time and the rate law holds at other points (with none there, even
+    after points drawn before the extinction time, check's early points, the law is undecided); pass: it holds at
+    every evaluated point; else no real point (its own value is never real) or unevaluated."""
+    if rec["fails"]:
         return "fail"
-    if rec["undecided"]:
+    if rec["undecided"] or (rec["extinct"] and not rec["checks"].get("rate law", (0, 0))[0]):
         return "undecided"
     if rec["holds"]:
         return "extinction" if rec["extinct"] else "pass"

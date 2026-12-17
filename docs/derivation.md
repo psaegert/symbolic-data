@@ -325,7 +325,17 @@ linearly. A floor is measured where the moves are linear in the literals: where 
 thousandth of the check's scale or more (cos of a phase near 10^28, which a move of 1e-15 turns by 10^13 radians,
 moves by anything up to 2, so the largest move over the patterns can fall short of the residual or exceed it by
 chance), the moves are made 2^16, 2^32, ..., 2^128 times smaller, at digits that resolve them, until one shifts it by
-less, and that one is scaled back. The literals move in exact arithmetic, so a move below 1e-16 is not lost to double
+less, and that one is scaled back. Before a miss counts as failing, its floor is measured once more, literal by
+literal: the sum, over the float literals the check reads, of the residual's move when that literal alone moves,
+each taken at the first move (1e-15, then 16, 256, ... times smaller) where moves 16 and 256 times smaller shift the
+residual 16 and 256 times less, scaled back. No two literals cancel there, as a literal and its folded inverse
+(1.8122826349084997 and -0.5517903116974295) do in every pattern that moves them in opposite directions; and a literal
+inside a steep function, in a term too small in the check for its moves to reach a thousandth of the scale (sin of an
+argument near 7e19 weighted 10^-6), is measured where it is linear. A miss counted apart (past a blow-up, past
+extinction) is not measured again, nor is a miss of a law that has already failed (its verdict is decided; the miss
+counts against the floor of the patterns). Every evaluation under moved literals counts against the draw's cap
+(`replay.check(..., float_cap=...)`, default 400, `None` for no limit); past it a miss is not decided (`float`).
+The literals move in exact arithmetic, so a move below 1e-16 is not lost to double
 rounding. A floor that reaches the check's own scale decides nothing (every residual the check can have lies within
 it): the point is not decided (`float`), and the law cannot pass (`undecided`). Holds within a smaller floor are
 counted per law (`float`).
@@ -411,13 +421,17 @@ evaluated once more with a bound 16 times as wide and holds there, or, where the
 e^(-K s), with s a sign switch) cannot be told from one that holds (plus e^(-K s)) without those digits.
 
 Each law has a budget of 2,000,000 steps over all its points (an integrand value, a quadrature or bisection step, a
-propagation; `replay.check(..., cap=...)`, `None` for no limit), so its time is bounded by work, not by the clock, and
-decides the same way on any machine. Once the budget is spent, its remaining points are not decided (`cap`).
+matrix product of a propagation, counted higher at higher precision; `replay.check(..., cap=...)`, `None` for no limit), so its time is bounded by work, not by the clock, and
+decides the same way on any machine. Once the budget is spent, its remaining points are not decided (`cap`). A
+matrix exponential whose squarings alone would exceed the steps left is not attempted: that point is not decided, and
+the law's other points are still checked.
 
 Verdicts per law: `pass` (every check holds at every evaluated point), `fail` (a check misses at an evaluated point),
 `extinction` (every miss is the rate law's at a point past the time its solution reaches the reference state, where
 y - r changes sign or touches zero between t0 and the point's t: a decay that reaches zero in finite time, as
-(sqrt(y0) - k t / 2)^2 from dy/dt = -k sqrt(y), continued past it; the law holds everywhere else). Extinction needs a
+(sqrt(y0) - k t / 2)^2 from dy/dt = -k sqrt(y), continued past it; the law holds everywhere else, and its rate law holds at some point). Where every point the
+sweeps draw lies past the extinction time, points closer to the start are drawn (the start plus a time 10 to 10^30
+times smaller); a law whose rate law holds at none of them is `undecided` (no point before extinction). Extinction needs a
 law that can stop at its reference state: the rate RHS^(1/p) must vanish at y = r (every exponent a_k / p > 0, so
 that y = r is a solution too) and reach it in finite time (its leading power near r below 1). A rate with a term that
 does not vanish there (dy/dt = -k) passes through r and follows the law on the other side, so a formula that turns
@@ -433,7 +447,9 @@ beyond about 10^39456, far outside any float; such points are skipped and counte
 Formulas are evaluated as they are written: x^(1/3) is written rootn(x, 3), which is real for x < 0 (x^(-1/3) is its
 inverse); other fractional powers of a negative number are not real. A factor of exponent 0 is 1, at 0 too. A division
 by exactly zero (a pole, or a removable singularity such as (e^(k t) - 1) / k at k = 0) happens at single points of
-the inputs and decides nothing about the formula: such a point is skipped and counted per law as `pole`.
+the inputs and decides nothing about the formula: such a point is skipped and counted per law as `pole`. So is a
+point where a rate law's own rate is infinite (dy/dt = -k / (y - r) at y = r) and the formula, solved for t, gives
+dt/dy = 0 there.
 A point where the law's formula is not real, or too large to evaluate, while the law itself has a real solution there
 is a fail (`no real formula`, `formula too large`). Where that premise is not decided, the point is skipped and
 counted per law with the reason (`premise`). A point whose law's own solution lies beyond the magnitude bound too is
@@ -473,14 +489,19 @@ i in 0..2499; a draw the generator refuses is not replayed. The last row draws n
 `derivation.networks.share: 1.0`: one random number for the share, then the network draw (`network.sample` itself does
 not read `share`, so passing it there gives the networks row).
 
-| seed set (info only) | configuration (info only) | replayed / refused (info only) | pass (info only) | extinction (info only) | no real point (info only) | unevaluated (info only) | fail (→ 0) | s per draw, median / p99 (↓) |
-|---|---|---|---|---|---|---|---|---|
-| 1 | default | 1,000 / 0 | 946 | 4 | 50 | 0 | 0 | 0.047 / 4.0 |
-| 1 | `bind_units` | 1,000 / 2 | 951 | 1 | 48 | 0 | 0 | 0.048 / 3.9 |
-| 1 | networks | 1,000 / 642 | 966 | 1 | 32 | 1 | 0 | 0.034 / 2.6 |
-| 1 | networks + `bind_units` | 1,000 / 629 | 965 | 2 | 33 | 0 | 0 | 0.037 / 2.6 |
-| 2 | default | 2,500 / 0 | 2,351 | 6 | 143 | 0 | 0 | 0.042 / 3.0 |
-| 2 | `bind_units` | 2,499 / 1 | 2,372 | 6 | 121 | 0 | 0 | 0.038 / 3.0 |
-| 2 | networks | 1,505 / 995 | 1,456 | 3 | 45 | 1 | 0 | 0.026 / 2.1 |
-| 2 | networks + `bind_units` | 1,484 / 1,016 | 1,434 | 1 | 49 | 0 | 0 | 0.029 / 2.2 |
-| 2 | networks, as the catalog prior draws them | 1,523 / 977 | 1,478 | 0 | 44 | 1 | 0 | 0.028 / 2.4 |
+| seed set (info only) | configuration (info only) | replayed / refused (info only) | pass (info only) | extinction (info only) | undecided (info only) | no real point (info only) | unevaluated (info only) | fail (→ 0) | timeout (→ 0) | s per draw, median / p99 (↓) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | default | 1,000 / 0 | 898 | 2 | 43 | 48 | 6 | 3 | 0 | 0.065 / 17.1 |
+| 1 | `bind_units` | 1,000 / 2 | 899 | 1 | 50 | 40 | 8 | 2 | 0 | 0.072 / 22.9 |
+| 1 | networks | 1,000 / 642 | 940 | 1 | 22 | 31 | 3 | 3 | 0 | 0.038 / 8.7 |
+| 1 | networks + `bind_units` | 1,000 / 629 | 939 | 2 | 23 | 30 | 5 | 1 | 0 | 0.043 / 9.8 |
+| 2 | default | 2,500 / 0 | 2,247 | 6 | 105 | 130 | 10 | 2 | 0 | 0.063 / 18.4 |
+| 2 | `bind_units` | 2,499 / 1 | 2,233 | 5 | 128 | 102 | 21 | 9 | 1 | 0.064 / 23.5 |
+| 2 | networks | 1,505 / 995 | 1,412 | 3 | 38 | 42 | 6 | 3 | 1 | 0.039 / 9.9 |
+| 2 | networks + `bind_units` | 1,484 / 1,016 | 1,392 | 1 | 35 | 45 | 6 | 4 | 1 | 0.043 / 15.5 |
+| 2 | networks, as the catalog prior draws them | 1,523 / 977 | 1,444 | 0 | 31 | 42 | 4 | 2 | 0 | 0.036 / 8.4 |
+
+A timeout is a draw stopped after 900 s; the p99 is over the draws that finish. Of the 29 fails, 19 are order-2 laws
+solved for their coefficient, where the formula squares a principal inverse (acos or asin) and so loses the sign the
+point needs. Most no-real-point draws have a balance whose terms all have one sign, which has no solution on positive
+leaves.

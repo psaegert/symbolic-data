@@ -644,8 +644,99 @@ def test_the_float_floor_moves_literals_in_several_patterns(monkeypatch, offset,
     def compute():
         return [("float", (R.value(("n", x), {}) - R.value(("n", y), {})) * M + R.mp(offset), R.mp(1))]
     assert R._ok(R._settle(compute)[0]) == holds
-    monkeypatch.setattr(R, "FLOAT_PATTERNS", 1)
+    monkeypatch.setattr(R, "FLOAT_PATTERNS", 1)                # one pattern: the miss is measured literal by literal
+    assert R._ok(R._settle(compute)[0]) == holds
+    monkeypatch.setattr(R, "_strict_floor", lambda *a: mpmath.mpf(0))
     assert not R._ok(R._settle(compute)[0])
+
+
+@pytest.fixture
+def no_float_cap(monkeypatch):
+    monkeypatch.setitem(R.FLOAT_EVALS, "n", 0)
+    monkeypatch.setitem(R.FLOAT_EVALS, "cap", None)
+
+
+@pytest.mark.parametrize("offset,holds", [(0, True), (1e-6, False)])
+def test_a_miss_is_measured_literal_by_literal_before_it_fails(monkeypatch, no_float_cap, offset, holds):
+    """K (1 + a b) with a = 1.8122826349084997 and b = -0.5517903116974295, its folded inverse: a b is -1 to a float's
+    rounding (1 + a b = 4.3e-17), so K = 10^6 leaves a residual of 4.3e-11. Every pattern of directions moves a and b
+    in opposite directions, which leaves their product, and the floor near 1e-24; moved one at a time each moves the
+    residual by 1e-9. The rounding holds within that floor; a residual of 1e-6 fails."""
+    a, b = 1.8122826349084997, -0.5517903116974295
+    for pattern in range(R.FLOAT_PATTERNS):                    # the case: every pattern moves them apart
+        monkeypatch.setitem(R.JITTER, "pattern", pattern)
+        assert R._jitter_sign(a) == -R._jitter_sign(b)
+    monkeypatch.setitem(R.JITTER, "pattern", 0)
+
+    def compute():
+        return [("cancel", R.mp(10 ** 6) * (1 + R.value(("n", a), {}) * R.value(("n", b), {})) + R.mp(offset), R.mp(1))]
+    res = R._settle(compute)[0]
+    assert R._ok(res) == holds and 1e-10 < res[3] < 1e-8
+    monkeypatch.setattr(R, "_strict_floor", lambda *a: mpmath.mpf(0))
+    assert not R._ok(R._settle(compute)[0])
+
+
+@pytest.mark.parametrize("offset,holds", [(0, True), (0.5, False)])
+def test_a_steep_term_too_small_to_saturate_the_check_is_measured_where_it_is_linear(
+        monkeypatch, no_float_cap, offset, holds):
+    """10^-6 (sin(A c) - sin(A / 10)) with c the float 0.1 and A = 7.002 10^20: the float's rounding (5.6e-18) turns the
+    sine's argument by thousands of radians, so the residual is anything up to 2 10^-6, and a move of FLOAT_EPS turns
+    it by about 7 10^4 radians more: the moves of the patterns are not linear but stay near 10^-6, below SATURATED of
+    the scale, which would measure them deeper. Measured where they are linear, the literal's moves give a floor near
+    0.04 and the residual holds within it; a residual of 0.5 still fails."""
+    A = R.mp(7002 * 10 ** 17)
+
+    def compute():
+        return [("steep", R.mp(1e-6) * (mpmath.sin(A * R.value(("n", 0.1), {})) - mpmath.sin(A / 10)) + R.mp(offset),
+                 R.mp(1))]
+    res = R._settle(compute)[0]
+    assert R._ok(res) == holds and 1e-3 < res[3] < 1
+    monkeypatch.setattr(R, "_strict_floor", lambda *a: mpmath.mpf(0))
+    assert not R._ok(R._settle(compute)[0])
+
+
+def test_a_miss_counted_apart_is_not_measured_literal_by_literal(monkeypatch, no_float_cap):
+    """A miss past the blow-up or past extinction is counted apart, not failed; its floor is not re-measured."""
+    calls = []
+    monkeypatch.setattr(R, "_strict_floor", lambda *a: calls.append(a) or mpmath.mpf(0))
+    for name in (R.VALUE + " past blow-up", "rate law past extinction"):
+        R._settle(_fixed_residual_named(name, 1e-3, 1e-15))
+    assert not calls
+    R._settle(_fixed_residual_named("rate law", 1e-3, 1e-15))
+    assert len(calls) == 1
+
+
+def _fixed_residual_named(name, rel, moved):
+    def compute():
+        return [(name, R.mp(rel) + (moved if R.JITTER["eps"] else 0), R.mp(1))]
+    return compute
+
+
+def test_a_law_s_misses_after_its_first_fail_are_not_measured_again(monkeypatch):
+    """Once a law has failed (a miss beyond its literal-by-literal floor), its verdict is decided: its later misses
+    count against the floor of the patterns, without measuring it literal by literal again."""
+    tr = _rate1([(Fr(1), Fr(0), ("T", -1, None, [(("q", 2), Fr(1))]))])
+    ctx = R.Context(tr)
+    n = ctx.rel[0]
+    ctx.rel[0] = (n[0], n[1], n[2], {**n[3], "y0": ("q", 2)})     # the start replaced: the initial value misses
+    calls = []
+    strict = R._strict_floor
+    monkeypatch.setattr(R, "_strict_floor", lambda *a: calls.append(a) or strict(*a))
+    law = R.check(tr, rng=np.random.default_rng(1), ctx=ctx)["laws"][0]
+    assert law["verdict"] == "fail" and law["fails"] > 3 and 0 < len(calls) < law["fails"]
+
+
+def test_float_floors_past_the_draw_s_cap_leave_the_miss_undecided(monkeypatch):
+    """Every evaluation under moved literals counts against the draw's cap: past it a miss is not decided at its
+    point (float), not held, and not failed; within it the same residual holds within its floor. The cap holds only
+    within check()."""
+    monkeypatch.setitem(R.FLOAT_EVALS, "n", 0)
+    monkeypatch.setitem(R.FLOAT_EVALS, "cap", 0)
+    assert R._settle(_fixed_residual(1e-10, 2e-9)) == [("float", "float")]
+    monkeypatch.setitem(R.FLOAT_EVALS, "cap", None)
+    assert R._ok(R._settle(_fixed_residual(1e-10, 2e-9))[0])
+    R.check(_rate1([(Fr(1), Fr(0), ("T", -1, None, [(("q", 2), Fr(1))]))]), rng=np.random.default_rng(1), float_cap=5)
+    assert R.FLOAT_EVALS["cap"] is None
 
 
 def test_a_float_floor_comes_only_from_moves_of_the_same_checks():
@@ -957,6 +1048,21 @@ def test_a_division_by_exactly_zero_is_a_pole_counted_apart():
     rec = R._rec(0, "R1", "dependent")
     R._record(rec, R.POLE)
     assert rec["pole"] == 1 and rec["own"] == 0 and rec["fails"] == 0
+
+
+def test_a_point_on_the_pole_of_the_law_s_rate_is_a_pole_counted_apart():
+    """dy/dt = -q2 / (y - q4) from q3, solved for t: t = ((q3 - q4)^2 - (y - q4)^2) / (2 q2), whose dt/dy is exactly
+    0 at y = q4, where the law's rate is infinite. That single point of the inputs decides nothing about the formula
+    (a pole, counted apart), and it is not a formula that is not real there; off it the law holds. A rate that the
+    formula gives as 1/0 where the law's own rate is finite is not a pole."""
+    tr = _rate1([(Fr(-1), Fr(0), ("T", -1, None, [(("q", 2), Fr(1))]))], r=("T", 1, None, [(("q", 4), Fr(1))]),
+                role="independent")
+    ctx = R.Context(tr)
+    assert R._point(ctx, {0: Fr(7), 2: Fr(2), 3: Fr(3), 4: Fr(7)}, only={1})[1] == R.POLE
+    res = R._point(ctx, {0: Fr(6), 2: Fr(2), 3: Fr(3), 4: Fr(7)}, only={1})[1]
+    assert isinstance(res, list) and res and all(R._ok(c) for c in res)
+    env = {0: R.mp(6), 1: R.mp(1), 4: R.mp(7)}
+    assert not isinstance(R._no_rate(tr, env, tr[3]), R.Pole)
 
 
 @pytest.mark.parametrize("sign", [1, -1])
@@ -1294,6 +1400,19 @@ def test_a_balance_with_an_overflowing_intermediate_fails():
         assert law["verdict"] == "fail" and law["checks"]["balance"][1] > 0, law
 
 
+def test_a_law_extinct_at_every_sweep_point_is_checked_before_its_extinction(monkeypatch):
+    """dy/dt = -10^6 q2 sqrt(y) from q3 reaches 0 at t = 2 sqrt(q3) / (10^6 q2), before every time the sweeps draw, so
+    its rate law misses at every point, past extinction. Points closer to the start, before that time, hold: the law
+    is extinction. Without them it is undecided (no point before extinction), not extinction and not a pass."""
+    tr = _rate1([(Fr(1, 2), Fr(0), ("T", -1, ("c", "exact", Fr(10 ** 6)), [(("q", 2), Fr(1))]))])
+    law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
+    assert law["verdict"] == "extinction" and law["checks"]["rate law"][0] > 0 and law["fails"] == 0
+    monkeypatch.setattr(R, "EARLY_TRIES", 0)
+    law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
+    assert law["verdict"] == "undecided" and law["undecided"].get("no point before extinction") == 1
+    assert law["checks"].get("rate law", [0])[0] == 0 and law["extinct"] > 0
+
+
 def test_a_decay_past_its_extinction_is_extinction_for_the_value_check_too():
     """dy/dt = -q2 sqrt(y) from q3: the solution reaches 0 at 2 sqrt(q3) / q2; the formula (sqrt(q3) - q2 q1 / 2)^2
     rises again after that, and its points there are past extinction for the value check (not fails)."""
@@ -1362,6 +1481,21 @@ def test_a_law_past_its_step_budget_is_undecided():
     law = R.check(tr, rng=np.random.default_rng(2), cap=50)["laws"][0]
     assert law["verdict"] == "undecided" and law["fails"] == 0
     assert sum(n for k, n in law["undecided"].items() if k.endswith("cap")) > 0
+
+
+def test_the_matrix_exponential_counts_its_products_against_the_budget(monkeypatch):
+    """paths.expm is mpmath.expm to the bit, with each matrix product counted (product_steps at its precision). One
+    whose squarings alone exceed the steps left is not attempted (cap) and spends nothing."""
+    A = mpmath.matrix([[0, 1], [-2, -3]]) * 7
+    monkeypatch.setitem(P.STEPS, "left", None)
+    assert P.expm(A) == mpmath.expm(A)
+    monkeypatch.setitem(P.STEPS, "left", 10 ** 6)
+    P.expm(A)
+    assert 0 < 10 ** 6 - P.STEPS["left"] < 10 ** 4
+    monkeypatch.setitem(P.STEPS, "left", 100)
+    with pytest.raises(P.Undecided, match="cap"):
+        P.expm(A * mpmath.mpf(2) ** 4000)
+    assert P.STEPS["left"] == 100
 
 
 @pytest.mark.parametrize("case", ["never reached", "reached before the blow-up"])
