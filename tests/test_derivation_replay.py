@@ -706,6 +706,21 @@ def test_a_miss_counted_apart_is_not_measured_literal_by_literal(monkeypatch, no
     assert len(calls) == 1
 
 
+@pytest.mark.parametrize("cap", [0, None])
+def test_a_miss_counted_apart_stays_apart_when_its_floor_is_not_measured_or_spans_the_scale(monkeypatch, cap):
+    """A miss past a blow-up is not a check of the law: past the draw's float cap (cap 0), or with a floor that spans the
+    check's scale (a move of 10 on a scale of 1), it is still counted apart (past), not undecided; a check of the law
+    is undecided (float) in both cases."""
+    monkeypatch.setitem(R.FLOAT_EVALS, "n", 0)
+    monkeypatch.setitem(R.FLOAT_EVALS, "cap", cap)
+    rec = R._rec(0, "R1", "dependent")
+    R._record(rec, R._settle(_fixed_residual_named(R.VALUE + " past blow-up", 1e-3, 10)))
+    assert rec["past"] == {"blow-up": 1} and not rec["undecided"]
+    rec = R._rec(0, "R1", "dependent")
+    R._record(rec, R._settle(_fixed_residual_named(R.VALUE, 1e-3, 10)))
+    assert rec["undecided"] == {R.VALUE + ": float": 1}
+
+
 def _fixed_residual_named(name, rel, moved):
     def compute():
         return [(name, R.mp(rel) + (moved if R.JITTER["eps"] else 0), R.mp(1))]

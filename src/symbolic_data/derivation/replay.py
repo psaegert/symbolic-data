@@ -1573,7 +1573,7 @@ def _settle(compute, res=None, precisions=PRECISIONS, floor=True, strict=True):
         with mpmath.workdps(ladder[-1] if ladder else precisions[0]):   # (a branch can change with the literals)
             moves, s = _float_moves(compute, lambda m: isinstance(m, list) and any(c[0] in names for c in m))
     except FloatCapped:                                        # the draw's floors are spent: the misses are open
-        return [c if _ok(c) else (c[0], "float") for c in res]
+        return [c if _ok(c) or _apart(c[0]) else (c[0], "float") for c in res]   # a miss counted apart stays so
     moved = {}
     for m in moves:
         for c in m:
@@ -1595,7 +1595,7 @@ def _settle(compute, res=None, precisions=PRECISIONS, floor=True, strict=True):
             except FloatCapped:                                # not measured: the miss is open
                 floor = mpmath.inf
         if floor >= c[2]:                                      # the literals' rounding alone spans the whole scale
-            out.append((c[0], "float"))
+            out.append(c if _apart(c[0]) else (c[0], "float"))  # (a miss counted apart is not a check of the law)
             continue
         out.append((*c[:3], floor))
     return out

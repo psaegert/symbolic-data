@@ -332,9 +332,10 @@ residual 16 and 256 times less, scaled back. No two literals cancel there, as a 
 (1.8122826349084997 and -0.5517903116974295) do in every pattern that moves them in opposite directions; and a literal
 inside a steep function, in a term too small in the check for its moves to reach a thousandth of the scale (sin of an
 argument near 7e19 weighted 10^-6), is measured where it is linear. A miss counted apart (past a blow-up, past
-extinction) is not measured again, nor is a miss of a law that has already failed (its verdict is decided; the miss
-counts against the floor of the patterns). Every evaluation under moved literals counts against the draw's cap
-(`replay.check(..., float_cap=...)`, default 400, `None` for no limit); past it a miss is not decided (`float`).
+extinction) is not measured again, nor is a miss of a law that has already failed: it counts against the floor of the
+patterns, so a law's count of fails after its first is an upper bound, while its verdict is exact. Every evaluation under moved literals counts against the draw's cap
+(`replay.check(..., float_cap=...)`, default 400, `None` for no limit); past it a miss is not decided (`float`). A miss counted apart (past a blow-up, the domain's end
+or extinction) is not a check of the law and stays counted apart, past the cap and under a floor that spans the scale.
 The literals move in exact arithmetic, so a move below 1e-16 is not lost to double
 rounding. A floor that reaches the check's own scale decides nothing (every residual the check can have lies within
 it): the point is not decided (`float`), and the law cannot pass (`undecided`). Holds within a smaller floor are
