@@ -320,12 +320,20 @@ rounding, which a steep function such as exp of a large argument can raise above
 orders of magnitude more, and a residual without float literals gets no floor). Each literal moves up or down, in four
 patterns of directions, and the floor is the largest move of that check over the patterns that evaluate it. Where
 every pattern takes a value out of its domain or the check onto another branch (sin of an argument near 10^16, which a move of 1e-15 turns by several radians), the moves
-are made 16, 256, then 4,096 times smaller, and the first that evaluates gives the floor, scaled back to 1e-15
-linearly. A floor is measured where the moves are linear in the literals: where they shift the residual by a
-thousandth of the check's scale or more (cos of a phase near 10^28, which a move of 1e-15 turns by 10^13 radians,
-moves by anything up to 2, so the largest move over the patterns can fall short of the residual or exceed it by
-chance), the moves are made 2^16, 2^32, ..., 2^128 times smaller, at digits that resolve them, until one shifts it by
-less, and that one is scaled back. Before a miss counts as failing, its floor is measured once more, literal by
+are made 16, 256, then 4,096 times smaller, and the first that evaluates gives the floor, scaled back to the literal's
+own rounding (the unit roundoff 2^-53, about 1e-15 / 9: the move 16 / 9, 256 / 9 or 4,096 / 9 times), not to 1e-15,
+at which the moves left the domain. A floor is measured
+where the moves are linear in the literals: where they shift the residual by a thousandth of the check's scale or
+more (cos of a phase near 10^28, which a move of 1e-15 turns by 10^13 radians, moves by anything up to 2, so the
+largest move over the patterns can fall short of the residual or exceed it by chance), the moves are made 2^16,
+2^32, ..., 2^128 times smaller, at digits that resolve them, until one shifts it by less, and that one is scaled
+back, but to no more than the largest shift measured at any of those sizes (1e-15 included): a steep bounded term
+(K (sin(L) - sin(fl(L))) with L near 1e18) moves by at most its range under any rounding, while its slope at 2^-16 of
+the move, scaled back by 2^16, can exceed the check's scale. The cap has a limit: a float error that is unbounded in a
+literal (a term near a pole, t / (c q - K) with c q - K at the rounding of a folded 1/c) can exceed every move
+measured, so a correct formula with such an error fails unless a backward route (the coefficient's backward error,
+below) explains it; a false fail is listed and read, where a floor that spans the scale would leave a wrong formula
+with a bounded steep term undecided. Before a miss counts as failing, its floor is measured once more, literal by
 literal: the sum, over the float literals the check reads, of the residual's move when that literal alone moves,
 each taken at the first move (1e-15, then 16, 256, ... times smaller) where moves 16 and 256 times smaller shift the
 residual 16 and 256 times less, scaled back, and no more than the largest shift that literal's moves made at any of
@@ -381,11 +389,17 @@ domain, where the formula is real but the law's solution no longer exists (tan c
 counted apart (`past`) and is neither a hold nor a miss. For an even numerator of p (y'^2 = ...) the solution can
 turn at a root of f (the sine through its maximum), so a point past such a turn whose value misses is not decided
 (`branch point`); and its sign can switch wherever g vanishes, so no point past a root of g is decided (`g root`).
-For an odd numerator a root of g only reverses the motion, and Phi(u) = Gamma(t) holds through it. A point where
-one side of the separated rate is identically 0 at the point's coefficients (f = 0 or g = 0 for every value: every
-coefficient of its polynomial is 0, as where two leaves drawn equal cancel a coefficient) says nothing about the
-integrated law, as a pole says nothing about the formula: it is skipped and counted per law as `tie`, and a law with
-no other point is `unevaluated`; a check that misses at such a point still fails. The integration does not decide a
+For an odd numerator a root of g only reverses the motion, and Phi(u) = Gamma(t) holds through it. Where one side of
+the separated rate is identically 0 at the point's coefficients (f = 0 or g = 0 for every value: every coefficient of
+its polynomial is 0, as where two leaves drawn equal cancel a coefficient; its written powers are still read, as where
+the coefficients do not cancel, so 0 u^(1/2) at a negative start leaves the start not real), the rate is 0 along the
+whole path, since the integration holds the coefficients constant over it: the law's solution stays at its start,
+y = y0 at every time, and the value check compares the formula with y0. Where the law gives dt/dy instead (p < 0), dt/dy is 0 for every
+y: its solution is t = t0 for every y, so solved for t the formula is compared with t0 (its own dt/dy = 0 there is
+the law's rate, not a division by zero), and solved for y no time after the start is on it (a formula real there fails, as where the law has a solution and the formula is not real).
+A point where the other side is not real at the start or on the way is not decided by this: it is skipped and
+counted per law as `tie`, as a pole is, and a law with no other point is `unevaluated`; a check that misses there
+still fails. The integration does not decide a
 point either where Gamma, the
 integral of g from t0 to the point's t (or its extreme on the way), is within 10^-15 (relative) of the value Phi takes
 at the first obstacle from the start, so that the evaluation cannot tell whether the solution has reached that

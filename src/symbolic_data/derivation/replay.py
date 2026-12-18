@@ -668,6 +668,18 @@ def _no_rate(node, env, d):
     return Skip()
 
 
+def _vertical(d, env):
+    """Is the law vertical at the point's coefficients (paths.Law1: written for dt/dy, p < 0, with a side that
+    vanishes identically, so that dt/dy = 0 along its solution t = t0)? Only there does a formula's dt/dy = 0 read
+    as the law's rate; elsewhere it is a division by exactly zero (_no_rate)."""
+    if Fr(d["p"]) >= 0:
+        return False
+    try:
+        return law1(d, env).vertical
+    except P.Undecided:
+        return False
+
+
 def _rates(ctx, q, node, env, d):
     """(y, t, y', y'' or None) along the solution, from the law's solution for its slot quantity."""
     y, t, role = d["y"][1], d["t"][1], node[2]
@@ -677,6 +689,8 @@ def _rates(ctx, q, node, env, d):
         y2 = _diff(ctx, q, env, t, 2) if second else None
     elif role == "independent":
         T1 = _diff(ctx, q, env, y)
+        if T1 == 0 and not second and _vertical(d, env):      # dt/dy = 0 is the vertical law's own rate (y'
+            return env[y], env[t], mpmath.inf, None            # infinite), which (y')^p, p < 0, reads as 0
         if T1 == 0:
             raise _no_rate(node, env, d)
         y1 = 1 / T1
@@ -808,6 +822,12 @@ def _integrated1(ctx, q, node, env, rv, py):
 
 NO_COEFFICIENT = "no coefficient value"   # a point no value of the law's coefficient puts on its solution
 NEVER_REACHED = "never reached"           # solved for t: a point's y the solution through the start never reaches
+UNMEASURED = "floor unmeasured: "         # a miss whose float floor no move measured, with the moves' reasons
+
+
+def _float_open(c):
+    """Is c a miss its float floor leaves undecided (the floor spans the scale, or no move measured it)?"""
+    return len(c) == 2 and (c[1] == "float" or str(c[1]).startswith(UNMEASURED))
 
 
 def _coefficient(ctx, q, leaves, res):
@@ -820,7 +840,7 @@ def _coefficient(ctx, q, leaves, res):
     NO_COEFFICIENT), as a value past a blow-up is. Where that is not decided, the miss is not decided either (never a
     pass). Decided once per point, at the working precision, within the law's step budget."""
     n = ctx.rel[q]
-    miss = [i for i, c in enumerate(res) if c[0] == VALUE and (len(c) > 2 and not _ok(c) or c[1:] == ("float",))] \
+    miss = [i for i, c in enumerate(res) if c[0] == VALUE and (len(c) > 2 and not _ok(c) or _float_open(c))] \
         if isinstance(res, list) else []                       # a miss, or a check its float floor leaves undecided
     if not miss:
         return res
@@ -1024,11 +1044,12 @@ def _own_residual(sol, d, env, for_t, t0, tv):
 def _float_moves(measure, valid=lambda r: True, shrink=FLOAT_SHRINK):
     """measure() with every float literal moved by FLOAT_EPS / s, once per pattern of directions, keeping the results
     that evaluate (no Skip) and are valid; for the first s in FLOAT_SHRINK at which any is kept. Returns (results, s);
-    a floor is s times the largest move of a residual over them, the move scaled back to FLOAT_EPS (linearly). Where
+    a floor is the largest move of a residual over them, scaled back (linearly) to the literal's own rounding,
+    FLOAT_EPS / ROUNDING, where s is larger (_settle, _reflection_floor). Where
     a value is steep in a literal (sin of an argument near 10^16, which 9 ulp of a literal turn by a few radians),
     every pattern at FLOAT_EPS can take a value out of its domain or the check onto another branch; a smaller move
-    then measures the same float error. ([], 1) where no move evaluates. Each evaluation counts against the draw's
-    FLOAT_CAP; past it FloatCapped."""
+    then measures the float error, at most the literal's own rounding. ([], 1) where no move evaluates. Each
+    evaluation counts against the draw's FLOAT_CAP; past it FloatCapped."""
     for s in shrink:
         out = []
         for pattern in range(FLOAT_PATTERNS):
@@ -1052,12 +1073,14 @@ def _float_moves(measure, valid=lambda r: True, shrink=FLOAT_SHRINK):
 def _reflection_floor(ctx, q, env, checks, m, o):
     """The float floors of the two reflected-branch checks: the largest move of each residual over FLOAT_PATTERNS
     patterns in which every float literal of the coefficient's formula (its value at the point is evaluated again) and
-    of the solution moves by FLOAT_EPS (_float_moves). The reflected solution subtracts nearly equal terms where the
+    of the solution moves by FLOAT_EPS (_float_moves; where no pattern evaluates there, a smaller move, scaled back to
+    the literal's own rounding as in _settle). The reflected solution subtracts nearly equal terms where the
     formula holds the coefficient to a float's rounding (1/c folded to a float with c a literal of the law), as the
     principal direction does (_backward)."""
     moves, s = _float_moves(lambda: checks({**env, q: value(ctx.sol[q].n, env)}))
-    fm = s * max((abs(mj - m) for (mj, _), _ in moves), default=mpmath.mpf(0))
-    fo = s * max((abs(oj - o) for _, (oj, _) in moves), default=mpmath.mpf(0))
+    back = max(1, mpmath.mpf(s) / ROUNDING)                    # a smaller move: back to the literal's own rounding
+    fm = back * max((abs(mj - m) for (mj, _), _ in moves), default=mpmath.mpf(0))
+    fo = back * max((abs(oj - o) for _, (oj, _) in moves), default=mpmath.mpf(0))
     return fm, fo
 
 
@@ -1289,7 +1312,7 @@ def _coefficient2(ctx, q, node, env):
 
     def miss(K):
         try:
-            at, _ = _propagated2(d, G, sol, {**env, pq: K}, tv)
+            at, _ = _propagated2(d, G, sol, {**env, pq: K}, tv, ctx.critical.get(q, False))
         except (Skip, ZeroDivisionError):
             return None
         return (at - yv, abs(at) + abs(yv)) if mpmath.isfinite(at) else None
@@ -1431,9 +1454,10 @@ def _ok(c):
 PRECISIONS = (DPS, 160, 640)    # a check that fails is evaluated again at more digits before it counts as failing
 MAX_DPS = 50000                 # the most digits a check is evaluated at, for points with values beyond 10^600
 FLOAT_EPS = 1e-15               # relative move of every float literal that measures a check's float error (about 9 ulp)
+ROUNDING = 9                    # FLOAT_EPS / ROUNDING is about the unit roundoff, 2^-53: a literal's own rounding
 UPSTREAM, OWN, LARGE, POLE = "upstream", "own", "large", "pole"   # why a law is not evaluable at a point: an input
 # is not real there, its own value is not, a value is too large (TooLarge), or a division by exactly zero (Pole)
-TIE = "tie"   # a side of the law's separated rate vanishes identically at the point (_tied): counted apart like a pole
+TIE = "tie"   # a side of the separated rate vanishes and the law's model does not decide it (_tied): apart like a pole
 BEFORE = "before the start"   # the point's time is before the law's start: outside the premises, not checked
 SMALL = "small"             # a value below 2^-MAG_MAX where the law has a solution: not decided (never a fail)
 LARGE_MISS = "large miss"   # a check misses while values exceed 2^MAG_MAX: the miss is not decided (_settle)
@@ -1635,13 +1659,14 @@ def _settle(compute, res=None, precisions=PRECISIONS, floor=True, strict=True):
             if _apart(c[0]) or not (capped or c[0] in unsettled):   # (the step budget ran out under them, or the
                 out.append(c)                                  # path left the check open), the miss is not either;
             else:                                              # where no move evaluates, it stands
-                out.append((c[0], CAP if capped or CAP in unsettled.get(c[0], ()) else "float"))
+                out.append((c[0], CAP if capped or CAP in unsettled.get(c[0], ())
+                            else UNMEASURED + ", ".join(sorted(map(str, unsettled[c[0]])))))
             continue
         move = max(abs(v - c[1]) for v in moved[c[0]])
-        floor = s * move
-        dps = ladder[-1] if ladder else precisions[0]
-        if move >= SATURATED * c[2]:                           # maybe past the linear regime: measured deeper
-            floor = _deep_floor(compute, c[0], c[2], dps)
+        floor = move * max(1, mpmath.mpf(s) / ROUNDING)        # where none at FLOAT_EPS evaluates, the moves at
+        dps = ladder[-1] if ladder else precisions[0]          # FLOAT_EPS / s are scaled back to the literal's own
+        if move >= SATURATED * c[2]:                           # rounding, not to the FLOAT_EPS that left the domain
+            floor = _deep_floor(compute, c[0], c[2], dps, move)
         if strict and floor < c[2] and not _holds(c[1], c[2], floor) and not _apart(c[0]):   # a fail: literal by literal
             try:
                 floor = max(floor, _strict_floor(compute, c[0], dps))
@@ -1736,13 +1761,16 @@ def _strict_floor(compute, name, dps):
     return total
 
 
-def _deep_floor(compute, name, scale, dps):
+def _deep_floor(compute, name, scale, dps, measured):
     """The float floor of a miss whose residual the moves at FLOAT_EPS shift by SATURATED of its scale or more, where
     a move need not be linear in the literals (cos of a phase near 10^28, which 9 ulp of a literal turn by 10^13
     radians, moves by anything up to 2, so the largest move over the patterns falls short of the residual or exceeds
     it by chance): the moves at FLOAT_EPS / s for s in DEEP_SHRINK, at digits that resolve them, until one is below
-    SATURATED of the scale; s times it. Infinite where none is. A floor of the check's whole scale or more decides
-    nothing: the check is not decided at the point (_settle)."""
+    SATURATED of the scale; s times it, but no more than the largest move measured (measured, the move at FLOAT_EPS
+    or the smallest size that evaluated, and every move here): a slope scaled back overstates a bounded steep term
+    (K (sin(L) - sin(fl(L))) with L near 1e18 moves by at most 2 K under any rounding, while a move at FLOAT_EPS /
+    2^16 scaled back by 2^16 can exceed the check's scale), as in _strict_floor. Infinite where none is. A floor of
+    the check's whole scale or more decides nothing: the check is not decided at the point (_settle)."""
     for s in DEEP_SHRINK:
         with mpmath.workdps(dps + int(math.log10(s)) + 10):
             try:
@@ -1757,8 +1785,9 @@ def _deep_floor(compute, name, scale, dps):
         vals = [c[1] for m in moves for c in m if len(c) > 2 and c[0] == name]
         if b and vals:
             move = max(abs(v - b[0]) for v in vals)
+            measured = max(measured, move)
             if move < SATURATED * scale:
-                return s * move
+                return min(s * move, measured)
     return mpmath.inf
 
 
@@ -1956,10 +1985,13 @@ def _count(d, key):
 
 
 def _tied(results):
-    """TIE where a side of the law's separated rate vanishes identically at the point (paths.VANISH: leaves drawn equal
-    make a coefficient of the rate 0) and no check misses there; else results. Such a point says nothing about the
-    integrated law, as a pole says nothing about the formula: it is counted apart, and a law with no other point is
-    unevaluated. A check that misses at the point still fails."""
+    """TIE where a side of the law's separated rate vanishes identically at the point (leaves drawn equal make a
+    coefficient of the rate 0) and the law's constant-coefficient model does not decide the point (paths.VANISH: the
+    other side is not real at the start or on the way), and no check misses there; else results. Where it decides it
+    (paths.Law1: still, y = y0 at every time; vertical, for a law written for dt/dy, t = t0 for every y), the checks
+    are decided. Such a point says nothing about the integrated law, as a pole says nothing about the formula: it is
+    counted apart, and a law with no other point is unevaluated. A check that misses at the point still fails; a
+    VANISH check at such a point counts as undecided (_record), never as a tie."""
     if isinstance(results, Why) and str(results.detail).endswith(P.VANISH):
         return TIE
     if not isinstance(results, list) or not any(len(c) == 2 and c[1] == P.VANISH for c in results):
@@ -1990,10 +2022,7 @@ def _record(rec, results):
     rec["points"] += 1
     for c in results:
         if len(c) == 2:                                        # a check the path does not decide
-            if c[1] == P.VANISH:                               # a tie at a point where another check misses
-                rec["tie"] += 1
-            else:
-                _count(rec["undecided"], f"{c[0]}: {c[1]}")
+            _count(rec["undecided"], f"{c[0]}: {c[1]}")
             continue
         ok = _ok(c)
         if not ok and c[0].endswith("past extinction"):         # a miss past the extinction time: counted apart

@@ -47,7 +47,7 @@ import math
 import mpmath
 
 END_TOL = mpmath.mpf(10) ** -15     # relative distance to an obstacle's time below which the end decides nothing
-VANISH = "a side that vanishes"     # f = 0 or g = 0 identically at the point's coefficients
+VANISH = "a side that vanishes"     # f = 0 or g = 0 identically, the other side not real at the start or on the way
 
 
 class Undecided(Exception):
@@ -295,14 +295,61 @@ def _breaks(x0, x1):
 
 
 # ---------------------------------------------------------------- order 1: obstacles, the value check, the premise
+def _defined(exps, a, b):
+    """Are the powers x^k (k in exps) real and finite for every x between a and b? As Side.value: a fractional power is
+    not real below 0, a negative power not finite at 0."""
+    lo, hi = min(a, b), max(a, b)
+    if lo < 0 and any(k.denominator != 1 for k in exps):
+        return False
+    return not (lo <= 0 <= hi and any(k < 0 for k in exps))
+
+
 class Law1:
-    """y' = (f(u) g(t))^E: f, g as Sides with powers -E and E."""
+    """y' = (f(u) g(t))^E: f, g as Sides with powers -E and E. Where a side vanishes identically at the point's
+    coefficients (leaves drawn equal make every coefficient of f, or of g, 0), the law's own model, its coefficients
+    held constant over the path, decides the point; f or g is then None. For E > 0 the rate is 0 along the whole path:
+    the law is still (self.still), and its solution through the start stays there, u = u0 at every time. For E < 0
+    (the law gives dt/dy, which is 0) the rate is infinite: the law is vertical (self.vertical), and its solution is
+    t = t0 for every u, so no time after the start is on it."""
 
     def __init__(self, fterms, gterms, E):
         E = Fr(E)
         self.E, self.even = E, E.denominator % 2 == 0
-        self.f = Side(fterms, -E, self.even)
-        self.g = Side(gterms, E, self.even)
+        self.vanished = {}                                     # a side whose every coefficient is 0: its powers
+        self.f, self.g = self._side(fterms, -E, "f"), self._side(gterms, E, "g")
+        vanished = self.f is None or self.g is None
+        self.still, self.vertical = vanished and E > 0, vanished and E < 0
+
+    def _side(self, terms, power, name):
+        try:
+            return Side(terms, power, self.even)
+        except Undecided as ex:
+            if ex.reason != VANISH:
+                raise
+            self.vanished[name] = [Fr(k) for k in terms]
+            return None
+
+    def _still(self, u0, t0=None, t=None):
+        """A still or vertical law (see the class): the vanished side's written powers must be real at the start (for
+        f) or along the path (for g, where t is given), as they must be where their coefficients do not cancel
+        (Side.value: a fractional power is not real below 0, a negative one not finite at 0), else the start or the
+        path is not real (Undecided); and the other side must be real at the start, f(u0), or along the path, g on
+        [t0, t]; else the side's vanishing does not decide the rate there, and Undecided(VANISH). False where no side
+        vanished."""
+        if not (self.still or self.vertical):
+            return False
+        if not _defined(self.vanished.get("f", ()), u0, u0):  # 0 u^(1/2) at u0 < 0: not real
+            raise Undecided("start not real")
+        if t is not None and not _defined(self.vanished.get("g", ()), t0, t):
+            raise Undecided("not real on the path")
+        try:
+            if self.f is not None:
+                self.f.value(u0)
+            if self.g is not None and t is not None and not self.g.real_between(t0, t):
+                raise NotReal
+        except NotReal:
+            raise Undecided(VANISH) from None
+        return True
 
     def _kind(self, at):
         """What reaching an obstacle of f means: extinction / branch / blow-up / domain end (see the module)."""
@@ -339,8 +386,10 @@ class Law1:
     def start(self, u0):
         """None for an ordinary start (the rate is finite and nonzero there, or infinite: the solution leaves at once,
         Phi finite from u0, to either side the rate points); "constant" for a start at which the rate vanishes and
-        that the solution never leaves (Lipschitz: Phi infinite from u0); raises where the rate vanishes and the
-        solution may leave (start on a branch point: not unique) or the start is not real."""
+        that the solution never leaves (Lipschitz: Phi infinite from u0), and for a still law; raises where the rate
+        vanishes and the solution may leave (start on a branch point: not unique) or the start is not real."""
+        if self._still(u0):
+            return "constant" if self.still else None
         f = self.f
         if f.m > 1 and u0 < 0:
             raise Undecided("start not real")
@@ -415,7 +464,9 @@ class Law1:
             its rate is not real;
         raises Undecided."""
         w = tol * du
-        if self.start(u0) == "constant":
+        if self._still(u0, t0, t) and self.vertical:           # the point is on t = t0 only
+            return "value", abs(t - t0), abs(t) + abs(t0), None
+        if self._still(u0, t0, t) or self.start(u0) == "constant":
             return "value", max(abs(u - u0) - w, 0), du + du0, None
         f, g = self.f, self.g
         gp = self._gpath(t0, t)
@@ -465,7 +516,9 @@ class Law1:
         formula's own rate at the start) picks the formula's. Where sigma is not read (0), only a no that holds on both
         solutions is decided (no direction has a real rate, or both end before t); else Undecided(unread): accepting
         whichever solution passes would decide for the formula by default."""
-        if self.start(u0) == "constant":
+        if self._still(u0, t0, t) and self.vertical:
+            return True if t == t0 else (False, "not real on the path")
+        if self._still(u0, t0, t) or self.start(u0) == "constant":
             return True
         gp = self._gpath(t0, t)
         if gp is None:
@@ -507,6 +560,8 @@ class Law1:
         is never reached on it, unless it reaches a branch point of f on its way, where it may turn (Undecided("branch
         point")). Where sigma is not read (0), only a no that holds on both solutions is decided; else Undecided(unread):
         accepting whichever solution passes would decide for the formula by default."""
+        if self._still(u0) and self.vertical:                  # every u, at t0
+            return True
         if self.start(u0) == "constant":
             return True if u == u0 else (False, "never reached")
         if self.even and u != u0:
@@ -563,13 +618,15 @@ class Law1:
         between the start's obstacles, so u(t) lies at or beyond a state v in the direction of motion iff
         |Phi(v)| <= |Gamma(t)|; the states tried are 2^(2^k) in that direction, up to the bound, so that a solution of
         moderate size is settled without integrating to 2^bits. An even numerator (two solutions through the start)
-        is not decided."""
-        if self.even:
-            raise Undecided("an even root of the rate")
+        is not decided. A still law stays at its start."""
         big = mpmath.mpf(2) ** bits
 
         def inside(u):
             return u == 0 or 1 / big < abs(u) < big
+        if self._still(u0, t0, t):                             # still: u0; vertical: only at t0, the start
+            return inside(u0)
+        if self.even:
+            raise Undecided("an even root of the rate")
         if self.start(u0) == "constant":
             return inside(u0)
         G = self._gpath(t0, t)[0]

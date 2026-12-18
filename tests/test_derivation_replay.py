@@ -1,6 +1,7 @@
 """Replay checker for the derivation prior: verdicts on draws, on hand-written laws, and negative controls (a law, a
 network or a formula changed after its solution was drawn must be caught)."""
 import json
+import types
 from fractions import Fraction as Fr
 from pathlib import Path
 
@@ -354,9 +355,12 @@ def _from_another_start(tr):
 def test_an_ill_conditioned_inverse_is_judged_by_its_backward_error(monkeypatch):
     """dt/dy = c q4 - K with c a float: the parameter's formula holds q4 to the rounding of the float 1/c, and the
     solution y = q3 + t / (c q4 - K) amplifies that rounding by K / (c q4 - K). Judged by the parameter's backward
-    error the law passes; judged by the solution alone a point is not decided (the literal's rounding, measured where
-    it acts linearly, moves the check by more than its whole scale: "float"), so the law cannot pass; and a parameter
-    solved from another start misses under either judgement."""
+    error the law passes, and a parameter solved from another start misses. Judged by the solution alone the law
+    fails: the residual (463 of a scale of 537 at one point) depends on the literal as near a pole (the moves are
+    linear only below FLOAT_EPS / 2^8 and change sign above), its slope scaled back to FLOAT_EPS (1,246) is capped
+    by the largest move measured (38; 71 at FLOAT_EPS / 16), and no move explains the residual. A float error that is
+    unbounded in a literal and has no backward route fails: a false fail is listed for reading, where a floor that
+    spans the scale would leave a wrong formula with a bounded steep term undecided."""
     tr = _param_law([(Fr(0), Fr(0), ("T", 1, ("c", "fit", 2.26593040682922), [(("q", 4), Fr(1))])),
                      (Fr(0), Fr(0), ("T", -1, None, [(("q", 5), Fr(2)), (("q", 6), Fr(1)), (("q", 7), Fr(1))]))],
                     Fr(-1))
@@ -366,7 +370,7 @@ def test_an_ill_conditioned_inverse_is_judged_by_its_backward_error(monkeypatch)
     assert other["verdict"] == "fail" and other["checks"]["inverse"][1] > 0
     monkeypatch.setattr(R, "_backward", lambda *a, **kw: None)
     law = R.check(tr, rng=np.random.default_rng(5))["laws"][0]
-    assert law["verdict"] == "undecided" and law["undecided"].get("inverse: float", 0) > 0
+    assert law["verdict"] == "fail" and law["checks"]["inverse"][1] > 0 and not law["undecided"]
 
 
 def test_an_even_rate_inverse_holds_on_the_reflected_solution(monkeypatch):
@@ -722,6 +726,45 @@ def test_a_steep_term_does_not_floor_a_wrong_formula_above_its_range(no_float_ca
     assert R.check(bal, rng=np.random.default_rng(2), ctx=ctx)["verdict"] == verdict
 
 
+def _steep_noop_balance_at(L, K, delta):
+    """_steep_noop_balance with the steep term's literal L."""
+    bal = ("BAL", ("q", 0), "subject", [("T", -1, None, [(("q", 0), Fr(1))]), ("T", 1, None, [(("q", 1), Fr(1))]),
+                                        ("T", 1, None, [(("q", 2), Fr(1))])])
+    s12 = ("+", (("s", 1), ("s", 2)))
+    noop = ("+", (("f", "sin", ("n", L)), ("*", (("n", Fr(-1)), ("f", "sin", ("n", Fr(L)))))))
+    ctx = R.Context(bal)
+    f = ctx.sol[0].n
+    ctx.sol[0] = X.E(("+", (f, ("*", (("n", Fr(delta)), s12)), ("*", (("n", Fr(K)), s12, noop)))))
+    ctx.e = ctx.sol[0]
+    return bal, ctx
+
+
+@pytest.mark.parametrize("delta,verdict", [(0, "pass"), (Fr(1, 10), "fail"), (Fr(1, 2), "fail")])
+def test_a_steep_term_heavy_enough_to_saturate_does_not_floor_a_wrong_formula(no_float_cap, delta, verdict):
+    """The steep no-op term of the test above at L = 1e18 and weight 6e-3: its moves at FLOAT_EPS reach a thousandth
+    of the check's scale, so the floor is measured deeper, at FLOAT_EPS / 2^16, where the slope scaled back by 2^16
+    gave a floor of 2.5 to 4.6 times the scale and a wrong formula (a residual of 5 % or 20 %) passed. The term moves
+    by at most 2 K (q1 + q2) under any rounding (0.6 % of the scale), and the floor is capped by the moves measured:
+    the wrong formula fails, the right one passes."""
+    bal, ctx = _steep_noop_balance_at(1e18, Fr(6, 1000), delta)
+    assert R.check(bal, rng=np.random.default_rng(2), ctx=ctx)["verdict"] == verdict
+
+
+def test_a_floor_no_move_measured_names_why(monkeypatch, no_float_cap):
+    """A miss whose every move leaves the check undecided for a reason other than the step budget (the path does not
+    decide it under the moved literals: a branch point) has no measured floor: it is undecided, under that reason,
+    and still read as a miss its floor leaves open (_coefficient)."""
+    def compute():
+        if R.JITTER["eps"]:
+            return [(R.VALUE, "branch point")]
+        return [(R.VALUE, R.mp(1e-3), R.mp(1))]
+    res = R._settle(compute)
+    assert res == [(R.VALUE, R.UNMEASURED + "branch point")] and R._float_open(res[0])
+    rec = R._rec(0, "R1", "dependent")
+    R._record(rec, res)
+    assert rec["undecided"] == {f"{R.VALUE}: {R.UNMEASURED}branch point": 1} and R._verdict(rec) == "undecided"
+
+
 def test_a_miss_counted_apart_is_not_measured_literal_by_literal(monkeypatch, no_float_cap):
     """A miss past the blow-up or past extinction is counted apart, not failed; its floor is not re-measured."""
     calls = []
@@ -843,10 +886,10 @@ def _steep_A():
 def test_a_float_floor_is_measured_at_a_smaller_move_where_every_pattern_leaves_the_domain():
     """sin of an argument near 3e15 that carries a float literal: moving the literal by FLOAT_EPS turns the sine by
     about pi and takes the point out of its domain under every pattern, which left no floor and a miss far within
-    the check's float error. The floor is measured at smaller moves and scaled back: FLOAT_EPS / 16 (a turn of about
-    pi / 16) is still past the linear regime, FLOAT_EPS / 2^16 is not. The floor there, about 1.9, exceeds the check's
-    scale (1.4): the literals' rounding alone spans every residual the check can have, so it decides nothing at the
-    point (undecided, "float"), neither a pass nor a fail."""
+    the check's float error. The floor is measured at smaller moves: FLOAT_EPS / 16 (a turn of about pi / 16, near
+    the half ulp the literal's rounding has) evaluates and moves the residual by 0.14 of the check's scale (1.4),
+    past the linear regime; FLOAT_EPS / 2^16 is linear, and its slope scaled back by 2^16 (about 1.9, more than the
+    scale) is capped by the largest move measured. The miss of 2e-9 holds within that floor."""
     compute = _steep(_steep_A())
     with mpmath.workdps(R.DPS):
         assert not R._ok(compute()[0])
@@ -856,10 +899,66 @@ def test_a_float_floor_is_measured_at_a_smaller_move_where_every_pattern_leaves_
                 assert compute() == R.UPSTREAM
             finally:
                 R.JITTER["eps"], R.JITTER["pattern"] = 0, 0
-    assert R._settle(compute) == [("steep", "float")]
+    res = R._settle(compute)[0]
     with mpmath.workdps(R.DPS):
         scale = compute()[0][2]
-    assert scale < R._deep_floor(compute, "steep", scale, R.DPS) < 2 * scale
+    assert R._ok(res) and 0.05 * scale < res[3] < 0.2 * scale
+    assert scale < R._deep_floor(compute, "steep", scale, R.DPS, mpmath.inf) < 2 * scale   # the slope, uncapped
+
+
+def _edge(ratio):
+    """A check K (c - c0) + m with c the float literal 0.1 and c0 its value, real only within 3e-16 (relative) of c0:
+    a move of FLOAT_EPS leaves the domain whichever way the literal moves, FLOAT_EPS / 16 does not. Linear in c, with
+    a move at FLOAT_EPS / 16 far below SATURATED of the scale (100); the miss m is ratio times that move."""
+    K, c0 = mpmath.mpf(10) ** 16, mpmath.mpf(0.1)
+    move = K * c0 * R.FLOAT_EPS / 16
+
+    def compute():
+        c = R.value(("n", 0.1), {})
+        if abs(c / c0 - 1) > 3e-16:
+            return R.UPSTREAM
+        return [("edge", K * (c - c0) + ratio * move, mpmath.mpf(100))]
+    return compute, move
+
+
+@pytest.mark.parametrize("ratio,holds", [(1.4, True), (1.9, False)])
+def test_a_floor_measured_at_a_smaller_move_is_scaled_back_to_the_literals_rounding(ratio, holds):
+    """Where every pattern at FLOAT_EPS leaves the domain and FLOAT_EPS / 16 evaluates, its move (linear, far below
+    SATURATED of the scale, so the deep floor does not apply) is scaled back to the literal's own rounding, about
+    FLOAT_EPS / 9 (16 / 9 of the move), not to FLOAT_EPS (16 times) and not left as measured (a sixteenth of FLOAT_EPS,
+    about half the rounding: a correct formula whose literal is rounded by more would fail). A miss of 1.4 moves holds
+    (a literal rounded by about 0.4 of the unit roundoff); 1.9 moves, more than the literal's rounding explains, fail."""
+    compute, move = _edge(ratio)
+    with mpmath.workdps(R.DPS):
+        assert not R._ok(compute()[0])
+        for pattern in range(R.FLOAT_PATTERNS):
+            R.JITTER["eps"], R.JITTER["pattern"] = R.FLOAT_EPS, pattern
+            try:
+                assert compute() == R.UPSTREAM
+            finally:
+                R.JITTER["eps"], R.JITTER["pattern"] = 0, 0
+    res = R._settle(compute)[0]
+    assert len(res) > 2 and R._ok(res) == holds
+    if holds:
+        assert abs(res[3] - move * 16 / R.ROUNDING) < move / 100
+
+
+def test_a_reflected_branch_floor_measured_at_a_smaller_move_is_scaled_back_to_the_literals_rounding():
+    """The reflected-branch checks of an even rate's inverse take their floors from the same moves (_reflection_floor):
+    where every pattern at FLOAT_EPS leaves the domain and FLOAT_EPS / 16 evaluates, each check's largest move is
+    scaled back to the literal's own rounding (16 / 9 of it), as in _settle, not to FLOAT_EPS (16 times)."""
+    K, c0 = mpmath.mpf(10) ** 16, mpmath.mpf(0.1)
+    move = K * c0 * R.FLOAT_EPS / 16
+    ctx = types.SimpleNamespace(sol={4: types.SimpleNamespace(n=("n", 0.1))})
+
+    def checks(env):
+        c = env[4]
+        if abs(c / c0 - 1) > 3e-16:
+            raise R.Skip
+        return (K * (c - c0), mpmath.mpf(100)), (2 * K * (c - c0), mpmath.mpf(100))
+    with mpmath.workdps(R.DPS):
+        fm, fo = R._reflection_floor(ctx, 4, {}, checks, mpmath.mpf(0), mpmath.mpf(0))
+    assert abs(fm - move * 16 / R.ROUNDING) < move / 100 and abs(fo - 2 * move * 16 / R.ROUNDING) < move / 100
 
 
 @pytest.mark.parametrize("k", [2, 4])
@@ -1052,6 +1151,35 @@ def test_a_law_critical_as_written_is_propagated_on_its_exact_double_root(c0, ve
     assert law["verdict"] == verdict and ctx.critical[8] is (c0 is None)
 
 
+def test_a_coefficient_scan_propagates_a_law_critical_as_written_on_its_double_root(monkeypatch):
+    """Draw [41, 810] in the double-root regime has its order-2 law q5 solved for its parameter, critical as written.
+    With the formula off by 0.1 %, the value check misses, and the scan for a coefficient value that would put the
+    point on the solution (_coefficient2) propagates the law as the check does: on its exact double root."""
+    tr, e, raw, names = D.sample(np.random.default_rng([41, 810]), regime={"double": 1.0})
+    ctx = R.Context(tr, e)
+    assert ctx.rel[5][2] == "parameter" and R.critical_as_written(ctx.rel[5][3])
+    ctx.sol[5] = X.E(("*", (ctx.sol[5].n, ("n", 1.001))))
+    seen, inside = [], []
+    scan, prop = R._coefficient2, R._propagated2
+
+    def scanning(*a):
+        inside.append(1)
+        try:
+            return scan(*a)
+        finally:
+            inside.pop()
+
+    def propagated(d, G, sol, env, tv, critical=False):
+        if inside:
+            seen.append(critical)
+        return prop(d, G, sol, env, tv, critical)
+    monkeypatch.setattr(R, "_coefficient2", scanning)
+    monkeypatch.setattr(R, "_propagated2", propagated)
+    law = next(L for L in R.check(tr, None, rng=np.random.default_rng([6, 810]), ctx=ctx, min_points=2, max_points=2,
+                                  extra_points=0)["laws"] if L["q"] == 5)
+    assert law["verdict"] == "fail" and seen and all(seen)
+
+
 def test_an_oscillator_fails_where_its_case_is_real_and_skips_where_it_is_not():
     """y'' = (q5 - q2) y with the oscillating case declared (the regime decided the open sign): the solution
     q3 cos(sqrt(q2 - q5) t) is real where q2 > q5, and where q2 < q5 the declared case has no real solution, so those
@@ -1169,9 +1297,10 @@ def test_a_division_by_exactly_zero_is_a_pole_counted_apart():
     assert rec["pole"] == 1 and rec["own"] == 0 and rec["fails"] == 0
 
 
-def test_a_point_where_a_side_of_the_rate_vanishes_is_a_tie_counted_apart():
-    """A side of the separated rate identically 0 at the point (leaves drawn equal cancel its coefficient) says nothing
-    about the integrated law: the point is a tie, counted apart like a pole, unless a check misses there."""
+def test_a_point_where_a_vanishing_side_does_not_decide_the_rate_is_a_tie_counted_apart():
+    """Where a side of the separated rate vanishes identically but the other side is not real at the start or on the
+    way (paths.VANISH), the law's constant-coefficient model does not decide the point: a tie, counted apart like a
+    pole, unless a check misses there; then the VANISH check is undecided (never a tie) and the miss fails."""
     held = ("rate law", mpmath.mpf(0), mpmath.mpf(1))
     missed = ("rate law", mpmath.mpf(1), mpmath.mpf(1))
     assert R._tied([held, (R.VALUE, P.VANISH)]) == R.TIE
@@ -1181,18 +1310,120 @@ def test_a_point_where_a_side_of_the_rate_vanishes_is_a_tie_counted_apart():
     rec = R._rec(0, "R1", "dependent")
     R._record(rec, R.TIE)
     R._record(rec, [missed, (R.VALUE, P.VANISH)])
-    assert rec["tie"] == 2 and rec["skipped"] == 1 and rec["fails"] == 1 and not rec["undecided"]
+    assert rec["tie"] == 1 and rec["skipped"] == 1 and rec["fails"] == 1
+    assert rec["undecided"] == {f"{R.VALUE}: {P.VANISH}": 1}
     rec = R._rec(0, "R1", "dependent")
     R._record(rec, R.TIE)
     assert R._verdict(rec) == "unevaluated"
 
 
-def test_a_tie_between_drawn_leaves_does_not_leave_the_law_undecided():
+def test_a_law_whose_side_vanishes_stays_at_its_start():
+    """y' = (f(u) g(t))^E with every coefficient of f 0 (leaves drawn equal cancel it): for E > 0 the rate is 0 along
+    the whole path, so the solution through the start stays there, u = u0 at every time (still); for E < 0 (the law
+    gives dt/dy, which is 0) its solution is t = t0 for every u (vertical). The vanished side's own powers must be real
+    there, as anywhere else (0 u^(1/2) at a negative start: the start is not real), and the other side must be real at
+    the start and on the way, else the vanishing decides nothing (VANISH)."""
+    zero, one = mpmath.mpf(0), mpmath.mpf(1)
+    law = P.Law1({Fr(1): zero, Fr(2): zero}, {Fr(0): one}, Fr(1))
+    assert law.still and law.start(mpmath.mpf(2)) == "constant"
+    assert law.check(mpmath.mpf(2), zero, mpmath.mpf(2), mpmath.mpf(5))[:2] == ("value", 0)
+    assert law.check(mpmath.mpf(2), zero, mpmath.mpf(3), mpmath.mpf(5))[:2] == ("value", 1)
+    assert law.premise_t(mpmath.mpf(2), zero, mpmath.mpf(5)) is True
+    assert law.premise_u(mpmath.mpf(2), zero, mpmath.mpf(3)) == (False, "never reached")
+    assert law.premise_u(mpmath.mpf(2), zero, mpmath.mpf(2)) is True
+    assert law.within(mpmath.mpf(2), zero, mpmath.mpf(5), 100) is True
+    up = P.Law1({Fr(1): zero}, {Fr(0): one}, Fr(-1))           # dt/dy = 0: t = t0 for every u
+    assert up.vertical and not up.still
+    assert up.check(mpmath.mpf(2), one, mpmath.mpf(5), one)[:2] == ("value", 0)
+    assert up.check(mpmath.mpf(2), one, mpmath.mpf(5), mpmath.mpf(3))[:2] == ("value", 2)
+    assert up.premise_u(mpmath.mpf(2), one, mpmath.mpf(5)) is True
+    assert up.premise_t(mpmath.mpf(2), one, mpmath.mpf(3)) == (False, "not real on the path")
+    with pytest.raises(P.Undecided, match=P.VANISH):           # the other side not real at the start
+        P.Law1({Fr(1): zero}, {Fr(1, 2): one}, Fr(1)).check(one, -one, one, one)
+    half = P.Law1({Fr(1, 2): zero}, {Fr(0): one}, Fr(1))        # 0 u^(1/2) at u0 < 0: the start is not real
+    for call in (lambda: half.check(-one, zero, -one, one), lambda: half.premise_t(-one, zero, one),
+                 lambda: half.start(-one)):
+        with pytest.raises(P.Undecided, match="start not real"):
+            call()
+    flat = P.Law1({Fr(0): one}, {Fr(1, 2): zero}, Fr(1))        # 0 t^(1/2) on a path through t < 0
+    with pytest.raises(P.Undecided, match="not real on the path"):
+        flat.check(one, -one, one, one)
+    assert flat.check(one, one, one, mpmath.mpf(2))[:2] == ("value", 0)
+
+
+def _tie_law(role="dependent"):
+    """dy/dt = q2 y - q3 y from q4: both terms' coefficients sum to 0 where q2 and q3 are drawn equal (a tie)."""
+    return _rate1([(Fr(1), Fr(0), ("T", 1, None, [(("q", 2), Fr(1))])),
+                   (Fr(1), Fr(0), ("T", -1, None, [(("q", 3), Fr(1))]))], y0=("q", 4), role=role)
+
+
+def _tie_factor(K):
+    """1 / (1 + K (q2 - q3)^2): 1 at a tie q2 = q3, below 1e-16 off it for K = 10^30 and leaves in {1, 2}."""
+    n = lambda v: ("n", Fr(v))  # noqa: E731
+    d23 = ("+", (("s", 2), ("*", (n(-1), ("s", 3)))))
+    return ("^", ("+", (n(1), ("*", (n(K), ("^", d23, n(2)))))), n(-1))
+
+
+@pytest.fixture
+def leaves_one_or_two(monkeypatch):
+    monkeypatch.setattr(R, "_leaf", lambda rng, wide=False: Fr(int(rng.integers(1, 3))))
+
+
+@pytest.mark.parametrize("wrong", [False, True])
+def test_at_a_tie_the_value_check_compares_the_formula_with_the_start(leaves_one_or_two, wrong):
+    """dy/dt = q2 y - q3 y from q4, with leaves drawn from {1, 2} so that q2 = q3 at many points: there the rate is 0
+    along the whole path and the law's solution is y = q4. A formula that jumps to 2 q4 exactly at a tie (and is the
+    truth elsewhere: the truth times 1 + tie step, the step 0 at t = 0 and 1 to 1e-19 at any drawn t) holds the rate
+    law and the initial value there; only the value check sees the jump, and it fails. The truth passes, its ties
+    decided, none counted apart."""
+    tr = _tie_law()
+    ctx = R.Context(tr)
+    if wrong:
+        n = lambda v: ("n", Fr(v))  # noqa: E731
+        step = ("+", (n(1), ("*", (n(-1), ("^", ("+", (n(1), ("*", (n(10 ** 30), ("^", ("s", 1), n(2)))))), n(-1))))))
+        ctx.sol[0] = X.E(("*", (ctx.sol[0].n, ("+", (n(1), ("*", (_tie_factor(10 ** 30), step)))))))
+        ctx.e = ctx.sol[0]
+    law = R.check(tr, rng=np.random.default_rng(0), ctx=ctx)["laws"][0]
+    assert law["tie"] == 0 and not law["undecided"]
+    assert law["verdict"] == ("fail" if wrong else "pass")
+    if wrong:
+        assert law["checks"][R.VALUE][1] > 0 and not law["checks"]["rate law"][1]
+
+
+@pytest.mark.parametrize("wrong", [False, True])
+def test_where_dt_dy_vanishes_the_formula_for_t_is_compared_with_the_start_time(leaves_one_or_two, wrong):
+    """(dy/dt)^-1 = q2 y - q3 y from q4, solved for t: t = (q2 - q3) (y^2 - q4^2) / 2. At a tie (q2 = q3) dt/dy is
+    0 for every y, so the law's solution is t = 0 (its start time) for every y: the truth gives 0 and passes. A formula
+    that adds 1 exactly at a tie (and is the truth elsewhere) holds the rate law and the initial value nowhere less
+    than the truth does off the ties, and fails there by the value check."""
+    tr = _tie_law("independent")
+    tr = (tr[0], tr[1], tr[2], {**tr[3], "p": Fr(-1)})
+    ctx = R.Context(tr)
+    if wrong:
+        ctx.sol[1] = X.E(("+", (ctx.sol[1].n, _tie_factor(10 ** 30))))
+        ctx.e = ctx.sol[1]
+    law = R.check(tr, rng=np.random.default_rng(0), ctx=ctx)["laws"][0]
+    assert law["tie"] == 0 and not law["undecided"]
+    assert law["verdict"] == ("fail" if wrong else "pass")
+
+
+def test_where_dt_dy_vanishes_no_time_after_the_start_is_on_the_law(leaves_one_or_two):
+    """The law above solved for y: at a tie no time after the start is on its solution, and the formula (which divides
+    by q2 - q3) is not real there either: those points are not failed, and none is counted apart as a tie."""
+    tr = _tie_law()
+    tr = (tr[0], tr[1], tr[2], {**tr[3], "p": Fr(-1)})
+    law = R.check(tr, rng=np.random.default_rng(0))["laws"][0]
+    assert law["tie"] == 0 and law["fails"] == 0 and not law["undecided"]
+
+
+def test_a_tie_between_drawn_leaves_is_decided():
     """A drawn law whose leaves q17 and q21 are both drawn 3/2 at one point: its order-1 rate law in the parameter role
-    has a side that vanishes there. The point is a tie, counted apart; the law is decided at its other points."""
+    has a side that vanishes there, so its solution stays at its start; the point's y is the start, and the law
+    passes with that point decided, none counted apart."""
     tr, e, raw, names = D.sample(np.random.default_rng([9, 17]))
     law = next(L for L in R.check(tr, e, rng=np.random.default_rng([10, 17]))["laws"] if L["q"] == 6)
-    assert law["tie"] >= 1 and law["verdict"] in ("pass", "unevaluated") and not law["undecided"]
+    assert law["tie"] == 0 and law["verdict"] == "pass" and not law["undecided"]
+    assert law["checks"][R.VALUE] == [law["points"], 0]
 
 
 def test_a_point_on_the_pole_of_the_law_s_rate_is_a_pole_counted_apart():
