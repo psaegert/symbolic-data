@@ -47,6 +47,7 @@ import math
 import mpmath
 
 END_TOL = mpmath.mpf(10) ** -15     # relative distance to an obstacle's time below which the end decides nothing
+VANISH = "a side that vanishes"     # f = 0 or g = 0 identically at the point's coefficients
 
 
 class Undecided(Exception):
@@ -90,7 +91,7 @@ class Side:
     def __init__(self, terms, power, even):
         self.terms = sorted((Fr(k), c) for k, c in terms.items() if c != 0)
         if not self.terms:
-            raise Undecided("a side that vanishes")
+            raise Undecided(VANISH)
         self.power, self.even = Fr(power), even
         self.m = 1
         for k, _ in self.terms:

@@ -328,14 +328,19 @@ chance), the moves are made 2^16, 2^32, ..., 2^128 times smaller, at digits that
 less, and that one is scaled back. Before a miss counts as failing, its floor is measured once more, literal by
 literal: the sum, over the float literals the check reads, of the residual's move when that literal alone moves,
 each taken at the first move (1e-15, then 16, 256, ... times smaller) where moves 16 and 256 times smaller shift the
-residual 16 and 256 times less, scaled back. No two literals cancel there, as a literal and its folded inverse
-(1.8122826349084997 and -0.5517903116974295) do in every pattern that moves them in opposite directions; and a literal
+residual 16 and 256 times less, scaled back, and no more than the largest shift that literal's moves made at any of
+those sizes (1e-15 included). No two literals cancel there, as a literal and its folded inverse
+(1.8122826349084997 and -0.5517903116974295) do in every pattern that moves them in opposite directions. A literal
 inside a steep function, in a term too small in the check for its moves to reach a thousandth of the scale (sin of an
-argument near 7e19 weighted 10^-6), is measured where it is linear. A miss counted apart (past a blow-up, past
-extinction) is not measured again, nor is a miss of a law that has already failed: it counts against the floor of the
+argument near 7e19 weighted 10^-6), is measured where it is linear; its slope scaled back to 1e-15 would overstate
+what its rounding can do, since no rounding moves the term by more than its range, and the cap keeps it to the shifts
+measured. A miss counted apart (past a blow-up, the domain's end or extinction, or at a y the solution never reaches
+from the start) is not measured again, nor is a miss of a law that has already failed: it counts against the floor of the
 patterns, so a law's count of fails after its first is an upper bound, while its verdict is exact. Every evaluation under moved literals counts against the draw's cap
 (`replay.check(..., float_cap=...)`, default 400, `None` for no limit); past it a miss is not decided (`float`). A miss counted apart (past a blow-up, the domain's end
-or extinction) is not a check of the law and stays counted apart, past the cap and under a floor that spans the scale.
+or extinction, or at a y the solution never reaches from the start) is not a check of the law and stays counted
+apart, past the cap and under a floor that spans the scale. A miss counted apart past extinction counts toward the
+law's extinction, which can start the extra points drawn before the extinction time.
 The literals move in exact arithmetic, so a move below 1e-16 is not lost to double
 rounding. A floor that reaches the check's own scale decides nothing (every residual the check can have lies within
 it): the point is not decided (`float`), and the law cannot pass (`undecided`). Holds within a smaller floor are
@@ -376,10 +381,18 @@ domain, where the formula is real but the law's solution no longer exists (tan c
 counted apart (`past`) and is neither a hold nor a miss. For an even numerator of p (y'^2 = ...) the solution can
 turn at a root of f (the sine through its maximum), so a point past such a turn whose value misses is not decided
 (`branch point`); and its sign can switch wherever g vanishes, so no point past a root of g is decided (`g root`).
-For an odd numerator a root of g only reverses the motion, and Phi(u) = Gamma(t) holds through it. The integration
-does not decide a point either where one side of the rate is exactly 0 there (`a side that vanishes`), where the
-point's time is within 10^-15 (relative) of the time the solution ends (`at the end`), where the quadrature's error
-estimate exceeds half its digits (`quadrature`), or where the law has no solution through its start (`no start`). A start on a root of f that is not Lipschitz (kappa > -1 there) has more than one
+For an odd numerator a root of g only reverses the motion, and Phi(u) = Gamma(t) holds through it. A point where
+one side of the separated rate is identically 0 at the point's coefficients (f = 0 or g = 0 for every value: every
+coefficient of its polynomial is 0, as where two leaves drawn equal cancel a coefficient) says nothing about the
+integrated law, as a pole says nothing about the formula: it is skipped and counted per law as `tie`, and a law with
+no other point is `unevaluated`; a check that misses at such a point still fails. The integration does not decide a
+point either where Gamma, the
+integral of g from t0 to the point's t (or its extreme on the way), is within 10^-15 (relative) of the value Phi takes
+at the first obstacle from the start, so that the evaluation cannot tell whether the solution has reached that
+obstacle by then (`at the end`); where the quadrature's error estimate exceeds half its digits (`quadrature`); or
+where the start itself is not evaluated (`no start`): the start is read from a dependent solution the solver did not
+give (a constant that is a phase; an order-2 law's y(0) and y'(0)), or a value on the way to it or along the
+propagation (the start, a coefficient, the reference state) is not real or not finite at the point. A start on a root of f that is not Lipschitz (kappa > -1 there) has more than one
 solution (y = 0 and y = (k t / 2)^2 from dy/dt = k sqrt(y), y(0) = 0): not decided (`start on a branch point`),
 never a pass or a fail; a start on a Lipschitz root is the constant solution. The check runs in every role: the
 point's y and t are read from the leaves and the formula, and a coefficient's value from its formula.
@@ -416,7 +429,13 @@ This runs once per point that still misses after more digits and its float floor
 An order-2 law, y'' = Uc (y - r) + Vc y' + S with constant coefficients (every one the generator draws, homogeneous
 or with a constant source), is propagated from its start at t = 0, where its constants are set (y(0) and y'(0) from
 the solver's solution for y), to the point's t by the matrix exponential of z' = M z, z = (y, y', 1), at as many
-digits as the cancellation among its parts needs (more than 50,000: not decided, `large`). Solved for t, a formula
+digits as the cancellation among its parts needs (more than 50,000: not decided, `large`). A law critically damped
+as written, its restoring terms the expansion of -(1/4) (sum of its damping terms)^2 with every fitted coefficient
+read as the decimal it is written as (6.556 and 10.745284 = 6.556^2 / 4), is propagated on its exact double root
+(Uc = -Vc^2 / 4 at the working precision): in binary those two literals miss the double root by a rounding (3e-17
+relative), which tens of thousands of e-folds amplify past the tolerance. A fitted square that the generator's float
+product does not give exactly (0.25 * 1.6 * 1.6 is 0.6400000000000001) leaves a law that is not critical as written,
+and it is checked as written. Solved for t, a formula
 time before the start is not decided (`before the start`): whether the solution reaches the point's y from the start
 on is not decided for an order-2 law, so such a time cannot be told from a wrong one.
 
@@ -428,9 +447,10 @@ e^(-K s), with s a sign switch) cannot be told from one that holds (plus e^(-K s
 
 Each law has a budget of 2,000,000 steps over all its points (an integrand value, a quadrature or bisection step, a
 matrix product of a propagation, counted higher at higher precision; `replay.check(..., cap=...)`, `None` for no limit), so its time is bounded by work, not by the clock, and
-decides the same way on any machine. Once the budget is spent, its remaining points are not decided (`cap`). A
-matrix exponential whose squarings alone would exceed the steps left is not attempted: that point is not decided, and
-the law's other points are still checked.
+decides the same way on any machine. Once the budget is spent, its remaining points are not decided (`cap`). So is a
+miss whose float floor the budget cuts short (the moved evaluations run out of steps, or leave the check undecided):
+its floor is not measured, so it is neither a hold nor a fail. A matrix exponential whose squarings alone would exceed
+the steps left is not attempted: that point is not decided, and the law's other points are still checked.
 
 Verdicts per law: `pass` (every check holds at every evaluated point), `fail` (a check misses at an evaluated point),
 `extinction` (every miss is the rate law's at a point past the time its solution reaches the reference state, where

@@ -237,6 +237,35 @@ def coef_value(c):
     return mp(Fr(q)) * _pow(+mpmath.pi, mp(Fr(a)))
 
 
+def _as_written(x):
+    """x with every fitted coefficient read as the decimal number it is written as (the shortest repr of its float),
+    exactly; a coefficient of exactly 1 as none."""
+    if isinstance(x, tuple) and len(x) == 3 and x[0] == "c" and x[1] in ("fit", "exact"):
+        v = Fr(repr(x[2])) if x[1] == "fit" else Fr(x[2])
+        return None if v == 1 else ("c", "exact", v)
+    if isinstance(x, (tuple, list)):
+        return type(x)(_as_written(y) for y in x)
+    return x
+
+
+def critical_as_written(d):
+    """Is the order-2 law critically damped as written: are its restoring terms the expansion of -(1/4) (sum of its
+    damping terms)^2 (derive.critical), with every fitted coefficient read as the decimal number it is written as?
+    The generator makes its double root that way and folds a fitted coefficient's square to a float (6.556^2 / 4 to
+    10.745284): in binary the two literals miss the double root by a rounding (3e-17 relative), which the e-folds of
+    a long propagation amplify past the tolerance (a miss of 2e-8 after 27,700 e-folds), while the law as written has
+    it exactly. Where the folded float is not the exact decimal product (0.25 * 1.6 * 1.6 is 0.6400000000000001), the
+    law as written is not critical, and it is checked as written."""
+    if D.plan2(d)["case"] != "double":
+        return False
+    terms = _as_written(d["terms"])
+    try:                                                       # the restoring terms made again from the others
+        made = D.critical([t for t in terms if t[0] != "u"], d["param"])
+    except D.Unsolvable:
+        return False
+    return [t for t in made if t[0] == "u"] == [t for t in terms if t[0] == "u"]
+
+
 def term_value(T, env):
     """A term ("T", sign, coefficient, [(base, exponent)]) written out from its data (not through expr.py)."""
     out = T[1] * coef_value(T[2])
@@ -271,6 +300,7 @@ class Context:
         self.rel[self.root] = root
         self.sol, self.xsol, self.ysol, self.tsol, self.sides, memo = {}, {}, {}, {}, {}, {}
         self.budget = {}                                       # steps left per law (check's cap); none: no limit
+        self.critical = {}                                     # order-2 laws: critically damped as written
         X.SIGNED.clear()
         try:                                                   # the same loop as derive.execute, keeping each law's solution
             for q in reversed(self.order):
@@ -1205,8 +1235,11 @@ def _integrated2(ctx, q, node, env, rv):
     if _before(tv, 0):                                         # solved for t, a time before the start (t = 0)
         return (VALUE, "before the start")
 
+    if q not in ctx.critical:
+        ctx.critical[q] = critical_as_written(d)
+
     def run():
-        return _propagated2(d, G, sol, env, tv)
+        return _propagated2(d, G, sol, env, tv, ctx.critical[q])
     target = max(TOL * abs(yv), FLOOR) / 1000                  # the rounding the propagated value may carry
     try:
         at, size = run()
@@ -1223,10 +1256,13 @@ def _integrated2(ctx, q, node, env, rv):
     return (VALUE, at - yv, abs(at) + abs(yv))
 
 
-def _propagated2(d, G, sol, env, tv):
+def _propagated2(d, G, sol, env, tv, critical=False):
     """The order-2 law's solution through its start (the dependent solution's value and derivative at t = 0, at the
-    point's values env), propagated to tv: (value, size of its parts) (paths.propagate2)."""
+    point's values env), propagated to tv: (value, size of its parts) (paths.propagate2). For a law critically damped
+    as written (critical_as_written) the double root is taken exactly: Uc = -Vc^2 / 4 at the working precision."""
     sm = {k: mpmath.fsum(term_value(T, env) for T in G[k]) if k in G else mpmath.mpf(0) for k in ("u", "v", "src")}
+    if critical:
+        sm["u"] = -sm["v"] * sm["v"] / 4
     r = term_value(d["r"], env) if d["r"] is not None else mpmath.mpf(0)
     f = (lambda x: value(sol.n, {**env, d["t"][1]: x}))
     y0, v0 = f(mpmath.mpf(0)), _real(_d(f, mpmath.mpf(0), 1))
@@ -1397,6 +1433,7 @@ MAX_DPS = 50000                 # the most digits a check is evaluated at, for p
 FLOAT_EPS = 1e-15               # relative move of every float literal that measures a check's float error (about 9 ulp)
 UPSTREAM, OWN, LARGE, POLE = "upstream", "own", "large", "pole"   # why a law is not evaluable at a point: an input
 # is not real there, its own value is not, a value is too large (TooLarge), or a division by exactly zero (Pole)
+TIE = "tie"   # a side of the law's separated rate vanishes identically at the point (_tied): counted apart like a pole
 BEFORE = "before the start"   # the point's time is before the law's start: outside the premises, not checked
 SMALL = "small"             # a value below 2^-MAG_MAX where the law has a solution: not decided (never a fail)
 LARGE_MISS = "large miss"   # a check misses while values exceed 2^MAG_MAX: the miss is not decided (_settle)
@@ -1569,20 +1606,36 @@ def _settle(compute, res=None, precisions=PRECISIONS, floor=True, strict=True):
     if not floor:
         return res
     names = {c[0] for c in res if len(c) > 2}                  # a check's floor from the moves that have that check
+    capped = []
+
+    def watched():
+        r = compute()
+        if r is CAP:                                           # the law's step budget ran out under a move
+            capped.append(r)
+        return r
     try:
         with mpmath.workdps(ladder[-1] if ladder else precisions[0]):   # (a branch can change with the literals)
-            moves, s = _float_moves(compute, lambda m: isinstance(m, list) and any(c[0] in names for c in m))
+            moves, s = _float_moves(watched, lambda m: isinstance(m, list) and any(c[0] in names for c in m))
     except FloatCapped:                                        # the draw's floors are spent: the misses are open
         return [c if _ok(c) or _apart(c[0]) else (c[0], "float") for c in res]   # a miss counted apart stays so
-    moved = {}
-    for m in moves:
+    moved, unsettled = {}, {}                                  # each check's residuals under the moves; the
+    for m in moves:                                            # reasons a move left it undecided
         for c in m:
-            if len(c) > 2 and c[0] in names:
-                moved.setdefault(c[0], []).append(c[1])
+            if c[0] in names:
+                if len(c) > 2:
+                    moved.setdefault(c[0], []).append(c[1])
+                else:
+                    unsettled.setdefault(c[0], set()).add(c[1])
     out = []
     for c in res:
-        if _ok(c) or c[0] not in moved:
+        if _ok(c):
             out.append(c)
+            continue
+        if c[0] not in moved:                                  # no move measured: where the moves were not decided
+            if _apart(c[0]) or not (capped or c[0] in unsettled):   # (the step budget ran out under them, or the
+                out.append(c)                                  # path left the check open), the miss is not either;
+            else:                                              # where no move evaluates, it stands
+                out.append((c[0], CAP if capped or CAP in unsettled.get(c[0], ()) else "float"))
             continue
         move = max(abs(v - c[1]) for v in moved[c[0]])
         floor = s * move
@@ -1606,7 +1659,8 @@ LINEAR = 2   # moves count as linear where each sixteenth of the move moves the 
 
 
 def _apart(name):
-    """Is a miss of this check counted apart from the fails (past the extinction time, a blow-up or the domain's end)?"""
+    """Is a miss of this check counted apart from the fails (past the extinction time, a blow-up or the domain's end, or
+    at a y the solution never reaches from the start)?"""
     return name.endswith("past extinction") or name.startswith(VALUE + " past ")
 
 
@@ -1617,9 +1671,12 @@ def _strict_floor(compute, name, dps):
     -0.5517903116974295, moved in opposite directions leave their product), each measured where it is linear: at
     FLOAT_EPS / s for the first s in STRICT_SHRINK at which moves 16 and 256 times smaller move the residual 16 and 256
     times less (each within LINEAR of the last; two such agreements, since one can come by chance where the moves are
-    not linear at all), scaled back by s. A literal whose moves are not linear at FLOAT_EPS can be one whose rounding
-    alone turns a steep function (sin of an argument near 7e19, which half an ulp of a literal turns by 75 radians) by
-    anything within its range, in a term too small in the whole check for the moves to reach SATURATED of its scale.
+    not linear at all), scaled back by s, and no more than the largest move of the residual measured for that literal
+    at any of the sizes tried (FLOAT_EPS included). A literal whose moves are not linear at FLOAT_EPS can be one whose
+    rounding alone turns a steep function (sin of an argument near 7e19, which half an ulp of a literal turns by 75
+    radians) by anything within its range, in a term too small in the whole check for the moves to reach SATURATED of
+    its scale: there the slope scaled back to FLOAT_EPS overstates the move by orders of magnitude (a term of weight
+    10^-6 would get a floor near 0.2), while the moves measured stay within the term's range.
     Infinite where some literal's move is not measured (no evaluation, or no linear moves down to FLOAT_EPS / 16^32).
     Every evaluation counts against the draw's FLOAT_CAP."""
     def tick():
@@ -1669,7 +1726,10 @@ def _strict_floor(compute, name, dps):
         for i in range(2, len(STRICT_SHRINK)):
             got.append(move(x, STRICT_SHRINK[i]))
             if linear(got[-3], got[-2]) and linear(got[-2], got[-1]):
-                total += got[-3]
+                # no more than the literal moved the residual at any size measured, FLOAT_EPS included: a slope
+                # scaled back to FLOAT_EPS overstates a bounded steep term, which no rounding moves by more than
+                # its range (unchanged where the moves are linear at FLOAT_EPS: the largest is that move)
+                total += min(got[-3], max(g / k for g, k in zip(got, STRICT_SHRINK) if g is not None))
                 break
         else:
             return mpmath.inf
@@ -1817,6 +1877,7 @@ def _check(tr, e, rng, min_points, max_points, extra_points, side_points, side_t
                 res = _settle(lambda: _point(ctx, leaves, only={q} - {None})[q], res, strict=not laws[q]["fails"])
                 if q is not None and ctx.rel[q][0] in ("R1", "R2") and ctx.rel[q][2] == "parameter":
                     res = _coefficient(ctx, q, leaves, res)
+                res = _tied(res)
                 _record(laws[q], res)
                 if q in sides:
                     side_tried[q][sides[q]] += 1
@@ -1856,7 +1917,7 @@ def _check(tr, e, rng, min_points, max_points, extra_points, side_points, side_t
                 leaves[t] = base + off / Fr(10) ** k
                 with mpmath.workdps(DPS):
                     res = _point(ctx, leaves, only={q})[q]
-                res = _settle(lambda: _point(ctx, leaves, only={q})[q], res, strict=not laws[q]["fails"])
+                res = _tied(_settle(lambda: _point(ctx, leaves, only={q})[q], res, strict=not laws[q]["fails"]))
                 if not isinstance(res, list):
                     break                                      # not evaluable at this point: the next try
                 if not any(len(c) > 2 and not _ok(c) and c[0].endswith("past extinction") for c in res):
@@ -1887,11 +1948,25 @@ VERDICTS = ("fail", "undecided", "no real point", "unevaluated", "extinction", "
 
 def _rec(q, kind, role):
     return {"q": q, "kind": kind, "role": role, "points": 0, "holds": 0, "fails": 0, "extinct": 0, "skipped": 0,
-            "own": 0, "large": 0, "pole": 0, "before": 0, "float": 0, "worst": 0.0, "checks": {}, "undecided": {}, "premise": {}, "past": {}}
+            "own": 0, "large": 0, "pole": 0, "tie": 0, "before": 0, "float": 0, "worst": 0.0, "checks": {}, "undecided": {}, "premise": {}, "past": {}}
 
 
 def _count(d, key):
     d[key] = d.get(key, 0) + 1
+
+
+def _tied(results):
+    """TIE where a side of the law's separated rate vanishes identically at the point (paths.VANISH: leaves drawn equal
+    make a coefficient of the rate 0) and no check misses there; else results. Such a point says nothing about the
+    integrated law, as a pole says nothing about the formula: it is counted apart, and a law with no other point is
+    unevaluated. A check that misses at the point still fails."""
+    if isinstance(results, Why) and str(results.detail).endswith(P.VANISH):
+        return TIE
+    if not isinstance(results, list) or not any(len(c) == 2 and c[1] == P.VANISH for c in results):
+        return results
+    if any(len(c) > 2 and not _ok(c) and not _apart(c[0]) for c in results):
+        return results
+    return TIE
 
 
 def _record(rec, results):
@@ -1905,6 +1980,7 @@ def _record(rec, results):
         rec["own"] += results == OWN
         rec["large"] += results == LARGE
         rec["pole"] += results == POLE
+        rec["tie"] += results == TIE
         rec["before"] += results == BEFORE
         if results in (LARGE_MISS, CAP, SMALL):
             _count(rec["undecided"], {LARGE_MISS: "large", CAP: "cap", SMALL: "small"}[results])
@@ -1914,7 +1990,10 @@ def _record(rec, results):
     rec["points"] += 1
     for c in results:
         if len(c) == 2:                                        # a check the path does not decide
-            _count(rec["undecided"], f"{c[0]}: {c[1]}")
+            if c[1] == P.VANISH:                               # a tie at a point where another check misses
+                rec["tie"] += 1
+            else:
+                _count(rec["undecided"], f"{c[0]}: {c[1]}")
             continue
         ok = _ok(c)
         if not ok and c[0].endswith("past extinction"):         # a miss past the extinction time: counted apart

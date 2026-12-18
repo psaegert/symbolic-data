@@ -677,22 +677,49 @@ def test_a_miss_is_measured_literal_by_literal_before_it_fails(monkeypatch, no_f
 
 
 @pytest.mark.parametrize("offset,holds", [(0, True), (0.5, False)])
-def test_a_steep_term_too_small_to_saturate_the_check_is_measured_where_it_is_linear(
+def test_a_steep_term_too_small_to_saturate_the_check_is_floored_by_its_measured_moves(
         monkeypatch, no_float_cap, offset, holds):
     """10^-6 (sin(A c) - sin(A / 10)) with c the float 0.1 and A = 7.002 10^20: the float's rounding (5.6e-18) turns the
     sine's argument by thousands of radians, so the residual is anything up to 2 10^-6, and a move of FLOAT_EPS turns
     it by about 7 10^4 radians more: the moves of the patterns are not linear but stay near 10^-6, below SATURATED of
-    the scale, which would measure them deeper. Measured where they are linear, the literal's moves give a floor near
-    0.04 and the residual holds within it; a residual of 0.5 still fails."""
+    the scale, which would measure them deeper. The literal's floor is its slope scaled back to FLOAT_EPS (near 0.04)
+    capped by the largest move measured for it, which stays within the term's range 2 10^-6: the residual of the
+    rounding (about 10^-6) holds within it, and a residual of 0.5 fails."""
     A = R.mp(7002 * 10 ** 17)
 
     def compute():
         return [("steep", R.mp(1e-6) * (mpmath.sin(A * R.value(("n", 0.1), {})) - mpmath.sin(A / 10)) + R.mp(offset),
                  R.mp(1))]
     res = R._settle(compute)[0]
-    assert R._ok(res) == holds and 1e-3 < res[3] < 1
+    assert R._ok(res) == holds and 0 < res[3] <= 2e-6
     monkeypatch.setattr(R, "_strict_floor", lambda *a: mpmath.mpf(0))
     assert not R._ok(R._settle(compute)[0])
+
+
+def _steep_noop_balance(K, delta):
+    """A balance -q0 + q1 + q2 = 0 whose formula is off by delta (q1 + q2), plus K (q1 + q2) (sin(L) - sin(Fr(L))): a
+    term that is exactly 0 at the unrounded literal L = 7.000000000000007e19 (cos L near 1), which no rounding of L
+    moves by more than 2 K (q1 + q2), while its slope is K (q1 + q2) L."""
+    bal = ("BAL", ("q", 0), "subject", [("T", -1, None, [(("q", 0), Fr(1))]), ("T", 1, None, [(("q", 1), Fr(1))]),
+                                        ("T", 1, None, [(("q", 2), Fr(1))])])
+    L = 7.000000000000007e19
+    s12 = ("+", (("s", 1), ("s", 2)))
+    noop = ("+", (("f", "sin", ("n", L)), ("*", (("n", Fr(-1)), ("f", "sin", ("n", Fr(L)))))))
+    ctx = R.Context(bal)
+    f = ctx.sol[0].n
+    ctx.sol[0] = X.E(("+", (f, ("*", (("n", Fr(delta)), s12)), ("*", (("n", Fr(K)), s12, noop)))))
+    ctx.e = ctx.sol[0]
+    return bal, ctx
+
+
+@pytest.mark.parametrize("K,delta,verdict", [(Fr(1, 10 ** 6), 0, "pass"), (Fr(1, 10 ** 6), Fr(1, 100), "fail"),
+                                             (Fr(1, 10 ** 5), Fr(1, 10), "fail"), (Fr(1, 10 ** 5), Fr(1, 2), "fail")])
+def test_a_steep_term_does_not_floor_a_wrong_formula_above_its_range(no_float_cap, K, delta, verdict):
+    """A wrong balance formula (off by 0.5 % to 20 %) beside a no-op steep term of weight 10^-6 or 10^-5 fails: the
+    term's literal moves the residual by at most 2 K (q1 + q2), far below the miss, though its slope scaled back to
+    FLOAT_EPS (0.2 to 3.6 of the scale) would floor the miss away. Without the miss it passes."""
+    bal, ctx = _steep_noop_balance(K, delta)
+    assert R.check(bal, rng=np.random.default_rng(2), ctx=ctx)["verdict"] == verdict
 
 
 def test_a_miss_counted_apart_is_not_measured_literal_by_literal(monkeypatch, no_float_cap):
@@ -752,6 +779,31 @@ def test_float_floors_past_the_draw_s_cap_leave_the_miss_undecided(monkeypatch):
     assert R._ok(R._settle(_fixed_residual(1e-10, 2e-9))[0])
     R.check(_rate1([(Fr(1), Fr(0), ("T", -1, None, [(("q", 2), Fr(1))]))]), rng=np.random.default_rng(1), float_cap=5)
     assert R.FLOAT_EVALS["cap"] is None
+
+
+def _within_float_floor_balance():
+    """The balance -q0 + q1 + q2 = 0 with the formula (q1 + q2) (1 + 10^8 (0.1 - 1/10)): the float 0.1 is 5.6e-18 above
+    1/10, a relative residual of 5.6e-10 (above TOL), which a move of the literal by FLOAT_EPS moves by 10^-8: the
+    formula holds only within its float floor."""
+    bal = _law([("T", -1, None, [(("q", 0), Fr(1))]), ("T", 1, None, [(("q", 1), Fr(1))]),
+                ("T", 1, None, [(("q", 2), Fr(1))])])
+    s12 = ("+", (("s", 1), ("s", 2)))
+    off = ("+", (("n", 0.1), ("n", Fr(-1, 10))))
+    ctx = R.Context(bal)
+    ctx.sol[0] = X.E(("*", (s12, ("+", (("n", Fr(1)), ("*", (("n", Fr(10 ** 8)), off)))))))
+    ctx.e = ctx.sol[0]
+    return bal, ctx
+
+
+def test_check_caps_the_float_floors_of_its_draw():
+    """check() sets the draw's float cap: with float_cap 0, a formula that holds only within its float floor is not
+    decided at its points (float); with the default cap it passes, within its floor."""
+    bal, ctx = _within_float_floor_balance()
+    law = R.check(bal, rng=np.random.default_rng(2), ctx=ctx)["laws"][0]
+    assert law["verdict"] == "pass" and law["float"] > 0
+    bal, ctx = _within_float_floor_balance()
+    law = R.check(bal, rng=np.random.default_rng(2), ctx=ctx, float_cap=0)["laws"][0]
+    assert law["verdict"] == "undecided" and law["undecided"].get("balance: float", 0) > 0 and not law["holds"]
 
 
 def test_a_float_floor_comes_only_from_moves_of_the_same_checks():
@@ -948,6 +1000,58 @@ def test_an_oscillator_is_not_real_where_its_reference_state_is_not():
     assert law["verdict"] == "pass" and law["own"] > 0 and law["points"] >= 16
 
 
+def test_an_order_2_value_check_counts_its_matrix_products_against_the_budget(monkeypatch):
+    """The order-2 value check propagates through the budgeted matrix exponential (paths.expm, whose products count
+    against the law's step budget), not mpmath's: an oscillator checked through check() calls it."""
+    calls = []
+    expm = P.expm
+    monkeypatch.setattr(P, "expm", lambda A: calls.append(1) or expm(A))
+    law = R.check(_oscillator([("T", -1, None, [(("q", 2), Fr(1))])]), rng=np.random.default_rng(4))["laws"][0]
+    assert law["verdict"] == "pass" and law["checks"][R.VALUE][0] > 0 and len(calls) >= law["checks"][R.VALUE][0]
+
+
+def _damped(c1, c0):
+    """y'' = -c0 y - c1 y' with fitted coefficients, in the double-root regime."""
+    return {"y": ("q", 0), "t": ("q", 1), "r": None, "param": None, "regime": "double", "form": "cos",
+            "terms": [("u", Fr(1), Fr(0), ("T", -1, ("c", "fit", c0), [])),
+                      ("v", Fr(1), Fr(0), ("T", -1, ("c", "fit", c1), []))]}
+
+
+@pytest.mark.parametrize("c1,c0,critical", [(6.556, 10.745284, True), (6.556, 10.745285, False),
+                                            (1.6, 0.64, True), (1.6, 0.25 * 1.6 * 1.6, False)])
+def test_a_double_root_is_decided_from_the_law_as_written(c1, c0, critical):
+    """6.556^2 / 4 is 10.745284 exactly in decimal, as the law is written, though not in binary; 0.25 * 1.6 * 1.6 is
+    the float 0.6400000000000001, which as written is not 1.6^2 / 4."""
+    assert R.critical_as_written(_damped(c1, c0)) is critical
+
+
+def _forced_double_1045(c0=None):
+    """Draw [41, 1045] in the double-root regime: its order-2 law q8 is y'' = -10.745284 y - 6.556 y' (with leaves),
+    critical as written; c0 replaces the restoring coefficient."""
+    tr, e, raw, names = D.sample(np.random.default_rng([41, 1045]), regime={"double": 1.0})
+    ctx = R.Context(tr, e)
+    if c0 is not None:
+        def swap(x):
+            if x == ("c", "fit", 10.745284):
+                return ("c", "fit", c0)
+            if isinstance(x, dict):
+                return {k: swap(v) for k, v in x.items()}
+            return type(x)(swap(y) for y in x) if isinstance(x, (tuple, list)) else x
+        ctx.rel[8] = swap(ctx.rel[8])
+    return tr, e, ctx
+
+
+@pytest.mark.parametrize("c0,verdict", [(None, "pass"), (10.745285, "fail")])
+def test_a_law_critical_as_written_is_propagated_on_its_exact_double_root(c0, verdict):
+    """In binary 10.745284 and 6.556 miss a double root by 3e-17 (relative), which about 27,700 e-folds of the
+    propagation amplify to misses of 2e-8: the law as written is critical, and its double root is taken exactly, so
+    the double-root formula passes. The same law one digit off critical is checked as written: it fails."""
+    tr, e, ctx = _forced_double_1045(c0)
+    few = {} if c0 is None else {"min_points": 2, "max_points": 2, "extra_points": 0}   # one fail decides
+    law = next(L for L in R.check(tr, e, rng=np.random.default_rng([6, 1045]), ctx=ctx, **few)["laws"] if L["q"] == 8)
+    assert law["verdict"] == verdict and ctx.critical[8] is (c0 is None)
+
+
 def test_an_oscillator_fails_where_its_case_is_real_and_skips_where_it_is_not():
     """y'' = (q5 - q2) y with the oscillating case declared (the regime decided the open sign): the solution
     q3 cos(sqrt(q2 - q5) t) is real where q2 > q5, and where q2 < q5 the declared case has no real solution, so those
@@ -1063,6 +1167,32 @@ def test_a_division_by_exactly_zero_is_a_pole_counted_apart():
     rec = R._rec(0, "R1", "dependent")
     R._record(rec, R.POLE)
     assert rec["pole"] == 1 and rec["own"] == 0 and rec["fails"] == 0
+
+
+def test_a_point_where_a_side_of_the_rate_vanishes_is_a_tie_counted_apart():
+    """A side of the separated rate identically 0 at the point (leaves drawn equal cancel its coefficient) says nothing
+    about the integrated law: the point is a tie, counted apart like a pole, unless a check misses there."""
+    held = ("rate law", mpmath.mpf(0), mpmath.mpf(1))
+    missed = ("rate law", mpmath.mpf(1), mpmath.mpf(1))
+    assert R._tied([held, (R.VALUE, P.VANISH)]) == R.TIE
+    assert R._tied([missed, (R.VALUE, P.VANISH)]) == [missed, (R.VALUE, P.VANISH)]
+    assert R._tied([held, (R.VALUE, "quadrature")]) == [held, (R.VALUE, "quadrature")]
+    assert R._tied(R.Why(R.OWN, "not decided: " + P.VANISH)) == R.TIE
+    rec = R._rec(0, "R1", "dependent")
+    R._record(rec, R.TIE)
+    R._record(rec, [missed, (R.VALUE, P.VANISH)])
+    assert rec["tie"] == 2 and rec["skipped"] == 1 and rec["fails"] == 1 and not rec["undecided"]
+    rec = R._rec(0, "R1", "dependent")
+    R._record(rec, R.TIE)
+    assert R._verdict(rec) == "unevaluated"
+
+
+def test_a_tie_between_drawn_leaves_does_not_leave_the_law_undecided():
+    """A drawn law whose leaves q17 and q21 are both drawn 3/2 at one point: its order-1 rate law in the parameter role
+    has a side that vanishes there. The point is a tie, counted apart; the law is decided at its other points."""
+    tr, e, raw, names = D.sample(np.random.default_rng([9, 17]))
+    law = next(L for L in R.check(tr, e, rng=np.random.default_rng([10, 17]))["laws"] if L["q"] == 6)
+    assert law["tie"] >= 1 and law["verdict"] in ("pass", "unevaluated") and not law["undecided"]
 
 
 def test_a_point_on_the_pole_of_the_law_s_rate_is_a_pole_counted_apart():
@@ -1486,6 +1616,20 @@ def test_a_formula_real_past_its_blow_up_is_counted_apart():
     tr = _rate1([(Fr(0), Fr(0), ("T", 1, None, [])), (Fr(2), Fr(0), ("T", 1, None, []))])
     law = R.check(tr, rng=np.random.default_rng(2))["laws"][0]
     assert law["past"].get("blow-up", 0) > 0 and law["verdict"] == "pass"
+
+
+@pytest.mark.parametrize("cap", [None, 1603, 1700])
+def test_a_miss_whose_float_floor_the_step_budget_cuts_short_is_not_a_fail(cap):
+    """Draw [41, 57]'s order-2 law q0 holds at every point, at one only within its float floor. With a step budget
+    that runs out while that floor is measured (at 1603 steps, and at 1700, where the value check runs out inside the
+    moved evaluations), the miss is not decided (cap): the law is undecided, not failed. With no budget it passes."""
+    tr, e, raw, names = D.sample(np.random.default_rng([41, 57]))
+    law = next(L for L in R.check(tr, e, rng=np.random.default_rng([6, 57]), cap=cap)["laws"] if L["q"] == 0)
+    assert law["fails"] == 0
+    if cap is None:
+        assert law["verdict"] == "pass" and law["float"] > 0
+    else:
+        assert law["verdict"] == "undecided" and law["undecided"].get(R.VALUE + ": cap", 0) > 0
 
 
 def test_a_law_past_its_step_budget_is_undecided():
