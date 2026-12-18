@@ -307,10 +307,22 @@ def _rate1(terms, y0=("q", 3), r=None, role="dependent"):
     return ("R1", ("q", 1) if role == "independent" else ("q", 0), role, d)
 
 
-def test_a_decay_continued_past_zero_is_extinction_not_failure():
+def _without_root_premises(monkeypatch):
+    """No z > 0 premise where a law inverts an even-numerator power (derive._root_premises): the checker then reads
+    the points past the inverted base's zero (past an extinction, on a reflected solution), which that premise puts
+    outside the law's premises. A formula checked without its derivation's premises meets them there."""
+    monkeypatch.setattr(D, "_root_premises", lambda q, roots: None)
+
+
+def test_a_decay_continued_past_zero_is_extinction_not_failure(monkeypatch):
     """dy/dt = -k sqrt(y) from y0 reaches zero at t = 2 sqrt(y0) / k; its solution (sqrt(y0) - k t / 2)^2 rises again
-    after that. The misses lie past that time, so the law is extinction, and holds before it."""
+    after that. The derivation took sqrt(y0) - k t / 2 > 0 where it inverted the square root, so the points past that
+    time are outside its premises and the law passes. Without that premise the misses lie past that time, so the law
+    is extinction, and holds before it."""
     tr = _rate1([(Fr(1, 2), Fr(0), ("T", -1, None, [(("q", 2), Fr(1))]))])
+    law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
+    assert law["verdict"] == "pass" and law["outside"] > 0 and law["extinct"] == 0 and law["fails"] == 0
+    _without_root_premises(monkeypatch)
     law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
     assert law["verdict"] == "extinction" and law["extinct"] > 0 and law["holds"] > 0 and law["fails"] == 0
 
@@ -377,10 +389,15 @@ def test_an_ill_conditioned_inverse_is_judged_by_its_backward_error(monkeypatch)
 
 def test_an_even_rate_inverse_holds_on_the_reflected_solution(monkeypatch):
     """(dy/dt)^2 = q4 q5 + q6 has two solutions through the start, q3 + t sqrt(q4 q5 + q6) and its reflection in time,
-    q3 - t sqrt(...); the parameter's formula (in (y - q3)^2) serves both. Points on the reflected one hold there
-    (counted apart); without the reflection they miss; a parameter solved from another start misses on both."""
+    q3 - t sqrt(...); the parameter's formula (in (y - q3)^2) serves both. The derivation took the first ((y - q3) / t
+    > 0 where it inverted the square root), so points on the reflection are outside its premises. Without that
+    premise, points on the reflected one hold there (counted apart); without the reflection they miss; a parameter
+    solved from another start misses on both."""
     tr = _param_law([(Fr(0), Fr(0), ("T", 1, None, [(("q", 4), Fr(1)), (("q", 5), Fr(1))])),
                      (Fr(0), Fr(0), ("T", 1, None, [(("q", 6), Fr(1))]))], Fr(2))
+    law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
+    assert law["verdict"] == "pass" and law["outside"] > 0 and "inverse (other branch)" not in law["checks"]
+    _without_root_premises(monkeypatch)
     law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
     assert law["verdict"] == "pass" and law["checks"]["inverse (other branch)"][0] > 0
     other = R.check(tr, rng=np.random.default_rng(1), ctx=_from_another_start(tr))["laws"][0]
@@ -398,8 +415,13 @@ def test_a_point_past_the_reflected_solutions_zero_is_not_on_it(monkeypatch):
     the root form dy/dt = +sqrt(q4 y) of the solver's solution at the reflected time, misses there; the law's own
     formula holds on both branches. Without that residual the law still does not pass: the value check finds the
     solution through the start at the formula's coefficient reaching the root 0 before t, past which the squared
-    law's solution is not unique, so it decides nothing there (undecided)."""
+    law's solution is not unique, so it decides nothing there (undecided). The derivation took the solution's own
+    branch where it inverted the square roots, so with its premises the reflected points are outside them and the
+    law passes; the checks above read them without those premises."""
     tr = _param_law([(Fr(1), Fr(0), ("T", 1, None, [(("q", 4), Fr(1))]))], Fr(2))
+    law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
+    assert law["verdict"] == "pass" and law["outside"] > 0 and "inverse (other branch)" not in law["checks"]
+    _without_root_premises(monkeypatch)
     law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
     assert law["verdict"] == "pass" and law["checks"]["inverse (other branch)"][0] > 0
     ctx = R.Context(tr)
@@ -418,11 +440,15 @@ def test_a_coefficient_no_value_of_which_reaches_the_point_is_counted_apart(monk
     at every point, also where y - q5 and q3 - q5 differ in sign. No value of q4 puts such a point on the solution
     through the start, which cannot pass y = q5 (the rate is infinite there): those points are counted apart (no
     coefficient value), not failed, and the law passes; a formula solved from another start fails. Without the
-    existence test those points fail."""
+    existence test those points fail. The derivation took (y - q5) / (q3 - q5) > 0 where it inverted the square, so
+    with its premises those points are outside them; the checks after the first read them without that premise."""
     d = {"y": ("q", 0), "t": ("q", 1), "p": Fr(1), "r": ("T", 1, None, [(("q", 5), Fr(1))]), "param": ("q", 4),
          "terms": [(Fr(-1), Fr(0), ("T", 1, None, [(("q", 4), Fr(1))]))], "regime": "real", "tanh": False,
          "y0": ("q", 3), "t0": None}
     tr = ("R1", ("q", 4), "parameter", d)
+    law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
+    assert law["verdict"] == "pass" and law["outside"] > 0 and R.NO_COEFFICIENT not in law["past"]
+    _without_root_premises(monkeypatch)
     law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
     assert law["verdict"] == "pass" and law["past"].get(R.NO_COEFFICIENT, 0) > 0
     assert law["checks"]["integrated value"][0] > 0
@@ -499,6 +525,11 @@ def _cancelling_reflection():
 
 
 def test_a_reflected_point_holds_within_its_own_float_floor(monkeypatch):
+    """The point is on the reflected solution, outside the derivation's premise (q23 - q26) / q24 > 0; without that
+    premise it is checked, and holds within its own float floor."""
+    tr, ctx, leaves = _cancelling_reflection()
+    assert R._settle(lambda: R._point(ctx, leaves, only={20})[20]) == R.OUTSIDE
+    _without_root_premises(monkeypatch)
     tr, ctx, leaves = _cancelling_reflection()
     assert "0.041345380839385173" in str(ctx.sol[20])
     res = R._settle(lambda: R._point(ctx, leaves, only={20})[20])
@@ -1863,8 +1894,13 @@ def test_a_balance_with_an_overflowing_intermediate_fails():
 def test_a_law_extinct_at_every_sweep_point_is_checked_before_its_extinction(monkeypatch):
     """dy/dt = -10^6 q2 sqrt(y) from q3 reaches 0 at t = 2 sqrt(q3) / (10^6 q2), before every time the sweeps draw, so
     its rate law misses at every point, past extinction. Points closer to the start, before that time, hold: the law
-    is extinction. Without them it is undecided (no point before extinction), not extinction and not a pass."""
+    is extinction. Without them it is undecided (no point before extinction), not extinction and not a pass. With the
+    derivation's premise (it took the inverted base positive) the points past extinction are outside it and the law
+    passes; the checks after the first read them without that premise."""
     tr = _rate1([(Fr(1, 2), Fr(0), ("T", -1, ("c", "exact", Fr(10 ** 6)), [(("q", 2), Fr(1))]))])
+    law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
+    assert law["verdict"] == "pass" and law["outside"] > 0 and law["extinct"] == 0 and law["fails"] == 0
+    _without_root_premises(monkeypatch)
     law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
     assert law["verdict"] == "extinction" and law["checks"]["rate law"][0] > 0 and law["fails"] == 0
     monkeypatch.setattr(R, "EARLY_TRIES", 0)
@@ -1873,10 +1909,14 @@ def test_a_law_extinct_at_every_sweep_point_is_checked_before_its_extinction(mon
     assert law["checks"].get("rate law", [0])[0] == 0 and law["extinct"] > 0
 
 
-def test_a_decay_past_its_extinction_is_extinction_for_the_value_check_too():
+def test_a_decay_past_its_extinction_is_extinction_for_the_value_check_too(monkeypatch):
     """dy/dt = -q2 sqrt(y) from q3: the solution reaches 0 at 2 sqrt(q3) / q2; the formula (sqrt(q3) - q2 q1 / 2)^2
-    rises again after that, and its points there are past extinction for the value check (not fails)."""
+    rises again after that, and its points there are past extinction for the value check (not fails). With the
+    derivation's premise sqrt(q3) - q2 q1 / 2 > 0 they are outside it, and the law passes."""
     tr = _rate1([(Fr(1, 2), Fr(0), ("T", -1, None, [(("q", 2), Fr(1))]))])
+    law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
+    assert law["verdict"] == "pass" and law["outside"] > 0 and law["extinct"] == 0 and law["fails"] == 0
+    _without_root_premises(monkeypatch)
     law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
     assert law["verdict"] == "extinction" and law["fails"] == 0
     assert law["checks"]["integrated value"][0] > 0 and law["extinct"] > law["checks"].get("rate law", [0, 0])[1]

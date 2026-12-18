@@ -196,7 +196,10 @@ def test_a_rate_in_the_restoring_force_is_solved_for_in_the_cos_form_only(monkey
     """Solved for a parameter in its restoring force, an oscillation is kept in the cos form, where acos of the
     point's relative displacement is the first passage from the turning-point start and never negative. In the sin
     form the square of asin loses the sign of a negative displacement (a derived y below 0), and in the phase form the
-    branch depends on the phase: refused and redrawn. The control keeps them, and the value check misses."""
+    branch depends on the phase: refused and redrawn. The control keeps them, and the value check misses. The square
+    inverts a square root, so the derivation records its base (asin of the relative displacement over the time) as
+    positive (derive._root_premises): points of negative displacement are then outside the law's premises, and the
+    check does not fail there either. The control's check therefore runs without that premise."""
     if not fixed:
         monkeypatch.setattr(D, "RATE_NOT_INVERTED", ())
     sampler = (lambda rng: D.sample(rng, bind_units=True)) if i == 1720 else D.sample
@@ -205,6 +208,9 @@ def test_a_rate_in_the_restoring_force_is_solved_for_in_the_cos_form_only(monkey
     forms = {ctx.rel[q][3]["form"] for q in qs if any(ctx.rel[q][1][1] in D.quantities(T)
                                                       for dep, _, _, T in ctx.rel[q][3]["terms"] if dep == "u")}
     assert forms.isdisjoint(D.RATE_NOT_INVERTED or ("sin", "phase")) == fixed
+    if not fixed:
+        assert R.check(tr, e, rng=np.random.default_rng([scheme[1], i]))["verdict"] != "fail"
+        monkeypatch.setattr(D, "_root_premises", lambda q, roots: None)
     r = R.check(tr, e, rng=np.random.default_rng([scheme[1], i]))
     assert (r["verdict"] == "fail") != fixed
 
