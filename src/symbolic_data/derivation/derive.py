@@ -1266,18 +1266,27 @@ def _zero_rate(node, memo):
     return all(_resolve(X.add(*[ex(T) for T in Ts]), memo) == X.ZERO for Ts in groups.values())
 
 
+_ATOMS = (str, int, float, bool, Fr, type(None))
+
+
 def _held(n, out):
     """The quantities a law's node holds, a network readout's included."""
-    if isinstance(n, X.E):
-        out |= X.symbols(n)
-    elif isinstance(n, tuple) and len(n) == 2 and n[0] == "q":
-        out.add(n[1])
-    elif isinstance(n, (tuple, list)):
-        for x in n:
-            _held(x, out)
-    elif isinstance(n, dict):
-        for x in n.values():
-            _held(x, out)
+    stack = [n]
+    while stack:
+        x = stack.pop()
+        if type(x) in _ATOMS:                                  # names, numbers: no quantity
+            continue
+        if isinstance(x, tuple):
+            if len(x) == 2 and x[0] == "q":
+                out.add(x[1])
+            else:
+                stack.extend(x)
+        elif isinstance(x, list):
+            stack.extend(x)
+        elif isinstance(x, dict):
+            stack.extend(x.values())
+        elif isinstance(x, X.E):
+            out |= X.symbols(x)
     return out
 
 
@@ -1312,13 +1321,13 @@ class _Unchanged(Exception):
 
 def _resume(marks, flip=None, own=None):
     """Where the flip test resumes the draw's execution (execute): the position of the law that holds the reversed
-    decision (the flip-th _sign call, or the law solved for own), the number of decisions recorded before it and the
-    quantities then possibly negative, from the draw's marks (premises)."""
+    decision (the flip-th _sign call, or the law solved for own), the number of decisions recorded before it, the
+    quantities then possibly negative, and the draw's order of execution (exec_order), from its marks (premises)."""
     if flip is not None:
         k = bisect.bisect_right([m[1] for m in marks], flip) - 1
     else:
         k = next((k for k, m in enumerate(marks[:-1]) if m[0] == own), None)
-    return None if k is None or k < 0 else (k, marks[k][1], marks[k][2])
+    return None if k is None or k < 0 else (k, marks[k][1], marks[k][2], [m[0] for m in marks[:-1]])
 
 
 def _law_q(n):
@@ -1453,9 +1462,11 @@ def execute(tr, signed_out=None, memo_out=None):
     X.SIGNED.clear()
     memo = {}
     try:
-        seq, k0, marks = exec_order(subs, order), 0, ASSUME["marks"]
-        if ASSUME["start"] is not None:                        # the flip test resumes at its law (_changes)
-            k0, ncalls, signed = ASSUME["start"]
+        marks = ASSUME["marks"]
+        if ASSUME["start"] is None:
+            seq, k0 = exec_order(subs, order), 0
+        else:                                                  # the flip test resumes at its law (_changes)
+            k0, ncalls, signed, seq = ASSUME["start"]
             memo.update((q, ASSUME["base"][q]) for q in seq[:k0])
             X.SIGNED.update(signed)
             ASSUME["calls"] = [None] * ncalls                  # the decisions before it keep their numbers
