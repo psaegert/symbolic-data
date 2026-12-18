@@ -322,8 +322,14 @@ patterns of directions, and the floor is the largest move of that check over the
 every pattern takes a value out of its domain or the check onto another branch (sin of an argument near 10^16, which a move of 1e-15 turns by several radians), the moves
 are made 16, 256, then 4,096 times smaller, and the first that evaluates gives the floor, scaled back to the literal's
 own rounding (the unit roundoff 2^-53, about 1e-15 / 9: the move 16 / 9, 256 / 9 or 4,096 / 9 times), not to 1e-15,
-at which the moves left the domain. A floor is measured
-where the moves are linear in the literals: where they shift the residual by a thousandth of the check's scale or
+at which the moves left the domain. Where that scaled move reaches a thousandth of the check's scale, it is no floor
+(a steep bounded term, which a smaller move shifts by far less than its range, would be scaled to far more): the miss
+is not decided (`floor unmeasured: scaled move saturates`). Only a point within about 1e-15 (relative) of the edge
+of a domain needs a smaller move; a formula that evaluates at the standard move is not scaled. **Limit.** The
+scaled-back move can fall short of the literals' rounding: where the roundings of two literals add while every
+pattern of moves cancels them, a correct formula can fail there (a case read from the rule, not constructed). A floor
+is measured where the moves are linear in the literals: where, at the standard move, they shift the residual by a
+thousandth of the check's scale or
 more (cos of a phase near 10^28, which a move of 1e-15 turns by 10^13 radians, moves by anything up to 2, so the
 largest move over the patterns can fall short of the residual or exceed it by chance), the moves are made 2^16,
 2^32, ..., 2^128 times smaller, at digits that resolve them, until one shifts it by less, and that one is scaled
@@ -367,8 +373,9 @@ where the reflected solution's own residual does: the solver's solution at the r
 form of its own branch, dy/dt = +RHS^(1/k). A point past the reflected solution's zero, where it rises again (a
 solution of the squared law only through y = r), misses that residual and fails as `inverse (other branch): own
 residual`. Both reflected checks carry their own float floor: the largest move of their residual when the float
-literals of the coefficient's formula and of the solution move by 1e-15, or by the smaller moves above (the reflected
-solution subtracts nearly equal terms where the formula holds the coefficient to a float's rounding, as above).
+literals of the coefficient's formula and of the solution move by 1e-15, or by the smaller moves above, scaled back
+and bounded as there (the reflected solution subtracts nearly equal terms where the formula holds the coefficient to a
+float's rounding, as above).
 
 **Value check.** A rate law and its start can hold at every point of a formula that jumps from one solution of the
 law to another between the points (a step w s with s a sign switch, constant wherever the formula is evaluated). So
@@ -399,7 +406,11 @@ y: its solution is t = t0 for every y, so solved for t the formula is compared w
 the law's rate, not a division by zero), and solved for y no time after the start is on it (a formula real there fails, as where the law has a solution and the formula is not real).
 A point where the other side is not real at the start or on the way is not decided by this: it is skipped and
 counted per law as `tie`, as a pole is, and a law with no other point is `unevaluated`; a check that misses there
-still fails. The integration does not decide a
+still fails. **Limit.** Where the law gives dt/dy, its domains are read as for the still law, not along its own
+solution t = t0: the vanished side's written powers at the start y0 only (not along y), and g along [t0, t] (not at
+t0 alone). The two differ only for a negative t0, or a fractional power of y - r with y - r < 0 away from the start;
+there a correct formula can fail, and a point can be counted as a tie that the solution does not reach. Drawn leaves
+are positive, so the generator's laws do not reach these inputs. The integration does not decide a
 point either where Gamma, the
 integral of g from t0 to the point's t (or its extreme on the way), is within 10^-15 (relative) of the value Phi takes
 at the first obstacle from the start, so that the evaluation cannot tell whether the solution has reached that

@@ -823,6 +823,8 @@ def _integrated1(ctx, q, node, env, rv, py):
 NO_COEFFICIENT = "no coefficient value"   # a point no value of the law's coefficient puts on its solution
 NEVER_REACHED = "never reached"           # solved for t: a point's y the solution through the start never reaches
 UNMEASURED = "floor unmeasured: "         # a miss whose float floor no move measured, with the moves' reasons
+SCALED_SATURATES = "scaled move saturates"   # ... or whose smaller move, scaled back to the literal's rounding, reaches
+#                                             SATURATED of the scale (_settle, _reflection_floor)
 
 
 def _float_open(c):
@@ -1009,11 +1011,15 @@ def _reflection(ctx, q, d, sol, env, for_t, t0, tv, v):
     fm = fo = 0
     if not (_holds(m, ms) and _holds(o, os_)) and not JITTER["eps"]:
         try:
-            fm, fo = _reflection_floor(ctx, q, env, checks, m, o)
+            fm, fo = _reflection_floor(ctx, q, env, checks, m, o, ms, os_)
         except FloatCapped:                                    # not measured: whether the point is on it is open
             return ("inverse (other branch)", "float")
+    if fm is None:                                             # the scaled move saturates: whether it is on it is open
+        return ("inverse (other branch)", UNMEASURED + SCALED_SATURATES)
     if not _holds(m, ms, fm):
         return None
+    if fo is None:
+        return ("inverse (other branch): own residual", UNMEASURED + SCALED_SATURATES)
     if not _holds(o, os_, fo):
         return ("inverse (other branch): own residual", o, os_, fo)
     return ("inverse (other branch)", m, ms, fm)
@@ -1070,17 +1076,21 @@ def _float_moves(measure, valid=lambda r: True, shrink=FLOAT_SHRINK):
     return [], 1
 
 
-def _reflection_floor(ctx, q, env, checks, m, o):
+def _reflection_floor(ctx, q, env, checks, m, o, ms, os_):
     """The float floors of the two reflected-branch checks: the largest move of each residual over FLOAT_PATTERNS
     patterns in which every float literal of the coefficient's formula (its value at the point is evaluated again) and
     of the solution moves by FLOAT_EPS (_float_moves; where no pattern evaluates there, a smaller move, scaled back to
     the literal's own rounding as in _settle). The reflected solution subtracts nearly equal terms where the
     formula holds the coefficient to a float's rounding (1/c folded to a float with c a literal of the law), as the
-    principal direction does (_backward)."""
+    principal direction does (_backward). A scaled floor that reaches SATURATED of its check's scale (ms, os_) is
+    not measured, as in _settle: None in its place, where the check misses without a floor (one that holds needs
+    none)."""
     moves, s = _float_moves(lambda: checks({**env, q: value(ctx.sol[q].n, env)}))
     back = max(1, mpmath.mpf(s) / ROUNDING)                    # a smaller move: back to the literal's own rounding
     fm = back * max((abs(mj - m) for (mj, _), _ in moves), default=mpmath.mpf(0))
     fo = back * max((abs(oj - o) for _, (oj, _) in moves), default=mpmath.mpf(0))
+    if s > ROUNDING:
+        fm, fo = (None if f >= SATURATED * sc and not _holds(r, sc) else f for f, r, sc in ((fm, m, ms), (fo, o, os_)))
     return fm, fo
 
 
@@ -1665,7 +1675,10 @@ def _settle(compute, res=None, precisions=PRECISIONS, floor=True, strict=True):
         move = max(abs(v - c[1]) for v in moved[c[0]])
         floor = move * max(1, mpmath.mpf(s) / ROUNDING)        # where none at FLOAT_EPS evaluates, the moves at
         dps = ladder[-1] if ladder else precisions[0]          # FLOAT_EPS / s are scaled back to the literal's own
-        if move >= SATURATED * c[2]:                           # rounding, not to the FLOAT_EPS that left the domain
+        if s > ROUNDING and floor >= SATURATED * c[2]:         # rounding, not to the FLOAT_EPS that left the domain;
+            out.append(c if _apart(c[0]) else (c[0], UNMEASURED + SCALED_SATURATES))   # where that reaches SATURATED
+            continue                                           # of the scale the scaled move is no floor: not measured
+        if move >= SATURATED * c[2]:
             floor = _deep_floor(compute, c[0], c[2], dps, move)
         if strict and floor < c[2] and not _holds(c[1], c[2], floor) and not _apart(c[0]):   # a fail: literal by literal
             try:

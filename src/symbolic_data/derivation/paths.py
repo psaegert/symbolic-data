@@ -335,7 +335,9 @@ class Law1:
         (Side.value: a fractional power is not real below 0, a negative one not finite at 0), else the start or the
         path is not real (Undecided); and the other side must be real at the start, f(u0), or along the path, g on
         [t0, t]; else the side's vanishing does not decide the rate there, and Undecided(VANISH). False where no side
-        vanished."""
+        vanished. A vertical law is read the same way, although its solution, t = t0, never leaves t0 and sweeps u:
+        g is read along [t0, t], not at t0 alone, and the vanished side's powers at u0 only, not along u (a limit for
+        a negative t0, or a fractional power of u with u < 0 away from u0)."""
         if not (self.still or self.vertical):
             return False
         if not _defined(self.vanished.get("f", ()), u0, u0):  # 0 u^(1/2) at u0 < 0: not real

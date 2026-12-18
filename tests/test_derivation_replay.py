@@ -885,11 +885,12 @@ def _steep_A():
 
 def test_a_float_floor_is_measured_at_a_smaller_move_where_every_pattern_leaves_the_domain():
     """sin of an argument near 3e15 that carries a float literal: moving the literal by FLOAT_EPS turns the sine by
-    about pi and takes the point out of its domain under every pattern, which left no floor and a miss far within
-    the check's float error. The floor is measured at smaller moves: FLOAT_EPS / 16 (a turn of about pi / 16, near
-    the half ulp the literal's rounding has) evaluates and moves the residual by 0.14 of the check's scale (1.4),
-    past the linear regime; FLOAT_EPS / 2^16 is linear, and its slope scaled back by 2^16 (about 1.9, more than the
-    scale) is capped by the largest move measured. The miss of 2e-9 holds within that floor."""
+    about pi and takes the point out of its domain under every pattern. The floor is sought at smaller moves:
+    FLOAT_EPS / 16 (a turn of about pi / 16, near the half ulp the literal's rounding has) evaluates and moves the
+    residual by 0.14 of the check's scale (1.4), and scaled back to the literal's own rounding (16 / 9 of it) that
+    reaches SATURATED of the scale: no floor is measured, and the miss of 2e-9, far within the check's float error,
+    is not decided ("floor unmeasured: scaled move saturates"), neither a fail nor held within an extrapolated
+    floor."""
     compute = _steep(_steep_A())
     with mpmath.workdps(R.DPS):
         assert not R._ok(compute()[0])
@@ -900,16 +901,14 @@ def test_a_float_floor_is_measured_at_a_smaller_move_where_every_pattern_leaves_
             finally:
                 R.JITTER["eps"], R.JITTER["pattern"] = 0, 0
     res = R._settle(compute)[0]
-    with mpmath.workdps(R.DPS):
-        scale = compute()[0][2]
-    assert R._ok(res) and 0.05 * scale < res[3] < 0.2 * scale
-    assert scale < R._deep_floor(compute, "steep", scale, R.DPS, mpmath.inf) < 2 * scale   # the slope, uncapped
+    assert res[1:] == (R.UNMEASURED + R.SCALED_SATURATES,) and R._float_open(res)
 
 
 def _edge(ratio):
     """A check K (c - c0) + m with c the float literal 0.1 and c0 its value, real only within 3e-16 (relative) of c0:
     a move of FLOAT_EPS leaves the domain whichever way the literal moves, FLOAT_EPS / 16 does not. Linear in c, with
-    a move at FLOAT_EPS / 16 far below SATURATED of the scale (100); the miss m is ratio times that move."""
+    a move at FLOAT_EPS / 16 far below SATURATED of the scale (1000), scaled back or not; the miss m is ratio times
+    that move."""
     K, c0 = mpmath.mpf(10) ** 16, mpmath.mpf(0.1)
     move = K * c0 * R.FLOAT_EPS / 16
 
@@ -917,7 +916,7 @@ def _edge(ratio):
         c = R.value(("n", 0.1), {})
         if abs(c / c0 - 1) > 3e-16:
             return R.UPSTREAM
-        return [("edge", K * (c - c0) + ratio * move, mpmath.mpf(100))]
+        return [("edge", K * (c - c0) + ratio * move, mpmath.mpf(1000))]
     return compute, move
 
 
@@ -943,22 +942,71 @@ def test_a_floor_measured_at_a_smaller_move_is_scaled_back_to_the_literals_round
         assert abs(res[3] - move * 16 / R.ROUNDING) < move / 100
 
 
-def test_a_reflected_branch_floor_measured_at_a_smaller_move_is_scaled_back_to_the_literals_rounding():
+@pytest.mark.parametrize("scale", [1000, 100])
+def test_a_reflected_branch_floor_measured_at_a_smaller_move_is_scaled_back_to_the_literals_rounding(scale):
     """The reflected-branch checks of an even rate's inverse take their floors from the same moves (_reflection_floor):
     where every pattern at FLOAT_EPS leaves the domain and FLOAT_EPS / 16 evaluates, each check's largest move is
-    scaled back to the literal's own rounding (16 / 9 of it), as in _settle, not to FLOAT_EPS (16 times)."""
+    scaled back to the literal's own rounding (16 / 9 of it), as in _settle, not to FLOAT_EPS (16 times). Where that
+    reaches SATURATED of the check's scale (0.11 and 0.22 against 0.1 at scale 100), the floor of a check that misses
+    (residual 5) is not measured (None); a check that holds without a floor (residual 0) keeps its number."""
     K, c0 = mpmath.mpf(10) ** 16, mpmath.mpf(0.1)
     move = K * c0 * R.FLOAT_EPS / 16
     ctx = types.SimpleNamespace(sol={4: types.SimpleNamespace(n=("n", 0.1))})
+    sc = mpmath.mpf(scale)
 
     def checks(env):
         c = env[4]
         if abs(c / c0 - 1) > 3e-16:
             raise R.Skip
-        return (K * (c - c0), mpmath.mpf(100)), (2 * K * (c - c0), mpmath.mpf(100))
+        return (K * (c - c0), sc), (2 * K * (c - c0), sc)
     with mpmath.workdps(R.DPS):
-        fm, fo = R._reflection_floor(ctx, 4, {}, checks, mpmath.mpf(0), mpmath.mpf(0))
+        fm, fo = R._reflection_floor(ctx, 4, {}, checks, mpmath.mpf(0), mpmath.mpf(0), sc, sc)
+        missed = R._reflection_floor(ctx, 4, {}, checks, mpmath.mpf(5), mpmath.mpf(0), sc, sc)
+    if scale == 100:
+        assert missed[0] is None and missed[1] is not None and abs(missed[1] - fo) < move / 100
+        assert fm is not None and fo is not None                # both hold without a floor
     assert abs(fm - move * 16 / R.ROUNDING) < move / 100 and abs(fo - 2 * move * 16 / R.ROUNDING) < move / 100
+
+
+_SUM12 = ("+", (("s", 1), ("s", 2)))
+_BAL012 = ("BAL", ("q", 0), "subject", [("T", -1, None, [(("q", 0), Fr(1))]),
+                                        ("T", 1, None, [(("q", 1), Fr(1))]),
+                                        ("T", 1, None, [(("q", 2), Fr(1))])])
+
+
+def _balance_with(delta, K, steep, *extra):
+    """q0 = q1 + q2 checked against (q1 + q2)(1 + delta) + K (q1 + q2) steep (+ extra terms), rng 2."""
+    n = lambda v: ("n", v)                                     # noqa: E731
+    ctx = R.Context(_BAL012)
+    f = ctx.sol[0].n
+    ctx.sol[0] = X.E(("+", (f, ("*", (n(delta), _SUM12)), ("*", (n(K), _SUM12, steep))) + extra))
+    ctx.e = ctx.sol[0]
+    return R.check(_BAL012, rng=np.random.default_rng(2), ctx=ctx)["laws"][0]
+
+
+@pytest.mark.parametrize("delta", [Fr(1, 10), Fr(1, 2)])
+@pytest.mark.parametrize("case", ["gated sine", "root of a sine at its edge"])
+def test_a_smaller_move_whose_scaled_floor_saturates_leaves_the_miss_undecided(case, delta):
+    """A bounded steep term K (q1 + q2)(g(L) - g(fl(L))), L near 1e18, moves the check by at most 2K of its scale under
+    any rounding of L, but where every pattern at FLOAT_EPS, / 16 and / 256 leaves the domain, its move at
+    FLOAT_EPS / 4096 scaled back to the literal's rounding (4096 / 9 times) spans far more. Where that scaled move
+    reaches SATURATED of the scale it is no floor: the miss of a wrong formula (delta) is undecided ("floor unmeasured:
+    scaled move saturates"), never a pass. Gated sine: g = sin, and a zero-weight term 0 asin(10^19 (0.1 - c)), c the
+    float 0.1's exact value, is real only for moves of the literal below about 1e-19; root of a sine: g = sqrt(sin), with sin L < 0 after a move of L by
+    FLOAT_EPS / s for s < 4096 in both directions."""
+    n = lambda v: ("n", v)                                     # noqa: E731
+    if case == "gated sine":
+        L, K = 1.0000000000000003e18, Fr(6, 1000)
+        steep = ("+", (("f", "sin", n(L)), ("*", (n(Fr(-1)), ("f", "sin", n(Fr(L)))))))
+        exact = ("*", (n(Fr(-1)), n(Fr(0.1))))                # the float 0.1's exact value, negated
+        extra = (("*", (n(Fr(0)), ("f", "asin", ("*", (n(Fr(10 ** 19)), ("+", (n(0.1), exact))))))),)
+    else:
+        L, K = 8.57860629893636e17, Fr(1, 100)
+        root = lambda a: ("^", ("f", "sin", n(a)), n(Fr(1, 2)))   # noqa: E731
+        steep, extra = ("+", (root(L), ("*", (n(Fr(-1)), root(Fr(L)))))), ()
+    law = _balance_with(delta, K, steep, *extra)
+    assert law["verdict"] == "undecided" and law["holds"] == 0
+    assert any(R.SCALED_SATURATES in str(k) for k in law["undecided"])
 
 
 @pytest.mark.parametrize("k", [2, 4])
@@ -995,8 +1043,10 @@ def test_a_check_whose_every_move_leaves_the_domain_keeps_its_miss():
 
 
 def test_the_reflected_floor_is_measured_at_a_smaller_move_too():
-    """The reflected branch's two floors (_reflection_floor) use the same smaller moves: with the check of _steep for
-    both residuals, a move of FLOAT_EPS raises Skip under every pattern, and the floors come from FLOAT_EPS / 16."""
+    """The reflected branch's two floors (_reflection_floor) use the same smaller moves and the same bound: with the
+    check of _steep for both residuals, a move of FLOAT_EPS raises Skip under every pattern, the moves come from
+    FLOAT_EPS / 16, and scaled back to the literal's rounding they reach SATURATED of the scale: neither floor of the
+    missing checks is measured (None)."""
     from types import SimpleNamespace
     compute = _steep(_steep_A())
 
@@ -1007,9 +1057,9 @@ def test_the_reflected_floor_is_measured_at_a_smaller_move_too():
         return (r[0][1], r[0][2]), (r[0][1], r[0][2])
     ctx = SimpleNamespace(sol={0: SimpleNamespace(n=("n", 1.0))})
     with mpmath.workdps(R.DPS):
-        (m, _), (o, _) = checks({})
-        fm, fo = R._reflection_floor(ctx, 0, {}, checks, m, o)
-    assert fm > 100 * abs(m) and fo > 100 * abs(o)
+        (m, ms), (o, os_) = checks({})
+        fm, fo = R._reflection_floor(ctx, 0, {}, checks, m, o, ms, os_)
+    assert fm is None and fo is None
 
 
 @pytest.mark.parametrize("bits,expect", [(200000, "undecided"), (5000, "holds")])
