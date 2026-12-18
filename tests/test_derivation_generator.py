@@ -215,6 +215,28 @@ def test_a_rate_in_the_restoring_force_is_solved_for_in_the_cos_form_only(monkey
     assert (r["verdict"] == "fail") != fixed
 
 
+@pytest.mark.parametrize("i,q,kept", [(93, 0, False), (367, 5, False), (70, 9, False), (757, 1, True)])
+def test_a_planted_error_inside_the_root_premise_fails(monkeypatch, i, q, kept):
+    """The root premise z > 0 puts a law's points on the branch it excludes outside the law, so an error there is not
+    seen; an error on the branch it keeps still is. Laws with a z > 0 premise that excludes some of the checker's
+    points: an order-1 law solved for its dependent quantity (i = 93, 367), a balance solved for its subject (70), and
+    the restoring-force law in the sin form (757, the form the generator refuses, kept here), whose premise excludes
+    the points of negative displacement. Each passes with points outside; its formula scaled by 101/100 fails at
+    every point inside, with the same points outside."""
+    if kept:
+        monkeypatch.setattr(D, "RATE_NOT_INVERTED", ())
+    tr, e = D.sample(np.random.default_rng([DRAW, i]))[:2]
+    law = next(L for L in R.check(tr, e, rng=np.random.default_rng([CHECK, i]))["laws"] if L["q"] == q)
+    assert law["verdict"] == "pass" and law["outside"] > 0
+    ctx = R.Context(tr, e)
+    assert ctx.premises.get(q)
+    ctx.sol[q] = X.number(Fr(101, 100)) * ctx.sol[q]
+    if q == ctx.root:
+        ctx.e = ctx.sol[q]
+    planted = next(L for L in R.check(tr, e, rng=np.random.default_rng([CHECK, i]), ctx=ctx)["laws"] if L["q"] == q)
+    assert planted["verdict"] == "fail" and planted["fails"] > 0 and planted["outside"] == law["outside"]
+
+
 def test_a_rate_law_in_the_sin_form_is_refused_and_the_cos_form_kept():
     q = lambda k: ("q", k)  # noqa: E731
     d = {"y": q(0), "t": q(1), "r": None, "param": q(2), "regime": "complex", "A": q(3), "B": None, "phi": None,
