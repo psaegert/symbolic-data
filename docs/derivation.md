@@ -320,14 +320,18 @@ rounding, which a steep function such as exp of a large argument can raise above
 orders of magnitude more, and a residual without float literals gets no floor). Each literal moves up or down, in four
 patterns of directions, and the floor is the largest move of that check over the patterns that evaluate it. Where
 every pattern takes a value out of its domain or the check onto another branch (sin of an argument near 10^16, which a move of 1e-15 turns by several radians), the moves
-are made 16, 256, then 4,096 times smaller, and the first that evaluates gives the floor, scaled back to the literal's
-own rounding (the unit roundoff 2^-53, about 1e-15 / 9: the move 16 / 9, 256 / 9 or 4,096 / 9 times), not to 1e-15,
-at which the moves left the domain. Where that scaled move reaches a thousandth of the check's scale, it is no floor
-(a steep bounded term, which a smaller move shifts by far less than its range, would be scaled to far more): the miss
-is not decided (`floor unmeasured: scaled move saturates`). Only a point within about 1e-15 (relative) of the edge
-of a domain needs a smaller move; a formula that evaluates at the standard move is not scaled. **Limit.** The
-scaled-back move can fall short of the literals' rounding: where the roundings of two literals add while every
-pattern of moves cancels them, a correct formula can fail there (a case read from the rule, not constructed). A floor
+are made 16, 256, then 4,096 times smaller, and the first that evaluates measures the floor. Such a move is smaller
+than the literal's own rounding (the unit roundoff 2^-53, about 1e-15 / 9), so it is read against that rounding: a
+miss within the move as measured holds; a miss beyond the move scaled back to the rounding (16 / 9, 256 / 9 or
+4,096 / 9 times) fails; a miss between the two is not decided (`floor unmeasured: below the literal's rounding`),
+since scaling assumes the residual linear in the literal, and a steep bounded term, which a smaller move shifts by
+far less than its range, would be scaled to far more than it can move, passing a wrong formula. Where the scaled move
+reaches a thousandth of the check's scale, no miss is decided (`floor unmeasured: scaled move saturates`). Only a
+point within about 1e-15 (relative) of the edge of a domain needs a smaller move; a formula that evaluates at the
+standard move is not scaled. **Limit.** These points cost verdicts: a correct formula whose residual lies between
+the two moves is left undecided, not passed, and the scaled-back move can fall short of the literals' rounding: where
+the roundings of two literals add while every pattern of moves cancels them, a correct formula can fail there (a
+case read from the rule, not constructed). A floor
 is measured where the moves are linear in the literals: where, at the standard move, they shift the residual by a
 thousandth of the check's scale or
 more (cos of a phase near 10^28, which a move of 1e-15 turns by 10^13 radians, moves by anything up to 2, so the
@@ -373,8 +377,8 @@ where the reflected solution's own residual does: the solver's solution at the r
 form of its own branch, dy/dt = +RHS^(1/k). A point past the reflected solution's zero, where it rises again (a
 solution of the squared law only through y = r), misses that residual and fails as `inverse (other branch): own
 residual`. Both reflected checks carry their own float floor: the largest move of their residual when the float
-literals of the coefficient's formula and of the solution move by 1e-15, or by the smaller moves above, scaled back
-and bounded as there (the reflected solution subtracts nearly equal terms where the formula holds the coefficient to a
+literals of the coefficient's formula and of the solution move by 1e-15, or by the smaller moves above, read as
+there (the reflected solution subtracts nearly equal terms where the formula holds the coefficient to a
 float's rounding, as above).
 
 **Value check.** A rate law and its start can hold at every point of a formula that jumps from one solution of the

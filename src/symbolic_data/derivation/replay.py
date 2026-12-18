@@ -824,7 +824,9 @@ NO_COEFFICIENT = "no coefficient value"   # a point no value of the law's coeffi
 NEVER_REACHED = "never reached"           # solved for t: a point's y the solution through the start never reaches
 UNMEASURED = "floor unmeasured: "         # a miss whose float floor no move measured, with the moves' reasons
 SCALED_SATURATES = "scaled move saturates"   # ... or whose smaller move, scaled back to the literal's rounding, reaches
-#                                             SATURATED of the scale (_settle, _reflection_floor)
+#                                             SATURATED of the scale (_small_move_floor)
+BELOW_ROUNDING = "below the literal's rounding"   # ... or which misses by more than the smaller move as measured but
+#                                                   less than scaled back (_small_move_floor)
 
 
 def _float_open(c):
@@ -1014,12 +1016,12 @@ def _reflection(ctx, q, d, sol, env, for_t, t0, tv, v):
             fm, fo = _reflection_floor(ctx, q, env, checks, m, o, ms, os_)
         except FloatCapped:                                    # not measured: whether the point is on it is open
             return ("inverse (other branch)", "float")
-    if fm is None:                                             # the scaled move saturates: whether it is on it is open
-        return ("inverse (other branch)", UNMEASURED + SCALED_SATURATES)
+    if isinstance(fm, str):                                    # no floor measured: whether it is on it is open
+        return ("inverse (other branch)", UNMEASURED + fm)
     if not _holds(m, ms, fm):
         return None
-    if fo is None:
-        return ("inverse (other branch): own residual", UNMEASURED + SCALED_SATURATES)
+    if isinstance(fo, str):
+        return ("inverse (other branch): own residual", UNMEASURED + fo)
     if not _holds(o, os_, fo):
         return ("inverse (other branch): own residual", o, os_, fo)
     return ("inverse (other branch)", m, ms, fm)
@@ -1050,11 +1052,11 @@ def _own_residual(sol, d, env, for_t, t0, tv):
 def _float_moves(measure, valid=lambda r: True, shrink=FLOAT_SHRINK):
     """measure() with every float literal moved by FLOAT_EPS / s, once per pattern of directions, keeping the results
     that evaluate (no Skip) and are valid; for the first s in FLOAT_SHRINK at which any is kept. Returns (results, s);
-    a floor is the largest move of a residual over them, scaled back (linearly) to the literal's own rounding,
-    FLOAT_EPS / ROUNDING, where s is larger (_settle, _reflection_floor). Where
-    a value is steep in a literal (sin of an argument near 10^16, which 9 ulp of a literal turn by a few radians),
-    every pattern at FLOAT_EPS can take a value out of its domain or the check onto another branch; a smaller move
-    then measures the float error, at most the literal's own rounding. ([], 1) where no move evaluates. Each
+    a floor is the largest move of a residual over them, read against the literal's own rounding, FLOAT_EPS /
+    ROUNDING, where s is larger (_small_move_floor). Where a value is steep in a literal (sin of an argument near
+    10^16, which 9 ulp of a literal turn by a few radians), every pattern at FLOAT_EPS can take a value out of its
+    domain or the check onto another branch; a smaller move then measures the float error, at most the literal's own
+    rounding. ([], 1) where no move evaluates. Each
     evaluation counts against the draw's FLOAT_CAP; past it FloatCapped."""
     for s in shrink:
         out = []
@@ -1079,19 +1081,34 @@ def _float_moves(measure, valid=lambda r: True, shrink=FLOAT_SHRINK):
 def _reflection_floor(ctx, q, env, checks, m, o, ms, os_):
     """The float floors of the two reflected-branch checks: the largest move of each residual over FLOAT_PATTERNS
     patterns in which every float literal of the coefficient's formula (its value at the point is evaluated again) and
-    of the solution moves by FLOAT_EPS (_float_moves; where no pattern evaluates there, a smaller move, scaled back to
+    of the solution moves by FLOAT_EPS (_float_moves; where no pattern evaluates there, a smaller move, read against
     the literal's own rounding as in _settle). The reflected solution subtracts nearly equal terms where the
     formula holds the coefficient to a float's rounding (1/c folded to a float with c a literal of the law), as the
-    principal direction does (_backward). A scaled floor that reaches SATURATED of its check's scale (ms, os_) is
-    not measured, as in _settle: None in its place, where the check misses without a floor (one that holds needs
-    none)."""
+    principal direction does (_backward). Each floor is read as in _settle (_small_move_floor), against its check's
+    residual and scale (m, ms; o, os_): a floor, or the reason it is not measured (a string)."""
     moves, s = _float_moves(lambda: checks({**env, q: value(ctx.sol[q].n, env)}))
-    back = max(1, mpmath.mpf(s) / ROUNDING)                    # a smaller move: back to the literal's own rounding
-    fm = back * max((abs(mj - m) for (mj, _), _ in moves), default=mpmath.mpf(0))
-    fo = back * max((abs(oj - o) for _, (oj, _) in moves), default=mpmath.mpf(0))
-    if s > ROUNDING:
-        fm, fo = (None if f >= SATURATED * sc and not _holds(r, sc) else f for f, r, sc in ((fm, m, ms), (fo, o, os_)))
-    return fm, fo
+    fm = max((abs(mj - m) for (mj, _), _ in moves), default=mpmath.mpf(0))
+    fo = max((abs(oj - o) for _, (oj, _) in moves), default=mpmath.mpf(0))
+    return _small_move_floor(fm, s, m, ms), _small_move_floor(fo, s, o, os_)
+
+
+def _small_move_floor(move, s, res, scale):
+    """The float floor of a check with residual res and scale from its largest move under the patterns at FLOAT_EPS / s
+    (_float_moves), or the reason it is not measured (a string, after UNMEASURED). At s = 1 the move itself. At
+    s > ROUNDING (where no pattern at FLOAT_EPS evaluates, near a domain's edge), the move is of a literal moved by less
+    than its own rounding, about FLOAT_EPS / ROUNDING: the miss holds within the move as measured; scaled back to the
+    rounding (s / ROUNDING times) the move is what that rounding may move the residual, so a miss beyond the scaled
+    move fails, and one between the two is not decided (BELOW_ROUNDING): a scaled move assumes the residual linear in
+    the literal, which a bounded steep term is not, so it can pass a wrong formula. Where the scaled move reaches
+    SATURATED of the scale it bounds nothing (SCALED_SATURATES), unless the check holds without a floor."""
+    if s <= ROUNDING or _holds(res, scale):
+        return move
+    scaled = move * mpmath.mpf(s) / ROUNDING
+    if scaled >= SATURATED * scale:
+        return SCALED_SATURATES
+    if _holds(res, scale, move):
+        return move
+    return BELOW_ROUNDING if _holds(res, scale, scaled) else scaled
 
 
 def _backward(sol, env, p, miss, v):
@@ -1620,9 +1637,9 @@ def _settle(compute, res=None, precisions=PRECISIONS, floor=True, strict=True):
     literal of the solutions and the formula moves by FLOAT_EPS, at the digits of its last evaluation (so a residual
     that has no float literal moves by nothing and gets no floor). Each literal moves up or down; the floor is the
     largest move over FLOAT_PATTERNS patterns of these directions, since in any one pattern the moves of two literals
-    can cancel; where no pattern evaluates, a smaller move scaled back (_float_moves). The generator folds float
-    constants (a fitted coefficient times 1/2, say), so a solution carries their rounding, and a steep function (exp
-    of a large argument) can raise it above TOL; a wrong solution leaves residuals far above the floor."""
+    can cancel; where no pattern evaluates, a smaller move (_float_moves, _small_move_floor). The generator folds
+    float constants (a fitted coefficient times 1/2, say), so a solution carries their rounding, and a steep function
+    (exp of a large argument) can raise it above TOL; a wrong solution leaves residuals far above the floor."""
     if res is not None and (not isinstance(res, list) or all(_ok(c) for c in res)):
         return res
     ladder = list(precisions[1 if res is not None else 0:])
@@ -1673,11 +1690,11 @@ def _settle(compute, res=None, precisions=PRECISIONS, floor=True, strict=True):
                             else UNMEASURED + ", ".join(sorted(map(str, unsettled[c[0]])))))
             continue
         move = max(abs(v - c[1]) for v in moved[c[0]])
-        floor = move * max(1, mpmath.mpf(s) / ROUNDING)        # where none at FLOAT_EPS evaluates, the moves at
-        dps = ladder[-1] if ladder else precisions[0]          # FLOAT_EPS / s are scaled back to the literal's own
-        if s > ROUNDING and floor >= SATURATED * c[2]:         # rounding, not to the FLOAT_EPS that left the domain;
-            out.append(c if _apart(c[0]) else (c[0], UNMEASURED + SCALED_SATURATES))   # where that reaches SATURATED
-            continue                                           # of the scale the scaled move is no floor: not measured
+        floor = _small_move_floor(move, s, c[1], c[2])         # where none at FLOAT_EPS evaluates, the moves at
+        dps = ladder[-1] if ladder else precisions[0]          # FLOAT_EPS / s: held within as measured, failed
+        if isinstance(floor, str):                             # beyond the move scaled back to the literal's own
+            out.append(c if _apart(c[0]) else (c[0], UNMEASURED + floor))   # rounding, and not decided between
+            continue                                           # (or where the scaled move saturates)
         if move >= SATURATED * c[2]:
             floor = _deep_floor(compute, c[0], c[2], dps, move)
         if strict and floor < c[2] and not _holds(c[1], c[2], floor) and not _apart(c[0]):   # a fail: literal by literal
