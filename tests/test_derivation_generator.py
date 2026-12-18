@@ -347,6 +347,37 @@ def test_a_premise_that_is_real_nowhere_does_not_refuse_the_draw(monkeypatch, fi
             N.sample(rng)
 
 
+_NEVER = X.sqrt(X.mul(X.number(-1), X.Q(1)))                 # sqrt(-q1): real at no positive point
+_SPLIT = [X.sqrt(X.add(X.Q(1), X.mul(X.number(-1), X.Q(2)))),  # sqrt(q1 - q2) and sqrt(q2 - q1): each real somewhere,
+          X.sqrt(X.add(X.Q(2), X.mul(X.number(-1), X.Q(1))))]  # never both
+
+
+@pytest.mark.parametrize("premises,refused", [
+    ([_NEVER, X.mul(X.number(-1), X.Q(2))], True),             # real nowhere + real and never positive: refused
+    ([_NEVER], False),                                         # real nowhere alone: not decided
+    ([_NEVER, X.Q(2)], False),                                 # real nowhere + holds everywhere: kept
+    (_SPLIT, False),                                           # never real together: not decided
+])
+def test_a_premise_real_nowhere_is_left_out_of_its_law_alone(premises, refused):
+    """A premise that is real at none of the region test's points is not decided, and it is left out of its law's
+    conjunction on its own: the law's other premises are still tested. Where they are real and hold at none of the
+    points, the draw is refused, even next to a premise that is real nowhere. Premises that are each real somewhere but
+    never together leave the law not decided."""
+    if refused:
+        with pytest.raises(D.EmptyPremise):
+            D.premise_region({0: premises}, {})
+    else:
+        D.premise_region({0: premises}, {})
+
+
+def test_a_root_premise_real_nowhere_does_not_hide_a_sign_premise_that_holds_nowhere():
+    """Draw 755: a law reads its coefficient's sign over a balance's subject, and that premise is real at some points
+    but holds at none, so the draw is refused. The same law inverts an even power of a quantity that is negative at
+    every positive point, so its z > 0 premise is real nowhere; it is left out alone and does not hide the first."""
+    with pytest.raises(D.EmptyPremise):
+        D.sample(np.random.default_rng([DRAW, 755]))
+
+
 @pytest.mark.parametrize("fixed", [True, False])
 def test_the_region_test_reads_the_root_laws_own_quantity_from_the_formula(monkeypatch, fixed):
     """A premise of the root law can hold the root's own quantity (here q0, the parameter the formula is solved for):

@@ -1406,26 +1406,33 @@ def premise_region(P, memo):
     """Refuse the draw (EmptyPremise) where a law's sign premises P (premises()) are real at some of REGION_POINTS
     points but hold together at none: positive leaves drawn as the replay checker draws them (alternating p/q and the
     same spread over eight decades), from a fixed seed, so the draw's own random stream is not touched, with every
-    solved quantity given by its own solution (memo, the root's included). Where the premises are real at none of the points, the law is not
-    real there either (a premise is made of the law's own coefficients and quantities); that is not decided here."""
+    solved quantity given by its own solution (memo, the root's included). A premise that is real at none of the points
+    is not decided here: it is made of the law's own coefficients and quantities, so that part of the law is not real
+    there either. It is left out of the law's conjunction on its own, so it cannot hide another premise of the law that
+    is real and holds nowhere. Where a law's other premises are never real together, the law is not decided."""
     if not P:
         return
     from . import replay as R                                  # the checker's evaluator and leaves (imports derive)
     rng = np.random.default_rng(0)
     laws = {q: [_resolve(p, memo) for p in ps] for q, ps in P.items()}
     leaves = sorted(set().union(*(X.symbols(p) for ps in laws.values() for p in ps)))
-    real = set()
+    rows = {q: [] for q in laws}                               # per law, its premises' values at each point
     for i in range(REGION_POINTS):
         env = {q: R.mp(R._leaf(rng, wide=bool(i % 2))) for q in leaves}
         for q in list(laws):
             vs = [_premise_value(p, env, R) for p in laws[q]]
-            if all(v is not None for v in vs):
-                real.add(q)
-                if all(v > 0 for v in vs):
-                    del laws[q]
+            if all(v is not None and v > 0 for v in vs):      # holds here, whichever premises are left out
+                del laws[q]
+            else:
+                rows[q].append(vs)
         if not laws:
             return
-    empty = sorted(real & set(laws))
+    empty = []
+    for q in sorted(laws):
+        kept = [k for k in range(len(laws[q])) if any(vs[k] is not None for vs in rows[q])]
+        real = [vs for vs in rows[q] if kept and all(vs[k] is not None for k in kept)]
+        if real and not any(all(vs[k] > 0 for k in kept) for vs in real):
+            empty.append(q)
     if empty:
         raise EmptyPremise(f"the sign premises of q{empty[0]} are real but hold at none of {REGION_POINTS} points")
 

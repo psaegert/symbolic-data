@@ -129,15 +129,17 @@ extinction or a blow-up), the Bernoulli row (rate c1 u + ck u^k, the same in z =
 a subject q^p with p = 1/2, 3/2, .... The derivation took z > 0 there, and that is recorded as a premise of the law,
 with no flip test (no other formula exists for z < 0), unless z is known positive (a sum never is). An inverse of odd
 numerator records nothing: an odd power or root (z^3, z^(1/3)) is real on both sides and keeps the sign, and one of
-even denominator (z^(1/2), z^(3/2)) is not real for z < 0, a limit of the formula's domain. The replay checker
-does not check a law at a point outside its premises (`outside`, below), so points past such a law's extinction, and
-points on the reflected solution of a rate fixed only up to its sign, are `outside` it: the checker's extinction and
-reflected-branch checks (below) meet them only where no such premise is recorded. A draw whose premises are real at some of 64
-test points (positive leaves drawn as the checker draws them, from a fixed seed, with every solved quantity from its
-own solution) but hold at none of them is refused (`EmptyPremise`): its law makes no claim where it is evaluated. A
-premise that is real at none of those points is not decided by this test; it is made of the law's own coefficients and
-quantities, so the law is not real there either. Sign decisions taken while a network readout is solved (when the
-network is drawn) are not covered.
+even denominator (z^(1/2), z^(3/2)) is not real for z < 0, a limit of the formula's domain. The replay checker does
+not check a law at a point outside its premises (`outside`, below), so points past such a law's extinction, and points
+on the reflected solution of a rate fixed only up to its sign, are `outside` it: the checker's extinction and
+reflected-branch checks (below) meet them only where no such premise is recorded. A draw whose premises are real at
+some of 64 test points (positive leaves drawn as the checker draws them, from a fixed seed, with every solved quantity
+from its own solution) but hold at none of them is refused (`EmptyPremise`): its law makes no claim where it is
+evaluated. A premise that is real at none of those points is not decided by this test; it is made of the law's own
+coefficients and quantities, so that part of the law is not real there either. It is left out of its law's premises on
+its own: the law's other premises are still tested, so a premise that is real nowhere cannot hide one that is real and
+holds nowhere. Premises that are each real at some points but never together leave the law not decided. Sign decisions
+taken while a network readout is solved (when the network is drawn) are not covered.
 
 Each of these changes the formula only of draws that have such a law; the measured effect per configuration is in the
 pull request that introduced them.
