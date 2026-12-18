@@ -120,16 +120,40 @@ def test_a_double_root_that_cannot_be_written_critical_is_redrawn(monkeypatch, s
     """A law drawn as a double root whose restoring coefficient has no exact float is refused and redrawn, so no
     double root of the draw is off critical as written. The control folds the fitted factors as a float product
     and keeps a law that is barely over- or under-damped as written."""
-    assert all(R.critical_as_written(d) for d in _doubles(seed, i)[2])
+    refused, written = [], D._written_product
+
+    def counted(*a):
+        try:
+            return written(*a)
+        except D.Unsolvable:
+            refused.append(a)
+            raise
+    monkeypatch.setattr(D, "_written_product", counted)
+    ds = _doubles(seed, i)[2]
+    assert refused and all(R.critical_as_written(d) for d in ds)
     monkeypatch.setattr(D, "_written_product", D.coef_mul)
     ds = _doubles(seed, i)[2]
     assert ds and not any(R.critical_as_written(d) for d in ds)
 
 
+@pytest.mark.parametrize("seed,i", [(41, 617)])
+def test_a_double_root_is_written_with_the_exact_decimal_product(monkeypatch, seed, i):
+    """A double root whose restoring coefficient is a product of fitted factors with an exact decimal (0.25 * 1.6 *
+    1.6 = 0.64) is written with it, so the law is critical as written. The control writes the float product
+    (0.6400000000000001): the same law, barely off critical as written."""
+    ds = _doubles(seed, i)[2]
+    assert ds and all(R.critical_as_written(d) for d in ds)
+    monkeypatch.setattr(D, "_written_product", D.coef_mul)
+    ds = _doubles(seed, i)[2]
+    assert ds and not all(R.critical_as_written(d) for d in ds)
+
+
 @pytest.mark.parametrize("i,fixed", [(1045, True), (217, True), (131, False)])
 def test_a_drawn_double_root_with_fitted_factors_passes_on_its_double_root(monkeypatch, i, fixed):
-    """A double root with fitted factors, written critical in its decimals, passes; the control's double-root
-    formula fails against its law as written (131 of the second stream, the control above)."""
+    """A double root with fitted factors, written critical in its decimals, passes (1045 and 217 are drawn critical
+    by either construction: they check the pass, not the fix). The redraw's control fails: a double root whose
+    restoring coefficient has no exact float, kept as a float product, fails against its law as written (131 of
+    the second stream, the control of the redraw test above)."""
     seed = 41 if fixed else 43
     if not fixed:
         monkeypatch.setattr(D, "_written_product", D.coef_mul)
@@ -258,12 +282,23 @@ def test_a_sign_read_from_written_signs_is_a_premise_only_where_reversing_it_cha
 
 @pytest.mark.parametrize("fixed", [True, False])
 def test_a_sign_read_where_every_signed_quantity_has_an_even_power_is_not_a_premise(monkeypatch, fixed):
-    """Where no term holds a possibly negative quantity in an odd or non-integer power, the written signs are the
-    coefficient's actual sign, so the decision needs no premise even though reversing it would change the law (q2 on
+    """Where no term holds a factor that may be negative (a possibly negative quantity, a function of open sign) in
+    an odd or non-integer power, the written signs are the coefficient's actual sign, so the decision needs no premise even though reversing it would change the law (q2 on
     this draw). The control, which takes every term as possibly of the other sign, records it."""
     if not fixed:
         monkeypatch.setattr(D, "_odd_in", lambda Ts, signed: True)
     assert (2 in D.premises(_bound(2490))) != fixed
+
+
+@pytest.mark.parametrize("fixed", [True, False])
+def test_a_sign_read_over_a_function_of_open_sign_is_a_premise(monkeypatch, fixed):
+    """A coefficient 1.888 cos(sqrt(pi) q2 / q3) of positive quantities has the sign of the cosine, not its written
+    sign: the decision is tested, and reversing it changes the law, so its premise is recorded (the root law here).
+    The control, which counts only possibly negative quantities as factors of open sign, records none."""
+    if not fixed:
+        monkeypatch.setattr(D, "_sign_open", lambda base: False)
+    P = D.premises(D.sample(np.random.default_rng([DRAW, 57]))[0])
+    assert (["*", "1.888", "cos", "/", "*", "pow", "np.pi", "0.5", "q2", "q3"] in [X.prefix(p, None) for p in P.get(0, [])]) == fixed
 
 
 def test_a_premise_is_a_sign_condition_on_the_laws_own_quantities():
@@ -406,6 +441,16 @@ def test_a_bernoulli_law_from_its_branch_point_is_outside_its_premise(monkeypatc
     else:
         assert law["verdict"] == "fail" and law["fails"] > 0
         D.premised(tr)
+
+
+def test_a_bernoulli_law_from_its_branch_point_with_a_source_is_kept_and_not_decided():
+    """dy/dt = q2 u + q3 u^(1/2) from u0 = 0: with a source at u = 0, z = (q3 / q2)(exp(q2 t / 2) - 1) > 0 for t > 0,
+    so the premise holds and the draw is kept. The formula follows one of the law's solutions from u0 = 0 (u = 0 is
+    another), and the checker leaves the law not decided (start on a branch point)."""
+    tr = _bernoulli([(Fr(1), Fr(0), _term(1, 2)), (Fr(1, 2), Fr(0), _term(1, 3))], y0=("q", 4), r=_term(1, 4))
+    D.premised(tr)
+    law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
+    assert law["verdict"] == "undecided" and law["fails"] == 0
 
 
 @pytest.mark.parametrize("premise", [True, False])

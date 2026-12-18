@@ -111,8 +111,9 @@ domain:
   passage's branch depends on the phase. Both are redrawn.
 
 **Sign premises.** Some laws are built on a sign the derivation takes rather than knows. A law reads a coefficient's
-sign from its terms' written signs (the order-1 integral row, the order-2 case) while a term holds a quantity that may
-be negative in an odd or non-integer power; or it takes its own quantity as positive while solving for it, where that
+sign from its terms' written signs (the order-1 integral row, the order-2 case) while a term holds a factor that may
+be negative in an odd or non-integer power (a quantity that may be negative, or a function whose sign is open: log,
+sin, cos or tan of positive quantities); or it takes its own quantity as positive while solving for it, where that
 quantity's law is not known positive. Such a law holds as written only where the sign it took holds. `derive.premises`
 records each of these assumptions as a premise of its law, a condition E > 0 on the law's own quantities (the
 coefficient times the sign read, or the quantity itself), but only where the assumption matters: executed again with
@@ -120,7 +121,7 @@ that one decision reversed, the draw gives another formula or none (the flip tes
 execution at the law that holds the reversed decision, with every law before it as the draw built it (nothing before
 it is reversed), and stops there where that law comes out as the draw built it: every later law is then built from
 the same solutions, so the formula is the draw's, and the answer is no. A decision whose reversal changes nothing, or
-whose terms hold every possibly negative quantity in an even power, records nothing. One sign is taken
+whose terms hold every factor that may be negative in an even power, records nothing. One sign is taken
 at an inversion: the Bernoulli row (rate c1 u + ck u^k) is integrated in z = u^(1 - k) and inverted as u = z^(1/(1 - k)).
 Where 1/(1 - k) has an even numerator (k = 1/2, 3/2, 3/4, ...), that inverse is real for z < 0 too, where z = u^(1 - k)
 has no real u: past an extinction (k < 1) or a blow-up (k > 1) the formula would continue as if the law still held.

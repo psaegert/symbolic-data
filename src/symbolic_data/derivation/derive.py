@@ -1334,24 +1334,39 @@ def _law_q(n):
     return n[1][1] if n[0] in ("BAL", "R1", "R2", "DIFF") and n[1][0] == "q" else None
 
 
+NON_NEGATIVE = {"abs", "exp", "cosh", "acos", "acosh"}         # functions >= 0 wherever they are real
+ODD_INCREASING = {"asin", "atan", "sinh", "tanh", "asinh", "atanh"}  # ... of the sign of their argument
+
+
 def _odd_in(Ts, signed):
-    """Does a term of Ts hold a quantity of `signed` in an odd or non-integer power (so that its sign is not the written
-    one wherever that quantity is negative)?"""
+    """Does a term of Ts hold, in an odd or non-integer power, a factor that may be negative (so that its sign is not
+    the written one wherever that factor is negative): a quantity of `signed`, or a function whose sign is open (log,
+    sin, cos, tan of positive quantities; _sign_open)? A function of a quantity of `signed` counts in any power."""
     for T in Ts:
         for base, a in T[3]:
+            odd = isinstance(a, tuple) or Fr(a).denominator != 1 or Fr(a).numerator % 2
             if base[0] == "q":
-                if base[1] in signed and (isinstance(a, tuple) or Fr(a).denominator != 1 or Fr(a).numerator % 2):
+                if base[1] in signed and odd:
                     return True
-            elif set(quantities(base)) & signed:
+            elif set(quantities(base)) & signed or (odd and _sign_open(base)):
                 return True
     return False
+
+
+def _sign_open(base):
+    """May the function factor base (name, scale, argument), of positive quantities, be negative?"""
+    if base[1] in NON_NEGATIVE:
+        return False
+    if base[1] in ODD_INCREASING:
+        return not X.positive((base[2] * ex(base[3])).n)
+    return True
 
 
 def premises(tr, info=None):
     """The draw's sign assumptions that its laws need, as premises: {law's quantity: [E, ...]}, each E > 0 where the
     law holds as written. A law rests on an assumption where it reads a coefficient's sign from its terms' written
-    signs (_sign: the order-1 integral row, the order-2 case) while a term holds a quantity that may be negative
-    (X.SIGNED), the premise being that the coefficient has that sign; or where it takes its own quantity as positive
+    signs (_sign: the order-1 integral row, the order-2 case) while a term holds a factor that may be negative in an
+    odd or non-integer power (a quantity of X.SIGNED, a function of open sign: _odd_in), the premise being that the coefficient has that sign; or where it takes its own quantity as positive
     while solving for it (expr.positive) and that quantity's law is not known positive, the premise being that the
     quantity is positive. The assumption is a premise only where it changes the law: executed again with that one
     decision reversed (the other sign; the quantity taken as possibly negative), the draw gives another formula or
