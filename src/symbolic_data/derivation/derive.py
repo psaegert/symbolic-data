@@ -13,6 +13,7 @@ the share of draws without a violation (half at the default weights). Each draw 
 length (bits). tau in [0, 1] relaxes the constraints per draw instead (Factorise only).
 """
 from fractions import Fraction as Fr
+import bisect
 import collections
 import contextlib
 import itertools
@@ -1302,11 +1303,22 @@ def exec_order(subs, order):
 
 
 ASSUME = {"on": False, "law": None, "calls": [], "flip": None, "own": None, "asked": set(), "roots": [],
-          "base": None, "hit": False}
+          "base": None, "hit": False, "marks": None, "start": None}
 
 
 class _Unchanged(Exception):
     """The flip test's law came out as in the draw (execute): nothing after it can differ."""
+
+
+def _resume(marks, flip=None, own=None):
+    """Where the flip test resumes the draw's execution (execute): the position of the law that holds the reversed
+    decision (the flip-th _sign call, or the law solved for own), the number of decisions recorded before it and the
+    quantities then possibly negative, from the draw's marks (premises)."""
+    if flip is not None:
+        k = bisect.bisect_right([m[1] for m in marks], flip) - 1
+    else:
+        k = next((k for k, m in enumerate(marks[:-1]) if m[0] == own), None)
+    return None if k is None or k < 0 else (k, marks[k][1], marks[k][2])
 
 
 def _law_q(n):
@@ -1338,15 +1350,16 @@ def premises(tr, info=None):
     premise has no flip test, since no other formula exists for z < 0. Network readouts, solved when the network is
     drawn, are not covered. info (a dict), if given, gets the
     draw's formula (`e`) and its intermediates' solutions (`memo`) from the same execution."""
-    ASSUME.update(on=True, calls=[], flip=None, own=None, law=None, asked=set(), roots=[])
+    ASSUME.update(on=True, calls=[], flip=None, own=None, law=None, asked=set(), roots=[], marks=[])
     signed, memo = set(), {}
     try:
         e = execute(tr, signed, memo)
     finally:
-        ASSUME["on"] = False
+        marks = ASSUME["marks"]
+        ASSUME.update(on=False, marks=None)
     if info is not None:
         info.update(e=e, memo=memo)
-    calls, asked, roots, base = ASSUME["calls"], ASSUME["asked"], ASSUME["roots"], X.prefix(e, None)
+    calls, asked, roots = ASSUME["calls"], ASSUME["asked"], ASSUME["roots"]
     out = {}
     for law, z in roots:                                       # the Bernoulli inversion's z > 0 (_root_premise)
         if law is not None:
@@ -1354,25 +1367,30 @@ def premises(tr, info=None):
     ASSUME["base"] = memo                                      # each law as the draw built it (_changes)
     try:
         for j, (law, Ts, s, coef) in enumerate(calls):
-            if law is not None and _odd_in(Ts, signed) and _changes(tr, base, flip=j):
-                out.setdefault(law, []).append(X.number(s) * coef)
+            if law is not None and _odd_in(Ts, signed):
+                ASSUME["start"] = _resume(marks, flip=j)
+                if _changes(tr, e, flip=j):
+                    out.setdefault(law, []).append(X.number(s) * coef)
         for q in sorted(asked & signed):
-            if _changes(tr, base, own=q):
+            ASSUME["start"] = _resume(marks, own=q)
+            if _changes(tr, e, own=q):
                 out.setdefault(q, []).append(X.Q(q))
     finally:
-        ASSUME["base"] = None
+        ASSUME.update(base=None, start=None)
     return out
 
 
 def _changes(tr, base, flip=None, own=None):
-    """The flip test: does the draw give another formula (base: its prefix), or none, with one decision reversed: the
-    sign read at the flip-th _sign call, or the quantity own taken as possibly negative while solving for it? Where
-    the law holding the reversed decision comes out as the draw built it (ASSUME["base"], set by premises()), the
-    execution stops there with the answer no: every later law is built from the same solutions and the same
-    possibly negative quantities, so it comes out as in the draw, and so does the formula."""
+    """The flip test: does the draw give another formula than base (its formula), or none, with one decision reversed:
+    the sign read at the flip-th _sign call, or the quantity own taken as possibly negative while solving for it? Run
+    by premises(), the execution resumes at the law that holds the reversed decision, with every law before it as the
+    draw built it (ASSUME["start"], ASSUME["base"]): nothing before that law is reversed. Where that law comes out as
+    the draw built it, the execution stops there with the answer no: every later law is built from the same solutions
+    and the same possibly negative quantities, so it comes out as in the draw, and so does the formula."""
     ASSUME.update(flip=flip, own=own, law=None, calls=[], asked=set(), roots=[], on=flip is not None, hit=False)
     try:
-        return X.prefix(execute(tr), None) != base
+        f = execute(tr)
+        return f.n != base.n and X.prefix(f, None) != X.prefix(base, None)
     except _Unchanged:
         return False
     except Exception:  # noqa: BLE001 - no law under the other assumption
@@ -1435,7 +1453,15 @@ def execute(tr, signed_out=None, memo_out=None):
     X.SIGNED.clear()
     memo = {}
     try:
-        for q in exec_order(subs, order):
+        seq, k0, marks = exec_order(subs, order), 0, ASSUME["marks"]
+        if ASSUME["start"] is not None:                        # the flip test resumes at its law (_changes)
+            k0, ncalls, signed = ASSUME["start"]
+            memo.update((q, ASSUME["base"][q]) for q in seq[:k0])
+            X.SIGNED.update(signed)
+            ASSUME["calls"] = [None] * ncalls                  # the decisions before it keep their numbers
+        for q in seq[k0:]:
+            if marks is not None:                              # premises(): where each law starts
+                marks.append((q, len(ASSUME["calls"]), frozenset(X.SIGNED)))
             e = _ex_law(q, subs[q], memo)
             memo[q] = e
             if not X.positive(e.n):
@@ -1446,6 +1472,8 @@ def execute(tr, signed_out=None, memo_out=None):
                     raise _Unchanged
         # the final substitution runs to a fixed point (memo entries may hold intermediates resolved after them)
         root = tr[1] if tr[0] == "SUB" else tr
+        if marks is not None:
+            marks.append((None, len(ASSUME["calls"]), frozenset(X.SIGNED)))
         e = _ex_law(_law_q(root), root, memo)
         for n in [root] + [subs[q] for q in order]:
             if n[0] == "R1" and _zero_rate(n, memo):

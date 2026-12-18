@@ -330,21 +330,25 @@ def test_the_premise_test_leaves_the_formula_and_the_state_unchanged(sampler, i)
     tr, e = sampler(np.random.default_rng([DRAW, i]))[:2]
     assert X.prefix(D.execute(tr), None) == X.prefix(e, None)
     assert not D.ASSUME["on"] and D.ASSUME["flip"] is None and D.ASSUME["own"] is None and X.ASKED is None
-    assert D.ASSUME["base"] is None and not D.ASSUME["hit"]
+    assert D.ASSUME["base"] is None and not D.ASSUME["hit"] and D.ASSUME["marks"] is None and D.ASSUME["start"] is None
 
 
-@pytest.mark.parametrize("bind_units,i,stops", [(False, 810, 1), (False, 1617, 0), (True, 921, 1), (True, 1711, 3)])
-def test_the_flip_test_stops_at_an_unchanged_law_with_the_answer_of_the_whole_execution(monkeypatch, bind_units, i, stops):
-    """The flip test stops where the law holding the reversed decision comes out as the draw built it. On each decision
-    of these draws its answer is the one the whole execution gives: decisions that leave their law unchanged, and
-    decisions that change it, with the formula changed or (1617's q3, 1711's q13 and q15) not."""
+@pytest.mark.parametrize("bind_units,i,at,stops", [(False, 810, [0, 0], 1), (False, 1617, [5], 0), (True, 921, [1, 1], 1),
+                                                   (True, 1711, [9, 10, 11, 13, 14], 3), (True, 175, [4], 1),
+                                                   (False, 877, [2, 10, 11, 11], 3)])
+def test_the_flip_test_resumes_at_its_law_and_stops_where_it_is_unchanged(monkeypatch, bind_units, i, at, stops):
+    """The flip test resumes the draw's execution at the law holding the reversed decision, and stops there where that
+    law comes out as the draw built it. On each decision of these draws its answer is the one the whole execution
+    gives: decisions that leave their law unchanged, and decisions that change it, with the formula changed or (1617's
+    q3, 1711's q13 and q15) not. On 175 and 877 the resumed law reads a possibly negative quantity of an earlier law."""
     tr = D.sample(np.random.default_rng([DRAW, i]), bind_units=bind_units)[0]
-    D.ASSUME.update(on=True, calls=[], flip=None, own=None, law=None, asked=set(), roots=[])
+    D.ASSUME.update(on=True, calls=[], flip=None, own=None, law=None, asked=set(), roots=[], marks=[])
     signed, memo = set(), {}
     try:
-        base = X.prefix(D.execute(tr, signed, memo), None)
+        base = D.execute(tr, signed, memo)
     finally:
-        D.ASSUME["on"] = False
+        marks = D.ASSUME["marks"]
+        D.ASSUME.update(on=False, marks=None)
     calls, asked = D.ASSUME["calls"], D.ASSUME["asked"]
     tests = [{"flip": j} for j, (law, Ts, _, _) in enumerate(calls) if law is not None and D._odd_in(Ts, signed)]
     tests += [{"own": q} for q in sorted(asked & signed)]
@@ -357,14 +361,15 @@ def test_the_flip_test_stops_at_an_unchanged_law_with_the_answer_of_the_whole_ex
             seen.append(1)
             raise
     monkeypatch.setattr(D, "execute", spy)
+    assert [D._resume(marks, **t)[0] for t in tests] == at          # the position of the law, in execution order
     for t in tests:
         whole = D._changes(tr, base, **t)
-        D.ASSUME["base"] = memo
+        D.ASSUME.update(base=memo, start=D._resume(marks, **t))
         try:
             assert D._changes(tr, base, **t) == whole
         finally:
-            D.ASSUME["base"] = None
-    assert len(seen) == stops and len(tests) > stops
+            D.ASSUME.update(base=None, start=None)
+    assert len(seen) == stops
 
 
 # ---------------------------------------------------------------- the Bernoulli row's inversion, z > 0
