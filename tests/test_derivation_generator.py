@@ -566,8 +566,8 @@ def _subject(p):
 
 @pytest.mark.parametrize("premise", [True, False])
 @pytest.mark.parametrize("p, sign, control", [(Fr(1, 2), -1, "extinction"), (Fr(3, 2), 1, "fail")])
-def test_a_single_term_rate_past_the_zero_of_its_integral_is_outside_its_premise(monkeypatch, premise, p, sign,
-                                                                                    control):
+def test_a_single_term_rate_past_the_zero_of_its_integral_is_outside_its_premise(
+        monkeypatch, premise, p, sign, control):
     """dy/dt = -q2 y^(1/2) from y0 = q3 reaches 0 at a finite time; past it z = y^(1/2) < 0 and y = z^2 rises again.
     dy/dt = q2 y^(3/2) blows up at a finite time; past it z = y^(-1/2) < 0 and y = z^(-2) is no solution: its rate is
     -q2 y^(3/2). The derivation took z > 0 when it inverted; with that premise, those points are outside it and the

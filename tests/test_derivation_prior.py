@@ -41,11 +41,18 @@ def test_draws_are_pinned(n_names):
 
 
 def test_names_come_from_the_first_n_names_variables():
-    seen = set()
+    """Every accepted draw names its quantities from the first n_names variables. A draw the generator refuses has no
+    names (draw 124 of these seeds: its law sqrt(q7) = 1.7 q1 / q11 has no real solution, since q11 < 0)."""
+    seen, refused = set(), 0
     for i in range(200):
-        _, _, _, names = D.sample(np.random.default_rng([SEED, i]), n_names=24)
+        try:
+            _, _, _, names = D.sample(np.random.default_rng([SEED, i]), n_names=24)
+        except D.REFUSED:
+            refused += 1
+            continue
         assert all(1 <= int(v[1:]) <= 24 for v in names.values())
         seen.update(names.values())
+    assert refused < 20
     assert any(int(v[1:]) > 17 for v in seen)
 
 
