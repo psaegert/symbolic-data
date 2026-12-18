@@ -376,7 +376,10 @@ domain, where the formula is real but the law's solution no longer exists (tan c
 counted apart (`past`) and is neither a hold nor a miss. For an even numerator of p (y'^2 = ...) the solution can
 turn at a root of f (the sine through its maximum), so a point past such a turn whose value misses is not decided
 (`branch point`); and its sign can switch wherever g vanishes, so no point past a root of g is decided (`g root`).
-For an odd numerator a root of g only reverses the motion, and Phi(u) = Gamma(t) holds through it. A start on a root of f that is not Lipschitz (kappa > -1 there) has more than one
+For an odd numerator a root of g only reverses the motion, and Phi(u) = Gamma(t) holds through it. The integration
+does not decide a point either where one side of the rate is exactly 0 there (`a side that vanishes`), where the
+point's time is within 10^-15 (relative) of the time the solution ends (`at the end`), where the quadrature's error
+estimate exceeds half its digits (`quadrature`), or where the law has no solution through its start (`no start`). A start on a root of f that is not Lipschitz (kappa > -1 there) has more than one
 solution (y = 0 and y = (k t / 2)^2 from dy/dt = k sqrt(y), y(0) = 0): not decided (`start on a branch point`),
 never a pass or a fail; a start on a Lipschitz root is the constant solution. The check runs in every role: the
 point's y and t are read from the leaves and the formula, and a coefficient's value from its formula.
@@ -413,7 +416,9 @@ This runs once per point that still misses after more digits and its float floor
 An order-2 law, y'' = Uc (y - r) + Vc y' + S with constant coefficients (every one the generator draws, homogeneous
 or with a constant source), is propagated from its start at t = 0, where its constants are set (y(0) and y'(0) from
 the solver's solution for y), to the point's t by the matrix exponential of z' = M z, z = (y, y', 1), at as many
-digits as the cancellation among its parts needs (more than 50,000: not decided, `large`).
+digits as the cancellation among its parts needs (more than 50,000: not decided, `large`). Solved for t, a formula
+time before the start is not decided (`before the start`): whether the solution reaches the point's y from the start
+on is not decided for an order-2 law, so such a time cannot be told from a wrong one.
 
 A value below the magnitude bound in size (exp of an argument below -90,852, a power of a number near 0) raises the
 same way as one above it; the formula's value need not be small (r + (y0 - r) e^(-K t) is about r). Such a point is
@@ -484,7 +489,7 @@ whose held quantities themselves depend on the differentiation variable.
 New relation kinds plug in through `replay.RULES`: `rule(ctx, q, node, env) -> [(check name, residual, scale)]`,
 raising `replay.Skip` where a point is outside the law's real domain.
 
-Measured in two seed sets (seconds per draw on one core). Set 1 draws with seed `[9, i]` and replays with `[10, i]`,
+Measured in two seed sets (seconds per draw on one core of a machine shared with other jobs). Set 1 draws with seed `[9, i]` and replays with `[10, i]`,
 up to the first 1,000 accepted draws per configuration. Set 2 draws with `[41, i]` and replays with `[6, i]` for every
 i in 0..2499; a draw the generator refuses is not replayed. The last row draws networks as the catalog prior does at
 `derivation.networks.share: 1.0`: one random number for the share, then the network draw (`network.sample` itself does
@@ -492,17 +497,18 @@ not read `share`, so passing it there gives the networks row).
 
 | seed set (info only) | configuration (info only) | replayed / refused (info only) | pass (info only) | extinction (info only) | undecided (info only) | no real point (info only) | unevaluated (info only) | fail (→ 0) | timeout (→ 0) | s per draw, median / p99 (↓) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | default | 1,000 / 0 | 898 | 2 | 43 | 48 | 6 | 3 | 0 | 0.065 / 17.1 |
-| 1 | `bind_units` | 1,000 / 2 | 899 | 1 | 50 | 40 | 8 | 2 | 0 | 0.072 / 22.9 |
-| 1 | networks | 1,000 / 642 | 940 | 1 | 22 | 31 | 3 | 3 | 0 | 0.038 / 8.7 |
-| 1 | networks + `bind_units` | 1,000 / 629 | 939 | 2 | 23 | 30 | 5 | 1 | 0 | 0.043 / 9.8 |
-| 2 | default | 2,500 / 0 | 2,247 | 6 | 105 | 130 | 10 | 2 | 0 | 0.063 / 18.4 |
-| 2 | `bind_units` | 2,499 / 1 | 2,233 | 5 | 128 | 102 | 21 | 9 | 1 | 0.064 / 23.5 |
-| 2 | networks | 1,505 / 995 | 1,412 | 3 | 38 | 42 | 6 | 3 | 1 | 0.039 / 9.9 |
-| 2 | networks + `bind_units` | 1,484 / 1,016 | 1,392 | 1 | 35 | 45 | 6 | 4 | 1 | 0.043 / 15.5 |
-| 2 | networks, as the catalog prior draws them | 1,523 / 977 | 1,444 | 0 | 31 | 42 | 4 | 2 | 0 | 0.036 / 8.4 |
+| 1 | default | 1,000 / 0 | 898 | 3 | 43 | 48 | 6 | 2 | 0 | 0.073 / 18.0 |
+| 1 | `bind_units` | 1,000 / 2 | 897 | 1 | 52 | 40 | 8 | 2 | 0 | 0.078 / 22.0 |
+| 1 | networks | 1,000 / 642 | 941 | 1 | 22 | 31 | 3 | 2 | 0 | 0.040 / 9.7 |
+| 1 | networks + `bind_units` | 1,000 / 629 | 938 | 2 | 24 | 30 | 5 | 1 | 0 | 0.042 / 11.1 |
+| 2 | default | 2,500 / 0 | 2,244 | 6 | 109 | 129 | 10 | 2 | 0 | 0.069 / 20.4 |
+| 2 | `bind_units` | 2,499 / 1 | 2,230 | 5 | 133 | 102 | 21 | 8 | 0 | 0.061 / 23.6 |
+| 2 | networks | 1,505 / 995 | 1,411 | 3 | 40 | 42 | 6 | 3 | 0 | 0.043 / 12.6 |
+| 2 | networks + `bind_units` | 1,484 / 1,016 | 1,393 | 1 | 36 | 45 | 6 | 3 | 0 | 0.046 / 16.4 |
+| 2 | networks, as the catalog prior draws them | 1,523 / 977 | 1,442 | 0 | 33 | 42 | 4 | 2 | 0 | 0.035 / 7.6 |
 
-A timeout is a draw stopped after 900 s; the p99 is over the draws that finish. Of the 29 fails, 19 are order-2 laws
+A timeout is a draw stopped after 900 s; the p99 is over the draws that finish. Of the 25 fails, 19 are order-2 laws
 solved for their coefficient, where the formula squares a principal inverse (acos or asin) and so loses the sign the
-point needs. Most no-real-point draws have a balance whose terms all have one sign, which has no solution on positive
+point needs; 3 are order-1 laws solved for t whose formula gives another time than the solution through the start,
+and 3 have a formula that is not real where the law has a real solution. Most no-real-point draws have a balance whose terms all have one sign, which has no solution on positive
 leaves.
