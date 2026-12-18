@@ -330,6 +330,41 @@ def test_the_premise_test_leaves_the_formula_and_the_state_unchanged(sampler, i)
     tr, e = sampler(np.random.default_rng([DRAW, i]))[:2]
     assert X.prefix(D.execute(tr), None) == X.prefix(e, None)
     assert not D.ASSUME["on"] and D.ASSUME["flip"] is None and D.ASSUME["own"] is None and X.ASKED is None
+    assert D.ASSUME["base"] is None and not D.ASSUME["hit"]
+
+
+@pytest.mark.parametrize("bind_units,i,stops", [(False, 810, 1), (False, 1617, 0), (True, 921, 1), (True, 1711, 3)])
+def test_the_flip_test_stops_at_an_unchanged_law_with_the_answer_of_the_whole_execution(monkeypatch, bind_units, i, stops):
+    """The flip test stops where the law holding the reversed decision comes out as the draw built it. On each decision
+    of these draws its answer is the one the whole execution gives: decisions that leave their law unchanged, and
+    decisions that change it, with the formula changed or (1617's q3, 1711's q13 and q15) not."""
+    tr = D.sample(np.random.default_rng([DRAW, i]), bind_units=bind_units)[0]
+    D.ASSUME.update(on=True, calls=[], flip=None, own=None, law=None, asked=set(), roots=[])
+    signed, memo = set(), {}
+    try:
+        base = X.prefix(D.execute(tr, signed, memo), None)
+    finally:
+        D.ASSUME["on"] = False
+    calls, asked = D.ASSUME["calls"], D.ASSUME["asked"]
+    tests = [{"flip": j} for j, (law, Ts, _, _) in enumerate(calls) if law is not None and D._odd_in(Ts, signed)]
+    tests += [{"own": q} for q in sorted(asked & signed)]
+    seen, execute = [], D.execute
+
+    def spy(*a, **k):
+        try:
+            return execute(*a, **k)
+        except D._Unchanged:
+            seen.append(1)
+            raise
+    monkeypatch.setattr(D, "execute", spy)
+    for t in tests:
+        whole = D._changes(tr, base, **t)
+        D.ASSUME["base"] = memo
+        try:
+            assert D._changes(tr, base, **t) == whole
+        finally:
+            D.ASSUME["base"] = None
+    assert len(seen) == stops and len(tests) > stops
 
 
 # ---------------------------------------------------------------- the Bernoulli row's inversion, z > 0

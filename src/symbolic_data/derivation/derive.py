@@ -850,6 +850,7 @@ def _sign(Ts):
         finally:
             ASSUME["on"] = True
         if j == ASSUME["flip"]:
+            ASSUME["hit"] = True
             return -s
     return s
 
@@ -1300,7 +1301,12 @@ def exec_order(subs, order):
     return out
 
 
-ASSUME = {"on": False, "law": None, "calls": [], "flip": None, "own": None, "asked": set(), "roots": []}
+ASSUME = {"on": False, "law": None, "calls": [], "flip": None, "own": None, "asked": set(), "roots": [],
+          "base": None, "hit": False}
+
+
+class _Unchanged(Exception):
+    """The flip test's law came out as in the draw (execute): nothing after it can differ."""
 
 
 def _law_q(n):
@@ -1345,25 +1351,34 @@ def premises(tr, info=None):
     for law, z in roots:                                       # the Bernoulli inversion's z > 0 (_root_premise)
         if law is not None:
             out.setdefault(law, []).append(z)
-    for j, (law, Ts, s, coef) in enumerate(calls):
-        if law is not None and _odd_in(Ts, signed) and _changes(tr, base, flip=j):
-            out.setdefault(law, []).append(X.number(s) * coef)
-    for q in sorted(asked & signed):
-        if _changes(tr, base, own=q):
-            out.setdefault(q, []).append(X.Q(q))
+    ASSUME["base"] = memo                                      # each law as the draw built it (_changes)
+    try:
+        for j, (law, Ts, s, coef) in enumerate(calls):
+            if law is not None and _odd_in(Ts, signed) and _changes(tr, base, flip=j):
+                out.setdefault(law, []).append(X.number(s) * coef)
+        for q in sorted(asked & signed):
+            if _changes(tr, base, own=q):
+                out.setdefault(q, []).append(X.Q(q))
+    finally:
+        ASSUME["base"] = None
     return out
 
 
 def _changes(tr, base, flip=None, own=None):
     """The flip test: does the draw give another formula (base: its prefix), or none, with one decision reversed: the
-    sign read at the flip-th _sign call, or the quantity own taken as possibly negative while solving for it?"""
-    ASSUME.update(flip=flip, own=own, law=None, calls=[], asked=set(), roots=[], on=flip is not None)
+    sign read at the flip-th _sign call, or the quantity own taken as possibly negative while solving for it? Where
+    the law holding the reversed decision comes out as the draw built it (ASSUME["base"], set by premises()), the
+    execution stops there with the answer no: every later law is built from the same solutions and the same
+    possibly negative quantities, so it comes out as in the draw, and so does the formula."""
+    ASSUME.update(flip=flip, own=own, law=None, calls=[], asked=set(), roots=[], on=flip is not None, hit=False)
     try:
         return X.prefix(execute(tr), None) != base
+    except _Unchanged:
+        return False
     except Exception:  # noqa: BLE001 - no law under the other assumption
         return True
     finally:
-        ASSUME.update(on=False, flip=None, own=None, calls=[], asked=set(), roots=[])
+        ASSUME.update(on=False, flip=None, own=None, calls=[], asked=set(), roots=[], hit=False)
 
 
 REGION_POINTS = 64   # points of the region test (premise_region)
@@ -1425,6 +1440,10 @@ def execute(tr, signed_out=None, memo_out=None):
             memo[q] = e
             if not X.positive(e.n):
                 X.SIGNED.add(q)
+            if ASSUME["hit"]:                                  # the flip test's reversed decision is in this law
+                ASSUME["hit"] = False
+                if ASSUME["base"] is not None and q in ASSUME["base"] and e.n == ASSUME["base"][q].n:
+                    raise _Unchanged
         # the final substitution runs to a fixed point (memo entries may hold intermediates resolved after them)
         root = tr[1] if tr[0] == "SUB" else tr
         e = _ex_law(_law_q(root), root, memo)
@@ -1449,6 +1468,7 @@ def _ex_law(q, n, memo):
     own = q is not None and q == ASSUME["own"]
     if own:
         X.SIGNED.add(q)
+        ASSUME["hit"] = True
     X.ASKED = set() if ASSUME["on"] else None
     try:
         e = _resolve(ex(n), memo)

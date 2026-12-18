@@ -116,8 +116,10 @@ be negative in an odd or non-integer power; or it takes its own quantity as posi
 quantity's law is not known positive. Such a law holds as written only where the sign it took holds. `derive.premises`
 records each of these assumptions as a premise of its law, a condition E > 0 on the law's own quantities (the
 coefficient times the sign read, or the quantity itself), but only where the assumption matters: executed again with
-that one decision reversed, the draw gives another formula or none (the flip test). A decision whose reversal changes
-nothing, or whose terms hold every possibly negative quantity in an even power, records nothing. One sign is taken
+that one decision reversed, the draw gives another formula or none (the flip test). The flip test stops at the law
+that holds the reversed decision where that law comes out as the draw built it: every later law is then built from the
+same solutions, so the formula is the draw's, and the answer is no. A decision whose reversal changes nothing, or
+whose terms hold every possibly negative quantity in an even power, records nothing. One sign is taken
 at an inversion: the Bernoulli row (rate c1 u + ck u^k) is integrated in z = u^(1 - k) and inverted as u = z^(1/(1 - k)).
 Where 1/(1 - k) has an even numerator (k = 1/2, 3/2, 3/4, ...), that inverse is real for z < 0 too, where z = u^(1 - k)
 has no real u: past an extinction (k < 1) or a blow-up (k > 1) the formula would continue as if the law still held.
