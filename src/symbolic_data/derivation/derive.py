@@ -15,7 +15,6 @@ length (bits). tau in [0, 1] relaxes the constraints per draw instead (Factorise
 from fractions import Fraction as Fr
 import bisect
 import collections
-import contextlib
 import itertools
 import numpy as np
 from symbolic_data.derivation import expr as X
@@ -1046,32 +1045,9 @@ def _solve(Gs, V, R, q, c=None, phase=None, at=None):
         E = X.F("exp", X.F("log", (c - r1) / (c - r2)) + R / A)   # folds to ((c - r1)/(c - r2)) exp(R/A)
         return X.isolate(V, X.moebius(E, r1, r2), q, at)
     if n == "log":
-        with _root_premise(Gs):
-            return X.isolate(X.F("log", Gs["inner"](V)), X.F("log", Gs["inner"](c)) + R / A, q, at)
+        return X.isolate(X.F("log", Gs["inner"](V)), X.F("log", Gs["inner"](c)) + R / A, q, at)
     K0 = phase if phase is not None else _outer(Gs, c)
     return X.isolate(_outer(Gs, V), K0 + R / A, q, at)
-
-
-@contextlib.contextmanager
-def _root_premise(Gs):
-    """Under premises(), for the Bernoulli row (z = v^(1-k), Gs["bern"] = k): record z > 0 as a premise of the law where
-    v = z^(1/(1-k)) has an even numerator (1 - k of even denominator: k = 1/2, 3/2, 3/4, ...). That inverse is real for
-    z < 0 too, where z = v^(1-k) has no real v: past an extinction (k < 1) or a blow-up (k > 1) the formula continues
-    as if the law still held. The derivation took z > 0 when it inverted; no other formula exists there, so there is no
-    flip test. A z known positive (expr.positive, its quantities not taken as positive on its account) is no premise."""
-    if not (ASSUME["on"] and "bern" in Gs):
-        yield
-        return
-    X.ROOTS = []
-    try:
-        yield
-    finally:
-        roots, X.ROOTS = X.ROOTS, None
-        asked, X.ASKED = X.ASKED, None
-        try:
-            ASSUME["roots"].extend((ASSUME["law"], z) for z in roots if not X.positive(z.n))
-        finally:
-            X.ASKED = asked
 
 
 def ex_r1(n):
@@ -1366,14 +1342,14 @@ def premises(tr, info=None):
     """The draw's sign assumptions that its laws need, as premises: {law's quantity: [E, ...]}, each E > 0 where the
     law holds as written. A law rests on an assumption where it reads a coefficient's sign from its terms' written
     signs (_sign: the order-1 integral row, the order-2 case) while a term holds a factor that may be negative in an
-    odd or non-integer power (a quantity of X.SIGNED, a function of open sign: _odd_in), the premise being that the coefficient has that sign; or where it takes its own quantity as positive
-    while solving for it (expr.positive) and that quantity's law is not known positive, the premise being that the
-    quantity is positive. The assumption is a premise only where it changes the law: executed again with that one
-    decision reversed (the other sign; the quantity taken as possibly negative), the draw gives another formula or
-    none. The Bernoulli row's inversion takes z > 0 where its inverse has an even numerator (_root_premise); that
-    premise has no flip test, since no other formula exists for z < 0. Network readouts, solved when the network is
-    drawn, are not covered. info (a dict), if given, gets the
-    draw's formula (`e`) and its intermediates' solutions (`memo`) from the same execution."""
+    odd or non-integer power (a quantity of X.SIGNED, a function of open sign: _odd_in), the premise being that the
+    coefficient has that sign; or where it takes its own quantity as positive while solving for it (expr.positive) and
+    that quantity's law is not known positive, the premise being that the quantity is positive. The assumption is a
+    premise only where it changes the law: executed again with that one decision reversed (the other sign; the
+    quantity taken as possibly negative), the draw gives another formula or none. A law that inverts an even-numerator
+    power takes the inverted base z positive (_root_premises: z > 0); that premise has no flip test, since no other
+    formula exists for z < 0. Network readouts, solved when the network is drawn, are not covered. info (a dict), if
+    given, gets the draw's formula (`e`) and its intermediates' solutions (`memo`) from the same execution."""
     ASSUME.update(on=True, calls=[], flip=None, own=None, law=None, asked=set(), roots=[], marks=[])
     signed, memo = set(), {}
     try:
@@ -1385,7 +1361,7 @@ def premises(tr, info=None):
         info.update(e=e, memo=memo)
     calls, asked, roots = ASSUME["calls"], ASSUME["asked"], ASSUME["roots"]
     out = {}
-    for law, z in roots:                                       # the Bernoulli inversion's z > 0 (_root_premise)
+    for law, z in roots:                                       # an even-numerator inversion's z > 0 (_root_premises)
         if law is not None:
             out.setdefault(law, []).append(z)
     ASSUME["base"] = memo                                      # each law as the draw built it (_changes)
@@ -1515,7 +1491,8 @@ def execute(tr, signed_out=None, memo_out=None):
 
 def _ex_law(q, n, memo):
     """ex of the law for quantity q, resolved; under premises(): which law is built, the quantities it takes as
-    positive, and q taken as possibly negative while solving for it where that assumption is reversed."""
+    positive, the bases it takes as positive where it inverts an even-numerator power (_root_premises), and q taken as
+    possibly negative while solving for it where that assumption is reversed."""
     if not (ASSUME["on"] or ASSUME["own"] is not None):
         return _resolve(ex(n), memo)
     ASSUME["law"] = q
@@ -1524,16 +1501,37 @@ def _ex_law(q, n, memo):
         X.SIGNED.add(q)
         ASSUME["hit"] = True
     X.ASKED = set() if ASSUME["on"] else None
+    outer, X.ROOTS = X.ROOTS, ([] if ASSUME["on"] else X.ROOTS)
     try:
         e = _resolve(ex(n), memo)
     finally:
+        roots, X.ROOTS = X.ROOTS, outer
         if X.ASKED is not None and q in X.ASKED:
             ASSUME["asked"].add(q)
         X.ASKED = None
+        if ASSUME["on"]:
+            _root_premises(q, roots)
         ASSUME["law"] = None
         if own:
             X.SIGNED.discard(q)
     return e
+
+
+def _root_premises(q, roots):
+    """Under premises(): record z > 0 as a premise of q's law for each z the law inverted as b = z^(1/e), e of even
+    denominator (expr._root: b^(1/2) = z, so b = z^2), whose inverse has an even numerator. That inverse is real for
+    z < 0 too, where b^e = z has no real b: there the formula continues as if the law still held (a k = 1/2 decay past
+    its extinction, say). The derivation took z > 0 when it inverted, and no other formula exists for z < 0, so there
+    is no flip test. An inverse of odd numerator records nothing: with an odd denominator (b = z^3, z^(1/3)) it is real
+    on both sides and keeps the sign; with an even one (b = z^(1/2), z^(3/2)) it is not real for z < 0, a limit of the
+    formula's domain, not a lost sign. A z known positive (expr.positive, its quantities not taken as positive on its
+    account) is no premise; a sum is never known positive, so a sum of positive quantities is recorded, and it holds
+    wherever its leaves are positive."""
+    asked, X.ASKED = X.ASKED, None
+    try:
+        ASSUME["roots"].extend((q, z) for z in roots if not X.positive(z.n))
+    finally:
+        X.ASKED = asked
 
 
 def laws(n, out=None):

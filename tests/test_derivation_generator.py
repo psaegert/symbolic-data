@@ -2,7 +2,6 @@
 side and branch, no rate that is identically zero, no start on an obstacle of the rate, balances that have a solution,
 double roots that are exact as written. Each is pinned on a draw it repairs, with the old construction as the control
 the test must fail on."""
-import contextlib
 from fractions import Fraction as Fr
 
 import numpy as np
@@ -407,7 +406,7 @@ def test_the_flip_test_resumes_at_its_law_and_stops_where_it_is_unchanged(monkey
     assert len(seen) == stops
 
 
-# ---------------------------------------------------------------- the Bernoulli row's inversion, z > 0
+# ---------------------------------------------------------------- an even-numerator inversion's z > 0
 def _bernoulli(terms, y0, r=None):
     """An order-1 law in q0(q1) from q0(0) = y0, solved for q0: its rate c1 u + ck u^k is the Bernoulli row."""
     d = {"y": ("q", 0), "t": ("q", 1), "p": Fr(1), "r": r, "terms": terms, "param": None, "regime": "real",
@@ -419,8 +418,8 @@ def _term(sign, i):
     return ("T", sign, None, [(("q", i), Fr(1))])
 
 
-def _no_root_premise(monkeypatch):
-    monkeypatch.setattr(D, "_root_premise", lambda Gs: contextlib.nullcontext())
+def _no_root_premises(monkeypatch):
+    monkeypatch.setattr(D, "_root_premises", lambda q, roots: None)
 
 
 @pytest.mark.parametrize("premise", [True, False])
@@ -432,7 +431,7 @@ def test_a_bernoulli_law_from_its_branch_point_is_outside_its_premise(monkeypatc
     Without the premise the squared formula is checked there and fails."""
     tr = _bernoulli([(Fr(1), Fr(0), _term(1, 2)), (Fr(1, 2), Fr(0), _term(-1, 3))], y0=("q", 4), r=_term(1, 4))
     if not premise:
-        _no_root_premise(monkeypatch)
+        _no_root_premises(monkeypatch)
     law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
     if premise:
         assert law["verdict"] == "unevaluated" and law["holds"] == 0 and law["outside"] > 0
@@ -461,7 +460,7 @@ def test_a_bernoulli_law_past_its_blow_up_is_outside_its_premise(monkeypatch, pr
     are checked and fail."""
     tr = _bernoulli([(Fr(1), Fr(0), _term(1, 2)), (Fr(3, 2), Fr(0), _term(1, 5))], y0=("q", 3))
     if not premise:
-        _no_root_premise(monkeypatch)
+        _no_root_premises(monkeypatch)
     law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
     if premise:
         assert law["verdict"] == "pass" and law["outside"] > 0 and law["fails"] == 0
@@ -476,7 +475,7 @@ def test_a_bernoulli_decay_past_its_extinction_is_outside_its_premise(monkeypatc
     passes on the points before."""
     tr = _bernoulli([(Fr(1), Fr(0), _term(-1, 2)), (Fr(1, 2), Fr(0), _term(-1, 5))], y0=("q", 3))
     if not premise:
-        _no_root_premise(monkeypatch)
+        _no_root_premises(monkeypatch)
     law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
     if premise:
         assert law["verdict"] == "pass" and law["outside"] > 0 and law["extinct"] == 0
@@ -491,3 +490,84 @@ def test_the_bernoulli_premise_is_taken_only_where_the_inverse_has_an_even_numer
         return D.premises(_bernoulli([(Fr(1), Fr(0), _term(1, 2)), (Fr(k), Fr(0), _term(-1, 5))], y0=("q", 3)))
     assert P(Fr(1, 2)) and P(Fr(3, 2))
     assert P(2) == {} and P(Fr(1, 3)) == {}
+
+
+def _rate(p, sign, param=None):
+    """dy/dt = sign q2 y^p from y(q1 = 0) = q3, solved for y, or for param where given: the single-term row. It
+    integrates z = y^(1 - p) and inverts y = z^(1/(1 - p))."""
+    d = {"y": ("q", 0), "t": ("q", 1), "p": Fr(1), "r": None, "terms": [(Fr(p), Fr(0), _term(sign, 2))],
+         "param": param, "regime": "real", "tanh": False, "y0": ("q", 3), "t0": None}
+    return ("R1", param or ("q", 0), "parameter" if param else "dependent", d)
+
+
+def _subject(p):
+    """The balance q0^p = q1 - q2, solved for its subject q0 = (q1 - q2)^(1/p)."""
+    return ("BAL", ("q", 0), "subject", [("T", -1, None, [(("q", 0), Fr(p))]), _term(1, 1), _term(-1, 2)])
+
+
+@pytest.mark.parametrize("premise", [True, False])
+@pytest.mark.parametrize("p, sign, control", [(Fr(1, 2), -1, "extinction"), (Fr(3, 2), 1, "fail")])
+def test_a_single_term_rate_past_the_zero_of_its_integral_is_outside_its_premise(monkeypatch, premise, p, sign,
+                                                                                    control):
+    """dy/dt = -q2 y^(1/2) from y0 = q3 reaches 0 at a finite time; past it z = y^(1/2) < 0 and y = z^2 rises again.
+    dy/dt = q2 y^(3/2) blows up at a finite time; past it z = y^(-1/2) < 0 and y = z^(-2) is no solution: its rate is
+    -q2 y^(3/2). The derivation took z > 0 when it inverted; with that premise, those points are outside it and the
+    law passes on the points before. Without it, they are checked: counted apart as extinction, or failing."""
+    tr = _rate(p, sign)
+    if not premise:
+        _no_root_premises(monkeypatch)
+    law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
+    if premise:
+        assert law["verdict"] == "pass" and law["outside"] > 0 and law["extinct"] == 0 and law["fails"] == 0
+    else:
+        assert law["verdict"] == control and law["outside"] == 0
+
+
+@pytest.mark.parametrize("premise", [True, False])
+@pytest.mark.parametrize("p", [Fr(1, 2), Fr(3, 2)])
+def test_a_balance_subject_is_taken_where_its_power_is_real(monkeypatch, premise, p):
+    """q0^p = q1 - q2 with p = 1/2 or 3/2 is solved as q0 = (q1 - q2)^(1/p), whose exponent (2, 2/3) has an even
+    numerator: the formula is real where q1 < q2 too, where q0^p = q1 - q2 < 0 has no real q0 (q0^p is never
+    negative). The derivation took q1 - q2 > 0 when it inverted; with that premise, those points are outside it. Without
+    it, they are counted as holding."""
+    tr = _subject(p)
+    if not premise:
+        _no_root_premises(monkeypatch)
+    prem = D.premises(tr)
+    law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
+    assert law["verdict"] == "pass" and law["fails"] == 0
+    if premise:
+        assert [str(z) for z in prem[0]] == [str(X.Q(1) - X.Q(2))] and law["outside"] > 0
+    else:
+        assert prem == {} and law["outside"] == 0
+
+
+def test_a_parameter_solved_from_a_rate_law_records_the_base_its_solution_inverted():
+    """q2 solved from the k = 1/2 decay: the solution y = z^2 (z = q3^(1/2) - q1 q2 / 2) is isolated for q2, and its
+    inversion takes z > 0 there as in the solve for y. Here the formula 2 (q3^(1/2) - q0^(1/2)) / q1 makes z = q0^(1/2),
+    so the premise excludes no point; the inversion is recorded wherever a law makes it, not only where it solves for
+    the dependent quantity."""
+    dep, par = D.premises(_rate(Fr(1, 2), -1)), D.premises(_rate(Fr(1, 2), -1, param=("q", 2)))
+    assert dep and par and [str(z) for z in par[2]] == [str(z) for z in dep[0]]
+
+
+@pytest.mark.parametrize("law, recorded", [
+    (_rate(Fr(1, 2), -1), True), (_rate(Fr(3, 2), 1), True),           # y = z^2, z^-2: (i)
+    (_rate(Fr(2, 3), -1), False), (_rate(Fr(-2), -1), False),         # y = z^3, z^(1/3): (ii)
+    (_rate(Fr(1, 3), -1), False), (_rate(Fr(-1), -1), False),         # y = z^(3/2), z^(1/2): (iii)
+    (_rate(Fr(3), -1), False),                                          # y = z^(-1/2): (iii)
+    (_subject(Fr(1, 2)), True), (_subject(Fr(3, 2)), True),           # q0 = R^2, R^(2/3): (i)
+    (_subject(Fr(1, 3)), False), (_subject(Fr(3)), False),            # R^3, R^(1/3): (ii)
+    (_subject(Fr(2, 3)), False), (_subject(Fr(2)), False),            # R^(3/2), R^(1/2): (iii)
+])
+def test_a_premise_is_recorded_only_where_the_inverse_has_an_even_numerator(law, recorded):
+    """The derivation inverts b^e = z as b = z^(1/e), and 1/e decides whether z's sign is lost:
+    (i) 1/e with an even numerator (2, -2, 2/3) is real for z < 0 too, where b^e = z has no real b. The formula goes
+        on as if the law held there, so z > 0 is a premise.
+    (ii) 1/e with an odd numerator and an odd denominator (3, 1/3) is an odd power or root, real on both sides with the
+        sign kept: nothing to record.
+    (iii) 1/e with an odd numerator and an even denominator (3/2, 1/2, -1/2) is not real for z < 0. The formula has
+        no value there: a limit of its domain, not a lost sign, so nothing is recorded. The rate row p = 1/3
+        (y = z^(3/2)) is such a case, not a missed one.
+    The single-term rate row inverts z = y^(1 - p) as y = z^(1/(1 - p)); a balance subject q0^p = R as q0 = R^(1/p)."""
+    assert bool(D.premises(law)) == recorded

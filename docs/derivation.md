@@ -121,12 +121,15 @@ that one decision reversed, the draw gives another formula or none (the flip tes
 execution at the law that holds the reversed decision, with every law before it as the draw built it (nothing before
 it is reversed), and stops there where that law comes out as the draw built it: every later law is then built from
 the same solutions, so the formula is the draw's, and the answer is no. A decision whose reversal changes nothing, or
-whose terms hold every factor that may be negative in an even power, records nothing. One sign is taken
-at an inversion: the Bernoulli row (rate c1 u + ck u^k) is integrated in z = u^(1 - k) and inverted as u = z^(1/(1 - k)).
-Where 1/(1 - k) has an even numerator (k = 1/2, 3/2, 3/4, ...), that inverse is real for z < 0 too, where z = u^(1 - k)
-has no real u: past an extinction (k < 1) or a blow-up (k > 1) the formula would continue as if the law still held.
-The derivation took z > 0 there, and that is recorded as a premise of the law, with no flip test (no other formula
-exists for z < 0), unless z is known positive. The replay checker
+whose terms hold every factor that may be negative in an even power, records nothing. A sign is also taken
+wherever a law inverts a power b^e = z as b = z^(1/e) with 1/e of even numerator (b = z^2, z^-2, z^(2/3)): that inverse
+is real for z < 0 too, where b^e = z has no real b, so the formula would continue as if the law still held. Examples
+are an order-1 law integrated in z = y^(1 - p) and inverted as y = z^(1/(1 - p)) (p = 1/2, 3/2, 3/4, ...: past an
+extinction or a blow-up), the Bernoulli row (rate c1 u + ck u^k, the same in z = u^(1 - k)), and a balance solved for
+a subject q^p with p = 1/2, 3/2, .... The derivation took z > 0 there, and that is recorded as a premise of the law,
+with no flip test (no other formula exists for z < 0), unless z is known positive (a sum never is). An inverse of odd
+numerator records nothing: an odd power or root (z^3, z^(1/3)) is real on both sides and keeps the sign, and one of
+even denominator (z^(1/2), z^(3/2)) is not real for z < 0, a limit of the formula's domain. The replay checker
 does not check a law at a point outside its premises (`outside`, below). A draw whose premises are real at some of 64
 test points (positive leaves drawn as the checker draws them, from a fixed seed, with every solved quantity from its
 own solution) but hold at none of them is refused (`EmptyPremise`): its law makes no claim where it is evaluated. A
