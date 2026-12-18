@@ -16,10 +16,12 @@ SEED = 20261216
 BOUND = {"bind_units": True}
 COMPLETIONS = ("matched an existing quantity", "matched a new quantity of a setting kind", "declared scale")
 
-# sha256 over the prefix tokens of the first 100 bound draws (rng [SEED, i], setting_kinds 1.5 given explicitly);
-# independent of PYTHONHASHSEED (checked with two seeds). Re-pinned when sums began to collect like terms (22 draws
-# changed, none between accepted and refused).
-BOUND_GOLDEN = "2dfd3222deb6ea73a3584190c8df70edc9becf49aace09752a699a2316d94e24"
+# sha256 over the first 100 bound draws (rng [SEED, i], setting_kinds 1.5 given explicitly): the prefix tokens of an
+# accepted draw, or the cause of a refused one, one line per draw; independent of PYTHONHASHSEED (checked with two
+# seeds). Re-pinned when sums began to collect like terms (22 draws changed, none between accepted and refused), and
+# when balances began to take both signs where one sign has no real solution (3 draws changed) and a draw whose sign
+# premises hold at no point began to be refused (draw 47; no other draw between accepted and refused).
+BOUND_GOLDEN = "fae8725631798763c3c9dbda7c2dafab8b42a9d56aa81869c1e95365aa9364ee"
 
 
 def _rank(units):
@@ -58,11 +60,18 @@ def _outside_span(draws):
     return outside, total, n
 
 
+def _bound_line(i):
+    try:
+        tokens = D.sample(np.random.default_rng([SEED, i]), bind_units=True, setting_kinds=1.5)[2]
+        return " ".join(str(t) for t in tokens)
+    except Exception as ex:   # noqa: BLE001 -- a refused draw (the catalog redraws it)
+        return "error: " + type(ex).__name__
+
+
 def test_bound_draws_are_pinned():
     h = hashlib.sha256()
     for i in range(100):
-        tokens = D.sample(np.random.default_rng([SEED, i]), bind_units=True, setting_kinds=1.5)[2]
-        h.update(" ".join(str(t) for t in tokens).encode() + b"\n")
+        h.update(_bound_line(i).encode() + b"\n")
     assert h.hexdigest() == BOUND_GOLDEN
 
 

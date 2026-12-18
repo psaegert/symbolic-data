@@ -1,0 +1,331 @@
+"""Constructions of the derivation generator that make a drawn law hold as written: an integral on the start's own
+side and branch, no rate that is identically zero, no start on an obstacle of the rate, balances that have a solution,
+double roots that are exact as written. Each is pinned on a draw it repairs, with the old construction as the control
+the test must fail on."""
+from fractions import Fraction as Fr
+
+import numpy as np
+import pytest
+
+from symbolic_data.derivation import derive as D
+from symbolic_data.derivation import expr as X
+from symbolic_data.derivation import network as N
+from symbolic_data.derivation import replay as R
+
+DRAW, CHECK = 41, 6                                            # the rng streams of the draws below: [DRAW, i], [CHECK, i]
+
+
+def _check(tr, e, i):
+    return R.check(tr, e, rng=np.random.default_rng([CHECK, i]))
+
+
+def _laws(tr, e, pred):
+    ctx = R.Context(tr, e)
+    return ctx, [q for q, n in ctx.rel.items() if pred(n)]
+
+
+@pytest.mark.parametrize("fixed", [True, False])
+def test_a_termwise_integral_of_one_over_v_is_log_abs_v(monkeypatch, fixed):
+    """The termwise row integrates v^-1 to log|v|, which holds on either side of 0: a start below 0 integrates on its
+    own side. log v is not real there (the control)."""
+    if not fixed:
+        monkeypatch.setattr(D, "_log_abs", lambda v: X.F("log", v))
+    tr, e = N.sample(np.random.default_rng([DRAW, 1280]))[:2]
+    r = _check(tr, e, 1280)
+    assert r["verdict"] == ("pass" if fixed else "fail")
+
+
+@pytest.mark.parametrize("sampler,i", [(lambda rng: D.sample(rng, bind_units=True), 1108),
+                                       (lambda rng: N.sample(rng, bind_units=True), 440)])
+def test_a_rate_law_whose_rate_is_identically_zero_is_refused(monkeypatch, sampler, i):
+    """A rate law whose rate is 0 under the draw's own solutions (its terms cancel once the intermediates are
+    substituted) states nothing: refused. The control keeps it: its formula carries a time factor, (q1 - q5)(q3 - q4)
+    on the first draw, that is 0 only once the intermediates are substituted, and the checker passes it, since the
+    law's own solution through its start stays at the start."""
+    with pytest.raises(D.ZeroRate):
+        sampler(np.random.default_rng([DRAW, i]))
+    monkeypatch.setattr(D, "_zero_rate", lambda node, memo: False)
+    tr, e = sampler(np.random.default_rng([DRAW, i]))[:2]
+    r = _check(tr, e, i)
+    assert r["verdict"] == "pass"
+
+
+def test_a_rate_law_that_ties_at_points_but_not_identically_is_kept():
+    """A tie between drawn leaves at some points is not a zero rate: the draw is kept."""
+    tr, e = D.sample(np.random.default_rng([9, 17]))[:2]
+    assert e is not None
+
+
+@pytest.mark.parametrize("fixed", [True, False])
+def test_a_start_is_not_drawn_at_zero_where_the_rate_has_an_obstacle_there(monkeypatch, fixed):
+    """y0 = 0 is a start only where the rate side has no obstacle at 0 (a fractional power, or a lowest power other
+    than 0): a start on a pole or a root has more than one solution through it, or none. The control allows it, and
+    the law's value check is left undecided at the end of its path."""
+    if not fixed:
+        zero_ok = D.zero_ok
+        monkeypatch.setattr(D, "zero_ok", lambda pl, plain: zero_ok({**pl, "zero_obstacle": False}, plain))
+    rng = np.random.default_rng([DRAW, 1115])
+    rng.random()                                               # the prior's share draw comes first in this stream
+    tr, e = N.sample(rng, {"share": 1.0})[:2]
+    ctx, qs = _laws(tr, e, lambda n: n[0] == "R1" and n[2] == "dependent")
+    r = _check(tr, e, 1115)
+    assert r["verdict"] == ("pass" if fixed else "undecided")
+
+
+@pytest.mark.parametrize("fixed", [True, False])
+def test_a_balance_whose_power_needs_a_non_negative_side_has_terms_of_both_signs(monkeypatch, fixed):
+    """A balance q^p = sum of terms with p of even numerator or denominator has a real solution only where the sum is
+    non-negative; one whose terms are all positive as written on the other side has none on positive leaves. Its
+    terms are written with both signs (two_signs). The control keeps one sign: no real point."""
+    if not fixed:
+        monkeypatch.setattr(D, "two_signs", lambda terms: terms)
+    tr, e = N.sample(np.random.default_rng([DRAW, 370]))[:2]
+    r = _check(tr, e, 370)
+    assert r["verdict"] == ("pass" if fixed else "no real point")
+
+
+def test_two_signs_leaves_an_odd_power_and_mixed_signs_alone():
+    q1, q2, q3 = ("q", 1), ("q", 2), ("q", 3)
+    odd = [("T", -1, None, [(q1, Fr(3))]), ("T", -1, None, [(q2, Fr(1))])]
+    mixed = [("T", -1, None, [(q1, Fr(2))]), ("T", 1, None, [(q2, Fr(1))]), ("T", -1, None, [(q3, Fr(1))])]
+    assert D.two_signs(odd) == odd
+    assert D.two_signs(mixed) == mixed
+    even = [("T", -1, None, [(q1, Fr(2))]), ("T", -1, None, [(q2, Fr(1))]), ("T", -1, None, [(q3, Fr(1))])]
+    flipped = D.two_signs(even)
+    assert [T[1] for T in flipped] == [-1, 1, -1] and [T[2:] for T in flipped] == [T[2:] for T in even]
+
+
+def test_a_restoring_coefficient_is_the_exact_decimal_product_of_the_written_factors():
+    """0.25 * 1.6 * 1.6 is 0.6400000000000001 in floats; the law is written with 0.64, so that it is critical as
+    written. A product with more digits than a float keeps cannot be written so: refused."""
+    fit = ("c", "fit", 1.6)
+    assert D.coef_mul(fit, fit, Fr(1, 4)) == ("c", "fit", 0.6400000000000001)
+    assert D._written_product(fit, fit, Fr(1, 4)) == ("c", "fit", 0.64)
+    assert D._written_product(("c", "exact", Fr(3)), None, Fr(1, 4)) == ("c", "exact", Fr(3, 4))
+    with pytest.raises(D.Unsolvable):
+        D._written_product(("c", "fit", 1.2345678901234567), ("c", "fit", 1.2345678901234567), Fr(1, 4))
+    with pytest.raises(D.Unsolvable):
+        D._written_product(("c", "fit", 1.5), ("c", "pi", (Fr(1), Fr(1))), Fr(1, 2))
+
+
+def _doubles(seed, i):
+    tr, e = D.sample(np.random.default_rng([seed, i]), regime={"double": 1.0})[:2]
+    ctx, qs = _laws(tr, e, lambda n: n[0] == "R2" and D.plan2(n[3])["case"] == "double")
+    return tr, e, [ctx.rel[q][3] for q in qs], qs
+
+
+@pytest.mark.parametrize("seed,i", [(41, 269), (43, 131)])
+def test_a_double_root_that_cannot_be_written_critical_is_redrawn(monkeypatch, seed, i):
+    """A law drawn as a double root whose restoring coefficient has no exact float is refused and redrawn, so no
+    double root of the draw is off critical as written. The control folds the fitted factors as a float product
+    and keeps a law that is barely over- or under-damped as written."""
+    assert all(R.critical_as_written(d) for d in _doubles(seed, i)[2])
+    monkeypatch.setattr(D, "_written_product", D.coef_mul)
+    ds = _doubles(seed, i)[2]
+    assert ds and not any(R.critical_as_written(d) for d in ds)
+
+
+@pytest.mark.parametrize("i,fixed", [(1045, True), (217, True), (131, False)])
+def test_a_drawn_double_root_with_fitted_factors_passes_on_its_double_root(monkeypatch, i, fixed):
+    """A double root with fitted factors, written critical in its decimals, passes; the control's double-root
+    formula fails against its law as written (131 of the second stream, the control above)."""
+    seed = 41 if fixed else 43
+    if not fixed:
+        monkeypatch.setattr(D, "_written_product", D.coef_mul)
+    tr, e, ds, qs = _doubles(seed, i)
+    assert any(T[2] is not None and T[2][1] == "fit" for d in ds for _, _, _, T in d["terms"])
+    r = _check(tr, e, i)
+    assert {L["verdict"] for L in r["laws"] if L["q"] in qs} == ({"pass"} if fixed else {"fail"})
+
+
+@pytest.mark.parametrize("sampler,i,name", [(lambda rng: N.sample(rng, bind_units=True), 1683, "atan"),
+                                            (lambda rng: N.sample(rng, bind_units=True), 2473, "atan"),
+                                            (lambda rng: D.sample(rng, bind_units=True), 2272, "asin")])
+@pytest.mark.parametrize("fixed", [True, False])
+def test_a_time_formula_on_a_branched_function_starts_from_an_initial_value(monkeypatch, sampler, i, name, fixed):
+    """Solved for its time, a law whose outer function inverts tan, sin or cosh takes an initial value:
+    t = t0 + (outer(u) - outer(u0)) / k is on the start's own branch. With a phase, t = (outer(u) - phase) / k is on
+    the principal branch, and a phase off it puts the start on another one: the control misses the value check."""
+    if not fixed:
+        monkeypatch.setattr(D, "BRANCHED", set())
+    tr, e = sampler(np.random.default_rng([DRAW, i]))[:2]
+    ctx, qs = _laws(tr, e, lambda n: n[0] == "R1" and n[2] == "independent" and D.plans(n[3])[0]["name"] == name)
+    assert qs and all(D.phase_start(ctx.rel[q][3]) != fixed for q in qs)
+    laws = [L for L in _check(tr, e, i)["laws"] if L["q"] in qs]
+    misses = sum(L["checks"].get(R.VALUE, [0, 0])[1] for L in laws)
+    assert (misses == 0) == fixed
+    if fixed:
+        assert all(L["verdict"] in ("pass", "undecided") for L in laws)
+
+
+def test_a_law_built_without_its_start_convention_takes_a_phase_by_its_outer_function():
+    d = {"y": ("q", 0), "t": ("q", 1), "p": Fr(1), "r": None, "param": None, "regime": "complex", "tanh": False,
+         "terms": [(Fr(0), Fr(0), ("T", -1, None, [(("q", 2), Fr(1))])), (Fr(2), Fr(0), ("T", -1, None, []))],
+         "y0": ("q", 3), "t0": None}
+    assert D.plans(d)[0]["name"] == "atan" and D.phase_start(d)
+    assert not D.phase_start({**d, "phase": False})
+
+
+@pytest.mark.parametrize("scheme,i", [((41, 6), 757), ((9, 10), 430), ((41, 6), 1720)])
+@pytest.mark.parametrize("fixed", [True, False])
+def test_a_rate_in_the_restoring_force_is_solved_for_in_the_cos_form_only(monkeypatch, scheme, i, fixed):
+    """Solved for a parameter in its restoring force, an oscillation is kept in the cos form, where acos of the
+    point's relative displacement is the first passage from the turning-point start and never negative. In the sin
+    form the square of asin loses the sign of a negative displacement (a derived y below 0), and in the phase form the
+    branch depends on the phase: refused and redrawn. The control keeps them, and the value check misses."""
+    if not fixed:
+        monkeypatch.setattr(D, "RATE_NOT_INVERTED", ())
+    sampler = (lambda rng: D.sample(rng, bind_units=True)) if i == 1720 else D.sample
+    tr, e = sampler(np.random.default_rng([scheme[0], i]))[:2]
+    ctx, qs = _laws(tr, e, lambda n: n[0] == "R2" and n[2] == "parameter")
+    forms = {ctx.rel[q][3]["form"] for q in qs if any(ctx.rel[q][1][1] in D.quantities(T)
+                                                      for dep, _, _, T in ctx.rel[q][3]["terms"] if dep == "u")}
+    assert forms.isdisjoint(D.RATE_NOT_INVERTED or ("sin", "phase")) == fixed
+    r = R.check(tr, e, rng=np.random.default_rng([scheme[1], i]))
+    assert (r["verdict"] == "fail") != fixed
+
+
+def test_a_rate_law_in_the_sin_form_is_refused_and_the_cos_form_kept():
+    q = lambda k: ("q", k)  # noqa: E731
+    d = {"y": q(0), "t": q(1), "r": None, "param": q(2), "regime": "complex", "A": q(3), "B": None, "phi": None,
+         "terms": [("u", Fr(1), Fr(0), ("T", -1, None, [(q(2), Fr(1))]))]}
+    with pytest.raises(D.Unsolvable):
+        D.ex_r2(("R2", q(2), "parameter", {**d, "form": "sin"}))
+    assert "acos" in str(D.ex_r2(("R2", q(2), "parameter", {**d, "form": "cos"})))
+    assert D.ex_r2(("R2", q(0), "dependent", {**d, "form": "sin"})) is not None
+
+
+def _taken_positive_then_signed(monkeypatch, sampler, i):
+    """Quantities a law took as positive (expr.positive answered True) that the draw marks possibly negative."""
+    asked, positive = [], X.positive
+
+    def spy(n):
+        r = positive(n)
+        if n[0] == "s" and r:
+            asked.append(n[1])
+        return r
+    tr = sampler(np.random.default_rng([DRAW, i]))[0]
+    monkeypatch.setattr(X, "positive", spy)
+    signed = set()
+    D.execute(tr, signed)
+    monkeypatch.setattr(X, "positive", positive)
+    return set(asked) & signed
+
+
+@pytest.mark.parametrize("fixed", [True, False])
+def test_a_law_is_built_after_the_intermediates_it_holds_are_marked(monkeypatch, fixed):
+    """execute runs every intermediate a law holds before the law (exec_order), so a law never takes as positive a
+    quantity whose own law turns out not to be known positive. The control, the creation order reversed, does on
+    this draw."""
+    if not fixed:
+        monkeypatch.setattr(D, "exec_order", lambda subs, order: list(reversed(order)))
+    assert (_taken_positive_then_signed(monkeypatch, D.sample, 1) == set()) == fixed
+
+
+def test_exec_order_puts_every_held_intermediate_first():
+    for i in range(60):
+        try:
+            tr = N.sample(np.random.default_rng([DRAW, i]), bind_units=True)[0]
+        except Exception:  # noqa: BLE001 - a refused draw has no order to check
+            continue
+        ctx = R.Context(tr)
+        run = D.exec_order({q: ctx.rel[q] for q in ctx.order}, ctx.order)
+        assert sorted(run) == sorted(ctx.order)
+        seen = set()
+        for q in run:
+            assert (D._held(ctx.rel[q], set()) & set(ctx.order)) - {q} <= seen
+            seen.add(q)
+
+
+# ---------------------------------------------------------------- sign premises
+def _bound(i):
+    return D.sample(np.random.default_rng([DRAW, i]), bind_units=True)[0]
+
+
+@pytest.mark.parametrize("fixed", [True, False])
+def test_a_sign_read_from_written_signs_is_a_premise_only_where_reversing_it_changes_the_law(monkeypatch, fixed):
+    """A coefficient's sign read from its terms' written signs, while a term holds a possibly negative quantity in an
+    odd power, is recorded as a premise of the law only where the flip test shows that the other sign gives another
+    formula. On this draw q6's decision does not change the formula, so only the root law's premise is recorded; the
+    control, without the flip test, records q6 as well."""
+    if not fixed:
+        monkeypatch.setattr(D, "_changes", lambda tr, base, flip=None, own=None: True)
+    P = D.premises(_bound(849))
+    assert 0 in P
+    assert (6 in P) != fixed
+
+
+@pytest.mark.parametrize("fixed", [True, False])
+def test_a_sign_read_where_every_signed_quantity_has_an_even_power_is_not_a_premise(monkeypatch, fixed):
+    """Where no term holds a possibly negative quantity in an odd or non-integer power, the written signs are the
+    coefficient's actual sign, so the decision needs no premise even though reversing it would change the law (q2 on
+    this draw). The control, which takes every term as possibly of the other sign, records it."""
+    if not fixed:
+        monkeypatch.setattr(D, "_odd_in", lambda Ts, signed: True)
+    assert (2 in D.premises(_bound(2490))) != fixed
+
+
+def test_a_premise_is_a_sign_condition_on_the_laws_own_quantities():
+    """The premise is the coefficient times the sign that was read, > 0: here 0.9289678535214 / q5 > 0 for the root law,
+    where q5 is an intermediate that may be negative."""
+    tr = D.sample(np.random.default_rng([DRAW, 744]))[0]
+    (p,) = D.premises(tr)[0]
+    assert X.prefix(p, None) == ["/", "0.9289678535214", "q5"]
+
+
+@pytest.mark.parametrize("fixed", [True, False])
+def test_a_draw_whose_premise_is_real_but_never_positive_is_refused(monkeypatch, fixed):
+    """The root law's premise here is (-4 q15 - q17) / q15 > 0, real and negative at every positive point: the law as
+    written makes no claim anywhere it is evaluated, and the draw is refused (EmptyPremise). The control keeps it; the
+    checker then finds every point of that law outside its premise (unevaluated)."""
+    if not fixed:
+        monkeypatch.setattr(D, "premise_region", lambda P, memo: None)
+    rng = np.random.default_rng([DRAW, 182])
+    if fixed:
+        with pytest.raises(D.EmptyPremise):
+            N.sample(rng, bind_units=True)
+        return
+    tr, e = N.sample(rng, bind_units=True)[:2]
+    law = next(L for L in _check(tr, e, 182)["laws"] if L["q"] == 0)
+    assert law["verdict"] == "unevaluated" and law["points"] == 0 and law["outside"] > 0
+
+
+@pytest.mark.parametrize("fixed", [True, False])
+def test_a_premise_that_is_real_nowhere_does_not_refuse_the_draw(monkeypatch, fixed):
+    """A premise made of a law that is not real at any positive point (the formula holds sqrt(-q17)) is not real there
+    either: the region test leaves it undecided and keeps the draw, which the checker reports as before. The control,
+    which counts a premise that is not real as not holding, refuses it."""
+    if not fixed:
+        value = D._premise_value
+        monkeypatch.setattr(D, "_premise_value", lambda p, env, R: (lambda v: -1 if v is None else v)(value(p, env, R)))
+    rng = np.random.default_rng([DRAW, 21])
+    if fixed:
+        assert N.sample(rng)[1] is not None
+    else:
+        with pytest.raises(D.EmptyPremise):
+            N.sample(rng)
+
+
+@pytest.mark.parametrize("fixed", [True, False])
+def test_the_region_test_reads_the_root_laws_own_quantity_from_the_formula(monkeypatch, fixed):
+    """A premise of the root law can hold the root's own quantity (here q0, the parameter the formula is solved for):
+    the region test takes its value from the draw's formula, as the checker does, and keeps the draw. The control,
+    which leaves q0 a free positive leaf, finds the premise negative everywhere and refuses it."""
+    if not fixed:
+        region = D.premise_region
+        monkeypatch.setattr(D, "premise_region", lambda P, memo: region(P, {q: v for q, v in memo.items() if q != 0}))
+    rng = np.random.default_rng([DRAW, 575])
+    if fixed:
+        assert D.sample(rng)[1] is not None
+    else:
+        with pytest.raises(D.EmptyPremise):
+            D.sample(rng)
+
+
+@pytest.mark.parametrize("sampler,i", [(lambda rng: D.sample(rng), 575), (lambda rng: D.sample(rng, bind_units=True), 849),
+                                       (lambda rng: N.sample(rng, bind_units=True), 671), (lambda rng: D.sample(rng), 3)])
+def test_the_premise_test_leaves_the_formula_and_the_state_unchanged(sampler, i):
+    """premised() gives execute()'s formula, and leaves no decision reversed or recorded behind it."""
+    tr, e = sampler(np.random.default_rng([DRAW, i]))[:2]
+    assert X.prefix(D.execute(tr), None) == X.prefix(e, None)
+    assert not D.ASSUME["on"] and D.ASSUME["flip"] is None and D.ASSUME["own"] is None and X.ASKED is None

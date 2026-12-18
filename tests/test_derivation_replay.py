@@ -254,9 +254,11 @@ def _double_roots(x, out):
 def test_a_double_root_holds_by_construction():
     """With every open discriminant taken as a double root (regime weights {double: 1}): an order-2 law in the double
     case has its restoring terms built as -(damping)^2 / 4, so that (A + B t) e^(-c1 t / 2) solves it, and replays;
-    an order-1 law whose quadratic integrand would need c0 = c1^2 / (4 c2) by chance is redrawn instead."""
+    an order-1 law whose quadratic integrand would need c0 = c1^2 / (4 c2) by chance is redrawn instead. Draws with a
+    double root are searched over 1,000 seeds (which seeds draw one depends on the rest of the generator): none fails,
+    and at least three pass (the others stop short of a decision, at the step budget or at another of their laws)."""
     found = []
-    for i in range(1, 301):
+    for i in range(1, 1001):
         try:
             tr, e, raw, names = D.sample(np.random.default_rng([77, i]), regime={"double": 1.0})
         except Exception:  # noqa: BLE001  a refused draw
@@ -265,7 +267,7 @@ def test_a_double_root_holds_by_construction():
         assert not any(k == "R1" for k, _ in laws)
         if laws:
             found.append((i, R.check(tr, e, rng=np.random.default_rng([78, i]))["verdict"]))
-    assert len(found) >= 3 and all(v == "pass" for _, v in found), found
+    assert sum(v == "pass" for _, v in found) >= 3 and all(v != "fail" for _, v in found), found
 
 
 def test_the_critical_restoring_force_is_a_quarter_of_the_damping_squared():
@@ -1720,10 +1722,11 @@ def test_formulas_through_the_start_pass_where_principal_roots_fail(monkeypatch)
     time from a balance (an intermediate, not drawn from the start on as a time leaf is, and before the start at most
     of those points, which are not checked), once the law has its extra points; solved through the start, no law of
     any of them fails. One draw holds a rate law whose terms of equal exponents cancel (dt/dy = -q2 y + q2 y), which
-    the solver now refuses."""
+    the solver now refuses, and one (row 137, a formula that differs) solves a rate of its restoring force through an
+    odd inverse or a phase, which the solver now refuses too (the generator redraws such a law)."""
     rows = [json.loads(line) for line in START_BRANCH.read_text().splitlines()]
     solve = D._solve
-    counts = {"differs": 0, "refused": 0, "extra": 0}
+    counts = {"differs": 0, "refused": 0, "extra": 0, "restoring force": 0}
     for k, row in enumerate(rows):
         tr = _decode(row["tr"])
         if row["values"] == "refused":
@@ -1731,7 +1734,12 @@ def test_formulas_through_the_start_pass_where_principal_roots_fail(monkeypatch)
                 R.check(tr, rng=np.random.default_rng([11, k]))
             counts["refused"] += 1
             continue
-        new = R.check(tr, rng=np.random.default_rng([11, k]))
+        try:
+            new = R.check(tr, rng=np.random.default_rng([11, k]))
+        except D.Unsolvable as ex:
+            assert "restoring force" in str(ex), (k, ex)
+            counts["restoring force"] += 1
+            continue
         assert new["verdict"] != "fail", (k, [L for L in new["laws"] if L["verdict"] == "fail"])
         if row["values"] == "differs":
             with monkeypatch.context() as m:
@@ -1742,7 +1750,7 @@ def test_formulas_through_the_start_pass_where_principal_roots_fail(monkeypatch)
                     counts["extra"] += 1
             counts["differs"] += 1
             assert old["verdict"] == "fail", (k, old["verdict"])
-    assert (len(rows), counts) == (153, {"differs": 97, "refused": 1, "extra": 2})
+    assert (len(rows), counts) == (153, {"differs": 96, "refused": 1, "extra": 2, "restoring force": 1})
 
 
 def test_like_terms_cancel_and_combine_whatever_they_hold():
@@ -2061,3 +2069,31 @@ def test_a_formula_below_the_magnitude_bound_where_the_law_has_a_solution_is_und
     out = R.check(tr, rng=np.random.default_rng(2), ctx=ctx)["laws"][0]
     assert out["verdict"] == "undecided" and out["fails"] == 0 and out["holds"] > 0
     assert set(out["undecided"]) == {"small"} and out["undecided"]["small"] > 0
+
+
+@pytest.mark.parametrize("fixed", [True, False])
+def test_a_point_outside_a_laws_sign_premise_is_counted_apart_not_checked(monkeypatch, fixed):
+    """A sign premise the derivation recorded for a law (derive.premises) bounds where the law makes its claim: a point
+    where the premise is real and not positive is not checked for that law and is counted apart (`outside`), and a law
+    with no point inside is unevaluated. A premise that is not real at a point leaves the point to the law's own
+    evaluation. The control checks every point regardless of the premise."""
+    if not fixed:
+        monkeypatch.setattr(R, "_outside", lambda ctx, q, env: False)
+    tr, e = D.sample(np.random.default_rng([41, 8]))[:2]      # one law, a balance
+
+    def law0(premise):
+        ctx = R.Context(tr, e)
+        ctx.premises = {0: [premise]} if premise is not None else {}
+        r = R.check(tr, e, rng=np.random.default_rng([6, 8]), ctx=ctx)
+        return next(L for L in r["laws"] if L["q"] == 0)
+    free = law0(None)
+    assert free["verdict"] == "pass" and free["outside"] == 0
+    half = law0(X.Q(R.Context(tr, e).leaves[0]) - X.number(1))      # a leaf above 1: about half the points
+    never = law0(X.number(-1))
+    unreal = law0(X.number(-1) ** Fr(1, 2))
+    assert unreal["verdict"] == "pass" and unreal["outside"] == 0 and unreal["points"] == free["points"]
+    if fixed:
+        assert half["verdict"] == "pass" and half["outside"] > 0 and half["points"] >= 16
+        assert never["verdict"] == "unevaluated" and never["points"] == 0 and never["outside"] > 0
+    else:
+        assert never["verdict"] == "pass" and never["outside"] == 0

@@ -303,7 +303,7 @@ class Context:
         self.critical = {}                                     # order-2 laws: critically damped as written
         X.SIGNED.clear()
         try:                                                   # the same loop as derive.execute, keeping each law's solution
-            for q in reversed(self.order):
+            for q in D.exec_order({q: self.rel[q] for q in self.order}, self.order):
                 self.sol[q] = D.ex(self.rel[q])
                 if self.rel[q][0] == "DIFF":
                     self.xsol[q] = D.ex(self.rel[q][3])
@@ -325,6 +325,7 @@ class Context:
             self.needs[q] = self.inputs[q] | set(D.quantities(n)) | {q}
         self.leaves = sorted(set().union(*self.inputs.values()) - set(self.sol)
                              | set(q for q in D.quantities(self.tr) if q not in self.sol))
+        self.premises = D.premises(tr)                         # the sign assumptions its laws need (OUTSIDE)
 
     def _dependent(self, q):
         """An order-1 law: whether the sign of y0 - r (the start against the reference state, which picks the branch of
@@ -334,7 +335,7 @@ class Context:
         it: an order-2 law in another role (its start at t = 0), an order-1 law solved for t whose constant is a phase
         (its start at t0). All in the solver's sign context."""
         n = self.rel[q]
-        if n[0] == "R1" and n[3]["r"] is not None and D.plans(n[3])[0]["name"] not in D.PHASE:
+        if n[0] == "R1" and n[3]["r"] is not None and not D.phase_start(n[3]):
             b0 = D.opt(n[3]["y0"], X.ZERO) - D.ex(n[3]["r"])
             if not (X.positive(b0.n) or X.positive((-b0).n)):
                 self.sides[q] = True
@@ -344,7 +345,7 @@ class Context:
                 self.tsol[q] = D.ex(("R1", n[3]["t"], "independent", n[3]))
             except (D.Unsolvable, X.NotIsolable, ZeroDivisionError):
                 pass
-        phase = n[0] == "R1" and D.plans(n[3])[0]["name"] in D.PHASE
+        phase = n[0] == "R1" and D.phase_start(n[3])
         if n[2] == "independent" and phase or n[0] == "R2" and n[2] != "dependent":
             try:                                               # the start of the value check (_start1, _integrated2)
                 self.ysol[q] = D.ex((n[0], n[3]["y"], "dependent", n[3]))
@@ -725,13 +726,13 @@ def rule_rate1(ctx, q, node, env):
     y0 = env[d["y0"][1]] if d["y0"] is not None else mpmath.mpf(0)
     t0 = env[d["t0"][1]] if d["t0"] is not None else mpmath.mpf(0)
     ysol = ctx.sol[q] if role == "dependent" else ctx.ysol.get(q)
-    if not _holds(law[1], law[2]) and ysol is not None and py["name"] not in D.PHASE and _reaches(d) and \
+    if not _holds(law[1], law[2]) and ysol is not None and not D.phase_start(d) and _reaches(d) and \
             _extinct(ysol, d, env, rv, t0):
         law = ("rate law past extinction",) + law[1:]
     out = [law]
     if role == "parameter":
         out.append(_inverse(ctx, q, d, env, yv, tv))
-    if py["name"] not in D.PHASE:                              # the constant is an initial value: y(t0) = y0
+    if not D.phase_start(d):                                   # the constant is an initial value: y(t0) = y0
         if role == "independent":
             at = value(ctx.sol[q].n, {**env, d["y"][1]: y0})
             out.append(("initial value", at - t0, abs(at) + abs(t0)))
@@ -763,11 +764,11 @@ def law1(d, env):
 
 
 def _start1(ctx, q, node, env, rv, py):
-    """(u0, t0, |y0| + |r|): the law's start, y0 - r at t0. For a constant that is a phase (PHASE), y0 is the
+    """(u0, t0, |y0| + |r|): the law's start, y0 - r at t0. For a constant that is a phase (phase_start), y0 is the
     dependent solution's value at t0."""
     d = node[3]
     t0 = env[d["t0"][1]] if d["t0"] is not None else mpmath.mpf(0)
-    if py["name"] not in D.PHASE:
+    if not D.phase_start(d):
         y0 = env[d["y0"][1]] if d["y0"] is not None else mpmath.mpf(0)
     else:
         sol = ctx.sol[q] if node[2] == "dependent" else ctx.ysol.get(q)
@@ -887,7 +888,7 @@ def _coefficient1(ctx, q, node, env):
     rv = term_value(d["r"], env) if d["r"] is not None else mpmath.mpf(0)
     py, _ = D.plans(d)
     As, Bs = {Fr(a) for a, _, _ in d["terms"]}, {Fr(b) for _, b, _ in d["terms"]}
-    if len(As) > 1 or len(Bs) > 1 or py["name"] in D.PHASE:
+    if len(As) > 1 or len(Bs) > 1 or D.phase_start(d):
         return None
     u0, t0, du0 = _start1(ctx, q, node, env, rv, py)
     yv, t = env[d["y"][1]], env[d["t"][1]]
@@ -1486,6 +1487,7 @@ UPSTREAM, OWN, LARGE, POLE = "upstream", "own", "large", "pole"   # why a law is
 # is not real there, its own value is not, a value is too large (TooLarge), or a division by exactly zero (Pole)
 TIE = "tie"   # a side of the separated rate vanishes and the law's model does not decide it (_tied): apart like a pole
 BEFORE = "before the start"   # the point's time is before the law's start: outside the premises, not checked
+OUTSIDE = "outside a sign premise"   # a sign the derivation assumed for the law does not hold there: not checked
 SMALL = "small"             # a value below 2^-MAG_MAX where the law has a solution: not decided (never a fail)
 LARGE_MISS = "large miss"   # a check misses while values exceed 2^MAG_MAX: the miss is not decided (_settle)
 CAP = "cap"                 # the law's step budget is spent (check's cap)
@@ -1590,7 +1592,7 @@ def _point(ctx, leaves, only=None, sides=None):
     for q, n in ctx.rel.items():
         if only is not None and q not in only:
             continue
-        out[q] = BEFORE if _before_start(n, env) else _evaluate(ctx, q, n, env)
+        out[q] = BEFORE if _before_start(n, env) else OUTSIDE if _outside(ctx, q, env) else _evaluate(ctx, q, n, env)
     if ctx.root not in env:
         out[None] = UPSTREAM
     else:
@@ -1616,6 +1618,25 @@ def _before_start(node, env):
         return _before(env[d["t"][1]], t0)
     except KeyError:
         return False
+
+
+def _outside(ctx, q, env):
+    """Is the point outside a sign premise of the law (derive.premises: a sign the derivation assumed for it, where the
+    assumption changes the law)? Such a point is not checked (OUTSIDE, counted apart): the law as written makes no
+    claim there. Only a premise that is real and not positive puts the point outside. One that is not real there, or
+    reads a quantity not evaluated at the point, leaves the point to the law's own evaluation: a premise is made of
+    the law's own coefficients and quantities, so the law is not real there either (own, upstream)."""
+    on, TRACK["on"] = TRACK["on"], False
+    try:
+        for p in ctx.premises.get(q, ()):
+            try:
+                if not value(p.n, env) > 0:
+                    return True
+            except (KeyError, Skip, Unsupported, ZeroDivisionError):
+                continue
+        return False
+    finally:
+        TRACK["on"] = on
 
 
 def _before(t, t0):
@@ -2007,7 +2028,7 @@ VERDICTS = ("fail", "undecided", "no real point", "unevaluated", "extinction", "
 
 def _rec(q, kind, role):
     return {"q": q, "kind": kind, "role": role, "points": 0, "holds": 0, "fails": 0, "extinct": 0, "skipped": 0,
-            "own": 0, "large": 0, "pole": 0, "tie": 0, "before": 0, "float": 0, "worst": 0.0, "checks": {}, "undecided": {}, "premise": {}, "past": {}}
+            "own": 0, "large": 0, "pole": 0, "tie": 0, "before": 0, "outside": 0, "float": 0, "worst": 0.0, "checks": {}, "undecided": {}, "premise": {}, "past": {}}
 
 
 def _count(d, key):
@@ -2044,6 +2065,7 @@ def _record(rec, results):
         rec["pole"] += results == POLE
         rec["tie"] += results == TIE
         rec["before"] += results == BEFORE
+        rec["outside"] += results == OUTSIDE
         if results in (LARGE_MISS, CAP, SMALL):
             _count(rec["undecided"], {LARGE_MISS: "large", CAP: "cap", SMALL: "small"}[results])
         if getattr(results, "detail", None):

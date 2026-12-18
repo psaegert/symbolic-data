@@ -411,7 +411,7 @@ class Gen:
         Us = self.unit[s] if role == "inside" else U               # like terms are like the subject (s or out)
         for _ in range(self.pois(width)):
             terms.append(self.rhs(Ut, Us, p, excl, terms[-1], ()))
-        return ("BAL", ("q", out), role, terms)
+        return ("BAL", ("q", out), role, two_signs(terms))
 
     def rhs(self, Ut, U, p, excl, prev, pre):
         sign = -1 if self.r() < self.W["term_minus"] else 1
@@ -506,10 +506,12 @@ class Gen:
         py, pt = plans(d)                                      # raises Unsolvable outside the integral table
         if any(pl.get("open") and pl["sq"] == 0 for pl in (py, pt)):
             raise Unsolvable("a double root the terms do not make")   # c0 = c1^2 / (4 c2) would hold only by chance
-        if py["name"] in PHASE:                                # the constant is a phase inside a periodic/hyperbolic function
+        d["phase"] = py["name"] in PHASE and not (role == "independent" and py["name"] in BRANCHED)
+        if d["phase"]:                                         # the constant is a phase inside a periodic/hyperbolic function
             d["y0"] = None if self.r() < self.W["y0_zero"] else self.use(self.newq(Z))
-        else:                                                  # ... else an initial value
-            d["y0"] = None if (self.r() < self.W["y0_zero"] and zero_ok(py, r is None)) else self.use(self.newq(Uy))
+        else:                                                  # ... else an initial value (in a bounded domain: not 0)
+            zero = zero_ok(py, r is None) and py["name"] not in ("asin", "acosh")
+            d["y0"] = None if (self.r() < self.W["y0_zero"] and zero) else self.use(self.newq(Uy))
         d["t0"] = None if (self.r() < self.W["t0_zero"] and zero_ok(pt, True)) else self.use(self.newq(Ut, "indep"))
         return ("R1", ("q", out), role, d)
 
@@ -776,6 +778,17 @@ class NoUnitCompletion(Unsolvable):
     law's retry catches it, and otherwise the catalog redraws the draw (cause `generator refused NoUnitCompletion`)."""
 
 
+class ZeroRate(Unsolvable):
+    """A rate law whose rate is identically 0 once the draw's solutions are substituted: its terms name one quantity
+    twice with opposite signs (a two-term balance -qa + qb = 0 makes qa and qb one quantity), so the law states no
+    mechanism. The draw is refused."""
+
+
+class EmptyPremise(Unsolvable):
+    """A law whose sign premises (premises()) are real at some of the region test's points but hold together at none
+    (premise_region): the law as written makes no claim anywhere the draw is evaluated. The draw is refused."""
+
+
 class CyclicElimination(RecursionError):
     """Eliminating the intermediates did not finish in 100 rounds (a law that refers to itself through others)."""
 
@@ -786,6 +799,20 @@ REFUSED = (Unsolvable, X.NotIsolable, X.ExpressionTooLarge, X.NumberTooLarge, Cy
 
 
 PHASE = {"atan", "asin", "asinh", "acosh", "atanh"}     # outer functions whose integration constant is written as a phase
+BRANCHED = {"atan", "asin", "acosh"}   # ... that invert a function that is not one-to-one (tan, sin periodic; cosh even)
+
+
+def phase_start(d):
+    """Whether an order-1 law's integration constant is a phase (else an initial value y0 at t0), as drawn with the law
+    (d["phase"]); a law without the key, one built by hand, takes a phase where its outer function is in PHASE.
+
+    A law solved for its time t never takes a phase for a BRANCHED outer function: t = (outer(u) - phase) / k inverts
+    the periodic or even function on its principal branch only, so a phase off that branch puts the start, the
+    solution's value at t0, on another branch than the formula's (atan(tan(phase)) = phase - m pi). With an initial
+    value, t = t0 + (outer(u) - outer(u0)) / k, which is on the start's own branch by construction."""
+    if "phase" in d:
+        return d["phase"]
+    return plans(d)[0]["name"] in PHASE
 
 
 def _groups(d):
@@ -813,7 +840,17 @@ def _sign(Ts):
     if Ts is None:
         return 1
     s = {T[1] for T in Ts}
-    return s.pop() if len(s) == 1 else 0                       # 0: a combined coefficient of mixed signs
+    s = s.pop() if len(s) == 1 else 0                          # 0: a combined coefficient of mixed signs
+    if s and ASSUME["on"]:                                     # premises(): record the decision, reverse one
+        j = len(ASSUME["calls"])
+        ASSUME["on"] = False
+        try:
+            ASSUME["calls"].append((ASSUME["law"], Ts, s, _coef(Ts)))
+        finally:
+            ASSUME["on"] = True
+        if j == ASSUME["flip"]:
+            return -s
+    return s
 
 
 def _coef(Ts):
@@ -821,6 +858,14 @@ def _coef(Ts):
 
 
 def integral(P, m, regime, tanh):
+    """_integral's plan, with zero_obstacle: is 0 an obstacle of the rate side P (a fractional power, or a lowest power
+    other than 0: a pole or a root there), as the replay's integration reads it (paths.Side.zero)?"""
+    pl = _integral(P, m, regime, tanh)
+    pl["zero_obstacle"] = min(P) != 0 or any(Fr(k).denominator != 1 for k in P)
+    return pl
+
+
+def _integral(P, m, regime, tanh):
     """The integral table for the integrand (sum_k c_k v^k)^m: the row and the outer function's name
     (pow with exponent e, log, atan, asin, asinh, acosh, atanh, ratio = a Moebius-invertible log, sum = termwise)."""
     keys, m = sorted(P), Fr(m)
@@ -870,6 +915,7 @@ def integral(P, m, regime, tanh):
 def plans(d):
     f, g = _groups(d)
     py, pt = integral(f, -1 / d["p"], d["regime"], d["tanh"]), integral(g, 1 / d["p"], d["regime"], d["tanh"])
+    py["y_side"] = True
     # the sign of the right-hand side where it is one monomial on each side: the direction of the flow
     py["flow"] = py["sg"] * pt["sg"] if py["row"] == pt["row"] == "mono" else 0
     if Fr(d["p"]).denominator % 2 == 0 and py["flow"] < 0:
@@ -877,11 +923,26 @@ def plans(d):
     return py, pt
 
 
+def two_signs(terms):
+    """A balance solvable for its subject: where every term has one sign and a positive magnitude, the subject's power
+    q^p equals minus a positive sum, which has a real solution only for p = odd / odd (q negative). For any other p
+    the first term after the subject takes the other sign. A term with a factor of either sign (a cosine), or an odd
+    power, leaves the balance as drawn."""
+    p = Fr(terms[0][3][0][1])
+    if (p.numerator % 2 and p.denominator % 2) or len({T[1] for T in terms}) != 1:
+        return terms
+    if all(X.positive(ex(("T", 1) + tuple(T[2:])).n) for T in terms):
+        return [terms[0], ("T", -terms[1][1]) + tuple(terms[1][2:])] + list(terms[2:])
+    return terms
+
+
 def zero_ok(pl, plain):
     """May the integration variable start at 0 (y0 = 0 or t0 = 0)? Only where the integral is finite there.
     plain: the variable is exactly 0 at the start (no reference shift)."""
     if not plain:
         return True
+    if pl.get("y_side") and pl["zero_obstacle"]:              # a pole, a root or a domain end of the rate at 0: the
+        return False                                           # start would sit on it (more than one solution, or none)
     if pl["row"] == "mono":                                     # from 0 only where the flow leaves 0 into the domain
         return pl["name"] == "pow" and pl["e"] > 0 and pl.get("flow", 1) > 0
     if pl["row"] == "bern":                                     # the lower power dominates near 0 and must be a source
@@ -938,8 +999,14 @@ def build(pl, C, m):
         return {"A": X.power(-c2, Fr(-1, 2)), "name": "asin", "inner": lambda v: (v - rho) / s}
     if row == "sum":                                           # termwise, not invertible unless one term
         return {"name": "sum", "A": X.ONE, "G": lambda v: X.add(*[
-            C[k] * (X.F("log", v) if k == -1 else X.power(v, k + 1) / X.number(k + 1)) for k in C])}
+            C[k] * (_log_abs(v) if k == -1 else X.power(v, k + 1) / X.number(k + 1)) for k in C])}
     raise Unsolvable(row)
+
+
+def _log_abs(v):
+    """log|v|, the integral of 1/v on either side of 0 (log v where v is known positive): a start below 0 integrates
+    on its own side."""
+    return X.F("log", v if X.positive(v.n) else X.F("abs", v))
 
 
 def _outer(Gs, v):
@@ -991,7 +1058,7 @@ def ex_r1(n):
     Y, T = ex(d["y"]), ex(d["t"])
     r = opt(d["r"], X.ZERO)
     U, T0 = Y - r, opt(d["t0"], X.ZERO)
-    if py["name"] in PHASE:                                    # constant: a phase
+    if phase_start(d):                                         # constant: a phase
         phase, U0 = opt(d["y0"], X.ZERO), None
     else:                                                      # constant: an initial value
         phase, U0 = None, opt(d["y0"], X.ZERO) - r
@@ -1026,6 +1093,25 @@ def coef_mul(c1, c2, k=Fr(1)):
     return None if q == 1 else ("c", "exact", q)
 
 
+def _written_product(c1, c2, k):
+    """coef_mul for a restoring coefficient of a double root, which must equal its share of c1^2 / 4 exactly as the
+    law is written: a fitted factor is read as the decimal it is written as (its shortest repr), and the product is
+    written as the float whose shortest decimal is that product. Where no float is (more digits than a float keeps,
+    or a fitted factor times pi), the law cannot be written critical: Unsolvable, so it is redrawn."""
+    parts = [c for c in (c1, c2) if c is not None]
+    if not any(c[1] == "fit" for c in parts):
+        return coef_mul(c1, c2, k)
+    if any(c[1] == "pi" for c in parts):
+        raise Unsolvable("a double root with a fitted and a pi coefficient")
+    v = Fr(k)
+    for c in parts:
+        v *= Fr(repr(c[2])) if c[1] == "fit" else Fr(c[2])
+    f = float(v)
+    if Fr(repr(f)) != v:
+        raise Unsolvable("a double root whose restoring coefficient has more digits than a float keeps")
+    return ("c", "fit", f)
+
+
 def critical(terms, param):
     """The force law y'' = Uc (y - r) + Vc y' + S made critically damped: its restoring terms are replaced by
     -(1/4) (sum of the damping terms)^2, expanded term by term, so that c0 = c1^2 / 4 holds identically (c0 = -Uc,
@@ -1045,7 +1131,7 @@ def critical(terms, param):
                     pw.append((base, e))
                 else:
                     pw[k] = (base, pw[k][1] + e)
-            c = coef_mul(Ti[2], Tj[2], Fr(1, 4) if i == j else Fr(1, 2))
+            c = _written_product(Ti[2], Tj[2], Fr(1, 4) if i == j else Fr(1, 2))
             us.append(("u", Fr(1), Fr(0), ("T", -Ti[1] * Tj[1], c, [(base, e) for base, e in pw if e != 0])))
     return us + [t for t in terms if t[0] != "u"]
 
@@ -1073,10 +1159,21 @@ def plan2(d):
     return {"case": {"complex": "damped", "double": "double", "real": "real"}[d["regime"]], "G": G}
 
 
+RATE_NOT_INVERTED = ("sin", "phase")    # forms of an order-2 solution not solved for a rate of its restoring force
+
+
 def ex_r2(n):
+    """Execute an order-2 (force) law. Solved for a parameter in its restoring force (the rate that the solution holds
+    under a square root, a frequency or a growth rate), only in the cos form: acos or acosh of the point's relative
+    displacement is the angle of the first passage from the turning-point start, never negative, so its square gives
+    the rate back at every point. In the sin form the inverse (asin, asinh) is odd, and its square loses the sign of a
+    negative displacement; in the phase form the passage's branch depends on the phase, which the written inverse
+    cannot follow. Both are refused (Unsolvable), so the law is redrawn."""
     _, (_, out), role, d = n
     pl = plan2(d)
     case, G, form = pl["case"], pl["G"], d["form"]
+    if role == "parameter" and form in RATE_NOT_INVERTED and any(out in quantities(T) for T in G.get("u", ())):
+        raise Unsolvable("a rate in the restoring force solved through an odd inverse or a phase")
     sm = lambda k: X.add(*[ex(x) for x in G[k]]) if k in G else None  # noqa: E731
     Uc, Vc, S = sm("u"), sm("v"), sm("src")
     Y, T = ex(d["y"]), ex(d["t"])
@@ -1134,10 +1231,155 @@ def _resolve(e, memo):
     raise CyclicElimination("cyclic elimination")
 
 
-def execute(tr, signed_out=None):
-    """Eliminate every intermediate everywhere it occurs. Laws are executed from the last-created intermediate to the
-    first, so each law is built knowing which of its quantities may be negative (an intermediate whose own law is not
-    known positive): only then may a root of a square drop its abs, sqrt(q^2) = |q|, exactly."""
+def _zero_rate(node, memo):
+    """Is the order-1 law's rate identically 0 under the solutions memo: does every group of equal (state, time)
+    exponents have coefficients that sum to 0 once the intermediates are substituted?"""
+    groups = {}
+    for a, b, T in node[3]["terms"]:
+        groups.setdefault((a, b), []).append(T)
+    return all(_resolve(X.add(*[ex(T) for T in Ts]), memo) == X.ZERO for Ts in groups.values())
+
+
+def _held(n, out):
+    """The quantities a law's node holds, a network readout's included."""
+    if isinstance(n, X.E):
+        out |= X.symbols(n)
+    elif isinstance(n, tuple) and len(n) == 2 and n[0] == "q":
+        out.add(n[1])
+    elif isinstance(n, (tuple, list)):
+        for x in n:
+            _held(x, out)
+    elif isinstance(n, dict):
+        for x in n.values():
+            _held(x, out)
+    return out
+
+
+def exec_order(subs, order):
+    """The intermediates in the order execute runs their laws: from the last created to the first, except that every
+    intermediate a law holds runs before the law, so that the law is built knowing which of its quantities may be
+    negative (X.SIGNED). A cycle, if one were drawn, is left to execute's fixed-point substitution."""
+    rank = {q: k for k, q in enumerate(reversed(order))}
+    out, done, path = [], set(), set()
+
+    def visit(q):
+        if q in done or q in path:
+            return
+        path.add(q)
+        for p in sorted((_held(subs[q], set()) & subs.keys()) - {q}, key=rank.get):
+            visit(p)
+        path.discard(q)
+        done.add(q)
+        out.append(q)
+    for q in reversed(order):
+        visit(q)
+    return out
+
+
+ASSUME = {"on": False, "law": None, "calls": [], "flip": None, "own": None, "asked": set()}
+
+
+def _law_q(n):
+    return n[1][1] if n[0] in ("BAL", "R1", "R2", "DIFF") and n[1][0] == "q" else None
+
+
+def _odd_in(Ts, signed):
+    """Does a term of Ts hold a quantity of `signed` in an odd or non-integer power (so that its sign is not the written
+    one wherever that quantity is negative)?"""
+    for T in Ts:
+        for base, a in T[3]:
+            if base[0] == "q":
+                if base[1] in signed and (isinstance(a, tuple) or Fr(a).denominator != 1 or Fr(a).numerator % 2):
+                    return True
+            elif set(quantities(base)) & signed:
+                return True
+    return False
+
+
+def premises(tr, info=None):
+    """The draw's sign assumptions that its laws need, as premises: {law's quantity: [E, ...]}, each E > 0 where the
+    law holds as written. A law rests on an assumption where it reads a coefficient's sign from its terms' written
+    signs (_sign: the order-1 integral row, the order-2 case) while a term holds a quantity that may be negative
+    (X.SIGNED), the premise being that the coefficient has that sign; or where it takes its own quantity as positive
+    while solving for it (expr.positive) and that quantity's law is not known positive, the premise being that the
+    quantity is positive. The assumption is a premise only where it changes the law: executed again with that one
+    decision reversed (the other sign; the quantity taken as possibly negative), the draw gives another formula or
+    none. Network readouts, solved when the network is drawn, are not covered. info (a dict), if given, gets the
+    draw's formula (`e`) and its intermediates' solutions (`memo`) from the same execution."""
+    ASSUME.update(on=True, calls=[], flip=None, own=None, law=None, asked=set())
+    signed, memo = set(), {}
+    try:
+        e = execute(tr, signed, memo)
+    finally:
+        ASSUME["on"] = False
+    if info is not None:
+        info.update(e=e, memo=memo)
+    calls, asked, base = ASSUME["calls"], ASSUME["asked"], X.prefix(e, None)
+    out = {}
+    for j, (law, Ts, s, coef) in enumerate(calls):
+        if law is not None and _odd_in(Ts, signed) and _changes(tr, base, flip=j):
+            out.setdefault(law, []).append(X.number(s) * coef)
+    for q in sorted(asked & signed):
+        if _changes(tr, base, own=q):
+            out.setdefault(q, []).append(X.Q(q))
+    return out
+
+
+def _changes(tr, base, flip=None, own=None):
+    """The flip test: does the draw give another formula (base: its prefix), or none, with one decision reversed: the
+    sign read at the flip-th _sign call, or the quantity own taken as possibly negative while solving for it?"""
+    ASSUME.update(flip=flip, own=own, law=None, calls=[], asked=set(), on=flip is not None)
+    try:
+        return X.prefix(execute(tr), None) != base
+    except Exception:  # noqa: BLE001 - no law under the other assumption
+        return True
+    finally:
+        ASSUME.update(on=False, flip=None, own=None, calls=[], asked=set())
+
+
+REGION_POINTS = 64   # points of the region test (premise_region)
+
+
+def premise_region(P, memo):
+    """Refuse the draw (EmptyPremise) where a law's sign premises P (premises()) are real at some of REGION_POINTS
+    points but hold together at none: positive leaves drawn as the replay checker draws them (alternating p/q and the
+    same spread over eight decades), from a fixed seed, so the draw's own random stream is not touched, with every
+    solved quantity given by its own solution (memo, the root's included). Where the premises are real at none of the points, the law is not
+    real there either (a premise is made of the law's own coefficients and quantities); that is not decided here."""
+    if not P:
+        return
+    from . import replay as R                                  # the checker's evaluator and leaves (imports derive)
+    rng = np.random.default_rng(0)
+    laws = {q: [_resolve(p, memo) for p in ps] for q, ps in P.items()}
+    leaves = sorted(set().union(*(X.symbols(p) for ps in laws.values() for p in ps)))
+    real = set()
+    for i in range(REGION_POINTS):
+        env = {q: R.mp(R._leaf(rng, wide=bool(i % 2))) for q in leaves}
+        for q in list(laws):
+            vs = [_premise_value(p, env, R) for p in laws[q]]
+            if all(v is not None for v in vs):
+                real.add(q)
+                if all(v > 0 for v in vs):
+                    del laws[q]
+        if not laws:
+            return
+    empty = sorted(real & set(laws))
+    if empty:
+        raise EmptyPremise(f"the sign premises of q{empty[0]} are real but hold at none of {REGION_POINTS} points")
+
+
+def _premise_value(p, env, R):
+    """A premise's value at a point, or None where it is not real (or too large to evaluate)."""
+    try:
+        return R.value(p.n, env)
+    except (R.Skip, R.Unsupported, ZeroDivisionError, ValueError, OverflowError):
+        return None
+
+
+def execute(tr, signed_out=None, memo_out=None):
+    """Eliminate every intermediate everywhere it occurs. Laws are executed in exec_order, so each law is built
+    knowing which of its quantities may be negative (an intermediate whose own law is not known positive): only then
+    may a root of a square drop its abs, sqrt(q^2) = |q|, exactly."""
     subs, order = {}, []
 
     def collect(n):
@@ -1149,19 +1391,46 @@ def execute(tr, signed_out=None):
     X.SIGNED.clear()
     memo = {}
     try:
-        for q in reversed(order):                              # later intermediates mostly do not contain earlier ones
-            e = _resolve(ex(subs[q]), memo)
+        for q in exec_order(subs, order):
+            e = _ex_law(q, subs[q], memo)
             memo[q] = e
             if not X.positive(e.n):
                 X.SIGNED.add(q)
-        # a rate differentiated from a law built earlier is executed before that law's own intermediates, so
-        # the final substitution runs to a fixed point (no cycles)
-        e = _resolve(ex(tr[1] if tr[0] == "SUB" else tr), memo)
+        # the final substitution runs to a fixed point (memo entries may hold intermediates resolved after them)
+        root = tr[1] if tr[0] == "SUB" else tr
+        e = _ex_law(_law_q(root), root, memo)
+        for n in [root] + [subs[q] for q in order]:
+            if n[0] == "R1" and _zero_rate(n, memo):
+                raise ZeroRate(f"the rate of q{n[1][1]} is identically 0")
         if signed_out is not None:
             signed_out.update(X.SIGNED)
+        if memo_out is not None:
+            memo_out.update(memo)
         return e
     finally:
         X.SIGNED.clear()
+
+
+def _ex_law(q, n, memo):
+    """ex of the law for quantity q, resolved; under premises(): which law is built, the quantities it takes as
+    positive, and q taken as possibly negative while solving for it where that assumption is reversed."""
+    if not (ASSUME["on"] or ASSUME["own"] is not None):
+        return _resolve(ex(n), memo)
+    ASSUME["law"] = q
+    own = q is not None and q == ASSUME["own"]
+    if own:
+        X.SIGNED.add(q)
+    X.ASKED = set() if ASSUME["on"] else None
+    try:
+        e = _resolve(ex(n), memo)
+    finally:
+        if X.ASKED is not None and q in X.ASKED:
+            ASSUME["asked"].add(q)
+        X.ASKED = None
+        ASSUME["law"] = None
+        if own:
+            X.SIGNED.discard(q)
+    return e
 
 
 def laws(n, out=None):
@@ -1183,9 +1452,20 @@ def sample(rng, tau=0.0, n_names=17, **kw):
     g = Gen(rng, tau=tau, **kw)
     LAST["gen"] = g                                            # the generator of the last draw (solver counters)
     tr, top = g.draw()
-    e = execute(tr)
+    e = premised(tr)
     names = name_quantities(rng, tr, e, n_names)
     return tr, e, X.prefix(e, names), names
+
+
+def premised(tr):
+    """execute(tr), with the draw refused (EmptyPremise) where a law's sign premises hold nowhere (premise_region)."""
+    info = {}
+    P = premises(tr, info)
+    memo, root = dict(info["memo"]), _law_q(tr[1] if tr[0] == "SUB" else tr)
+    if root is not None:
+        memo[root] = info["e"]                                 # the root law's own quantity: the draw's formula
+    premise_region(P, memo)
+    return info["e"]
 
 
 def name_quantities(rng, tr, e, n_names):

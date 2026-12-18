@@ -465,10 +465,13 @@ _positive_v1 = positive
 
 
 SIGNED = set()          # quantities whose value may be negative: intermediates whose law is not known positive (execute)
+ASKED = None            # a set while derive.premises runs: the quantities positive() was asked about and took as positive
 
 
 def positive(n):
     if n[0] == "s":
+        if ASKED is not None and n[1] not in SIGNED:
+            ASKED.add(n[1])
         return n[1] not in SIGNED
     if n[0] in ("^", "*"):                                     # route the recursion through this version
         return positive(n[1]) if n[0] == "^" else all(positive(f) for f in n[1])

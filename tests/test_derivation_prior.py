@@ -19,9 +19,12 @@ SEED = 20261216
 # sha256 over the prefix tokens of the first 100 draws of derive.sample (rng [SEED, i]), one line per draw; the
 # 24-name value pins the n_names path. Both are independent of PYTHONHASHSEED (checked with two seeds). Re-pinned when
 # even powers began to be inverted on the branch through the initial value (draw 29 changed, the other 99 did not), and
-# when sums began to collect like terms (18 draws changed, none between accepted and refused).
-GOLDEN = {17: "e740b8fbc217c33990b6ac0b36452ad0f12b9fc24c44ef3ba781d2bb4c9e22ca",
-          24: "d6ab4e910899aea04b700107ee3b1904b731b1cfe92026852f90c26bab1f5520"}
+# when sums began to collect like terms (18 draws changed, none between accepted and refused), and when balances began
+# to take both signs where one sign has no real solution (5 draws changed), a start at 0 stopped sitting on a pole or
+# root of the rate (1) and restoring-force rates began to be solved in the cos form only (1); in both name sets, none
+# between accepted and refused.
+GOLDEN = {17: "99b3edcccc4d8ca25ddd0563ffcbaa7aad4172d1edf381111c332896c4cf2506",
+          24: "85e5c0b5e0f9b28875df2814b0ca7c2a5f278bcb1c9df169ed42c74bd7f75b8f"}
 
 
 def _draws_hash(n_names: int, n: int = 100) -> str:
@@ -161,9 +164,9 @@ def test_unknown_or_malformed_keys_are_refused(derivation, needle):
 
 
 def test_a_config_that_accepts_no_draw_stops_with_the_counts():
-    """Every draw is longer than one token as written, so every draw is redrawn; the call stops after max_redraws."""
+    """Every draw is longer than zero tokens as written, so every draw is redrawn; the call stops after max_redraws."""
     assert MAX_REDRAWS == 10_000
-    catalog = DerivationCatalog.from_config(_config(max_written=1, max_redraws=50))
+    catalog = DerivationCatalog.from_config(_config(max_written=0, max_redraws=50))
     with pytest.raises(NoValidSampleFoundError, match=r"50 consecutive.*'longer than max_written as written': 50"):
         catalog.draw_skeleton(np.random.default_rng(SEED))
     assert catalog.derivation_redrawn["longer than max_written as written"] == 50

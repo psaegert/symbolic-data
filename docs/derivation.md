@@ -46,8 +46,10 @@ Where the signs of a law's terms leave its discriminant open, the drawn regime d
 roots and a double root (weights 0.70, 0.25, 0.05). A double root needs c0 = c1^2 / 4 between the coefficients, which
 free coefficients meet only by chance, so it is built where it is taken. An order-2 law y'' = Uc (y - r) + Vc y' + S
 in the double-root case has its restoring terms replaced by -(1/4) (sum of the damping terms)^2, expanded term by term
-with equal bases merged, so that (A + B t) e^(-c1 t / 2) solves it identically (a fitted damping coefficient k gives
-the restoring coefficient as the float k^2 / 4); a law solved for a parameter in the restoring force is redrawn. An
+with equal bases merged, so that (A + B t) e^(-c1 t / 2) solves it identically; a law solved for a parameter in the
+restoring force is redrawn. A fitted damping coefficient k gives the restoring coefficient k^2 / 4 as the decimal
+product of k as written (1.6 gives 0.64, not the float product 0.6400000000000001), so the law is critical as written;
+where that product has more digits than a float keeps, or multiplies a fitted factor by pi, the law is redrawn. An
 order-1 law whose quadratic integrand would need c0 = c1^2 / (4 c2) is redrawn instead (the law is drawn again with
 its slot fixed, as for any law the solver refuses). Draws without such a law are unchanged. On two sets of 1,700 seeds per configuration (13,600 draws), one draw has
 an order-2 law in the double-root case (default configuration); its formula is unchanged, since the solution depends
@@ -82,12 +84,57 @@ The Lample-Charton parts of the config are unused by the draws; the catalog keep
 holdout and data sampling work as for every catalog. Literal values are the prior's own, so `literal_prior` is
 unused for skeletons.
 
+Further constructions keep a drawn law true as written where the solver's formula would hold only on part of its
+domain:
+
+- Every law is executed after the laws of the intermediates it holds, so a step that needs a quantity positive
+  (sqrt(q^2) = q rather than |q|, a merged power) knows whether that quantity's own law is known positive. In
+  creation order alone, a law could be built before a quantity it holds was marked possibly negative.
+- The termwise row integrates v^-1 to log|v| (log v where v is known positive), which holds on either side of 0, so a
+  start below 0 integrates on its own side.
+- A rate law whose rate is identically 0 under the draw's own solutions (its terms cancel once the intermediates are
+  substituted) states nothing and is refused (`ZeroRate`). A tie of drawn leaves at some points is not refused.
+- A start is drawn at 0 only where the rate side has no obstacle there (a fractional power, or a lowest power other
+  than 0: a pole or a root of the rate), on which the solution through the start is not unique or does not exist.
+- A balance q^p = sum of terms, with p of even numerator or denominator, has a real solution only where the sum is not
+  negative. One whose terms would all be positive as written on that side is written with both signs (the second
+  term's sign flipped), instead of being drawn with no real solution on positive leaves.
+- An order-1 law solved for its time t, whose outer function inverts tan, sin or cosh (atan, asin, acosh), takes an
+  initial value instead of a phase: t = t0 + (outer(u) - outer(u0)) / k is on the start's own branch, where
+  t = (outer(u) - phase) / k inverts on the principal branch only and a phase off it puts the start on another branch.
+  The law records its convention (`phase`); asin and acosh starts are not drawn at 0, which can lie outside their
+  domain. In the other roles the constant stays a phase.
+- An order-2 law solved for a parameter in its restoring force (a frequency, or a growth rate, which the solution holds
+  under a square root) is kept only in the cos form: acos or acosh of the point's relative displacement is the angle of
+  the first passage from the turning-point start, never negative, so its square gives the rate back. In the sin form
+  the inverse is odd (asin, asinh) and its square loses the sign of a negative displacement; in the phase form the
+  passage's branch depends on the phase. Both are redrawn.
+
+**Sign premises.** Some laws are built on a sign the derivation takes rather than knows. A law reads a coefficient's
+sign from its terms' written signs (the order-1 integral row, the order-2 case) while a term holds a quantity that may
+be negative in an odd or non-integer power; or it takes its own quantity as positive while solving for it, where that
+quantity's law is not known positive. Such a law holds as written only where the sign it took holds. `derive.premises`
+records each of these assumptions as a premise of its law, a condition E > 0 on the law's own quantities (the
+coefficient times the sign read, or the quantity itself), but only where the assumption matters: executed again with
+that one decision reversed, the draw gives another formula or none (the flip test). A decision whose reversal changes
+nothing, or whose terms hold every possibly negative quantity in an even power, records nothing. The replay checker
+does not check a law at a point outside its premises (`outside`, below). A draw whose premises are real at some of 64
+test points (positive leaves drawn as the checker draws them, from a fixed seed, with every solved quantity from its
+own solution) but hold at none of them is refused (`EmptyPremise`): its law makes no claim where it is evaluated. A
+premise that is real at none of those points is not decided by this test; it is made of the law's own coefficients and
+quantities, so the law is not real there either. Sign decisions taken while a network readout is solved (when the
+network is drawn) are not covered.
+
+Each of these changes the formula only of draws that have such a law; the measured effect per configuration is in the
+pull request that introduced them.
+
 ## Redraws
 
 A draw is redrawn, and counted by cause in `DerivationCatalog.derivation_redrawn`, when
 
-- the generator raises: an elimination it cannot solve, an exact number beyond 64 bits (`NumberTooLarge`), or a
-  substitution that would build more than 100,000 nodes (`ExpressionTooLarge`);
+- the generator raises: an elimination it cannot solve, an exact number beyond 64 bits (`NumberTooLarge`), a
+  substitution that would build more than 100,000 nodes (`ExpressionTooLarge`), or a law whose sign premises hold
+  nowhere it is evaluated (`EmptyPremise`);
 - it is longer than `max_written` tokens as written;
 - simplification fails, removes every variable, or leaves more than `sample_strategy.max_length` tokens;
 - a literal is non-finite;
@@ -296,7 +343,10 @@ premises hold: positive leaves, the generator's own constants, and times from th
 against a start that is a leaf is drawn from that start on: drawn before it, it is drawn again as the start plus a
 positive leaf (past the latest start, where laws of different starts share it). A point whose time is still before
 a law's start (t < t0; an order-2 law starts at t = 0) is not checked for that law and is counted apart (`before`):
-the law makes no claim there. Every law is evaluated at 16 points or more where it is
+the law makes no claim there. A point where a sign premise of the law (see the generator's sign premises) is real
+and not positive is likewise not checked for that law and is counted apart (`outside`); a premise that is not real at
+the point leaves the point to the law's own evaluation, which finds the law not real there. A law with no point inside
+its premises is unevaluated. Every law is evaluated at 16 points or more where it is
 real at all: up to 32 sweeps of all laws, then up to 1,000 wide points for each law still short.
 
 An order-1 law whose start-against-reference sign (y0 - r) was unknown when it was solved needs 4 points on each side
@@ -462,9 +512,9 @@ digits as the cancellation among its parts needs (more than 50,000: not decided,
 as written, its restoring terms the expansion of -(1/4) (sum of its damping terms)^2 with every fitted coefficient
 read as the decimal it is written as (6.556 and 10.745284 = 6.556^2 / 4), is propagated on its exact double root
 (Uc = -Vc^2 / 4 at the working precision): in binary those two literals miss the double root by a rounding (3e-17
-relative), which tens of thousands of e-folds amplify past the tolerance. A fitted square that the generator's float
-product does not give exactly (0.25 * 1.6 * 1.6 is 0.6400000000000001) leaves a law that is not critical as written,
-and it is checked as written. Solved for t, a formula
+relative), which tens of thousands of e-folds amplify past the tolerance. A law whose fitted square is not the exact
+product of its written damping coefficient (0.6400000000000001 for 1.6, say; the generator does not write one) is not
+critical as written, and it is checked as written. Solved for t, a formula
 time before the start is not decided (`before the start`): whether the solution reaches the point's y from the start
 on is not decided for an order-2 law, so such a time cannot be told from a wrong one.
 
