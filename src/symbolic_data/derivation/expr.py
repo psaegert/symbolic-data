@@ -466,6 +466,7 @@ _positive_v1 = positive
 
 SIGNED = set()          # quantities whose value may be negative: intermediates whose law is not known positive (execute)
 ASKED = None            # a set while derive.premises runs: the quantities positive() was asked about and took as positive
+ROOTS = None            # a list while derive collects them: each z inverted as b = z^(1/e) with e of even denominator
 
 
 def positive(n):
@@ -555,6 +556,8 @@ def _root(b, e, R, q, at):
     the law's real domain and raises NotIsolable."""
     inv = power(e, -1)
     if not (isnum(e) and Fr(e.n[1]).numerator % 2 == 0):
+        if ROOTS is not None and isnum(e) and isinstance(e.n[1], (int, Fr)) and Fr(e.n[1]).denominator % 2 == 0:
+            ROOTS.append(R)            # R^(1/e) has an even numerator: real for R < 0, where b^e = R has no real b
         return power(R, inv)
     if Fr(e.n[1]).denominator != 1:
         if at is not None and positive((-subst(b, q, at)).n):

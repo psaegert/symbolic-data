@@ -117,7 +117,12 @@ quantity's law is not known positive. Such a law holds as written only where the
 records each of these assumptions as a premise of its law, a condition E > 0 on the law's own quantities (the
 coefficient times the sign read, or the quantity itself), but only where the assumption matters: executed again with
 that one decision reversed, the draw gives another formula or none (the flip test). A decision whose reversal changes
-nothing, or whose terms hold every possibly negative quantity in an even power, records nothing. The replay checker
+nothing, or whose terms hold every possibly negative quantity in an even power, records nothing. One sign is taken
+at an inversion: the Bernoulli row (rate c1 u + ck u^k) is integrated in z = u^(1 - k) and inverted as u = z^(1/(1 - k)).
+Where 1/(1 - k) has an even numerator (k = 1/2, 3/2, 3/4, ...), that inverse is real for z < 0 too, where z = u^(1 - k)
+has no real u: past an extinction (k < 1) or a blow-up (k > 1) the formula would continue as if the law still held.
+The derivation took z > 0 there, and that is recorded as a premise of the law, with no flip test (no other formula
+exists for z < 0), unless z is known positive. The replay checker
 does not check a law at a point outside its premises (`outside`, below). A draw whose premises are real at some of 64
 test points (positive leaves drawn as the checker draws them, from a fixed seed, with every solved quantity from its
 own solution) but hold at none of them is refused (`EmptyPremise`): its law makes no claim where it is evaluated. A

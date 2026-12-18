@@ -14,6 +14,7 @@ length (bits). tau in [0, 1] relaxes the constraints per draw instead (Factorise
 """
 from fractions import Fraction as Fr
 import collections
+import contextlib
 import itertools
 import numpy as np
 from symbolic_data.derivation import expr as X
@@ -972,7 +973,7 @@ def build(pl, C, m):
     if row == "bern":                                          # z = v^(1-k): dz/((1-k)(c1 z + ck))
         k = pl["k"]
         c1, ck = C[1], C[k]
-        return {"A": X.power(X.number(1 - k) * c1, -1), "name": "log", "e": 0,
+        return {"A": X.power(X.number(1 - k) * c1, -1), "name": "log", "e": 0, "bern": k,
                 "inner": lambda v: c1 * X.power(v, 1 - k) + ck}
     if row == "quad":                                          # c2 (w^2 + q), w = v - rho, q = K/c2 (completed square)
         c2, c1, c0 = C[2], C.get(1), C.get(0, X.ZERO)
@@ -1043,9 +1044,32 @@ def _solve(Gs, V, R, q, c=None, phase=None, at=None):
         E = X.F("exp", X.F("log", (c - r1) / (c - r2)) + R / A)   # folds to ((c - r1)/(c - r2)) exp(R/A)
         return X.isolate(V, X.moebius(E, r1, r2), q, at)
     if n == "log":
-        return X.isolate(X.F("log", Gs["inner"](V)), X.F("log", Gs["inner"](c)) + R / A, q, at)
+        with _root_premise(Gs):
+            return X.isolate(X.F("log", Gs["inner"](V)), X.F("log", Gs["inner"](c)) + R / A, q, at)
     K0 = phase if phase is not None else _outer(Gs, c)
     return X.isolate(_outer(Gs, V), K0 + R / A, q, at)
+
+
+@contextlib.contextmanager
+def _root_premise(Gs):
+    """Under premises(), for the Bernoulli row (z = v^(1-k), Gs["bern"] = k): record z > 0 as a premise of the law where
+    v = z^(1/(1-k)) has an even numerator (1 - k of even denominator: k = 1/2, 3/2, 3/4, ...). That inverse is real for
+    z < 0 too, where z = v^(1-k) has no real v: past an extinction (k < 1) or a blow-up (k > 1) the formula continues
+    as if the law still held. The derivation took z > 0 when it inverted; no other formula exists there, so there is no
+    flip test. A z known positive (expr.positive, its quantities not taken as positive on its account) is no premise."""
+    if not (ASSUME["on"] and "bern" in Gs):
+        yield
+        return
+    X.ROOTS = []
+    try:
+        yield
+    finally:
+        roots, X.ROOTS = X.ROOTS, None
+        asked, X.ASKED = X.ASKED, None
+        try:
+            ASSUME["roots"].extend((ASSUME["law"], z) for z in roots if not X.positive(z.n))
+        finally:
+            X.ASKED = asked
 
 
 def ex_r1(n):
@@ -1276,7 +1300,7 @@ def exec_order(subs, order):
     return out
 
 
-ASSUME = {"on": False, "law": None, "calls": [], "flip": None, "own": None, "asked": set()}
+ASSUME = {"on": False, "law": None, "calls": [], "flip": None, "own": None, "asked": set(), "roots": []}
 
 
 def _law_q(n):
@@ -1304,9 +1328,11 @@ def premises(tr, info=None):
     while solving for it (expr.positive) and that quantity's law is not known positive, the premise being that the
     quantity is positive. The assumption is a premise only where it changes the law: executed again with that one
     decision reversed (the other sign; the quantity taken as possibly negative), the draw gives another formula or
-    none. Network readouts, solved when the network is drawn, are not covered. info (a dict), if given, gets the
+    none. The Bernoulli row's inversion takes z > 0 where its inverse has an even numerator (_root_premise); that
+    premise has no flip test, since no other formula exists for z < 0. Network readouts, solved when the network is
+    drawn, are not covered. info (a dict), if given, gets the
     draw's formula (`e`) and its intermediates' solutions (`memo`) from the same execution."""
-    ASSUME.update(on=True, calls=[], flip=None, own=None, law=None, asked=set())
+    ASSUME.update(on=True, calls=[], flip=None, own=None, law=None, asked=set(), roots=[])
     signed, memo = set(), {}
     try:
         e = execute(tr, signed, memo)
@@ -1314,8 +1340,11 @@ def premises(tr, info=None):
         ASSUME["on"] = False
     if info is not None:
         info.update(e=e, memo=memo)
-    calls, asked, base = ASSUME["calls"], ASSUME["asked"], X.prefix(e, None)
+    calls, asked, roots, base = ASSUME["calls"], ASSUME["asked"], ASSUME["roots"], X.prefix(e, None)
     out = {}
+    for law, z in roots:                                       # the Bernoulli inversion's z > 0 (_root_premise)
+        if law is not None:
+            out.setdefault(law, []).append(z)
     for j, (law, Ts, s, coef) in enumerate(calls):
         if law is not None and _odd_in(Ts, signed) and _changes(tr, base, flip=j):
             out.setdefault(law, []).append(X.number(s) * coef)
@@ -1328,13 +1357,13 @@ def premises(tr, info=None):
 def _changes(tr, base, flip=None, own=None):
     """The flip test: does the draw give another formula (base: its prefix), or none, with one decision reversed: the
     sign read at the flip-th _sign call, or the quantity own taken as possibly negative while solving for it?"""
-    ASSUME.update(flip=flip, own=own, law=None, calls=[], asked=set(), on=flip is not None)
+    ASSUME.update(flip=flip, own=own, law=None, calls=[], asked=set(), roots=[], on=flip is not None)
     try:
         return X.prefix(execute(tr), None) != base
     except Exception:  # noqa: BLE001 - no law under the other assumption
         return True
     finally:
-        ASSUME.update(on=False, flip=None, own=None, calls=[], asked=set())
+        ASSUME.update(on=False, flip=None, own=None, calls=[], asked=set(), roots=[])
 
 
 REGION_POINTS = 64   # points of the region test (premise_region)

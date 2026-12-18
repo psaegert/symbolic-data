@@ -2,6 +2,7 @@
 side and branch, no rate that is identically zero, no start on an obstacle of the rate, balances that have a solution,
 double roots that are exact as written. Each is pinned on a draw it repairs, with the old construction as the control
 the test must fail on."""
+import contextlib
 from fractions import Fraction as Fr
 
 import numpy as np
@@ -329,3 +330,79 @@ def test_the_premise_test_leaves_the_formula_and_the_state_unchanged(sampler, i)
     tr, e = sampler(np.random.default_rng([DRAW, i]))[:2]
     assert X.prefix(D.execute(tr), None) == X.prefix(e, None)
     assert not D.ASSUME["on"] and D.ASSUME["flip"] is None and D.ASSUME["own"] is None and X.ASKED is None
+
+
+# ---------------------------------------------------------------- the Bernoulli row's inversion, z > 0
+def _bernoulli(terms, y0, r=None):
+    """An order-1 law in q0(q1) from q0(0) = y0, solved for q0: its rate c1 u + ck u^k is the Bernoulli row."""
+    d = {"y": ("q", 0), "t": ("q", 1), "p": Fr(1), "r": r, "terms": terms, "param": None, "regime": "real",
+         "tanh": False, "y0": y0, "t0": None}
+    return ("R1", ("q", 0), "dependent", d)
+
+
+def _term(sign, i):
+    return ("T", sign, None, [(("q", i), Fr(1))])
+
+
+def _no_root_premise(monkeypatch):
+    monkeypatch.setattr(D, "_root_premise", lambda Gs: contextlib.nullcontext())
+
+
+@pytest.mark.parametrize("premise", [True, False])
+def test_a_bernoulli_law_from_its_branch_point_is_outside_its_premise(monkeypatch, premise):
+    """dy/dt = q2 u - q3 u^(1/2), u = y - q4, from y0 = q4 (u0 = 0, the branch point of the inverse u = z^2): z = u^(1/2)
+    solves dz/dt = (q2 z - q3) / 2, so z = (q3 / q2)(1 - exp(q2 t / 2)) < 0 for every t > 0, where u = z^2 is no
+    solution (from u0 = 0 the law's only solution is u = 0). The derivation took z > 0 when it inverted; that premise
+    holds at no point, so the law is unevaluated, never a pass, and the generator refuses the draw (EmptyPremise).
+    Without the premise the squared formula is checked there and fails."""
+    tr = _bernoulli([(Fr(1), Fr(0), _term(1, 2)), (Fr(1, 2), Fr(0), _term(-1, 3))], y0=("q", 4), r=_term(1, 4))
+    if not premise:
+        _no_root_premise(monkeypatch)
+    law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
+    if premise:
+        assert law["verdict"] == "unevaluated" and law["holds"] == 0 and law["outside"] > 0
+        with pytest.raises(D.EmptyPremise):
+            D.premised(tr)
+    else:
+        assert law["verdict"] == "fail" and law["fails"] > 0
+        D.premised(tr)
+
+
+@pytest.mark.parametrize("premise", [True, False])
+def test_a_bernoulli_law_past_its_blow_up_is_outside_its_premise(monkeypatch, premise):
+    """dy/dt = q2 y + q5 y^(3/2) from y0 = q3: z = y^(-1/2) solves dz/dt = -(q2 z + q5) / 2 and reaches 0 at a finite
+    time, where y blows up. Past it z < 0, and y = z^(-2) is no solution: its rate is q2 y - q5 y^(3/2). With the
+    premise z > 0 those points are outside it, and the law holds at every point before the blow-up; without it they
+    are checked and fail."""
+    tr = _bernoulli([(Fr(1), Fr(0), _term(1, 2)), (Fr(3, 2), Fr(0), _term(1, 5))], y0=("q", 3))
+    if not premise:
+        _no_root_premise(monkeypatch)
+    law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
+    if premise:
+        assert law["verdict"] == "pass" and law["outside"] > 0 and law["fails"] == 0
+    else:
+        assert law["verdict"] == "fail" and law["fails"] > 0 and law["outside"] == 0
+
+
+@pytest.mark.parametrize("premise", [True, False])
+def test_a_bernoulli_decay_past_its_extinction_is_outside_its_premise(monkeypatch, premise):
+    """dy/dt = -q2 y - q5 y^(1/2) from y0 = q3 reaches 0 at a finite time; past it z = y^(1/2) < 0 and y = z^2 rises
+    again. Those points were counted apart as extinction; with the premise z > 0 they are outside it, and the law
+    passes on the points before."""
+    tr = _bernoulli([(Fr(1), Fr(0), _term(-1, 2)), (Fr(1, 2), Fr(0), _term(-1, 5))], y0=("q", 3))
+    if not premise:
+        _no_root_premise(monkeypatch)
+    law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
+    if premise:
+        assert law["verdict"] == "pass" and law["outside"] > 0 and law["extinct"] == 0
+    else:
+        assert law["verdict"] == "extinction" and law["extinct"] > 0 and law["outside"] == 0
+
+
+def test_the_bernoulli_premise_is_taken_only_where_the_inverse_has_an_even_numerator():
+    """1 - k of even denominator (k = 1/2, 3/2) makes v = z^(1/(1 - k)) an even power, real for z < 0: a premise.
+    The logistic (k = 2, v = 1/z) and k = 1/3 (v = z^(3/2), not real for z < 0) take none."""
+    def P(k):
+        return D.premises(_bernoulli([(Fr(1), Fr(0), _term(1, 2)), (Fr(k), Fr(0), _term(-1, 5))], y0=("q", 3)))
+    assert P(Fr(1, 2)) and P(Fr(3, 2))
+    assert P(2) == {} and P(Fr(1, 3)) == {}
