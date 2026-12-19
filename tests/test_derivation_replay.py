@@ -412,6 +412,19 @@ def test_an_even_rate_inverse_holds_on_the_reflected_solution(monkeypatch):
     assert law["verdict"] == "fail" and law["checks"]["inverse"][1] > 0
 
 
+def test_the_time_reflection_is_about_the_law_s_start():
+    """The law of the test above from a start at t0 = q7, not 0: the base it inverts, (y - q3) / (t - q7), changes
+    sign under the reflection about the start, t -> 2 q7 - t (derive._odd_in_time), so it records no premise, and the
+    points of negative base are read on the reflected solution and hold there. About 0, t -> -t, the base does not
+    change sign and the premise would be kept."""
+    tr = _param_law([(Fr(0), Fr(0), ("T", 1, None, [(("q", 4), Fr(1)), (("q", 5), Fr(1))])),
+                     (Fr(0), Fr(0), ("T", 1, None, [(("q", 6), Fr(1))]))], Fr(2))
+    tr = (tr[0], tr[1], tr[2], {**tr[3], "t0": ("q", 7)})
+    assert not R.Context(tr).premises
+    law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
+    assert law["verdict"] == "pass" and law["outside"] == 0 and law["checks"]["inverse (other branch)"][0] > 0
+
+
 def test_a_non_autonomous_even_rate_law_keeps_its_root_premise():
     """(dy/dt)^2 = q4 q5 t has two solutions through the start too, q3 +- (2/3) sqrt(q4 q5) t^(3/2), and the
     parameter's formula serves both, but the other one is not the reflection in time (the right-hand side holds t),
@@ -472,14 +485,35 @@ def test_a_dependent_law_past_its_branch_point_records_no_premise():
     assert law["verdict"] == "fail" and law["checks"]["rate law"][1] > 0 and law["outside"] == 0
 
 
+def test_a_non_autonomous_dependent_law_past_its_branch_point_records_no_premise(monkeypatch):
+    """(dy/dt)^2 = q1 (q2 - q4 q0) from q0(0) = q3, solved for q0: _branch_point_law with t on the right-hand side, still
+    an order-1 law solved for its dependent quantity with an even rate power, whose solution through the start is not
+    unique past the zero of the base it inverts (a branch point). It records no root premise either
+    (derive._past_branch_point): the true law is undecided there, and a formula wrong only past the branch point fails,
+    read at points inside. (With a reference the formula meets at the branch point, (dy/dt)^2 = -q4 q1 (q0 - q5), the
+    planted 1 % carries the formula across q5, and its misses there read as past an extinction, counted apart.)"""
+    def T(sign, *qs):
+        return ("T", sign, None, [(("q", q), Fr(1)) for q in qs])
+    tr = _rate1([(Fr(0), Fr(1), T(1, 2)), (Fr(1), Fr(1), T(-1, 4))], p=Fr(2))
+    assert not R.Context(tr).premises.get(0)
+    true = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
+    assert true["verdict"] == "undecided" and true["fails"] == 0 and true["outside"] == 0
+    assert true["undecided"].get("integrated value: branch point", 0) > 0
+    with monkeypatch.context() as m:                           # the base, as the solver writes it
+        m.setattr(D, "_past_branch_point", lambda n: False, raising=False)
+        (z,) = R.Context(tr).premises[0]
+    law = _wrong_past(tr, z)
+    assert law["verdict"] == "fail" and law["checks"]["rate law"][1] > 0 and law["outside"] == 0
+
+
 def test_a_law_that_misses_outside_its_premises_does_not_pass(monkeypatch):
     """The same negative control with the root premise restored: the wrong points are outside, where the checker runs
     the law's checks with the premise set aside and counts the misses (outside_misses). A law with any does not pass:
-    it takes a verdict of its own (misses outside a premise), counted apart to be read. Past the branch point
-    solutions through the start exist (not unique, each bound by the rate law): the value check there is not decided
-    ("branch point"), and the rate law's misses count. A check not decided at a point outside is no hold: the true
-    law, none missed, is undecided by its outside points, as without the premise; the wrong law keeps the class of its
-    misses, with those points counted beside it (outside_undecided)."""
+    it takes a verdict of its own (misses outside a premise), counted apart to be read; the misses are the rate law's,
+    named as such. Past the branch point solutions through the start exist (not unique, each bound by the rate law):
+    the value check there is not decided ("branch point"), and the rate law's misses count. A check not decided at a
+    point outside is no hold: the true law, none missed, is undecided by its outside points, as without the premise;
+    the wrong law keeps the class of its misses, with those points counted beside it (outside_undecided)."""
     tr, z = _branch_point_law()
     monkeypatch.setattr(D, "_past_branch_point", lambda n: False, raising=False)
     assert len(R.Context(tr).premises[0]) == 1                  # z, as the solver writes it
@@ -489,6 +523,7 @@ def test_a_law_that_misses_outside_its_premises_does_not_pass(monkeypatch):
     assert set(true["undecided"]) == {"outside: integrated value: branch point"}
     law = _wrong_past(tr, z)
     assert law["verdict"] == R.OUTSIDE_MISS and law["fails"] == 0 and law["outside_misses"] > 0
+    assert set(law["outside_checks"]) == {R.RATE_LAW} and law["outside_undecided"] > 0
 
 
 def test_only_the_integrators_end_of_the_solution_sets_a_rate_law_miss_apart():
@@ -536,6 +571,7 @@ def test_a_rate_law_miss_outside_a_premise_where_no_time_reaches_the_point_count
     assert true["verdict"] == "pass" and true["fails"] == 0 and true["outside"] > 0 and true["outside_misses"] == 0
     wrong = law(True)
     assert wrong["verdict"] == R.OUTSIDE_MISS and wrong["fails"] == 0 and wrong["outside_misses"] > 0
+    assert set(wrong["outside_checks"]) == {R.RATE_LAW}          # an ordinary rate-law miss, not past an extinction
 
 
 def test_a_point_past_the_reflected_solutions_zero_is_not_on_it(monkeypatch):

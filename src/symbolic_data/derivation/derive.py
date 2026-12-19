@@ -1587,7 +1587,10 @@ def _odd_in_time(n, z):
     them (replay.draw_point), from a fixed seed, at its working precision (replay.DPS): odd where z and its reflection
     are real at some point and cancel to a part in 10^20 at every point where both are. Then the formula, even in z,
     takes the same value at a point and at its reflection, so z <= 0 is the reflected solution, which the checker reads.
-    A z without the law's time is never odd."""
+    Odd to that tolerance, not exactly: z = t + 10^-25 (t0 = 0) counts as odd, z = t + 10^-15 does not. At the
+    checker's points the difference is harmless: so small a term moves the formula far less than the checks'
+    tolerance (replay.TOL), so the reflected reading holds where the exact one would. A z without the law's time is
+    never odd."""
     from . import replay as R                                  # the checker's evaluator and leaves (imports derive)
     d = n[3]
     t, t0 = d["t"][1], (d["t0"][1] if d["t0"] is not None else None)
