@@ -1620,6 +1620,10 @@ def _before_start(node, env):
         return False
 
 
+PREMISE_OPEN = (KeyError, Skip, Unsupported, ZeroDivisionError, ValueError, OverflowError)   # a premise's value not
+# decided at a point: not real there, too large, or a quantity not evaluated (_outside, derive.premise_region)
+
+
 def _outside(ctx, q, env):
     """Is the point outside a sign premise of the law (derive.premises: a sign the derivation assumed for it, where the
     assumption changes the law)? Such a point is not checked (OUTSIDE, counted apart): the law as written makes no
@@ -1632,7 +1636,7 @@ def _outside(ctx, q, env):
             try:
                 if not value(p.n, env) > 0:
                     return True
-            except (KeyError, Skip, Unsupported, ZeroDivisionError):
+            except PREMISE_OPEN:
                 continue
         return False
     finally:
@@ -1888,14 +1892,26 @@ def _leaf(rng, wide=False):
 
 
 def _starts(ctx):
+    return law_starts(ctx.rel.values(), ctx.leaves)
+
+
+def law_starts(laws, leaves):
     """(time, start) of every law read at a given time against a start, where both are leaves (an order-1 law in the
     dependent and parameter roles with a start of its own; order 2 and a start at 0 need none: leaves are positive)."""
     out = []
-    for n in ctx.rel.values():
+    for n in laws:
         if n[0] in ("R1", "R2") and n[2] != "independent" and n[3].get("t0") is not None:
             t, t0 = n[3]["t"][1], n[3]["t0"][1]
-            if t in ctx.leaves and t0 in ctx.leaves:
+            if t in leaves and t0 in leaves:
                 out.append((t, t0))
+    return out
+
+
+def draw_point(rng, leaves, starts, wide):
+    """The checker's point: a positive leaf (_leaf) for each quantity of leaves, in their order, then every time moved
+    past the starts it is read against (_from_starts). derive.premise_region draws its points the same way."""
+    out = {q: _leaf(rng, wide) for q in leaves}
+    _from_starts(out, starts, rng, wide)
     return out
 
 
@@ -1971,8 +1987,7 @@ def _check(tr, e, rng, min_points, max_points, extra_points, side_points, side_t
     starts = _starts(ctx)
 
     def sweep(only, wide):
-        leaves = {q: _leaf(rng, wide) for q in ctx.leaves}
-        _from_starts(leaves, starts, rng, wide)
+        leaves = draw_point(rng, ctx.leaves, starts, wide)
         sides = {}
         with mpmath.workdps(DPS):
             first = _point(ctx, leaves, only=None if only is None else only - {None}, sides=sides)
@@ -2015,8 +2030,7 @@ def _check(tr, e, rng, min_points, max_points, extra_points, side_points, side_t
         if t not in ctx.leaves or (d.get("t0") is not None and d["t0"][1] not in ctx.leaves):
             return
         for _ in range(EARLY_TRIES):
-            leaves = {x: _leaf(rng, True) for x in ctx.leaves}
-            _from_starts(leaves, starts, rng, True)
+            leaves = draw_point(rng, ctx.leaves, starts, True)
             base = max([leaves[t0] for u, t0 in starts if u == t] + ([leaves[d["t0"][1]]] if d.get("t0") else [0]))
             off = leaves[t] - base
             for k in range(1, EARLY_DECADES + 1):

@@ -439,7 +439,7 @@ def test_a_draw_whose_premise_is_real_but_never_positive_is_refused(monkeypatch,
     written makes no claim anywhere it is evaluated, and the draw is refused (EmptyPremise). The control keeps it; the
     checker then finds every point of that law outside its premise (unevaluated)."""
     if not fixed:
-        monkeypatch.setattr(D, "premise_region", lambda P, memo: None)
+        monkeypatch.setattr(D, "premise_region", lambda P, memo, tr=None: None)
     rng = np.random.default_rng([DRAW, 182])
     if fixed:
         with pytest.raises(D.EmptyPremise):
@@ -489,6 +489,43 @@ def test_a_premise_real_nowhere_is_left_out_of_its_law_alone(premises, refused):
         D.premise_region({0: premises}, {})
 
 
+def _timed_law():
+    """An order-1 law in q0(q1) from q0(q5) = q3, solved for q4: its time q1 is read against the start q5."""
+    d = {"y": ("q", 0), "t": ("q", 1), "p": Fr(1), "r": None, "terms": [], "param": ("q", 4), "regime": "real",
+         "tanh": False, "y0": ("q", 3), "t0": ("q", 5)}
+    return ("R1", ("q", 4), "parameter", d)
+
+
+def test_the_region_test_draws_its_points_as_the_checker_does(monkeypatch):
+    """premise_region decides a refusal on the points the replay checker would draw (replay.draw_point): a law's time
+    after its start, values at the checker's working precision (replay.DPS). A premise that holds only before the start
+    (q5 - q1 > 0) holds at none of them, so the draw is refused. Both the checker and the region test draw through
+    draw_point."""
+    tr = _timed_law()
+    with pytest.raises(D.EmptyPremise):
+        D.premise_region({4: [X.Q(5) - X.Q(1)]}, {4: X.Q(0)}, tr)
+    dps, value = [], R.value
+
+    def at(*a, **k):
+        dps.append(R.mpmath.mp.dps)
+        return value(*a, **k)
+    monkeypatch.setattr(R, "value", at)
+    D.premise_region({4: [X.Q(1) - X.Q(5)]}, {4: X.Q(0)}, tr)
+    assert dps and set(dps) == {R.DPS}
+    calls, draw = [], R.draw_point
+
+    def spy(*a, **k):
+        calls.append(a[2])
+        return draw(*a, **k)
+    monkeypatch.setattr(R, "draw_point", spy)
+    D.premise_region({4: [X.Q(1) - X.Q(5)]}, {4: X.Q(0)}, tr)
+    assert calls and calls[0] == [(1, 5)]
+    n = len(calls)
+    tr, e = D.sample(np.random.default_rng([DRAW, 845]), bind_units=True)[:2]
+    R.check(tr, e, rng=np.random.default_rng([CHECK, 845]))
+    assert len(calls) > n
+
+
 def test_a_root_premise_real_nowhere_does_not_hide_a_sign_premise_that_holds_nowhere():
     """Draw 755: a law reads its coefficient's sign over a balance's subject, and that premise is real at some points
     but holds at none, so the draw is refused. The same law inverts an even power of a quantity that is negative at
@@ -504,7 +541,8 @@ def test_the_region_test_reads_the_root_laws_own_quantity_from_the_formula(monke
     which leaves q0 a free positive leaf, finds the premise negative everywhere and refuses it."""
     if not fixed:
         region = D.premise_region
-        monkeypatch.setattr(D, "premise_region", lambda P, memo: region(P, {q: v for q, v in memo.items() if q != 0}))
+        monkeypatch.setattr(D, "premise_region",
+                            lambda P, memo, tr=None: region(P, {q: v for q, v in memo.items() if q != 0}, tr))
     rng = np.random.default_rng([DRAW, 575])
     if fixed:
         assert D.sample(rng)[1] is not None

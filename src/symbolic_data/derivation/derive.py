@@ -1417,11 +1417,13 @@ def _changes(tr, base, flip=None, own=None):
 REGION_POINTS = 64   # points of the region test (premise_region)
 
 
-def premise_region(P, memo):
+def premise_region(P, memo, tr=None):
     """Refuse the draw (EmptyPremise) where a law's sign premises P (premises()) are real at some of REGION_POINTS
-    points but hold together at none: positive leaves drawn as the replay checker draws them (alternating p/q and the
-    same spread over eight decades), from a fixed seed, so the draw's own random stream is not touched, with every
-    solved quantity given by its own solution (memo, the root's included). A premise that is real at none of the points
+    points but hold together at none: points drawn as the replay checker draws them (replay.draw_point: alternating
+    p/q and the same spread over eight decades, each time past the starts of tr's laws that read it), evaluated at its
+    working precision (replay.DPS) and with its exceptions (replay.PREMISE_OPEN), from a fixed seed, so the draw's own
+    random stream is not touched, with every solved quantity given by its own solution (memo, the root's included).
+    A premise that is real at none of the points
     is not decided here: it is made of the law's own coefficients and quantities, so that part of the law is not real
     there either. It is left out of the law's conjunction on its own, so it cannot hide another premise of the law that
     is real and holds nowhere. Where a law's other premises are never real together, the law is not decided."""
@@ -1430,18 +1432,23 @@ def premise_region(P, memo):
     from . import replay as R                                  # the checker's evaluator and leaves (imports derive)
     rng = np.random.default_rng(0)
     laws = {q: [_resolve(p, memo) for p in ps] for q, ps in P.items()}
-    leaves = sorted(set().union(*(X.symbols(p) for ps in laws.values() for p in ps)))
+    syms = set().union(*(X.symbols(p) for ps in laws.values() for p in ps))
+    starts = []
+    if tr is not None:                                         # a time in a premise is drawn past its start
+        starts = [(t, t0) for t, t0 in R.law_starts(_law_nodes(tr), set(quantities(tr)) - set(memo)) if t in syms]
+    leaves = sorted(syms | {t0 for _, t0 in starts})
     rows = {q: [] for q in laws}                               # per law, its premises' values at each point
-    for i in range(REGION_POINTS):
-        env = {q: R.mp(R._leaf(rng, wide=bool(i % 2))) for q in leaves}
-        for q in list(laws):
-            vs = [_premise_value(p, env, R) for p in laws[q]]
-            if all(v is not None and v > 0 for v in vs):      # holds here, whichever premises are left out
-                del laws[q]
-            else:
-                rows[q].append(vs)
-        if not laws:
-            return
+    with R.mpmath.workdps(R.DPS):
+        for i in range(REGION_POINTS):
+            env = {q: R.mp(v) for q, v in R.draw_point(rng, leaves, starts, bool(i % 2)).items()}
+            for q in list(laws):
+                vs = [_premise_value(p, env, R) for p in laws[q]]
+                if all(v is not None and v > 0 for v in vs):  # holds here, whichever premises are left out
+                    del laws[q]
+                else:
+                    rows[q].append(vs)
+            if not laws:
+                return
     empty = []
     for q in sorted(laws):
         kept = [k for k in range(len(laws[q])) if any(vs[k] is not None for vs in rows[q])]
@@ -1456,7 +1463,7 @@ def _premise_value(p, env, R):
     """A premise's value at a point, or None where it is not real (or too large to evaluate)."""
     try:
         return R.value(p.n, env)
-    except (R.Skip, R.Unsupported, ZeroDivisionError, ValueError, OverflowError):
+    except R.PREMISE_OPEN:
         return None
 
 
@@ -1608,8 +1615,17 @@ def premised(tr):
     memo, root = dict(info["memo"]), _law_q(tr[1] if tr[0] == "SUB" else tr)
     if root is not None:
         memo[root] = info["e"]                                 # the root law's own quantity: the draw's formula
-    premise_region(P, memo)
+    premise_region(P, memo, tr)
     return info["e"]
+
+
+def _law_nodes(n, out=None):
+    """Every law of the derivation n (SUB nodes unwrapped), root first."""
+    out = [] if out is None else out
+    out.append(n[1] if n[0] == "SUB" else n)
+    for _, sub in (n[2] if n[0] == "SUB" else []):
+        _law_nodes(sub, out)
+    return out
 
 
 def name_quantities(rng, tr, e, n_names):
