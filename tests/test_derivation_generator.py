@@ -238,8 +238,9 @@ def test_a_root_reached_through_a_branching_inverse_records_no_premise(monkeypat
     exactly the points where asin took the wrong branch (a negative displacement), so a premise z > 0 would put the
     law's wrong points outside it. No premise is recorded for a root reached through a function that is not one-to-one
     (expr._root), the law is checked at every point, and it fails: a negative control. Under the planted old rule
-    (BRANCHING empty: the premise recorded) it passes with points outside, and the checker's info count of outside
-    points where the formula misses (outside_misses, which gates nothing) shows them."""
+    (BRANCHING empty: the premise recorded) its wrong points are outside, where the checker still runs its checks
+    with the premise set aside and counts the misses (outside_misses): the law does not pass but takes the verdict of
+    its own (misses outside a premise)."""
     monkeypatch.setattr(D, "RATE_NOT_INVERTED", ())
 
     def law():
@@ -249,7 +250,7 @@ def test_a_root_reached_through_a_branching_inverse_records_no_premise(monkeypat
     assert L["verdict"] == "fail" and L["fails"] > 0 and L["outside"] == 0
     monkeypatch.setattr(X, "BRANCHING", set())
     L = law()
-    assert L["verdict"] == "pass" and L["outside"] > 0 and L["outside_misses"] > 0
+    assert L["verdict"] == R.OUTSIDE_MISS and L["fails"] == 0 and L["outside"] > 0 and L["outside_misses"] > 0
 
 
 def _sq(x):
@@ -621,14 +622,15 @@ def test_a_bernoulli_law_from_its_branch_point_is_outside_its_premise(monkeypatc
     """dy/dt = q2 u - q3 u^(1/2), u = y - q4, from y0 = q4 (u0 = 0, the branch point of the inverse u = z^2): z = u^(1/2)
     solves dz/dt = (q2 z - q3) / 2, so z = (q3 / q2)(1 - exp(q2 t / 2)) < 0 for every t > 0, where u = z^2 is no
     solution (from u0 = 0 the law's only solution is u = 0). The derivation took z > 0 when it inverted; that premise
-    holds at no point, so the law is unevaluated, never a pass, and the generator refuses the draw (EmptyPremise).
-    Without the premise the squared formula is checked there and fails."""
+    holds at no point, so no point of the law is inside it, and the generator refuses the draw (EmptyPremise). The
+    checker still counts the formula's misses at the points outside it, so the law is never a pass: it takes misses
+    outside a premise. Without the premise the squared formula is checked there and fails."""
     tr = _bernoulli([(Fr(1), Fr(0), _term(1, 2)), (Fr(1, 2), Fr(0), _term(-1, 3))], y0=("q", 4), r=_term(1, 4))
     if not premise:
         _no_root_premises(monkeypatch)
     law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
     if premise:
-        assert law["verdict"] == "unevaluated" and law["holds"] == 0 and law["outside"] > 0
+        assert law["verdict"] == R.OUTSIDE_MISS and law["holds"] == 0 and law["outside_misses"] > 0
         with pytest.raises(D.EmptyPremise):
             D.premised(tr)
     else:

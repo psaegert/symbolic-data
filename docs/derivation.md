@@ -339,7 +339,7 @@ from symbolic_data.derivation import derive, replay
 
 tr, e, tokens, names = derive.sample(np.random.default_rng(0))
 report = replay.check(tr, e, rng=np.random.default_rng(1))
-report["verdict"]        # pass | extinction | unevaluated | no real point | undecided | fail
+report["verdict"]        # pass | extinction | unevaluated | no real point | undecided | misses outside a premise | fail
 report["laws"]           # one entry per law: kind, role, verdict, points, checks {name: [holds, fails]}, worst residual
 report["composition"]    # the formula against the root law's value
 ```
@@ -369,8 +369,11 @@ positive leaf (past the latest start, where laws of different starts share it). 
 a law's start (t < t0; an order-2 law starts at t = 0) is not checked for that law and is counted apart (`before`):
 the law makes no claim there. A point where a sign premise of the law (see the generator's sign premises) is real
 and not positive is likewise not checked for that law and is counted apart (`outside`); a premise that is not real at
-the point leaves the point to the law's own evaluation, which finds the law not real there. A law with no point inside
-its premises is unevaluated. Every law is evaluated at 16 points or more where it is
+the point leaves the point to the law's own evaluation, which finds the law not real there. At each `outside` point
+the law's checks are also run with its premises set aside, on a step budget of their own, and a point where the
+formula misses is counted (`outside_misses`). Such a miss marks either where the law makes no claim (a limit of its
+domain, a branch point, a tie) or a wrong formula that a premise hides, so a law with any is not `pass` but
+`misses outside a premise`, counted apart. A law with no point inside its premises is unevaluated. Every law is evaluated at 16 points or more where it is
 real at all: up to 32 sweeps of all laws, then up to 1,000 wide points for each law still short.
 
 An order-1 law whose start-against-reference sign (y0 - r) was unknown when it was solved needs 4 points on each side
@@ -606,7 +609,7 @@ them (an odd numerator; its two solutions leave an even one undecided), and only
 a bound 16 times as wide: an intermediate value can overflow where the formula's value does not (x e^K / (y e^K)),
 and there it holds or fails by its own checks. Laws solved for a coefficient, order-2 laws in other roles, rates and
 network states are not decided, and such points stay skipped (`not decided: ...`). A draw takes the first of fail,
-undecided, no real point, unevaluated, extinction, pass that any of its laws has. Notes flag a rate
+misses outside a premise, undecided, no real point, unevaluated, extinction, pass that any of its laws has. Notes flag a rate
 whose held quantities themselves depend on the differentiation variable.
 
 New relation kinds plug in through `replay.RULES`: `rule(ctx, q, node, env) -> [(check name, residual, scale)]`,
@@ -634,4 +637,5 @@ A timeout is a draw stopped after 900 s; the p99 is over the draws that finish. 
 solved for their coefficient, where the formula squares a principal inverse (acos or asin) and so loses the sign the
 point needs; 3 are order-1 laws solved for t whose formula gives another time than the solution through the start,
 and 3 have a formula that is not real where the law has a real solution. Most no-real-point draws have a balance whose terms all have one sign, which has no solution on positive
-leaves.
+leaves. These counts were measured before laws carried sign premises, so they have no `outside` points and no
+`misses outside a premise` column.

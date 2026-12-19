@@ -469,6 +469,20 @@ def test_a_dependent_law_past_its_branch_point_records_no_premise():
     assert law["verdict"] == "fail" and law["checks"]["rate law"][1] > 0 and law["outside"] == 0
 
 
+def test_a_law_that_misses_outside_its_premises_does_not_pass(monkeypatch):
+    """The same negative control with the root premise restored: the wrong points are outside, where the checker runs
+    the law's checks with the premise set aside and counts the misses (outside_misses). A law with any does not pass:
+    it takes a verdict of its own (misses outside a premise), counted apart to be read. The true law passes with its
+    points outside, none missed."""
+    tr, z = _branch_point_law()
+    monkeypatch.setattr(D, "_past_branch_point", lambda n: False, raising=False)
+    assert len(R.Context(tr).premises[0]) == 1                  # z, as the solver writes it
+    true = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
+    assert true["verdict"] == "pass" and true["outside"] > 0 and true["outside_misses"] == 0
+    law = _wrong_past(tr, z)
+    assert law["verdict"] == R.OUTSIDE_MISS and law["fails"] == 0 and law["outside_misses"] > 0
+
+
 def test_a_point_past_the_reflected_solutions_zero_is_not_on_it(monkeypatch):
     """(dy/dt)^2 = q4 q0 from q0(0) = q3, solved for q4: the formula 4 (sqrt(q0) + sqrt(q3))^2 / q1^2 puts every point
     on (sqrt(q3) - sqrt(q4) t / 2)^2 past its zero, where it rises again: a solution of the squared law only through

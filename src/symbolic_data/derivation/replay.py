@@ -42,8 +42,10 @@ y - r changes sign or touches zero between t0 and the point's t: a decay continu
 everywhere else; where every point lies past it, points are drawn before the extinction time, and with none found
 there the law is undecided), ``no real point`` (the law's own solution is not real at any point where its inputs are, such as q
 from q^2 + x^2 = 0), ``unevaluated`` (its inputs are never real, or its values are beyond 2^MAG_MAX, which TooLarge
-skips and counts apart). A draw takes the first verdict of fail, undecided, no real point, unevaluated, extinction,
-pass that any of its laws or its composition has.
+skips and counts apart), ``misses outside a premise`` (none misses inside its premises, but its formula misses at a
+point a premise puts outside: _misses_outside, counted apart to be read). A draw takes the first verdict of fail,
+misses outside a premise, undecided, no real point, unevaluated, extinction, pass that any of its laws or its
+composition has.
 
 New node kinds register a rule in RULES: rule(ctx, q, node, env) -> [(check name, residual, scale)], raising Skip
 where the point is outside the law's domain.
@@ -2062,8 +2064,9 @@ def _check(tr, e, rng, min_points, max_points, extra_points, side_points, side_t
     return {"verdict": verdict, "laws": list(laws.values()), "composition": comp, "notes": notes}
 
 
-VERDICTS = ("fail", "undecided", "no real point", "unevaluated", "extinction", "pass")   # a draw takes the first one
-# any law has
+OUTSIDE_MISS = "misses outside a premise"   # a law that misses only where its premises put the point outside
+VERDICTS = ("fail", OUTSIDE_MISS, "undecided", "no real point", "unevaluated", "extinction", "pass")   # a draw
+# takes the first one any law has
 
 
 def _rec(q, kind, role):
@@ -2133,13 +2136,18 @@ def _record(rec, results):
 
 
 def _verdict(rec):
-    """fail: a check misses at an evaluated point; undecided: none misses, but one is not decided at a point (a miss
-    beyond 2^MAG_MAX, the step budget spent, a value check the path does not decide), so the law does not pass;
-    extinction: every miss is past its extinction time and the rate law holds at other points (with none there, even
-    after points drawn before the extinction time, check's early points, the law is undecided); pass: it holds at
+    """fail: a check misses at an evaluated point; misses outside a premise (OUTSIDE_MISS): none misses, but the law's
+    formula misses at a point its derivation's premises put outside (outside_misses, _misses_outside), which marks
+    either where the law makes no claim (a domain limit, a branch point, a tie) or a wrong formula a premise hides, so
+    the law does not pass and is counted apart, to be read; undecided: none misses, but one is not decided at a point
+    (a miss beyond 2^MAG_MAX, the step budget spent, a value check the path does not decide), so the law does not
+    pass; extinction: every miss is past its extinction time and the rate law holds at other points (with none there,
+    even after points drawn before the extinction time, check's early points, the law is undecided); pass: it holds at
     every evaluated point; else no real point (its own value is never real) or unevaluated."""
     if rec["fails"]:
         return "fail"
+    if rec.get("outside_misses"):
+        return OUTSIDE_MISS
     if rec["undecided"] or (rec["extinct"] and not rec["checks"].get("rate law", (0, 0))[0]):
         return "undecided"
     if rec["holds"]:
