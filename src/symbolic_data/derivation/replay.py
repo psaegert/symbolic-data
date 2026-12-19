@@ -37,7 +37,8 @@ above TOL; a wrong solution misses by far more). Holds within the floor are coun
 
 Verdicts per law: ``pass`` (every check holds at every evaluated point), ``fail`` (a check misses at an evaluated
 point), ``undecided`` (none misses, but one is not decided at a point: a LARGE_MISS, the law's step budget spent
-(CAP), or a value check the path does not decide), ``extinction`` (every miss is the rate law's past the time its solution reaches the reference state, where
+(CAP), or a value check the path does not decide; or a point a premise puts outside, where the law's checks run
+with the premise set aside, does not decide them all and none misses: ``outside: <reason>``), ``extinction`` (every miss is the rate law's past the time its solution reaches the reference state, where
 y - r changes sign or touches zero between t0 and the point's t: a decay continued past zero; the law holds
 everywhere else; where every point lies past it, points are drawn before the extinction time, and with none found
 there the law is undecided), ``no real point`` (the law's own solution is not real at any point where its inputs are, such as q
@@ -1663,8 +1664,11 @@ def _misses_outside(ctx, q, leaves):
     counts. Past a branch point solutions through the start exist, not unique but each bound by the rate law. Past
     an extinction one exists too, the rest state y = r (unique forward for a decay, dy/dt = -k sqrt(y)), and a
     formula that leaves it, (sqrt(y0) - k t / 2)^2 rising again, misses the rate law there: that miss counts here,
-    named for why (RESTS, _resting), though inside the premises it is counted apart (_extinct). Returns the names
-    of the checks that miss at the point (empty where none does)."""
+    named for why (RESTS, _resting), though inside the premises it is counted apart (_extinct). A check that is not
+    decided there (the outside budget spent, CAP; a miss beyond 2^MAG_MAX; a value check the path does not decide)
+    is not a hold either: it keeps the law from passing, as at a point inside. Returns the names of the checks that
+    miss at the point and the reasons that leave one undecided, as _record counts them (both empty where every
+    check is decided and holds)."""
     premises, ctx.premises = ctx.premises, {**ctx.premises, q: ()}
     budget, ctx.budget = ctx.budget, ctx.outside_budget
     try:
@@ -1678,7 +1682,7 @@ def _misses_outside(ctx, q, leaves):
         ctx.premises, ctx.budget = premises, budget
     rec = _rec(q, "", "")
     _record(rec, _resting(_claimed(res)))
-    return sorted(name for name, (_, fails) in rec["checks"].items() if fails)
+    return sorted(name for name, (_, fails) in rec["checks"].items() if fails), sorted(rec["undecided"])
 
 
 def _resting(res):
@@ -1985,7 +1989,9 @@ def check(tr, e=None, rng=None, min_points=16, max_points=32, extra_points=1000,
     cap: the step budget of each law over all its points (None: no limit): every integrand value of its value check,
     bisection step of a root search, propagation and point of its extinction scan is one step, and every matrix
     product of an order-2 propagation counts as the steps its digits cost (paths.product_steps). A law that spends it is
-    not decided at the points that follow (CAP), and its verdict is undecided. float_cap: the evaluations under moved
+    not decided at the points that follow (CAP), and its verdict is undecided. The checks at points outside a premise
+    (_misses_outside) spend a budget of their own of the same size: spent, the outside points that follow are not
+    decided either ("outside: cap"), which keeps the law from passing. float_cap: the evaluations under moved
     literals that all float floors of the draw may take together (None: no limit); a miss whose floor is still to be
     measured past it is not decided at its point (float), never a hold. The cap holds only within the call."""
     FLOAT_EVALS["n"], FLOAT_EVALS["cap"] = 0, float_cap
@@ -2032,10 +2038,13 @@ def _check(tr, e, rng, min_points, max_points, extra_points, side_points, side_t
                 res = _tied(res)
                 _record(laws[q], res)
                 if res == OUTSIDE:
-                    missed = _misses_outside(ctx, q, leaves)
+                    missed, open_ = _misses_outside(ctx, q, leaves)
                     laws[q]["outside_misses"] += bool(missed)
                     for name in missed:
                         _count(laws[q]["outside_checks"], name)
+                    laws[q]["outside_undecided"] += bool(open_)      # not decided there: no pass (_verdict)
+                    for reason in open_:
+                        _count(laws[q]["undecided"], "outside: " + reason)
                 if q in sides:
                     side_tried[q][sides[q]] += 1
                     side_count[q][sides[q]] += isinstance(res, list)
@@ -2105,7 +2114,7 @@ VERDICTS = ("fail", OUTSIDE_MISS, "undecided", "no real point", "unevaluated", "
 
 def _rec(q, kind, role):
     return {"q": q, "kind": kind, "role": role, "points": 0, "holds": 0, "fails": 0, "extinct": 0, "skipped": 0,
-            "own": 0, "large": 0, "pole": 0, "tie": 0, "before": 0, "outside": 0, "outside_misses": 0, "outside_checks": {}, "float": 0, "worst": 0.0, "checks": {}, "undecided": {}, "premise": {}, "past": {}}
+            "own": 0, "large": 0, "pole": 0, "tie": 0, "before": 0, "outside": 0, "outside_misses": 0, "outside_checks": {}, "outside_undecided": 0, "float": 0, "worst": 0.0, "checks": {}, "undecided": {}, "premise": {}, "past": {}}
 
 
 def _count(d, key):
@@ -2174,9 +2183,10 @@ def _verdict(rec):
     formula misses at a point its derivation's premises put outside (outside_misses, _misses_outside; the checks that
     miss there, outside_checks), which marks either where the law makes no claim (a domain limit, a branch point, a
     tie), where the system continues in a way the formula does not describe (past an extinction, RESTS), or a wrong
-    formula a premise hides, so the law does not pass and is counted apart, to be read; undecided: none misses, but one is not decided at a point
-    (a miss beyond 2^MAG_MAX, the step budget spent, a value check the path does not decide), so the law does not
-    pass; extinction: every miss is past its extinction time and the rate law holds at other points (with none there,
+    formula a premise hides, so the law does not pass and is counted apart, to be read (outside points where a check
+    is not decided are counted beside it, outside_undecided); undecided: none misses, but one is not decided at a point
+    (a miss beyond 2^MAG_MAX, the step budget spent, a value check the path does not decide), inside the premises or
+    at a point outside them ("outside: <reason>"), so the law does not pass; extinction: every miss is past its extinction time and the rate law holds at other points (with none there,
     even after points drawn before the extinction time, check's early points, the law is undecided); pass: it holds at
     every evaluated point; else no real point (its own value is never real) or unevaluated."""
     if rec["fails"]:

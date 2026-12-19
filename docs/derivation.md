@@ -382,7 +382,11 @@ and a formula that rises again past it misses the rate law: outside a premise th
 premises it is counted apart as extinction. A miss that counts marks where the law makes no claim (a limit of its
 domain, a branch point, a tie), where the system continues in a way the formula does not describe (past an
 extinction), or a wrong formula that a premise hides, so a law with any is not `pass` but `misses outside a premise`,
-counted apart. A law with no point inside its premises is unevaluated. Every law is evaluated at 16 points or more where it is
+counted apart. A check that is not decided at an `outside` point (the outside budget spent, a miss beyond the
+magnitudes the checker evaluates, a value check the path does not decide) is no hold either, as at a point inside: a
+law with a counted miss keeps `misses outside a premise`, with such points counted beside it (`outside_undecided`),
+and a law with none is `undecided`, for `outside: <reason>` (`outside: cap` where the budget ran out). A law with no
+point inside its premises is unevaluated unless an `outside` point misses or is not decided. Every law is evaluated at 16 points or more where it is
 real at all: up to 32 sweeps of all laws, then up to 1,000 wide points for each law still short.
 
 An order-1 law whose start-against-reference sign (y0 - r) was unknown when it was solved needs 4 points on each side

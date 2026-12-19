@@ -475,14 +475,18 @@ def test_a_dependent_law_past_its_branch_point_records_no_premise():
 def test_a_law_that_misses_outside_its_premises_does_not_pass(monkeypatch):
     """The same negative control with the root premise restored: the wrong points are outside, where the checker runs
     the law's checks with the premise set aside and counts the misses (outside_misses). A law with any does not pass:
-    it takes a verdict of its own (misses outside a premise), counted apart to be read. The true law passes with its
-    points outside, none missed. Past the branch point solutions through the start exist (not unique, each bound by
-    the rate law): the value check there is not decided ("branch point"), and the rate law's misses count."""
+    it takes a verdict of its own (misses outside a premise), counted apart to be read. Past the branch point
+    solutions through the start exist (not unique, each bound by the rate law): the value check there is not decided
+    ("branch point"), and the rate law's misses count. A check not decided at a point outside is no hold: the true
+    law, none missed, is undecided by its outside points, as without the premise; the wrong law keeps the class of its
+    misses, with those points counted beside it (outside_undecided)."""
     tr, z = _branch_point_law()
     monkeypatch.setattr(D, "_past_branch_point", lambda n: False, raising=False)
     assert len(R.Context(tr).premises[0]) == 1                  # z, as the solver writes it
     true = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
-    assert true["verdict"] == "pass" and true["outside"] > 0 and true["outside_misses"] == 0
+    assert true["verdict"] == "undecided" and true["outside"] > 0 and true["outside_misses"] == 0
+    assert true["outside_undecided"] == true["outside"]
+    assert set(true["undecided"]) == {"outside: integrated value: branch point"}
     law = _wrong_past(tr, z)
     assert law["verdict"] == R.OUTSIDE_MISS and law["fails"] == 0 and law["outside_misses"] > 0
 
@@ -2027,6 +2031,26 @@ def test_an_error_before_the_extinction_fails_as_an_ordinary_miss():
     law = R.check(tr, rng=np.random.default_rng(1), ctx=ctx)["laws"][0]
     assert law["verdict"] == "fail" and law["checks"]["rate law"][1] > 0 and law["extinct"] == 0
     assert law["checks"]["rate law"][1] == law["points"]
+
+
+@pytest.mark.parametrize("cap", [300, 2_000, 20_000])
+def test_an_outside_point_not_decided_keeps_the_law_from_passing(cap):
+    """The decay dy/dt = -q2 sqrt(q0) past its extinction, with its root premise: every outside point misses the rate
+    law (the formula rises again, the solution rests). The outside checks spend a step budget of their own; once it is
+    spent, the outside points that follow are not decided (CAP), which is no hold. With every outside point cut the law
+    is undecided ("outside: cap"), never pass; with some decided misses it keeps their class, misses outside a premise,
+    the cut points counted beside it; with the budget enough, every outside point is a decided miss."""
+    tr = _rate1([(Fr(1, 2), Fr(0), ("T", -1, None, [(("q", 2), Fr(1))]))])
+    law = R.check(tr, rng=np.random.default_rng(1), cap=cap)["laws"][0]
+    out, missed, cut = law["outside"], law["outside_misses"], law["outside_undecided"]
+    assert law["fails"] == 0 and out > 0 and missed + cut == out
+    if cap == 300:
+        assert law["verdict"] == "undecided" and missed == 0 and law["undecided"] == {"outside: cap": out}
+    elif cap == 2_000:
+        assert law["verdict"] == R.OUTSIDE_MISS and missed > 0 and cut > 0
+        assert law["undecided"] == {"outside: cap": cut} and set(law["outside_checks"]) == {R.RESTS}
+    else:
+        assert law["verdict"] == R.OUTSIDE_MISS and cut == 0 and not law["undecided"]
 
 
 def test_a_law_extinct_at_every_sweep_point_is_checked_before_its_extinction(monkeypatch):
