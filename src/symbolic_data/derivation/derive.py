@@ -790,6 +790,12 @@ class EmptyPremise(Unsolvable):
     (premise_region): the law as written makes no claim anywhere the draw is evaluated. The draw is refused."""
 
 
+class NoPhase(Unsolvable):
+    """An order-2 law in the phase form whose sign reading makes it an oscillation, A cos(w t + phi), while its draw
+    drew no phase: the law was drawn in a case that has none (hyperbolic, two exponentials). Only the flip test meets
+    it (premises(): the restoring coefficient's sign reversed), where it means no law under the other sign."""
+
+
 class CyclicElimination(RecursionError):
     """Eliminating the intermediates did not finish in 100 rounds (a law that refers to itself through others)."""
 
@@ -1192,6 +1198,8 @@ def ex_r2(n):
         if form == "cos+sin":
             return A * f1(arg) + B * f2(arg)
         if f1 is cos:
+            if d["phi"] is None:
+                raise NoPhase("an oscillation in the phase form, drawn in a case without a phase")
             return A * cos(arg + ex(d["phi"]))
         return A * exp(arg) + B * exp(-arg)                    # hyperbolic "phase" form: two exponentials
 
@@ -1386,14 +1394,16 @@ def _changes(tr, base, flip=None, own=None):
     by premises(), the execution resumes at the law that holds the reversed decision, with every law before it as the
     draw built it (ASSUME["start"], ASSUME["base"]): nothing before that law is reversed. Where that law comes out as
     the draw built it, the execution stops there with the answer no: every later law is built from the same solutions
-    and the same possibly negative quantities, so it comes out as in the draw, and so does the formula."""
+    and the same possibly negative quantities, so it comes out as in the draw, and so does the formula. "None" is a
+    refusal the generator names (REFUSED); any other exception is a generator error and is raised, never read as an
+    answer."""
     ASSUME.update(flip=flip, own=own, law=None, calls=[], asked=set(), roots=[], on=flip is not None, hit=False)
     try:
         f = execute(tr)
         return f.n != base.n and X.prefix(f, None) != X.prefix(base, None)
     except _Unchanged:
         return False
-    except Exception:  # noqa: BLE001 - no law under the other assumption
+    except REFUSED:                                            # no law under the other assumption, by a named cause
         return True
     finally:
         ASSUME.update(on=False, flip=None, own=None, calls=[], asked=set(), roots=[], hit=False)

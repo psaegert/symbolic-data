@@ -294,17 +294,62 @@ def _bound(i):
     return D.sample(np.random.default_rng([DRAW, i]), bind_units=True)[0]
 
 
+def _flip_errors(monkeypatch):
+    """The exceptions execute raises while premises() runs (the flip test's included), by type, in order."""
+    seen, execute = [], D.execute
+
+    def spy(*a, **k):
+        try:
+            return execute(*a, **k)
+        except Exception as ex:
+            seen.append(type(ex))
+            raise
+    monkeypatch.setattr(D, "execute", spy)
+    return seen
+
+
 @pytest.mark.parametrize("fixed", [True, False])
 def test_a_sign_read_from_written_signs_is_a_premise_only_where_reversing_it_changes_the_law(monkeypatch, fixed):
     """A coefficient's sign read from its terms' written signs, while a term holds a possibly negative quantity in an
     odd power, is recorded as a premise of the law only where the flip test shows that the other sign gives another
-    formula. On this draw q6's decision does not change the formula, so only the root law's premise is recorded; the
-    control, without the flip test, records q6 as well."""
+    formula. On this draw q2's reversed decision gives another formula (executed to the end: no refusal, no error), so
+    its premise is recorded; q3's does not change the formula, so it is not. The control, without the flip test,
+    records q3 as well."""
+    seen = _flip_errors(monkeypatch)
     if not fixed:
         monkeypatch.setattr(D, "_changes", lambda tr, base, flip=None, own=None: True)
+    P = D.premises(_bound(845))
+    assert 2 in P and set(seen) <= {D._Unchanged}
+    assert (3 in P) != fixed
+
+
+def test_the_flip_test_raises_an_error_it_does_not_name(monkeypatch):
+    """The flip test reads only a refusal the generator names (REFUSED) as "no law under the other assumption". Any
+    other exception is a generator error and is raised: read as an answer, it would make a premise of a crash."""
+    tr = _bound(845)
+    base = D.execute(tr)
+
+    def crash(*a, **k):
+        raise TypeError("planted")
+    monkeypatch.setattr(D, "execute", crash)
+    with pytest.raises(TypeError):
+        D._changes(tr, base, flip=0)
+
+    def refused(*a, **k):
+        raise D.Unsolvable("planted")
+    monkeypatch.setattr(D, "execute", refused)
+    assert D._changes(tr, base, flip=0) is True
+
+
+def test_a_phase_form_law_reversed_into_an_oscillation_is_refused_by_name(monkeypatch):
+    """The root law of this draw is an order-2 law in the phase form, drawn hyperbolic (two exponentials, no phase).
+    The flip test reverses its restoring coefficient's sign, which makes it an oscillation A cos(w t + phi) with no phase
+    drawn: ex_r2 refuses that by name (NoPhase), so the premise rests on a named cause, not on a crash of the missing
+    phase."""
+    seen = _flip_errors(monkeypatch)
     P = D.premises(_bound(849))
     assert 0 in P
-    assert (6 in P) != fixed
+    assert D.NoPhase in seen and all(issubclass(t, D.REFUSED + (D._Unchanged,)) for t in seen)
 
 
 @pytest.mark.parametrize("fixed", [True, False])
