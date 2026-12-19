@@ -130,9 +130,17 @@ a subject q^p with p = 1/2, 3/2, .... The derivation took z > 0 there, and that 
 with no flip test (no other formula exists for z < 0), unless z is known positive (a sum never is). An inverse of odd
 numerator records nothing: an odd power or root (z^3, z^(1/3)) is real on both sides and keeps the sign, and one of
 even denominator (z^(1/2), z^(3/2)) is not real for z < 0, a limit of the formula's domain. The replay checker does
-not check a law at a point outside its premises (`outside`, below), so points past such a law's extinction, and points
-on the reflected solution of a rate fixed only up to its sign, are `outside` it: the checker's extinction and
-reflected-branch checks (below) meet them only where no such premise is recorded. A draw whose premises are real at
+not check a law at a point outside its premises (`outside`, below), so points past such a law's extinction are
+`outside` it, and the checker's extinction check (below) meets them only where no such premise is recorded. Two
+kinds of law record none where the formula serves another solution the checker reads. A law solved for a
+coefficient with a rate fixed only up to its sign ((dy/dt)^2 = RHS) and no t on its right-hand side is even in the
+root it inverts through that rate, and where that root changes sign when time is reflected about the start, its
+negative side is the reflected solution, which the reflected-branch checks (below) read: that root records no
+premise, and every other root of the law keeps its own (an amplitude y / sin(phase + sqrt(k) t), which the
+reflection leaves positive, marks where no real coefficient fits). A law solved for its dependent quantity with a
+rate fixed only up to its sign records no root premise at all: past the zero of the base it inverts, the squared
+law's solution is not unique (a branch point), and the checker reads those points by the rate law and leaves the
+integrated value undecided there (`branch point`). A draw whose premises are real at
 some of 64 test points (positive leaves drawn as the checker draws them, from a fixed seed, with every solved quantity
 from its own solution) but hold at none of them is refused (`EmptyPremise`): its law makes no claim where it is
 evaluated. A premise that is real at none of those points is not decided by this test; it is made of the law's own

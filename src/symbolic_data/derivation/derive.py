@@ -1539,12 +1539,23 @@ def _ex_law(q, n, memo):
         if X.ASKED is not None and q in X.ASKED:
             ASSUME["asked"].add(q)
         X.ASKED = None
-        if ASSUME["on"]:
+        if ASSUME["on"] and not _past_branch_point(n):
             _root_premises(q, [z for z in roots if not (_both_branches(n) and _odd_in_time(n, z))])
         ASSUME["law"] = None
         if own:
             X.SIGNED.discard(q)
     return e
+
+
+def _past_branch_point(n):
+    """Does the law hold past a branch point of its own solution, so that a root premise would hide a miss there? An
+    order-1 law solved for its dependent quantity with an even rate power ((dy/dt)^k = RHS, k of even numerator) has
+    two solutions through its start; past the zero of the base it inverts, the squared law's solution is not unique
+    (a branch point), and the law still claims its rate there. Such a law records no root premise: the checker reads
+    those points, where the rate law holds or misses, and leaves the integrated value undecided (replay: "integrated
+    value: branch point"). A premise there would put a formula that misses at those points outside its premises,
+    where no check reads it."""
+    return n[0] == "R1" and n[2] == "dependent" and Fr(n[3]["p"]).numerator % 2 == 0
 
 
 def _both_branches(n):

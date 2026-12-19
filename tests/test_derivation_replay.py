@@ -300,9 +300,10 @@ def test_the_critical_restoring_force_takes_a_damping_term_with_a_function_facto
         assert abs(R.term_value(u, env) + damping ** 2 / 4) < 1e-14 * damping ** 2
 
 
-def _rate1(terms, y0=("q", 3), r=None, role="dependent"):
-    """An order-1 law in q0(q1) with start q0(0) = y0, solved for q0 (dependent) or for its time q1 (independent)."""
-    d = {"y": ("q", 0), "t": ("q", 1), "p": Fr(1), "r": r, "terms": terms, "param": None, "regime": "real",
+def _rate1(terms, y0=("q", 3), r=None, role="dependent", p=Fr(1)):
+    """An order-1 law in q0(q1) with start q0(0) = y0, (dy/dt)^p = RHS, solved for q0 (dependent) or for its time q1
+    (independent)."""
+    d = {"y": ("q", 0), "t": ("q", 1), "p": p, "r": r, "terms": terms, "param": None, "regime": "real",
          "tanh": False, "y0": y0, "t0": None}
     return ("R1", ("q", 1) if role == "independent" else ("q", 0), role, d)
 
@@ -433,6 +434,39 @@ def test_a_root_the_time_reflection_does_not_flip_keeps_its_premise():
     assert X.symbols(z) == {0, 1, 3, 4}
     law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
     assert law["fails"] == 0 and law["outside"] > 0
+
+
+def _branch_point_law():
+    """(dy/dt)^2 = q2 - q4 q0 from q0(0) = q3, solved for q0: the solver writes q2/q4 - q0 = z^2 with
+    z = sqrt(q2/q4 - q3) - sqrt(q4) q1 / 2, and past z = 0 the squared law's solution through the start is not unique
+    (a branch point). Returns the law and z."""
+    def T(sign, *qs):
+        return ("T", sign, None, [(("q", q), Fr(1)) for q in qs])
+    tr = _rate1([(Fr(0), Fr(0), T(1, 2)), (Fr(1), Fr(0), T(-1, 4))], p=Fr(2))
+    z = X.sqrt(X.Q(2) * X.power(X.Q(4), -1) - X.Q(3)) - X.sqrt(X.Q(4)) * X.Q(1) * X.number(Fr(1, 2))
+    return tr, z
+
+
+def _wrong_past(tr, z):
+    """The law's check with its solution times 1 + [z <= 0] / 100: a formula wrong only past the branch point."""
+    ctx = R.Context(tr)
+    a = X.F("abs", z)
+    ctx.sol[0] = (X.ONE + X.number(Fr(1, 100)) * (a - z) / (X.number(2) * a)) * ctx.sol[0]
+    ctx.e = ctx.sol[0]
+    return R.check(tr, rng=np.random.default_rng(1), ctx=ctx)["laws"][0]
+
+
+def test_a_dependent_law_past_its_branch_point_records_no_premise():
+    """A formula wrong only past the branch point of _branch_point_law is a negative control. The law records no root
+    premise there (derive._past_branch_point), so the checker reads those points and the rate law misses: fail. The
+    true law decides nothing past the branch point (the integrated value is not unique there) and is undecided."""
+    tr, z = _branch_point_law()
+    assert not R.Context(tr).premises.get(0)
+    true = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
+    assert true["verdict"] == "undecided" and true["fails"] == 0 and true["outside"] == 0
+    assert true["undecided"].get("integrated value: branch point", 0) > 0
+    law = _wrong_past(tr, z)
+    assert law["verdict"] == "fail" and law["checks"]["rate law"][1] > 0 and law["outside"] == 0
 
 
 def test_a_point_past_the_reflected_solutions_zero_is_not_on_it(monkeypatch):
