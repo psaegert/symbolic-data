@@ -1639,6 +1639,29 @@ def _outside(ctx, q, env):
         TRACK["on"] = on
 
 
+def _misses_outside(ctx, q, leaves):
+    """Info only, for a point a sign premise puts outside law q (OUTSIDE): does the law's formula miss there? The
+    point's checks with q's premises set aside, decided as at a point inside them (more digits, the float floor, a
+    coefficient's own check; a miss counted apart, past an extinction or a blow-up, stays apart), on a step budget of
+    their own (ctx.outside_budget), so the law's verdict and budget are unchanged; no point is drawn. A premise that
+    puts misses outside either marks where the law makes no claim (a decay past its extinction: apart, not counted here)
+    or hides a wrong formula (asin's branch, its square taken); the count (outside_misses) shows the second."""
+    premises, ctx.premises = ctx.premises, {**ctx.premises, q: ()}
+    budget, ctx.budget = ctx.budget, ctx.outside_budget
+    try:
+        with mpmath.workdps(DPS):
+            res = _point(ctx, leaves, only={q})[q]
+        res = _settle(lambda: _point(ctx, leaves, only={q})[q], res)
+        if ctx.rel[q][0] in ("R1", "R2") and ctx.rel[q][2] == "parameter":
+            res = _coefficient(ctx, q, leaves, res)
+        res = _tied(res)
+    finally:
+        ctx.premises, ctx.budget = premises, budget
+    rec = _rec(q, "", "")
+    _record(rec, res)
+    return int(rec["fails"] > 0)
+
+
 def _before(t, t0):
     """Is time t before the law's start t0 (outside the derivation's premises)?"""
     return t < t0
@@ -1928,6 +1951,7 @@ def _check(tr, e, rng, min_points, max_points, extra_points, side_points, side_t
     rng = np.random.default_rng(0) if rng is None else rng
     ctx = Context(tr, e) if ctx is None else ctx
     ctx.budget = {} if cap is None else {q: cap for q in ctx.rel}
+    ctx.outside_budget = {} if cap is None else {q: cap for q in ctx.rel}   # _misses_outside's own steps
     laws = {q: _rec(q, n[0], n[2] if n[0] != "DIFF" else "rate") for q, n in ctx.rel.items()}
     laws[None] = _rec(None, "composition", "")
     notes = []
@@ -1959,6 +1983,8 @@ def _check(tr, e, rng, min_points, max_points, extra_points, side_points, side_t
                     res = _coefficient(ctx, q, leaves, res)
                 res = _tied(res)
                 _record(laws[q], res)
+                if res == OUTSIDE:
+                    laws[q]["outside_misses"] += _misses_outside(ctx, q, leaves)
                 if q in sides:
                     side_tried[q][sides[q]] += 1
                     side_count[q][sides[q]] += isinstance(res, list)
@@ -2028,7 +2054,7 @@ VERDICTS = ("fail", "undecided", "no real point", "unevaluated", "extinction", "
 
 def _rec(q, kind, role):
     return {"q": q, "kind": kind, "role": role, "points": 0, "holds": 0, "fails": 0, "extinct": 0, "skipped": 0,
-            "own": 0, "large": 0, "pole": 0, "tie": 0, "before": 0, "outside": 0, "float": 0, "worst": 0.0, "checks": {}, "undecided": {}, "premise": {}, "past": {}}
+            "own": 0, "large": 0, "pole": 0, "tie": 0, "before": 0, "outside": 0, "outside_misses": 0, "float": 0, "worst": 0.0, "checks": {}, "undecided": {}, "premise": {}, "past": {}}
 
 
 def _count(d, key):

@@ -197,9 +197,9 @@ def test_a_rate_in_the_restoring_force_is_solved_for_in_the_cos_form_only(monkey
     point's relative displacement is the first passage from the turning-point start and never negative. In the sin
     form the square of asin loses the sign of a negative displacement (a derived y below 0), and in the phase form the
     branch depends on the phase: refused and redrawn. The control keeps them, and the value check misses. The square
-    inverts a square root, so the derivation records its base (asin of the relative displacement over the time) as
-    positive (derive._root_premises): points of negative displacement are then outside the law's premises, and the
-    check does not fail there either. The control's check therefore runs without that premise."""
+    inverts a square root of asin of the relative displacement over the time, an inverse that takes one branch of sin,
+    so the derivation records no root premise there (expr._root): the control's check runs at every point, the
+    points of negative displacement included, and fails."""
     if not fixed:
         monkeypatch.setattr(D, "RATE_NOT_INVERTED", ())
     sampler = (lambda rng: D.sample(rng, bind_units=True)) if i == 1720 else D.sample
@@ -208,33 +208,85 @@ def test_a_rate_in_the_restoring_force_is_solved_for_in_the_cos_form_only(monkey
     forms = {ctx.rel[q][3]["form"] for q in qs if any(ctx.rel[q][1][1] in D.quantities(T)
                                                       for dep, _, _, T in ctx.rel[q][3]["terms"] if dep == "u")}
     assert forms.isdisjoint(D.RATE_NOT_INVERTED or ("sin", "phase")) == fixed
-    if not fixed:
-        assert R.check(tr, e, rng=np.random.default_rng([scheme[1], i]))["verdict"] != "fail"
-        monkeypatch.setattr(D, "_root_premises", lambda q, roots: None)
     r = R.check(tr, e, rng=np.random.default_rng([scheme[1], i]))
     assert (r["verdict"] == "fail") != fixed
 
 
-@pytest.mark.parametrize("i,q,kept", [(93, 0, False), (367, 5, False), (70, 9, False), (757, 1, True)])
-def test_a_planted_error_inside_the_root_premise_fails(monkeypatch, i, q, kept):
+@pytest.mark.parametrize("i,q", [(93, 0), (367, 5), (70, 9)])
+def test_a_planted_error_inside_the_root_premise_fails(i, q):
     """The root premise z > 0 puts a law's points on the branch it excludes outside the law, so an error there is not
     seen; an error on the branch it keeps still is. Laws with a z > 0 premise that excludes some of the checker's
-    points: an order-1 law solved for its dependent quantity (i = 93, 367), a balance solved for its subject (70), and
-    the restoring-force law in the sin form (757, the form the generator refuses, kept here), whose premise excludes
-    the points of negative displacement. Each passes with points outside; its formula scaled by 101/100 fails at
-    every point inside, with the same points outside."""
-    if kept:
-        monkeypatch.setattr(D, "RATE_NOT_INVERTED", ())
+    points: an order-1 law solved for its dependent quantity (i = 93, 367) and a balance solved for its subject (70).
+    Each passes with points outside, where its formula misses at none (outside_misses: a decay past its extinction
+    is counted apart); its formula scaled by 101/100 fails at every point inside, with the same points outside."""
     tr, e = D.sample(np.random.default_rng([DRAW, i]))[:2]
     law = next(L for L in R.check(tr, e, rng=np.random.default_rng([CHECK, i]))["laws"] if L["q"] == q)
-    assert law["verdict"] == "pass" and law["outside"] > 0
+    assert law["verdict"] == "pass" and law["outside"] > 0 and law["outside_misses"] == 0
     ctx = R.Context(tr, e)
     assert ctx.premises.get(q)
     ctx.sol[q] = X.number(Fr(101, 100)) * ctx.sol[q]
     if q == ctx.root:
         ctx.e = ctx.sol[q]
     planted = next(L for L in R.check(tr, e, rng=np.random.default_rng([CHECK, i]), ctx=ctx)["laws"] if L["q"] == q)
-    assert planted["verdict"] == "fail" and planted["fails"] > 0 and planted["outside"] == law["outside"]
+    assert planted["verdict"] == "fail" and planted["fails"] > 0 and planted["holds"] == 0
+    assert planted["outside"] == law["outside"]
+
+
+def test_a_root_reached_through_a_branching_inverse_records_no_premise(monkeypatch):
+    """The restoring-force law in the sin form (757; the generator refuses that form, kept here), solved for its
+    parameter, inverts sin by asin and then a square root: k = z^2 with z = asin(y / A) / (t ...). z <= 0 marks
+    exactly the points where asin took the wrong branch (a negative displacement), so a premise z > 0 would put the
+    law's wrong points outside it. No premise is recorded for a root reached through a function that is not one-to-one
+    (expr._root), the law is checked at every point, and it fails: a negative control. Under the planted old rule
+    (BRANCHING empty: the premise recorded) it passes with points outside, and the checker's info count of outside
+    points where the formula misses (outside_misses, which gates nothing) shows them."""
+    monkeypatch.setattr(D, "RATE_NOT_INVERTED", ())
+
+    def law():
+        tr, e = D.sample(np.random.default_rng([DRAW, 757]))[:2]
+        return next(L for L in R.check(tr, e, rng=np.random.default_rng([CHECK, 757]))["laws"] if L["q"] == 1)
+    L = law()
+    assert L["verdict"] == "fail" and L["fails"] > 0 and L["outside"] == 0
+    monkeypatch.setattr(X, "BRANCHING", set())
+    L = law()
+    assert L["verdict"] == "pass" and L["outside"] > 0 and L["outside_misses"] > 0
+
+
+def _sq(x):
+    return X.power(x, Fr(1, 2))
+
+
+@pytest.mark.parametrize("L,recorded", [
+    (lambda k, t: _sq(k) * t, True),                           # k^(1/2) t = y: k = (y / t)^2, z = y / t
+    (lambda k, t: X.F("exp", _sq(k) * t), True),               # exp is one-to-one
+    (lambda k, t: X.F("sin", _sq(k) * t), False),              # asin: one branch of sin
+    (lambda k, t: X.F("cos", _sq(k) * t), False),
+    (lambda k, t: X.F("tan", _sq(k) * t), False),
+    (lambda k, t: X.F("cosh", _sq(k) * t), False),             # cosh is even
+    (lambda k, t: X.F("abs", _sq(k) - t), False),
+    (lambda k, t: X.power(_sq(k) - t, 2), False),              # an even power's root: one of +- R^(1/2)
+    (lambda k, t: X.power(_sq(k) - t, 3), True),
+    (lambda k, t: _sq(X.F("sin", k) * t), True),               # the branching inverse lies below the root, not above
+])
+def test_a_root_premise_is_recorded_only_with_no_branching_inverse_on_its_way(L, recorded):
+    """expr._root records z (b^(1/2) = z, so b = z^2) only where the isolation reached z through one-to-one inverses:
+    after asin, acos, atan, acosh, an abs or an even power's root, z <= 0 can be where that inverse took the wrong
+    branch."""
+    k, t, y = X.Q(0), X.Q(1), X.Q(2)
+    outer, X.ROOTS = X.ROOTS, []
+    try:
+        X.isolate(L(k, t), y, 0)
+        roots = X.ROOTS
+    finally:
+        X.ROOTS = outer
+    assert bool(roots) == recorded
+
+
+def test_a_root_of_a_float_exponent_raises():
+    """The root's parity decides the branch and the premise (expr._root); a float exponent (0.5) does not carry it
+    exactly, so it raises rather than being skipped."""
+    with pytest.raises(TypeError):
+        X.isolate(X.power(X.Q(0), X.number(0.5)), X.Q(1), 0)
 
 
 def test_a_rate_law_in_the_sin_form_is_refused_and_the_cos_form_kept():

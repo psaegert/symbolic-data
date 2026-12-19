@@ -1541,7 +1541,9 @@ def _root_premises(q, roots):
     its extinction, say). The derivation took z > 0 when it inverted, and no other formula exists for z < 0, so there
     is no flip test. An inverse of odd numerator records nothing: with an odd denominator (b = z^3, z^(1/3)) it is real
     on both sides and keeps the sign; with an even one (b = z^(1/2), z^(3/2)) it is not real for z < 0, a limit of the
-    formula's domain, not a lost sign. A z known positive (expr.positive, its quantities not taken as positive on its
+    formula's domain, not a lost sign. A z the isolation reached through a function that is not one-to-one (asin of
+    sin, an even power's root, abs) is not recorded (expr._root): z <= 0 may mark where that inverse took the wrong
+    branch, which a premise would hide, so the law is checked there as everywhere else. A z known positive (expr.positive, its quantities not taken as positive on its
     account) is no premise; a sum is never known positive, so a sum of positive quantities is recorded, and it holds
     wherever its leaves are positive."""
     asked, X.ASKED = X.ASKED, None

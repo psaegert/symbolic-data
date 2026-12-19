@@ -467,6 +467,7 @@ _positive_v1 = positive
 SIGNED = set()          # quantities whose value may be negative: intermediates whose law is not known positive (execute)
 ASKED = None            # a set while derive.premises runs: the quantities positive() was asked about and took as positive
 ROOTS = None            # a list while derive collects them: each z inverted as b = z^(1/e) with e of even denominator
+BRANCHING = {"sin", "cos", "tan", "cosh"}   # not one-to-one: isolation inverts them on one branch (INV, principal)
 
 
 def positive(n):
@@ -550,14 +551,21 @@ def _branch(b, root, q, at, carry):
     return carry(b0)
 
 
-def _root(b, e, R, q, at):
+def _root(b, e, R, q, at, branched=False):
     """b from b^e = R: R^(1/e), on the branch through q = at where e has an even numerator. A non-integer e (2/3, say)
     makes b^e real only for b >= 0, so the root is the non-negative one; a start where b is known negative lies outside
-    the law's real domain and raises NotIsolable."""
+    the law's real domain and raises NotIsolable. While derive collects them (ROOTS), an e of even denominator records
+    R, whose inverse R^(1/e) is real for R < 0 too, where b^e = R has no real b (derive._root_premises: R > 0 is then a
+    premise of the law), unless branched: the isolation took one branch of a function that is not one-to-one on R's
+    way from the law (_iso), and R <= 0 may then mark the points where that branch is the wrong one (asin of a
+    negative displacement, its square taken), not points where the law makes no claim. Nothing is recorded, and the law
+    is checked at every point. A float exponent raises: its parity, which decides the root, is not read from a float."""
+    if isnum(e) and not isinstance(e.n[1], (int, Fr)):
+        raise TypeError(f"a root of float exponent {e.n[1]!r}: its parity is not read from a float")
     inv = power(e, -1)
     if not (isnum(e) and Fr(e.n[1]).numerator % 2 == 0):
-        if ROOTS is not None and isnum(e) and isinstance(e.n[1], (int, Fr)) and Fr(e.n[1]).denominator % 2 == 0:
-            ROOTS.append(R)            # R^(1/e) has an even numerator: real for R < 0, where b^e = R has no real b
+        if ROOTS is not None and not branched and isnum(e) and Fr(e.n[1]).denominator % 2 == 0:
+            ROOTS.append(R)
         return power(R, inv)
     if Fr(e.n[1]).denominator != 1:
         if at is not None and positive((-subst(b, q, at)).n):
@@ -567,28 +575,32 @@ def _root(b, e, R, q, at):
                    lambda b0: b0 * power(add(*[t / power(b0, e) for t in args_add(R)]), inv))
 
 
-def _iso(L, R, q, at=None):
+def _iso(L, R, q, at=None, branched=False):
+    """Isolate q from L = R by inverting L's path, outside in. branched: an inversion on the way took one branch of a
+    function that is not one-to-one (BRANCHING, abs, an even integer power); a root below it records no premise
+    (_root)."""
     k = L.n[0]
     if k == "s":
         return R
     if k == "+":
         ts = args_add(L)
         (T,) = [t for t in ts if count(t, q)]
-        return _iso(T, R - add(*[t for t in ts if t is not T]), q, at)
+        return _iso(T, R - add(*[t for t in ts if t is not T]), q, at, branched)
     if k == "*":
         fs = args_mul(L)
         (f,) = [x for x in fs if count(x, q)]
-        return _iso(f, R / mul(*[x for x in fs if x is not f]), q, at)
+        return _iso(f, R / mul(*[x for x in fs if x is not f]), q, at, branched)
     if k == "^":
         b, e = E(L.n[1]), E(L.n[2])
         if count(b, q):
-            return _iso(b, _root(b, e, R, q, at), q, at)
-        return _iso(e, F("log", R) / F("log", b), q, at)
+            even = isnum(e) and Fr(e.n[1]).numerator % 2 == 0 and Fr(e.n[1]).denominator == 1   # b = +- R^(1/e)
+            return _iso(b, _root(b, e, R, q, at, branched), q, at, branched or even)
+        return _iso(e, F("log", R) / F("log", b), q, at, branched)
     if k == "f":
         name, a = L.n[1], E(L.n[2])
         if name == "abs":                                      # |a| = R: a = R on the branch of a's sign at q = at
-            return _iso(a, _branch(a, R, q, at, lambda a0: a0 * R / F("abs", a0)), q, at)
-        return _iso(a, F(INV[name], R), q, at)
+            return _iso(a, _branch(a, R, q, at, lambda a0: a0 * R / F("abs", a0)), q, at, True)
+        return _iso(a, F(INV[name], R), q, at, branched or name in BRANCHING)
     raise NotIsolable(k)
 
 
