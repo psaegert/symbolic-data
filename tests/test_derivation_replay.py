@@ -503,6 +503,33 @@ def test_only_the_integrators_end_of_the_solution_sets_a_rate_law_miss_apart():
     assert R._claimed(R.OUTSIDE) == R.OUTSIDE
 
 
+def test_a_rate_law_miss_outside_a_premise_where_no_time_reaches_the_point_counts():
+    """dy/dt = -q2 (y - q5)^3 from q3, solved for t, never reaches a y on the other side of q5: there the value check
+    reads past never reached, a reason no solution reaches the point other than its end. With a premise
+    (y - q5) / (q3 - q5) > 0 that puts those points outside, the true law passes with no miss outside counted (its
+    rate law holds there). A time formula wrong by 1 % only outside (a planted error) misses there on the rate law
+    alone (the start lies inside, the value check is set apart), and that miss counts: the law does not pass. A
+    rate-law miss is set apart only where the value check reads past a blow-up or the domain's end, not past any
+    other reason (past extinction and past branch cannot host this control: a rate-law miss past an extinction is set
+    apart by its own rule, and an even law reaching a branch reads branch point, not past)."""
+    tr = _rate1([(Fr(3), Fr(0), ("T", -1, None, [(("q", 2), Fr(1))]))], r=("T", 1, None, [(("q", 5), Fr(1))]),
+                role="independent")
+    z = (X.Q(0) - X.Q(5)) * X.power(X.Q(3) - X.Q(5), -1)
+
+    def law(planted):
+        ctx = R.Context(tr)
+        ctx.premises = {**ctx.premises, 1: (z,)}
+        if planted:                                            # 1 + [z <= 0] / 100
+            a = X.F("abs", z)
+            ctx.sol[1] = (X.ONE + X.number(Fr(1, 100)) * (a - z) / (X.number(2) * a)) * ctx.sol[1]
+            ctx.e = ctx.sol[1]
+        return R.check(tr, rng=np.random.default_rng(1), ctx=ctx)["laws"][0]
+    true = law(False)
+    assert true["verdict"] == "pass" and true["fails"] == 0 and true["outside"] > 0 and true["outside_misses"] == 0
+    wrong = law(True)
+    assert wrong["verdict"] == R.OUTSIDE_MISS and wrong["fails"] == 0 and wrong["outside_misses"] > 0
+
+
 def test_a_point_past_the_reflected_solutions_zero_is_not_on_it(monkeypatch):
     """(dy/dt)^2 = q4 q0 from q0(0) = q3, solved for q4: the formula 4 (sqrt(q0) + sqrt(q3))^2 / q1^2 puts every point
     on (sqrt(q3) - sqrt(q4) t / 2)^2 past its zero, where it rises again: a solution of the squared law only through
