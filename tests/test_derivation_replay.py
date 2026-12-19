@@ -2089,6 +2089,31 @@ def test_an_outside_point_not_decided_keeps_the_law_from_passing(cap):
         assert law["verdict"] == R.OUTSIDE_MISS and cut == 0 and not law["undecided"]
 
 
+def test_a_miss_beyond_the_magnitude_bound_at_an_outside_point_keeps_the_law_from_passing(monkeypatch):
+    """The decay of the test above, with every outside point's checks settled to LARGE_MISS (a check that misses while
+    values exceed 2^MAG_MAX, which no rung has the digits to decide; _settle): such a point is not decided, as at a
+    point inside, so it is no hold and no counted miss. The law, whose points inside all hold, is undecided for
+    "outside: large", never pass; without the substitution its outside points are decided misses."""
+    tr = _rate1([(Fr(1, 2), Fr(0), ("T", -1, None, [(("q", 2), Fr(1))]))])
+    real, seen = R._misses_outside, []
+
+    def outside_large(ctx, q, leaves):
+        with monkeypatch.context() as m:
+            m.setattr(R, "_settle", lambda compute, res=None, **kw: R.LARGE_MISS)
+            seen.append(real(ctx, q, leaves))
+        return seen[-1]
+
+    monkeypatch.setattr(R, "_misses_outside", outside_large)
+    law = R.check(tr, rng=np.random.default_rng(1), cap=20_000)["laws"][0]
+    out = law["outside"]
+    assert out > 0 and law["fails"] == 0 and law["outside_misses"] == 0
+    assert law["verdict"] == "undecided" and law["undecided"] == {"outside: large": out}
+    assert law["outside_undecided"] == out and len(seen) == out and all(r == ([], ["large"]) for r in seen)
+    monkeypatch.setattr(R, "_misses_outside", real)
+    law = R.check(tr, rng=np.random.default_rng(1), cap=20_000)["laws"][0]
+    assert law["verdict"] == R.OUTSIDE_MISS and law["outside_misses"] == out and not law["undecided"]
+
+
 def test_a_law_extinct_at_every_sweep_point_is_checked_before_its_extinction(monkeypatch):
     """dy/dt = -10^6 q2 sqrt(y) from q3 reaches 0 at t = 2 sqrt(q3) / (10^6 q2), before every time the sweeps draw, so
     its rate law misses at every point, past extinction. Points closer to the start, before that time, hold: the law
