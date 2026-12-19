@@ -254,9 +254,11 @@ def _double_roots(x, out):
 def test_a_double_root_holds_by_construction():
     """With every open discriminant taken as a double root (regime weights {double: 1}): an order-2 law in the double
     case has its restoring terms built as -(damping)^2 / 4, so that (A + B t) e^(-c1 t / 2) solves it, and replays;
-    an order-1 law whose quadratic integrand would need c0 = c1^2 / (4 c2) by chance is redrawn instead."""
+    an order-1 law whose quadratic integrand would need c0 = c1^2 / (4 c2) by chance is redrawn instead. Draws with a
+    double root are searched over 1,000 seeds (which seeds draw one depends on the rest of the generator): none fails,
+    and at least three pass (the others stop short of a decision, at the step budget or at another of their laws)."""
     found = []
-    for i in range(1, 301):
+    for i in range(1, 1001):
         try:
             tr, e, raw, names = D.sample(np.random.default_rng([77, i]), regime={"double": 1.0})
         except Exception:  # noqa: BLE001  a refused draw
@@ -265,7 +267,7 @@ def test_a_double_root_holds_by_construction():
         assert not any(k == "R1" for k, _ in laws)
         if laws:
             found.append((i, R.check(tr, e, rng=np.random.default_rng([78, i]))["verdict"]))
-    assert len(found) >= 3 and all(v == "pass" for _, v in found), found
+    assert sum(v == "pass" for _, v in found) >= 3 and all(v != "fail" for _, v in found), found
 
 
 def test_the_critical_restoring_force_is_a_quarter_of_the_damping_squared():
@@ -298,17 +300,30 @@ def test_the_critical_restoring_force_takes_a_damping_term_with_a_function_facto
         assert abs(R.term_value(u, env) + damping ** 2 / 4) < 1e-14 * damping ** 2
 
 
-def _rate1(terms, y0=("q", 3), r=None, role="dependent"):
-    """An order-1 law in q0(q1) with start q0(0) = y0, solved for q0 (dependent) or for its time q1 (independent)."""
-    d = {"y": ("q", 0), "t": ("q", 1), "p": Fr(1), "r": r, "terms": terms, "param": None, "regime": "real",
+def _rate1(terms, y0=("q", 3), r=None, role="dependent", p=Fr(1)):
+    """An order-1 law in q0(q1) with start q0(0) = y0, (dy/dt)^p = RHS, solved for q0 (dependent) or for its time q1
+    (independent)."""
+    d = {"y": ("q", 0), "t": ("q", 1), "p": p, "r": r, "terms": terms, "param": None, "regime": "real",
          "tanh": False, "y0": y0, "t0": None}
     return ("R1", ("q", 1) if role == "independent" else ("q", 0), role, d)
 
 
-def test_a_decay_continued_past_zero_is_extinction_not_failure():
+def _without_root_premises(monkeypatch):
+    """No z > 0 premise where a law inverts an even-numerator power (derive._root_premises): the checker then reads
+    the points past the inverted base's zero (past an extinction, on a reflected solution), which that premise puts
+    outside the law's premises. A formula checked without its derivation's premises meets them there."""
+    monkeypatch.setattr(D, "_root_premises", lambda q, roots: None)
+
+
+def test_a_decay_continued_past_zero_is_extinction_not_failure(monkeypatch):
     """dy/dt = -k sqrt(y) from y0 reaches zero at t = 2 sqrt(y0) / k; its solution (sqrt(y0) - k t / 2)^2 rises again
-    after that. The misses lie past that time, so the law is extinction, and holds before it."""
+    after that. The derivation took sqrt(y0) - k t / 2 > 0 where it inverted the square root, so the points past that
+    time are outside its premises and the law passes. Without that premise the misses lie past that time, so the law
+    is extinction, and holds before it."""
     tr = _rate1([(Fr(1, 2), Fr(0), ("T", -1, None, [(("q", 2), Fr(1))]))])
+    law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
+    assert law["verdict"] == "pass" and law["outside"] > 0 and law["extinct"] == 0 and law["fails"] == 0
+    _without_root_premises(monkeypatch)
     law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
     assert law["verdict"] == "extinction" and law["extinct"] > 0 and law["holds"] > 0 and law["fails"] == 0
 
@@ -336,11 +351,12 @@ def test_a_side_no_positive_input_reaches_is_reported():
     assert law["sides"][-1] == 0 and law["sides_tried"][-1] == 0 and law["sides"][1] >= 16
 
 
-def _param_law(terms, p):
-    """An order-1 law in q0(q1) from q0(0) = q3, solved for the parameter q4."""
-    d = {"y": ("q", 0), "t": ("q", 1), "p": p, "r": None, "terms": terms, "param": ("q", 4), "regime": "real",
+def _param_law(terms, p, param=4):
+    """An order-1 law in q0(q1) from q0(0) = q3 (a phase q3 where its outer function takes one), solved for the
+    parameter q4 (or param)."""
+    d = {"y": ("q", 0), "t": ("q", 1), "p": p, "r": None, "terms": terms, "param": ("q", param), "regime": "real",
          "tanh": False, "y0": ("q", 3), "t0": None}
-    return ("R1", ("q", 4), "parameter", d)
+    return ("R1", ("q", param), "parameter", d)
 
 
 def _from_another_start(tr):
@@ -375,18 +391,143 @@ def test_an_ill_conditioned_inverse_is_judged_by_its_backward_error(monkeypatch)
 
 def test_an_even_rate_inverse_holds_on_the_reflected_solution(monkeypatch):
     """(dy/dt)^2 = q4 q5 + q6 has two solutions through the start, q3 + t sqrt(q4 q5 + q6) and its reflection in time,
-    q3 - t sqrt(...); the parameter's formula (in (y - q3)^2) serves both. Points on the reflected one hold there
-    (counted apart); without the reflection they miss; a parameter solved from another start misses on both."""
+    q3 - t sqrt(...); the parameter's formula (in (y - q3)^2) serves both. The derivation took the first, inverting the
+    square root with (y - q3) / t as its base, but records no premise on that base (derive._both_branches): its points
+    of negative base are on the reflection, where the law and the formula both hold. They are checked, and hold there
+    (counted as "inverse (other branch)"); without the reflection they miss; a parameter solved from another start
+    misses on both."""
     tr = _param_law([(Fr(0), Fr(0), ("T", 1, None, [(("q", 4), Fr(1)), (("q", 5), Fr(1))])),
                      (Fr(0), Fr(0), ("T", 1, None, [(("q", 6), Fr(1))]))], Fr(2))
+    assert not R.Context(tr).premises
     law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
-    assert law["verdict"] == "pass" and law["checks"]["inverse (other branch)"][0] > 0
+    assert law["verdict"] == "pass" and law["outside"] == 0 and law["checks"]["inverse (other branch)"][0] > 0
     other = R.check(tr, rng=np.random.default_rng(1), ctx=_from_another_start(tr))["laws"][0]
     assert other["verdict"] == "fail" and other["checks"]["inverse"][1] > 0
 
     monkeypatch.setattr(R, "_reflection", lambda *a, **kw: None)
     law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
     assert law["verdict"] == "fail" and law["checks"]["inverse"][1] > 0
+
+
+def test_a_non_autonomous_even_rate_law_keeps_its_root_premise():
+    """(dy/dt)^2 = q4 q5 t has two solutions through the start too, q3 +- (2/3) sqrt(q4 q5) t^(3/2), and the
+    parameter's formula serves both, but the other one is not the reflection in time (the right-hand side holds t),
+    which is all the checker reads of it. Its points would be held against the solver's solution and miss, so the
+    derivation keeps its premise on the base it inverted (derive._both_branches) and they stay outside: lost coverage,
+    counted as the law's outside points."""
+    tr = _param_law([(Fr(0), Fr(1), ("T", 1, None, [(("q", 4), Fr(1)), (("q", 5), Fr(1))]))], Fr(2))
+    assert R.Context(tr).premises.get(4)
+    law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
+    assert law["verdict"] != "fail" and law["outside"] > 0 and "inverse (other branch)" not in law["checks"]
+
+
+def test_a_root_the_time_reflection_does_not_flip_keeps_its_premise():
+    """(dy/dt)^2 = q6 - q4 q0^2 with the phase q3, solved for q6: q6 = q4 (q0 / sin(q3 + sqrt(q4) q1))^2 inverts the
+    amplitude z = q0 / sin(q3 + sqrt(q4) q1). The law is autonomous with an even rate power, but z does not change sign
+    under the time reflection (derive._odd_in_time): z <= 0 is not the other solution but where no real q6 fits (the
+    amplitude is never negative, sin is). The law keeps that premise, and its points there are outside, not failed;
+    without it the formula misses there on both branches."""
+    def T(sign, *qs):
+        return ("T", sign, None, [(("q", q), Fr(1)) for q in qs])
+    tr = _param_law([(Fr(2), Fr(0), T(-1, 4)), (Fr(0), Fr(0), T(1, 6))], Fr(2), param=6)
+    (z,) = R.Context(tr).premises[6]
+    assert X.symbols(z) == {0, 1, 3, 4}
+    law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
+    assert law["fails"] == 0 and law["outside"] > 0
+
+
+def _branch_point_law():
+    """(dy/dt)^2 = q2 - q4 q0 from q0(0) = q3, solved for q0: the solver writes q2/q4 - q0 = z^2 with
+    z = sqrt(q2/q4 - q3) - sqrt(q4) q1 / 2, and past z = 0 the squared law's solution through the start is not unique
+    (a branch point). Returns the law and z."""
+    def T(sign, *qs):
+        return ("T", sign, None, [(("q", q), Fr(1)) for q in qs])
+    tr = _rate1([(Fr(0), Fr(0), T(1, 2)), (Fr(1), Fr(0), T(-1, 4))], p=Fr(2))
+    z = X.sqrt(X.Q(2) * X.power(X.Q(4), -1) - X.Q(3)) - X.sqrt(X.Q(4)) * X.Q(1) * X.number(Fr(1, 2))
+    return tr, z
+
+
+def _wrong_past(tr, z):
+    """The law's check with its solution times 1 + [z <= 0] / 100: a formula wrong only past the branch point."""
+    ctx = R.Context(tr)
+    a = X.F("abs", z)
+    ctx.sol[0] = (X.ONE + X.number(Fr(1, 100)) * (a - z) / (X.number(2) * a)) * ctx.sol[0]
+    ctx.e = ctx.sol[0]
+    return R.check(tr, rng=np.random.default_rng(1), ctx=ctx)["laws"][0]
+
+
+def test_a_dependent_law_past_its_branch_point_records_no_premise():
+    """A formula wrong only past the branch point of _branch_point_law is a negative control. The law records no root
+    premise there (derive._past_branch_point), so the checker reads those points and the rate law misses: fail. The
+    true law decides nothing past the branch point (the integrated value is not unique there) and is undecided."""
+    tr, z = _branch_point_law()
+    assert not R.Context(tr).premises.get(0)
+    true = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
+    assert true["verdict"] == "undecided" and true["fails"] == 0 and true["outside"] == 0
+    assert true["undecided"].get("integrated value: branch point", 0) > 0
+    law = _wrong_past(tr, z)
+    assert law["verdict"] == "fail" and law["checks"]["rate law"][1] > 0 and law["outside"] == 0
+
+
+def test_a_law_that_misses_outside_its_premises_does_not_pass(monkeypatch):
+    """The same negative control with the root premise restored: the wrong points are outside, where the checker runs
+    the law's checks with the premise set aside and counts the misses (outside_misses). A law with any does not pass:
+    it takes a verdict of its own (misses outside a premise), counted apart to be read. The true law passes with its
+    points outside, none missed. Past the branch point solutions through the start exist (not unique, each bound by
+    the rate law): the value check there is not decided ("branch point"), and the rate law's misses count."""
+    tr, z = _branch_point_law()
+    monkeypatch.setattr(D, "_past_branch_point", lambda n: False, raising=False)
+    assert len(R.Context(tr).premises[0]) == 1                  # z, as the solver writes it
+    true = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
+    assert true["verdict"] == "pass" and true["outside"] > 0 and true["outside_misses"] == 0
+    law = _wrong_past(tr, z)
+    assert law["verdict"] == R.OUTSIDE_MISS and law["fails"] == 0 and law["outside_misses"] > 0
+
+
+def test_only_the_integrators_end_of_the_solution_sets_a_rate_law_miss_apart():
+    """At a point outside a premise, a rate-law miss counts apart only where the point's value check reads past a
+    blow-up or past the domain's end (no solution through the start continues there): never past a branch point, at
+    a point no solution reaches for another reason, at a value check that is not decided or that misses, or for the
+    premise alone. Every other check counts as it is."""
+    one = mpmath.mpf(1)
+    rate, start = (R.RATE_LAW, one, one), ("initial value", one, one)
+    for value, apart in [(R.VALUE + " past blow-up", True), (R.VALUE + " past domain end", True),
+                         (R.VALUE + " past branch", False), (R.VALUE + " past extinction", False),
+                         (R.VALUE + " past " + R.NEVER_REACHED, False), (R.VALUE + " past " + R.NO_COEFFICIENT, False),
+                         (R.VALUE, False)]:
+        res = [rate, start, (value, one, one)]
+        assert R._claimed(res) == ([start, (value, one, one)] if apart else res), value
+    res = [rate, start, (R.VALUE, "branch point")]
+    assert R._claimed(res) == res
+    assert R._claimed([rate, start]) == [rate, start]
+    assert R._claimed(R.OUTSIDE) == R.OUTSIDE
+
+
+def test_a_rate_law_miss_outside_a_premise_where_no_time_reaches_the_point_counts():
+    """dy/dt = -q2 (y - q5)^3 from q3, solved for t, never reaches a y on the other side of q5: there the value check
+    reads past never reached, a reason no solution reaches the point other than its end. With a premise
+    (y - q5) / (q3 - q5) > 0 that puts those points outside, the true law passes with no miss outside counted (its
+    rate law holds there). A time formula wrong by 1 % only outside (a planted error) misses there on the rate law
+    alone (the start lies inside, the value check is set apart), and that miss counts: the law does not pass. A
+    rate-law miss is set apart only where the value check reads past a blow-up or the domain's end, not past any
+    other reason (past extinction and past branch cannot host this control: a rate-law miss past an extinction is set
+    apart by its own rule, and an even law reaching a branch reads branch point, not past)."""
+    tr = _rate1([(Fr(3), Fr(0), ("T", -1, None, [(("q", 2), Fr(1))]))], r=("T", 1, None, [(("q", 5), Fr(1))]),
+                role="independent")
+    z = (X.Q(0) - X.Q(5)) * X.power(X.Q(3) - X.Q(5), -1)
+
+    def law(planted):
+        ctx = R.Context(tr)
+        ctx.premises = {**ctx.premises, 1: (z,)}
+        if planted:                                            # 1 + [z <= 0] / 100
+            a = X.F("abs", z)
+            ctx.sol[1] = (X.ONE + X.number(Fr(1, 100)) * (a - z) / (X.number(2) * a)) * ctx.sol[1]
+            ctx.e = ctx.sol[1]
+        return R.check(tr, rng=np.random.default_rng(1), ctx=ctx)["laws"][0]
+    true = law(False)
+    assert true["verdict"] == "pass" and true["fails"] == 0 and true["outside"] > 0 and true["outside_misses"] == 0
+    wrong = law(True)
+    assert wrong["verdict"] == R.OUTSIDE_MISS and wrong["fails"] == 0 and wrong["outside_misses"] > 0
 
 
 def test_a_point_past_the_reflected_solutions_zero_is_not_on_it(monkeypatch):
@@ -396,10 +537,12 @@ def test_a_point_past_the_reflected_solutions_zero_is_not_on_it(monkeypatch):
     the root form dy/dt = +sqrt(q4 y) of the solver's solution at the reflected time, misses there; the law's own
     formula holds on both branches. Without that residual the law still does not pass: the value check finds the
     solution through the start at the formula's coefficient reaching the root 0 before t, past which the squared
-    law's solution is not unique, so it decides nothing there (undecided)."""
+    law's solution is not unique, so it decides nothing there (undecided). The law's own formula passes with none of
+    its points outside: it serves both branches, so the derivation records no premise on the base it inverted
+    (derive._both_branches), and the checks read the reflected points."""
     tr = _param_law([(Fr(1), Fr(0), ("T", 1, None, [(("q", 4), Fr(1))]))], Fr(2))
     law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
-    assert law["verdict"] == "pass" and law["checks"]["inverse (other branch)"][0] > 0
+    assert law["verdict"] == "pass" and law["outside"] == 0 and law["checks"]["inverse (other branch)"][0] > 0
     ctx = R.Context(tr)
     ctx.sol[4] = X.number(4) * X.power(X.sqrt(X.Q(0)) + X.sqrt(X.Q(3)), 2) * X.power(X.Q(1), -2)
     ctx.e = ctx.sol[4]
@@ -416,11 +559,15 @@ def test_a_coefficient_no_value_of_which_reaches_the_point_is_counted_apart(monk
     at every point, also where y - q5 and q3 - q5 differ in sign. No value of q4 puts such a point on the solution
     through the start, which cannot pass y = q5 (the rate is infinite there): those points are counted apart (no
     coefficient value), not failed, and the law passes; a formula solved from another start fails. Without the
-    existence test those points fail."""
+    existence test those points fail. The derivation took (y - q5) / (q3 - q5) > 0 where it inverted the square, so
+    with its premises those points are outside them; the checks after the first read them without that premise."""
     d = {"y": ("q", 0), "t": ("q", 1), "p": Fr(1), "r": ("T", 1, None, [(("q", 5), Fr(1))]), "param": ("q", 4),
          "terms": [(Fr(-1), Fr(0), ("T", 1, None, [(("q", 4), Fr(1))]))], "regime": "real", "tanh": False,
          "y0": ("q", 3), "t0": None}
     tr = ("R1", ("q", 4), "parameter", d)
+    law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
+    assert law["verdict"] == "pass" and law["outside"] > 0 and R.NO_COEFFICIENT not in law["past"]
+    _without_root_premises(monkeypatch)
     law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
     assert law["verdict"] == "pass" and law["past"].get(R.NO_COEFFICIENT, 0) > 0
     assert law["checks"]["integrated value"][0] > 0
@@ -497,7 +644,11 @@ def _cancelling_reflection():
 
 
 def test_a_reflected_point_holds_within_its_own_float_floor(monkeypatch):
+    """The point is on the reflected solution, where the derivation's base (q23 - q26) / q24 is negative; the formula
+    serves both branches, so no premise puts it outside (derive._both_branches): it is checked, and holds within its
+    own float floor."""
     tr, ctx, leaves = _cancelling_reflection()
+    assert not ctx.premises
     assert "0.041345380839385173" in str(ctx.sol[20])
     res = R._settle(lambda: R._point(ctx, leaves, only={20})[20])
     assert all(R._ok(c) for c in res)
@@ -1720,10 +1871,11 @@ def test_formulas_through_the_start_pass_where_principal_roots_fail(monkeypatch)
     time from a balance (an intermediate, not drawn from the start on as a time leaf is, and before the start at most
     of those points, which are not checked), once the law has its extra points; solved through the start, no law of
     any of them fails. One draw holds a rate law whose terms of equal exponents cancel (dt/dy = -q2 y + q2 y), which
-    the solver now refuses."""
+    the solver now refuses, and one (row 137, a formula that differs) solves a rate of its restoring force through an
+    odd inverse or a phase, which the solver now refuses too (the generator redraws such a law)."""
     rows = [json.loads(line) for line in START_BRANCH.read_text().splitlines()]
     solve = D._solve
-    counts = {"differs": 0, "refused": 0, "extra": 0}
+    counts = {"differs": 0, "refused": 0, "extra": 0, "restoring force": 0}
     for k, row in enumerate(rows):
         tr = _decode(row["tr"])
         if row["values"] == "refused":
@@ -1731,7 +1883,12 @@ def test_formulas_through_the_start_pass_where_principal_roots_fail(monkeypatch)
                 R.check(tr, rng=np.random.default_rng([11, k]))
             counts["refused"] += 1
             continue
-        new = R.check(tr, rng=np.random.default_rng([11, k]))
+        try:
+            new = R.check(tr, rng=np.random.default_rng([11, k]))
+        except D.Unsolvable as ex:
+            assert "restoring force" in str(ex), (k, ex)
+            counts["restoring force"] += 1
+            continue
         assert new["verdict"] != "fail", (k, [L for L in new["laws"] if L["verdict"] == "fail"])
         if row["values"] == "differs":
             with monkeypatch.context() as m:
@@ -1742,7 +1899,7 @@ def test_formulas_through_the_start_pass_where_principal_roots_fail(monkeypatch)
                     counts["extra"] += 1
             counts["differs"] += 1
             assert old["verdict"] == "fail", (k, old["verdict"])
-    assert (len(rows), counts) == (153, {"differs": 97, "refused": 1, "extra": 2})
+    assert (len(rows), counts) == (153, {"differs": 96, "refused": 1, "extra": 2, "restoring force": 1})
 
 
 def test_like_terms_cancel_and_combine_whatever_they_hold():
@@ -1855,8 +2012,13 @@ def test_a_balance_with_an_overflowing_intermediate_fails():
 def test_a_law_extinct_at_every_sweep_point_is_checked_before_its_extinction(monkeypatch):
     """dy/dt = -10^6 q2 sqrt(y) from q3 reaches 0 at t = 2 sqrt(q3) / (10^6 q2), before every time the sweeps draw, so
     its rate law misses at every point, past extinction. Points closer to the start, before that time, hold: the law
-    is extinction. Without them it is undecided (no point before extinction), not extinction and not a pass."""
+    is extinction. Without them it is undecided (no point before extinction), not extinction and not a pass. With the
+    derivation's premise (it took the inverted base positive) the points past extinction are outside it and the law
+    passes; the checks after the first read them without that premise."""
     tr = _rate1([(Fr(1, 2), Fr(0), ("T", -1, ("c", "exact", Fr(10 ** 6)), [(("q", 2), Fr(1))]))])
+    law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
+    assert law["verdict"] == "pass" and law["outside"] > 0 and law["extinct"] == 0 and law["fails"] == 0
+    _without_root_premises(monkeypatch)
     law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
     assert law["verdict"] == "extinction" and law["checks"]["rate law"][0] > 0 and law["fails"] == 0
     monkeypatch.setattr(R, "EARLY_TRIES", 0)
@@ -1865,10 +2027,14 @@ def test_a_law_extinct_at_every_sweep_point_is_checked_before_its_extinction(mon
     assert law["checks"].get("rate law", [0])[0] == 0 and law["extinct"] > 0
 
 
-def test_a_decay_past_its_extinction_is_extinction_for_the_value_check_too():
+def test_a_decay_past_its_extinction_is_extinction_for_the_value_check_too(monkeypatch):
     """dy/dt = -q2 sqrt(y) from q3: the solution reaches 0 at 2 sqrt(q3) / q2; the formula (sqrt(q3) - q2 q1 / 2)^2
-    rises again after that, and its points there are past extinction for the value check (not fails)."""
+    rises again after that, and its points there are past extinction for the value check (not fails). With the
+    derivation's premise sqrt(q3) - q2 q1 / 2 > 0 they are outside it, and the law passes."""
     tr = _rate1([(Fr(1, 2), Fr(0), ("T", -1, None, [(("q", 2), Fr(1))]))])
+    law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
+    assert law["verdict"] == "pass" and law["outside"] > 0 and law["extinct"] == 0 and law["fails"] == 0
+    _without_root_premises(monkeypatch)
     law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
     assert law["verdict"] == "extinction" and law["fails"] == 0
     assert law["checks"]["integrated value"][0] > 0 and law["extinct"] > law["checks"].get("rate law", [0, 0])[1]
@@ -2061,3 +2227,31 @@ def test_a_formula_below_the_magnitude_bound_where_the_law_has_a_solution_is_und
     out = R.check(tr, rng=np.random.default_rng(2), ctx=ctx)["laws"][0]
     assert out["verdict"] == "undecided" and out["fails"] == 0 and out["holds"] > 0
     assert set(out["undecided"]) == {"small"} and out["undecided"]["small"] > 0
+
+
+@pytest.mark.parametrize("fixed", [True, False])
+def test_a_point_outside_a_laws_sign_premise_is_counted_apart_not_checked(monkeypatch, fixed):
+    """A sign premise the derivation recorded for a law (derive.premises) bounds where the law makes its claim: a point
+    where the premise is real and not positive is not checked for that law and is counted apart (`outside`), and a law
+    with no point inside is unevaluated. A premise that is not real at a point leaves the point to the law's own
+    evaluation. The control checks every point regardless of the premise."""
+    if not fixed:
+        monkeypatch.setattr(R, "_outside", lambda ctx, q, env: False)
+    tr, e = D.sample(np.random.default_rng([41, 8]))[:2]      # one law, a balance
+
+    def law0(premise):
+        ctx = R.Context(tr, e)
+        ctx.premises = {0: [premise]} if premise is not None else {}
+        r = R.check(tr, e, rng=np.random.default_rng([6, 8]), ctx=ctx)
+        return next(L for L in r["laws"] if L["q"] == 0)
+    free = law0(None)
+    assert free["verdict"] == "pass" and free["outside"] == 0
+    half = law0(X.Q(R.Context(tr, e).leaves[0]) - X.number(1))      # a leaf above 1: about half the points
+    never = law0(X.number(-1))
+    unreal = law0(X.number(-1) ** Fr(1, 2))
+    assert unreal["verdict"] == "pass" and unreal["outside"] == 0 and unreal["points"] == free["points"]
+    if fixed:
+        assert half["verdict"] == "pass" and half["outside"] > 0 and half["points"] >= 16
+        assert never["verdict"] == "unevaluated" and never["points"] == 0 and never["outside"] > 0
+    else:
+        assert never["verdict"] == "pass" and never["outside"] == 0

@@ -382,6 +382,6 @@ def sample(rng, params=None, n_names=17, **kw):
     g = D.Gen(rng, **kw)
     D.LAST["gen"] = g
     tr, _ = draw(g, params)
-    e = D.execute(tr)
+    e = D.premised(tr)
     names = D.name_quantities(rng, tr, e, n_names)
     return tr, e, X.prefix(e, names), names
