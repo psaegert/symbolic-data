@@ -802,7 +802,8 @@ class CyclicElimination(RecursionError):
 
 # The generator's deliberate refusals of a draw: the catalog redraws them as "generator refused <name>". Any other
 # exception that escapes sample() is unexpected, redrawn as "generator error <name>" and counted apart.
-REFUSED = (Unsolvable, X.NotIsolable, X.ExpressionTooLarge, X.NumberTooLarge, CyclicElimination)
+REFUSED = (Unsolvable, X.NotIsolable, X.ExpressionTooLarge, X.NumberTooLarge, CyclicElimination,
+           ZeroDivisionError)   # a division by an exact zero while solving: unsolvable, as in Gen.rate1/rate2
 
 
 PHASE = {"atan", "asin", "asinh", "acosh", "atanh"}     # outer functions whose integration constant is written as a phase
@@ -1617,9 +1618,13 @@ def _root_premises(q, roots):
     on both sides and keeps the sign; with an even one (b = z^(1/2), z^(3/2)) it is not real for z < 0, a limit of the
     formula's domain, not a lost sign. A z the isolation reached through a function that is not one-to-one (asin of
     sin, an even power's root, abs) is not recorded (expr._root): z <= 0 may mark where that inverse took the wrong
-    branch, which a premise would hide, so the law is checked there as everywhere else. A z known positive (expr.positive, its quantities not taken as positive on its
-    account) is no premise; a sum is never known positive, so a sum of positive quantities is recorded, and it holds
-    wherever its leaves are positive."""
+    branch, which a premise would hide, so the law is checked there as everywhere else. That covers inverses taken
+    inside one isolation only: a function that is not one-to-one applied forward, written into the law's right-hand
+    side by its own construction (a time formula from an asin, atan or acosh row whose time side is t^(1/2) or
+    t^(-1/2)), can still feed a root premise; that is a limit of the formula's domain rather than a lost branch, and
+    a miss it hid would show as the law's outside_misses, which keep the law from passing. A z known positive
+    (expr.positive, its quantities not taken as positive on its account) is no premise; a sum is never known
+    positive, so a sum of positive quantities is recorded, and it holds wherever its leaves are positive."""
     asked, X.ASKED = X.ASKED, None
     try:
         ASSUME["roots"].extend((q, z) for z in roots if not X.positive(z.n))

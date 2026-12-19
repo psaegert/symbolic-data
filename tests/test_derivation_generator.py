@@ -378,7 +378,9 @@ def test_a_sign_read_from_written_signs_is_a_premise_only_where_reversing_it_cha
 
 def test_the_flip_test_raises_an_error_it_does_not_name(monkeypatch):
     """The flip test reads only a refusal the generator names (REFUSED) as "no law under the other assumption". Any
-    other exception is a generator error and is raised: read as an answer, it would make a premise of a crash."""
+    other exception is a generator error and is raised: read as an answer, it would make a premise of a crash. A
+    division by an exact zero while solving is such a refusal, as the solver's own rows (Gen.rate1, Gen.rate2) and the
+    checker's solver read it."""
     tr = _bound(845)
     base = D.execute(tr)
 
@@ -391,6 +393,11 @@ def test_the_flip_test_raises_an_error_it_does_not_name(monkeypatch):
     def refused(*a, **k):
         raise D.Unsolvable("planted")
     monkeypatch.setattr(D, "execute", refused)
+    assert D._changes(tr, base, flip=0) is True
+
+    def divided_by_zero(*a, **k):
+        raise ZeroDivisionError("planted")
+    monkeypatch.setattr(D, "execute", divided_by_zero)
     assert D._changes(tr, base, flip=0) is True
 
 
