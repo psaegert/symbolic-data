@@ -217,8 +217,8 @@ def test_a_planted_error_inside_the_root_premise_fails(i, q):
     """The root premise z > 0 puts a law's points on the branch it excludes outside the law, so an error there is not
     seen; an error on the branch it keeps still is. Laws with a z > 0 premise that excludes some of the checker's
     points: an order-1 law solved for its dependent quantity (i = 93, 367) and a balance solved for its subject (70).
-    Each passes with points outside, where its formula misses at none (outside_misses: a decay past its extinction
-    is counted apart); its formula scaled by 101/100 fails at every point inside, with the same points outside."""
+    Each passes with points outside, where its formula misses at none (outside_misses); its formula scaled by 101/100
+    fails at every point inside, with the same points outside."""
     tr, e = D.sample(np.random.default_rng([DRAW, i]))[:2]
     law = next(L for L in R.check(tr, e, rng=np.random.default_rng([CHECK, i]))["laws"] if L["q"] == q)
     assert law["verdict"] == "pass" and law["outside"] > 0 and law["outside_misses"] == 0
@@ -675,14 +675,16 @@ def test_a_bernoulli_law_past_its_blow_up_is_outside_its_premise(monkeypatch, pr
 @pytest.mark.parametrize("premise", [True, False])
 def test_a_bernoulli_decay_past_its_extinction_is_outside_its_premise(monkeypatch, premise):
     """dy/dt = -q2 y - q5 y^(1/2) from y0 = q3 reaches 0 at a finite time; past it z = y^(1/2) < 0 and y = z^2 rises
-    again. Those points were counted apart as extinction; with the premise z > 0 they are outside it, and the law
-    passes on the points before."""
+    again, where the solution rests at 0. Without the premise z > 0 those points are counted apart as extinction; with
+    it they are outside it, where the formula's misses of the rate law count (a solution through the start exists
+    there, the rest state), named for why: the law holds on the points before and misses outside a premise."""
     tr = _bernoulli([(Fr(1), Fr(0), _term(-1, 2)), (Fr(1, 2), Fr(0), _term(-1, 5))], y0=("q", 3))
     if not premise:
         _no_root_premises(monkeypatch)
     law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
     if premise:
-        assert law["verdict"] == "pass" and law["outside"] > 0 and law["extinct"] == 0
+        assert law["verdict"] == R.OUTSIDE_MISS and law["outside"] > 0 and law["extinct"] == 0 and law["fails"] == 0
+        assert law["holds"] > 0 and set(law["outside_checks"]) == {R.RESTS}
     else:
         assert law["verdict"] == "extinction" and law["extinct"] > 0 and law["outside"] == 0
 
@@ -715,17 +717,22 @@ def test_a_single_term_rate_past_the_zero_of_its_integral_is_outside_its_premise
         monkeypatch, premise, p, sign, control):
     """dy/dt = -q2 y^(1/2) from y0 = q3 reaches 0 at a finite time; past it z = y^(1/2) < 0 and y = z^2 rises again.
     dy/dt = q2 y^(3/2) blows up at a finite time; past it z = y^(-1/2) < 0 and y = z^(-2) is no solution: its rate is
-    -q2 y^(3/2). The derivation took z > 0 when it inverted; with that premise, those points are outside it and the
-    law passes on the points before, with no miss outside counted: past the blow-up the rate law misses, but no
-    solution through the start continues there (the value check reads past blow-up). Without the premise, they are
-    checked: counted apart as extinction, or failing."""
+    -q2 y^(3/2). The derivation took z > 0 when it inverted; with that premise, those points are outside it. Past the
+    blow-up the rate law misses, but no solution through the start continues there (the value check reads past
+    blow-up): no miss outside is counted, and the law passes on the points before. Past the extinction a solution
+    continues, the rest state at 0, which the formula leaves: its misses of the rate law count, named for why, and the
+    law misses outside a premise. Without the premise, those points are checked: counted apart as extinction, or
+    failing."""
     tr = _rate(p, sign)
     if not premise:
         _no_root_premises(monkeypatch)
     law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
-    if premise:
+    if premise and control == "fail":
         assert law["verdict"] == "pass" and law["outside"] > 0 and law["extinct"] == 0 and law["fails"] == 0
         assert law["outside_misses"] == 0
+    elif premise:
+        assert law["verdict"] == R.OUTSIDE_MISS and law["outside"] > 0 and law["extinct"] == 0 and law["fails"] == 0
+        assert law["holds"] > 0 and set(law["outside_checks"]) == {R.RESTS}
     else:
         assert law["verdict"] == control and law["outside"] == 0
 

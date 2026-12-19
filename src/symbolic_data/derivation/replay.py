@@ -730,7 +730,7 @@ def rule_rate1(ctx, q, node, env):
     ysol = ctx.sol[q] if role == "dependent" else ctx.ysol.get(q)
     if not _holds(law[1], law[2]) and ysol is not None and not D.phase_start(d) and _reaches(d) and \
             _extinct(ysol, d, env, rv, t0):
-        law = ("rate law past extinction",) + law[1:]
+        law = (RATE_EXTINCT,) + law[1:]
     out = [law]
     if role == "parameter":
         out.append(_inverse(ctx, q, d, env, yv, tv))
@@ -747,6 +747,8 @@ def rule_rate1(ctx, q, node, env):
 
 VALUE = "integrated value"
 RATE_LAW = "rate law"
+RATE_EXTINCT = RATE_LAW + " past extinction"   # a rate-law miss past the time the formula reaches its reference
+RESTS = RATE_EXTINCT + ": the solution rests at its reference state, the formula does not"   # one outside a premise
 NO_SOLUTION = (VALUE + " past blow-up", VALUE + " past domain end")   # the integrator finds that the
 #                                                                       solution through the start ended before t
 PATH_DPS = 50      # digits of the path integrals (their inputs keep the digits they were computed at)
@@ -1654,12 +1656,15 @@ def _misses_outside(ctx, q, leaves):
     check), on a step budget of their own (ctx.outside_budget), so the law's budget is unchanged; no point is drawn.
     A premise that puts misses outside either marks where the law makes no claim or hides a wrong formula (asin's
     branch, its square taken); the count (outside_misses) keeps the law from passing (_verdict), and the misses are
-    read. Misses count apart as at a point inside (a value check past the solution's end, _apart; a rate-law miss past
-    the extinction, _extinct), and a rate-law miss also where the point's value check reads past a blow-up or the
-    domain's end (_claimed): no solution through the law's start continues to the point, so the law claims
-    nothing there, and the formula's continuation (y = z^(-2) past the blow-up of dy/dt = q2 y^(3/2), which follows
-    dy/dt = -q2 y^(3/2)) is not its solution. Past a branch point solutions through the start do exist, not unique
-    but each bound by the rate law, so a rate-law miss there counts."""
+    read. A miss is set apart only where no solution through the law's start continues to the point: a value check
+    past the solution's end (_apart), and the rate law where the point's value check reads past a blow-up or the
+    domain's end (_claimed), so that the law claims nothing there and the formula's continuation (y = z^(-2) past
+    the blow-up of dy/dt = q2 y^(3/2), which follows dy/dt = -q2 y^(3/2)) is not its solution. Every other miss
+    counts. Past a branch point solutions through the start exist, not unique but each bound by the rate law. Past
+    an extinction one exists too, the rest state y = r (unique forward for a decay, dy/dt = -k sqrt(y)), and a
+    formula that leaves it, (sqrt(y0) - k t / 2)^2 rising again, misses the rate law there: that miss counts here,
+    named for why (RESTS, _resting), though inside the premises it is counted apart (_extinct). Returns the names
+    of the checks that miss at the point (empty where none does)."""
     premises, ctx.premises = ctx.premises, {**ctx.premises, q: ()}
     budget, ctx.budget = ctx.budget, ctx.outside_budget
     try:
@@ -1672,8 +1677,16 @@ def _misses_outside(ctx, q, leaves):
     finally:
         ctx.premises, ctx.budget = premises, budget
     rec = _rec(q, "", "")
-    _record(rec, _claimed(res))
-    return int(rec["fails"] > 0)
+    _record(rec, _resting(_claimed(res)))
+    return sorted(name for name, (_, fails) in rec["checks"].items() if fails)
+
+
+def _resting(res):
+    """A rate-law miss past the extinction, at a point outside a premise: counted, named for why (RESTS)
+    (_misses_outside), where inside the premises it is counted apart (_record)."""
+    if isinstance(res, list):
+        return [(RESTS,) + c[1:] if c[0] == RATE_EXTINCT else c for c in res]
+    return res
 
 
 def _claimed(res):
@@ -1682,7 +1695,7 @@ def _claimed(res):
     or leaves its domain: VALUE past blow-up / domain end, the integrator's own finding). Never by a branch point, a
     point no solution reaches for another reason (NEVER_REACHED, NO_COEFFICIENT), or a premise alone."""
     if isinstance(res, list) and any(c[0] in NO_SOLUTION for c in res):
-        return [c for c in res if c[0] != RATE_LAW]
+        return [c for c in res if c[0] not in (RATE_LAW, RATE_EXTINCT)]
     return res
 
 
@@ -2019,7 +2032,10 @@ def _check(tr, e, rng, min_points, max_points, extra_points, side_points, side_t
                 res = _tied(res)
                 _record(laws[q], res)
                 if res == OUTSIDE:
-                    laws[q]["outside_misses"] += _misses_outside(ctx, q, leaves)
+                    missed = _misses_outside(ctx, q, leaves)
+                    laws[q]["outside_misses"] += bool(missed)
+                    for name in missed:
+                        _count(laws[q]["outside_checks"], name)
                 if q in sides:
                     side_tried[q][sides[q]] += 1
                     side_count[q][sides[q]] += isinstance(res, list)
@@ -2089,7 +2105,7 @@ VERDICTS = ("fail", OUTSIDE_MISS, "undecided", "no real point", "unevaluated", "
 
 def _rec(q, kind, role):
     return {"q": q, "kind": kind, "role": role, "points": 0, "holds": 0, "fails": 0, "extinct": 0, "skipped": 0,
-            "own": 0, "large": 0, "pole": 0, "tie": 0, "before": 0, "outside": 0, "outside_misses": 0, "float": 0, "worst": 0.0, "checks": {}, "undecided": {}, "premise": {}, "past": {}}
+            "own": 0, "large": 0, "pole": 0, "tie": 0, "before": 0, "outside": 0, "outside_misses": 0, "outside_checks": {}, "float": 0, "worst": 0.0, "checks": {}, "undecided": {}, "premise": {}, "past": {}}
 
 
 def _count(d, key):
@@ -2155,9 +2171,10 @@ def _record(rec, results):
 
 def _verdict(rec):
     """fail: a check misses at an evaluated point; misses outside a premise (OUTSIDE_MISS): none misses, but the law's
-    formula misses at a point its derivation's premises put outside (outside_misses, _misses_outside), which marks
-    either where the law makes no claim (a domain limit, a branch point, a tie) or a wrong formula a premise hides, so
-    the law does not pass and is counted apart, to be read; undecided: none misses, but one is not decided at a point
+    formula misses at a point its derivation's premises put outside (outside_misses, _misses_outside; the checks that
+    miss there, outside_checks), which marks either where the law makes no claim (a domain limit, a branch point, a
+    tie), where the system continues in a way the formula does not describe (past an extinction, RESTS), or a wrong
+    formula a premise hides, so the law does not pass and is counted apart, to be read; undecided: none misses, but one is not decided at a point
     (a miss beyond 2^MAG_MAX, the step budget spent, a value check the path does not decide), so the law does not
     pass; extinction: every miss is past its extinction time and the rate law holds at other points (with none there,
     even after points drawn before the extinction time, check's early points, the law is undecided); pass: it holds at

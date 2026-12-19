@@ -316,13 +316,16 @@ def _without_root_premises(monkeypatch):
 
 
 def test_a_decay_continued_past_zero_is_extinction_not_failure(monkeypatch):
-    """dy/dt = -k sqrt(y) from y0 reaches zero at t = 2 sqrt(y0) / k; its solution (sqrt(y0) - k t / 2)^2 rises again
-    after that. The derivation took sqrt(y0) - k t / 2 > 0 where it inverted the square root, so the points past that
-    time are outside its premises and the law passes. Without that premise the misses lie past that time, so the law
-    is extinction, and holds before it."""
+    """dy/dt = -k sqrt(y) from y0 reaches zero at t = 2 sqrt(y0) / k; the formula (sqrt(y0) - k t / 2)^2 rises again
+    after that, where the solution rests at zero. The derivation took sqrt(y0) - k t / 2 > 0 where it inverted the
+    square root, so the points past that time are outside its premises; the formula misses the rate law there, where
+    a solution through the start exists (the rest state), so those misses count, named for why, and the law misses
+    outside a premise. Without that premise the misses lie past that time inside the law's premises, so the law is
+    extinction, and holds before it."""
     tr = _rate1([(Fr(1, 2), Fr(0), ("T", -1, None, [(("q", 2), Fr(1))]))])
     law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
-    assert law["verdict"] == "pass" and law["outside"] > 0 and law["extinct"] == 0 and law["fails"] == 0
+    assert law["verdict"] == R.OUTSIDE_MISS and law["outside"] > 0 and law["extinct"] == 0 and law["fails"] == 0
+    assert law["holds"] > 0 and law["outside_misses"] > 0 and set(law["outside_checks"]) == {R.RESTS}
     _without_root_premises(monkeypatch)
     law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
     assert law["verdict"] == "extinction" and law["extinct"] > 0 and law["holds"] > 0 and law["fails"] == 0
@@ -495,8 +498,9 @@ def test_only_the_integrators_end_of_the_solution_sets_a_rate_law_miss_apart():
                          (R.VALUE + " past branch", False), (R.VALUE + " past extinction", False),
                          (R.VALUE + " past " + R.NEVER_REACHED, False), (R.VALUE + " past " + R.NO_COEFFICIENT, False),
                          (R.VALUE, False)]:
-        res = [rate, start, (value, one, one)]
-        assert R._claimed(res) == ([start, (value, one, one)] if apart else res), value
+        for law in (rate, (R.RATE_EXTINCT, one, one)):
+            res = [law, start, (value, one, one)]
+            assert R._claimed(res) == ([start, (value, one, one)] if apart else res), value
     res = [rate, start, (R.VALUE, "branch point")]
     assert R._claimed(res) == res
     assert R._claimed([rate, start]) == [rate, start]
@@ -2009,15 +2013,33 @@ def test_a_balance_with_an_overflowing_intermediate_fails():
         assert law["verdict"] == "fail" and law["checks"]["balance"][1] > 0, law
 
 
+def test_an_error_before_the_extinction_fails_as_an_ordinary_miss():
+    """dy/dt = -q2 sqrt(y) from q3, with the derivation's premise sqrt(q3) - q2 q1 / 2 > 0: a formula wrong by 1 %
+    only before the extinction, where the premise holds (a planted error), fails there as any wrong formula does,
+    the rate law missing inside the premise: not counted apart as extinction, and not taken for a miss outside a
+    premise."""
+    tr = _rate1([(Fr(1, 2), Fr(0), ("T", -1, None, [(("q", 2), Fr(1))]))])
+    ctx = R.Context(tr)
+    (z,) = ctx.premises[0]
+    a = X.F("abs", z)
+    ctx.sol[0] = (X.ONE + X.number(Fr(1, 100)) * (a + z) / (X.number(2) * a)) * ctx.sol[0]   # 1 + [z > 0] / 100
+    ctx.e = ctx.sol[0]
+    law = R.check(tr, rng=np.random.default_rng(1), ctx=ctx)["laws"][0]
+    assert law["verdict"] == "fail" and law["checks"]["rate law"][1] > 0 and law["extinct"] == 0
+    assert law["checks"]["rate law"][1] == law["points"]
+
+
 def test_a_law_extinct_at_every_sweep_point_is_checked_before_its_extinction(monkeypatch):
     """dy/dt = -10^6 q2 sqrt(y) from q3 reaches 0 at t = 2 sqrt(q3) / (10^6 q2), before every time the sweeps draw, so
     its rate law misses at every point, past extinction. Points closer to the start, before that time, hold: the law
     is extinction. Without them it is undecided (no point before extinction), not extinction and not a pass. With the
-    derivation's premise (it took the inverted base positive) the points past extinction are outside it and the law
-    passes; the checks after the first read them without that premise."""
+    derivation's premise (it took the inverted base positive) the points past extinction are outside it, where the
+    formula's misses of the rate law count (the solution rests at zero): the law misses outside a premise; the checks
+    after the first read them without that premise."""
     tr = _rate1([(Fr(1, 2), Fr(0), ("T", -1, ("c", "exact", Fr(10 ** 6)), [(("q", 2), Fr(1))]))])
     law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
-    assert law["verdict"] == "pass" and law["outside"] > 0 and law["extinct"] == 0 and law["fails"] == 0
+    assert law["verdict"] == R.OUTSIDE_MISS and law["outside"] > 0 and law["extinct"] == 0 and law["fails"] == 0
+    assert set(law["outside_checks"]) == {R.RESTS}
     _without_root_premises(monkeypatch)
     law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
     assert law["verdict"] == "extinction" and law["checks"]["rate law"][0] > 0 and law["fails"] == 0
@@ -2030,10 +2052,12 @@ def test_a_law_extinct_at_every_sweep_point_is_checked_before_its_extinction(mon
 def test_a_decay_past_its_extinction_is_extinction_for_the_value_check_too(monkeypatch):
     """dy/dt = -q2 sqrt(y) from q3: the solution reaches 0 at 2 sqrt(q3) / q2; the formula (sqrt(q3) - q2 q1 / 2)^2
     rises again after that, and its points there are past extinction for the value check (not fails). With the
-    derivation's premise sqrt(q3) - q2 q1 / 2 > 0 they are outside it, and the law passes."""
+    derivation's premise sqrt(q3) - q2 q1 / 2 > 0 they are outside it; there the value check past extinction stays
+    apart and only the rate law's misses count (the solution rests at zero, the formula does not)."""
     tr = _rate1([(Fr(1, 2), Fr(0), ("T", -1, None, [(("q", 2), Fr(1))]))])
     law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
-    assert law["verdict"] == "pass" and law["outside"] > 0 and law["extinct"] == 0 and law["fails"] == 0
+    assert law["verdict"] == R.OUTSIDE_MISS and law["outside"] > 0 and law["extinct"] == 0 and law["fails"] == 0
+    assert set(law["outside_checks"]) == {R.RESTS}
     _without_root_premises(monkeypatch)
     law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
     assert law["verdict"] == "extinction" and law["fails"] == 0

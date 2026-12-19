@@ -371,13 +371,18 @@ the law makes no claim there. A point where a sign premise of the law (see the g
 and not positive is likewise not checked for that law and is counted apart (`outside`); a premise that is not real at
 the point leaves the point to the law's own evaluation, which finds the law not real there. At each `outside` point
 the law's checks are also run with its premises set aside, on a step budget of their own, and a point where the
-formula misses is counted (`outside_misses`). Misses count apart there as they do inside the premises, and a
-rate-law miss also where the point's value check finds that the solution through the start blows up or leaves its
-domain before the point: no solution through the start continues there, so the law claims nothing, and the formula's
-continuation is not its solution. Past a branch point solutions through the start do exist (not unique, each bound by
-the rate law), so a rate-law miss there counts. A miss that counts marks either where the law makes no claim (a limit
-of its domain, a branch point, a tie) or a wrong formula that a premise hides, so a law with any is not `pass` but
-`misses outside a premise`, counted apart. A law with no point inside its premises is unevaluated. Every law is evaluated at 16 points or more where it is
+formula misses is counted (`outside_misses`, with the checks that miss in `outside_checks`). A miss there is set
+apart only where no solution through the start continues to the point: a value check past the solution's end, and a
+rate-law miss where the point's value check finds that the solution through the start blows up or leaves its domain
+before the point, so the law claims nothing there and the formula's continuation is not its solution. Every other
+miss counts. Past a branch point solutions through the start exist (not unique, each bound by the rate law). Past an
+extinction one exists too, the rest state at the reference (unique forward for a decay such as dy/dt = -k sqrt(y)),
+and a formula that rises again past it misses the rate law: outside a premise that miss counts, named
+`rate law past extinction: the solution rests at its reference state, the formula does not`, while inside the
+premises it is counted apart as extinction. A miss that counts marks where the law makes no claim (a limit of its
+domain, a branch point, a tie), where the system continues in a way the formula does not describe (past an
+extinction), or a wrong formula that a premise hides, so a law with any is not `pass` but `misses outside a premise`,
+counted apart. A law with no point inside its premises is unevaluated. Every law is evaluated at 16 points or more where it is
 real at all: up to 32 sweeps of all laws, then up to 1,000 wide points for each law still short.
 
 An order-1 law whose start-against-reference sign (y0 - r) was unknown when it was solved needs 4 points on each side
