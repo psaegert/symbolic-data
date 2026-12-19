@@ -389,23 +389,34 @@ def test_an_ill_conditioned_inverse_is_judged_by_its_backward_error(monkeypatch)
 
 def test_an_even_rate_inverse_holds_on_the_reflected_solution(monkeypatch):
     """(dy/dt)^2 = q4 q5 + q6 has two solutions through the start, q3 + t sqrt(q4 q5 + q6) and its reflection in time,
-    q3 - t sqrt(...); the parameter's formula (in (y - q3)^2) serves both. The derivation took the first ((y - q3) / t
-    > 0 where it inverted the square root), so points on the reflection are outside its premises. Without that
-    premise, points on the reflected one hold there (counted apart); without the reflection they miss; a parameter
-    solved from another start misses on both."""
+    q3 - t sqrt(...); the parameter's formula (in (y - q3)^2) serves both. The derivation took the first, inverting the
+    square root with (y - q3) / t as its base, but records no premise on that base (derive._both_branches): its points
+    of negative base are on the reflection, where the law and the formula both hold. They are checked, and hold there
+    (counted as "inverse (other branch)"); without the reflection they miss; a parameter solved from another start
+    misses on both."""
     tr = _param_law([(Fr(0), Fr(0), ("T", 1, None, [(("q", 4), Fr(1)), (("q", 5), Fr(1))])),
                      (Fr(0), Fr(0), ("T", 1, None, [(("q", 6), Fr(1))]))], Fr(2))
+    assert not R.Context(tr).premises
     law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
-    assert law["verdict"] == "pass" and law["outside"] > 0 and "inverse (other branch)" not in law["checks"]
-    _without_root_premises(monkeypatch)
-    law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
-    assert law["verdict"] == "pass" and law["checks"]["inverse (other branch)"][0] > 0
+    assert law["verdict"] == "pass" and law["outside"] == 0 and law["checks"]["inverse (other branch)"][0] > 0
     other = R.check(tr, rng=np.random.default_rng(1), ctx=_from_another_start(tr))["laws"][0]
     assert other["verdict"] == "fail" and other["checks"]["inverse"][1] > 0
 
     monkeypatch.setattr(R, "_reflection", lambda *a, **kw: None)
     law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
     assert law["verdict"] == "fail" and law["checks"]["inverse"][1] > 0
+
+
+def test_a_non_autonomous_even_rate_law_keeps_its_root_premise():
+    """(dy/dt)^2 = q4 q5 t has two solutions through the start too, q3 +- (2/3) sqrt(q4 q5) t^(3/2), and the
+    parameter's formula serves both, but the other one is not the reflection in time (the right-hand side holds t),
+    which is all the checker reads of it. Its points would be held against the solver's solution and miss, so the
+    derivation keeps its premise on the base it inverted (derive._both_branches) and they stay outside: lost coverage,
+    counted as the law's outside points."""
+    tr = _param_law([(Fr(0), Fr(1), ("T", 1, None, [(("q", 4), Fr(1)), (("q", 5), Fr(1))]))], Fr(2))
+    assert R.Context(tr).premises.get(4)
+    law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
+    assert law["verdict"] != "fail" and law["outside"] > 0 and "inverse (other branch)" not in law["checks"]
 
 
 def test_a_point_past_the_reflected_solutions_zero_is_not_on_it(monkeypatch):
@@ -415,15 +426,12 @@ def test_a_point_past_the_reflected_solutions_zero_is_not_on_it(monkeypatch):
     the root form dy/dt = +sqrt(q4 y) of the solver's solution at the reflected time, misses there; the law's own
     formula holds on both branches. Without that residual the law still does not pass: the value check finds the
     solution through the start at the formula's coefficient reaching the root 0 before t, past which the squared
-    law's solution is not unique, so it decides nothing there (undecided). The derivation took the solution's own
-    branch where it inverted the square roots, so with its premises the reflected points are outside them and the
-    law passes; the checks above read them without those premises."""
+    law's solution is not unique, so it decides nothing there (undecided). The law's own formula passes with none of
+    its points outside: it serves both branches, so the derivation records no premise on the base it inverted
+    (derive._both_branches), and the checks read the reflected points."""
     tr = _param_law([(Fr(1), Fr(0), ("T", 1, None, [(("q", 4), Fr(1))]))], Fr(2))
     law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
-    assert law["verdict"] == "pass" and law["outside"] > 0 and "inverse (other branch)" not in law["checks"]
-    _without_root_premises(monkeypatch)
-    law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
-    assert law["verdict"] == "pass" and law["checks"]["inverse (other branch)"][0] > 0
+    assert law["verdict"] == "pass" and law["outside"] == 0 and law["checks"]["inverse (other branch)"][0] > 0
     ctx = R.Context(tr)
     ctx.sol[4] = X.number(4) * X.power(X.sqrt(X.Q(0)) + X.sqrt(X.Q(3)), 2) * X.power(X.Q(1), -2)
     ctx.e = ctx.sol[4]
@@ -525,12 +533,11 @@ def _cancelling_reflection():
 
 
 def test_a_reflected_point_holds_within_its_own_float_floor(monkeypatch):
-    """The point is on the reflected solution, outside the derivation's premise (q23 - q26) / q24 > 0; without that
-    premise it is checked, and holds within its own float floor."""
+    """The point is on the reflected solution, where the derivation's base (q23 - q26) / q24 is negative; the formula
+    serves both branches, so no premise puts it outside (derive._both_branches): it is checked, and holds within its
+    own float floor."""
     tr, ctx, leaves = _cancelling_reflection()
-    assert R._settle(lambda: R._point(ctx, leaves, only={20})[20]) == R.OUTSIDE
-    _without_root_premises(monkeypatch)
-    tr, ctx, leaves = _cancelling_reflection()
+    assert not ctx.premises
     assert "0.041345380839385173" in str(ctx.sol[20])
     res = R._settle(lambda: R._point(ctx, leaves, only={20})[20])
     assert all(R._ok(c) for c in res)

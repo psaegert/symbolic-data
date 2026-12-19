@@ -1348,7 +1348,10 @@ def _sign_open(base):
 
 def premises(tr, info=None):
     """The draw's sign assumptions that its laws need, as premises: {law's quantity: [E, ...]}, each E > 0 where the
-    law holds as written. A law rests on an assumption where it reads a coefficient's sign from its terms' written
+    derivation's assumption holds; where one is <= 0 the law as written makes no claim (or none that is unique: past the
+    zero of a squared rate's solution, a branch point), or its formula is another (the checker leaves such points out). One case puts points where the law and its formula both hold outside: the
+    other solution of an order-1 law with an even rate power that is not autonomous, which the checker cannot read
+    (_both_branches). A law rests on an assumption where it reads a coefficient's sign from its terms' written
     signs (_sign: the order-1 integral row, the order-2 case) while a term holds a factor that may be negative in an
     odd or non-integer power (a quantity of X.SIGNED, a function of open sign: _odd_in), the premise being that the
     coefficient has that sign; or where it takes its own quantity as positive while solving for it (expr.positive) and
@@ -1356,7 +1359,9 @@ def premises(tr, info=None):
     premise only where it changes the law: executed again with that one decision reversed (the other sign; the
     quantity taken as possibly negative), the draw gives another formula or none. A law that inverts an even-numerator
     power takes the inverted base z positive (_root_premises: z > 0); that premise has no flip test, since no other
-    formula exists for z < 0. Network readouts, solved when the network is drawn, are not covered. info (a dict), if
+    formula exists for z < 0. It is not recorded where the formula serves both signs of z and the checker reads both
+    (_both_branches), nor past an inverse that took one branch of a function that is not one-to-one (expr._root).
+    Network readouts, solved when the network is drawn, are not covered. info (a dict), if
     given, gets the draw's formula (`e`) and its intermediates' solutions (`memo`) from the same execution."""
     ASSUME.update(on=True, calls=[], flip=None, own=None, law=None, asked=set(), roots=[], marks=[])
     signed, memo = set(), {}
@@ -1526,12 +1531,31 @@ def _ex_law(q, n, memo):
         if X.ASKED is not None and q in X.ASKED:
             ASSUME["asked"].add(q)
         X.ASKED = None
-        if ASSUME["on"]:
+        if ASSUME["on"] and not _both_branches(n):
             _root_premises(q, roots)
         ASSUME["law"] = None
         if own:
             X.SIGNED.discard(q)
     return e
+
+
+def _both_branches(n):
+    """Does the law's solved formula serve both solutions through its start, so that a root premise would put points
+    where the law and the formula both hold outside it? An order-1 law with an even rate power ((dy/dt)^k = RHS, k of
+    even numerator) has two, of either sign of dy/dt; the solver takes the positive root, and a parameter solved
+    through it is even in the inverted base z (b = z^2), which on the other solution is -z: z <= 0 there is no lost
+    sign but the other solution. Where the law is autonomous (no t on its right-hand side), the other solution is the
+    solver's reflected in time, which the checker reads (replay._reflection: "inverse (other branch)"), so the law
+    records no root premise and is checked on both. Where it is not, the checker has no reading of the other solution
+    (it is not the reflection): its points would be held against the solver's solution and miss, so the premise is
+    kept and those points stay outside (counted as the law's outside points; lost coverage, not a hidden error). A law
+    solved for its dependent quantity keeps its root premise too: its formula is the solver's solution alone, and its
+    z <= 0 lie past that solution's zero, a branch point past which the squared law's solution through the start is
+    not unique."""
+    if n[0] != "R1" or n[2] != "parameter":
+        return False
+    d = n[3]
+    return Fr(d["p"]).numerator % 2 == 0 and all(b == 0 for _, b, _ in d["terms"])
 
 
 def _root_premises(q, roots):
