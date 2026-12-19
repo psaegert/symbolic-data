@@ -350,11 +350,12 @@ def test_a_side_no_positive_input_reaches_is_reported():
     assert law["sides"][-1] == 0 and law["sides_tried"][-1] == 0 and law["sides"][1] >= 16
 
 
-def _param_law(terms, p):
-    """An order-1 law in q0(q1) from q0(0) = q3, solved for the parameter q4."""
-    d = {"y": ("q", 0), "t": ("q", 1), "p": p, "r": None, "terms": terms, "param": ("q", 4), "regime": "real",
+def _param_law(terms, p, param=4):
+    """An order-1 law in q0(q1) from q0(0) = q3 (a phase q3 where its outer function takes one), solved for the
+    parameter q4 (or param)."""
+    d = {"y": ("q", 0), "t": ("q", 1), "p": p, "r": None, "terms": terms, "param": ("q", param), "regime": "real",
          "tanh": False, "y0": ("q", 3), "t0": None}
-    return ("R1", ("q", 4), "parameter", d)
+    return ("R1", ("q", param), "parameter", d)
 
 
 def _from_another_start(tr):
@@ -417,6 +418,21 @@ def test_a_non_autonomous_even_rate_law_keeps_its_root_premise():
     assert R.Context(tr).premises.get(4)
     law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
     assert law["verdict"] != "fail" and law["outside"] > 0 and "inverse (other branch)" not in law["checks"]
+
+
+def test_a_root_the_time_reflection_does_not_flip_keeps_its_premise():
+    """(dy/dt)^2 = q6 - q4 q0^2 with the phase q3, solved for q6: q6 = q4 (q0 / sin(q3 + sqrt(q4) q1))^2 inverts the
+    amplitude z = q0 / sin(q3 + sqrt(q4) q1). The law is autonomous with an even rate power, but z does not change sign
+    under the time reflection (derive._odd_in_time): z <= 0 is not the other solution but where no real q6 fits (the
+    amplitude is never negative, sin is). The law keeps that premise, and its points there are outside, not failed;
+    without it the formula misses there on both branches."""
+    def T(sign, *qs):
+        return ("T", sign, None, [(("q", q), Fr(1)) for q in qs])
+    tr = _param_law([(Fr(2), Fr(0), T(-1, 4)), (Fr(0), Fr(0), T(1, 6))], Fr(2), param=6)
+    (z,) = R.Context(tr).premises[6]
+    assert X.symbols(z) == {0, 1, 3, 4}
+    law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
+    assert law["fails"] == 0 and law["outside"] > 0
 
 
 def test_a_point_past_the_reflected_solutions_zero_is_not_on_it(monkeypatch):

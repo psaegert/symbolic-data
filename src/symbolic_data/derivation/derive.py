@@ -1360,7 +1360,8 @@ def premises(tr, info=None):
     quantity taken as possibly negative), the draw gives another formula or none. A law that inverts an even-numerator
     power takes the inverted base z positive (_root_premises: z > 0); that premise has no flip test, since no other
     formula exists for z < 0. It is not recorded where the formula serves both signs of z and the checker reads both
-    (_both_branches), nor past an inverse that took one branch of a function that is not one-to-one (expr._root).
+    (_both_branches: a z that changes sign under the time reflection, _odd_in_time), nor past an inverse that took one
+    branch of a function that is not one-to-one (expr._root).
     Network readouts, solved when the network is drawn, are not covered. info (a dict), if
     given, gets the draw's formula (`e`) and its intermediates' solutions (`memo`) from the same execution."""
     ASSUME.update(on=True, calls=[], flip=None, own=None, law=None, asked=set(), roots=[], marks=[])
@@ -1538,8 +1539,8 @@ def _ex_law(q, n, memo):
         if X.ASKED is not None and q in X.ASKED:
             ASSUME["asked"].add(q)
         X.ASKED = None
-        if ASSUME["on"] and not _both_branches(n):
-            _root_premises(q, roots)
+        if ASSUME["on"]:
+            _root_premises(q, [z for z in roots if not (_both_branches(n) and _odd_in_time(n, z))])
         ASSUME["law"] = None
         if own:
             X.SIGNED.discard(q)
@@ -1547,22 +1548,53 @@ def _ex_law(q, n, memo):
 
 
 def _both_branches(n):
-    """Does the law's solved formula serve both solutions through its start, so that a root premise would put points
+    """May the law's solved formula serve both solutions through its start, so that a root premise would put points
     where the law and the formula both hold outside it? An order-1 law with an even rate power ((dy/dt)^k = RHS, k of
-    even numerator) has two, of either sign of dy/dt; the solver takes the positive root, and a parameter solved
-    through it is even in the inverted base z (b = z^2), which on the other solution is -z: z <= 0 there is no lost
-    sign but the other solution. Where the law is autonomous (no t on its right-hand side), the other solution is the
-    solver's reflected in time, which the checker reads (replay._reflection: "inverse (other branch)"), so the law
-    records no root premise and is checked on both. Where it is not, the checker has no reading of the other solution
-    (it is not the reflection): its points would be held against the solver's solution and miss, so the premise is
-    kept and those points stay outside (counted as the law's outside points; lost coverage, not a hidden error). A law
-    solved for its dependent quantity keeps its root premise too: its formula is the solver's solution alone, and its
-    z <= 0 lie past that solution's zero, a branch point past which the squared law's solution through the start is
-    not unique."""
+    even numerator) has two, of either sign of dy/dt; the solver takes the positive root. Where the law is autonomous
+    (no t on its right-hand side), the other solution is the solver's reflected in time about the start t0, which the
+    checker reads (replay._reflection: "inverse (other branch)"). A parameter solved through the rate's root is even in
+    the inverted base z (b = z^2), and that z changes sign under the reflection: z <= 0 is then no lost sign but the
+    other solution. Only such a root records no premise (_odd_in_time); any other root of the law keeps its premise.
+    Example: (dy/dt)^2 = q6 - q4 y^2 with a phase, solved for q6, inverts z = y / sin(phase + sqrt(q4) t), the
+    amplitude, which does not change sign under the reflection: z <= 0 marks where no real q6 fits, and the premise
+    stays. Where the law is not autonomous, the checker has no reading of the other solution (it is not the
+    reflection): its points would be held against the solver's solution and miss, so the premise is kept and those
+    points stay outside (counted as the law's outside points; lost coverage, not a hidden error)."""
     if n[0] != "R1" or n[2] != "parameter":
         return False
     d = n[3]
     return Fr(d["p"]).numerator % 2 == 0 and all(b == 0 for _, b, _ in d["terms"])
+
+
+MIRROR_POINTS = 16   # points of the reflection test (_odd_in_time)
+
+
+def _odd_in_time(n, z):
+    """Does the inverted base z change sign under the checker's time reflection about the law's start, z at t' = 2 t0 - t
+    equal to -z at t (t0 = 0 where the law has none)? Tested at MIRROR_POINTS positive points drawn as the checker draws
+    them (replay.draw_point), from a fixed seed, at its working precision (replay.DPS): odd where z and its reflection
+    are real at some point and cancel to a part in 10^20 at every point where both are. Then the formula, even in z,
+    takes the same value at a point and at its reflection, so z <= 0 is the reflected solution, which the checker reads.
+    A z without the law's time is never odd."""
+    from . import replay as R                                  # the checker's evaluator and leaves (imports derive)
+    d = n[3]
+    t, t0 = d["t"][1], (d["t0"][1] if d["t0"] is not None else None)
+    syms = X.symbols(z)
+    if t not in syms:
+        return False
+    leaves, rng, decided = sorted(syms | ({t0} if t0 is not None else set())), np.random.default_rng(0), 0
+    with R.mpmath.workdps(R.DPS):
+        tol = R.mpmath.mpf(10) ** -20
+        for i in range(MIRROR_POINTS):
+            env = {q: R.mp(v) for q, v in R.draw_point(rng, leaves, [], bool(i % 2)).items()}
+            start = env[t0] if t0 is not None else R.mp(0)
+            a, b = _premise_value(z, env, R), _premise_value(z, {**env, t: 2 * start - env[t]}, R)
+            if a is None or b is None:
+                continue
+            if abs(a + b) > tol * (abs(a) + abs(b)):
+                return False
+            decided += 1
+    return decided > 0
 
 
 def _root_premises(q, roots):
