@@ -660,13 +660,14 @@ def test_a_bernoulli_law_past_its_blow_up_is_outside_its_premise(monkeypatch, pr
     """dy/dt = q2 y + q5 y^(3/2) from y0 = q3: z = y^(-1/2) solves dz/dt = -(q2 z + q5) / 2 and reaches 0 at a finite
     time, where y blows up. Past it z < 0, and y = z^(-2) is no solution: its rate is q2 y - q5 y^(3/2). With the
     premise z > 0 those points are outside it, and the law holds at every point before the blow-up; without it they
-    are checked and fail."""
+    are checked and fail. Outside, the rate law misses, but the value check finds the solution through the start
+    blown up before the point: the law claims nothing there, and the law passes with no miss outside counted."""
     tr = _bernoulli([(Fr(1), Fr(0), _term(1, 2)), (Fr(3, 2), Fr(0), _term(1, 5))], y0=("q", 3))
     if not premise:
         _no_root_premises(monkeypatch)
     law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
     if premise:
-        assert law["verdict"] == "pass" and law["outside"] > 0 and law["fails"] == 0
+        assert law["verdict"] == "pass" and law["outside"] > 0 and law["fails"] == 0 and law["outside_misses"] == 0
     else:
         assert law["verdict"] == "fail" and law["fails"] > 0 and law["outside"] == 0
 
@@ -715,15 +716,45 @@ def test_a_single_term_rate_past_the_zero_of_its_integral_is_outside_its_premise
     """dy/dt = -q2 y^(1/2) from y0 = q3 reaches 0 at a finite time; past it z = y^(1/2) < 0 and y = z^2 rises again.
     dy/dt = q2 y^(3/2) blows up at a finite time; past it z = y^(-1/2) < 0 and y = z^(-2) is no solution: its rate is
     -q2 y^(3/2). The derivation took z > 0 when it inverted; with that premise, those points are outside it and the
-    law passes on the points before. Without it, they are checked: counted apart as extinction, or failing."""
+    law passes on the points before, with no miss outside counted: past the blow-up the rate law misses, but no
+    solution through the start continues there (the value check reads past blow-up). Without the premise, they are
+    checked: counted apart as extinction, or failing."""
     tr = _rate(p, sign)
     if not premise:
         _no_root_premises(monkeypatch)
     law = R.check(tr, rng=np.random.default_rng(1))["laws"][0]
     if premise:
         assert law["verdict"] == "pass" and law["outside"] > 0 and law["extinct"] == 0 and law["fails"] == 0
+        assert law["outside_misses"] == 0
     else:
         assert law["verdict"] == control and law["outside"] == 0
+
+
+def test_a_miss_outside_a_premise_before_the_blow_up_counts():
+    """dy/dt = q2 y^(3/2) from y(0) = q3 blows up where z = q3^(-1/2) - q2 t / 2 reaches 0. A premise moved earlier,
+    z - q3^(-1/2) / 2 > 0, also puts points before the blow-up outside, where the solution through the start exists.
+    The true law passes: past the blow-up its rate-law misses count apart (the value check reads past blow-up), before
+    it nothing misses. A formula wrong by 1 % only outside the moved premise and before the blow-up (a planted
+    error) misses there, at points whose value check does not read past blow-up, and those misses count: the law does
+    not pass. Only the integrator's finding that the solution has ended sets a rate-law miss apart, not the premise."""
+    tr = _rate(Fr(3, 2), 1)
+    half = X.power(X.Q(3), Fr(-1, 2)) * X.number(Fr(1, 2))
+    z = X.number(2) * half - X.Q(2) * X.Q(1) * X.number(Fr(1, 2))
+    moved = z - half
+
+    def law(planted):
+        ctx = R.Context(tr)
+        ctx.premises = {**ctx.premises, 0: (moved,)}
+        if planted:                                            # 1 + [moved <= 0][z > 0] / 100
+            a, b = X.F("abs", moved), X.F("abs", z)
+            band = (a - moved) / (X.number(2) * a) * (b + z) / (X.number(2) * b)
+            ctx.sol[0] = (X.ONE + X.number(Fr(1, 100)) * band) * ctx.sol[0]
+            ctx.e = ctx.sol[0]
+        return R.check(tr, rng=np.random.default_rng(1), ctx=ctx)["laws"][0]
+    true = law(False)
+    assert true["verdict"] == "pass" and true["fails"] == 0 and true["outside"] > 0 and true["outside_misses"] == 0
+    wrong = law(True)
+    assert wrong["verdict"] == R.OUTSIDE_MISS and wrong["fails"] == 0 and wrong["outside_misses"] > 0
 
 
 @pytest.mark.parametrize("premise", [True, False])

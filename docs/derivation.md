@@ -371,8 +371,12 @@ the law makes no claim there. A point where a sign premise of the law (see the g
 and not positive is likewise not checked for that law and is counted apart (`outside`); a premise that is not real at
 the point leaves the point to the law's own evaluation, which finds the law not real there. At each `outside` point
 the law's checks are also run with its premises set aside, on a step budget of their own, and a point where the
-formula misses is counted (`outside_misses`). Such a miss marks either where the law makes no claim (a limit of its
-domain, a branch point, a tie) or a wrong formula that a premise hides, so a law with any is not `pass` but
+formula misses is counted (`outside_misses`). Misses count apart there as they do inside the premises, and a
+rate-law miss also where the point's value check finds that the solution through the start blows up or leaves its
+domain before the point: no solution through the start continues there, so the law claims nothing, and the formula's
+continuation is not its solution. Past a branch point solutions through the start do exist (not unique, each bound by
+the rate law), so a rate-law miss there counts. A miss that counts marks either where the law makes no claim (a limit
+of its domain, a branch point, a tie) or a wrong formula that a premise hides, so a law with any is not `pass` but
 `misses outside a premise`, counted apart. A law with no point inside its premises is unevaluated. Every law is evaluated at 16 points or more where it is
 real at all: up to 32 sweeps of all laws, then up to 1,000 wide points for each law still short.
 

@@ -722,7 +722,7 @@ def rule_rate1(ctx, q, node, env):
     p = Fr(d["p"])
     lhs = _real(y1 ** p.numerator)
     rhs = _real(mpmath.fsum(parts) ** p.denominator)
-    law = ("rate law", lhs - rhs, abs(lhs) + mpmath.fsum(abs(x) for x in parts) ** p.denominator)
+    law = (RATE_LAW, lhs - rhs, abs(lhs) + mpmath.fsum(abs(x) for x in parts) ** p.denominator)
     py, _ = D.plans(d)
     role = node[2]
     y0 = env[d["y0"][1]] if d["y0"] is not None else mpmath.mpf(0)
@@ -746,6 +746,9 @@ def rule_rate1(ctx, q, node, env):
 
 
 VALUE = "integrated value"
+RATE_LAW = "rate law"
+NO_SOLUTION = (VALUE + " past blow-up", VALUE + " past domain end")   # the integrator finds that the
+#                                                                       solution through the start ended before t
 PATH_DPS = 50      # digits of the path integrals (their inputs keep the digits they were computed at)
 
 
@@ -1646,12 +1649,17 @@ def _outside(ctx, q, env):
 
 
 def _misses_outside(ctx, q, leaves):
-    """Info only, for a point a sign premise puts outside law q (OUTSIDE): does the law's formula miss there? The
-    point's checks with q's premises set aside, decided as at a point inside them (more digits, the float floor, a
-    coefficient's own check; a miss counted apart, past an extinction or a blow-up, stays apart), on a step budget of
-    their own (ctx.outside_budget), so the law's verdict and budget are unchanged; no point is drawn. A premise that
-    puts misses outside either marks where the law makes no claim (a decay past its extinction: apart, not counted here)
-    or hides a wrong formula (asin's branch, its square taken); the count (outside_misses) shows the second."""
+    """For a point a sign premise puts outside law q (OUTSIDE): does the law's formula miss there? The point's checks
+    with q's premises set aside, decided as at a point inside them (more digits, the float floor, a coefficient's own
+    check), on a step budget of their own (ctx.outside_budget), so the law's budget is unchanged; no point is drawn.
+    A premise that puts misses outside either marks where the law makes no claim or hides a wrong formula (asin's
+    branch, its square taken); the count (outside_misses) keeps the law from passing (_verdict), and the misses are
+    read. Misses count apart as at a point inside (a value check past the solution's end, _apart; a rate-law miss past
+    the extinction, _extinct), and a rate-law miss also where the point's value check reads past a blow-up or the
+    domain's end (_claimed): no solution through the law's start continues to the point, so the law claims
+    nothing there, and the formula's continuation (y = z^(-2) past the blow-up of dy/dt = q2 y^(3/2), which follows
+    dy/dt = -q2 y^(3/2)) is not its solution. Past a branch point solutions through the start do exist, not unique
+    but each bound by the rate law, so a rate-law miss there counts."""
     premises, ctx.premises = ctx.premises, {**ctx.premises, q: ()}
     budget, ctx.budget = ctx.budget, ctx.outside_budget
     try:
@@ -1664,8 +1672,18 @@ def _misses_outside(ctx, q, leaves):
     finally:
         ctx.premises, ctx.budget = premises, budget
     rec = _rec(q, "", "")
-    _record(rec, res)
+    _record(rec, _claimed(res))
     return int(rec["fails"] > 0)
+
+
+def _claimed(res):
+    """The checks of a point outside a premise that the law claims (_misses_outside): all of them, but the rate law's
+    where the point's value check finds that the solution through the law's start ends before the point (it blows up
+    or leaves its domain: VALUE past blow-up / domain end, the integrator's own finding). Never by a branch point, a
+    point no solution reaches for another reason (NEVER_REACHED, NO_COEFFICIENT), or a premise alone."""
+    if isinstance(res, list) and any(c[0] in NO_SOLUTION for c in res):
+        return [c for c in res if c[0] != RATE_LAW]
+    return res
 
 
 def _before(t, t0):

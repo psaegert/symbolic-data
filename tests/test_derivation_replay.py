@@ -473,7 +473,8 @@ def test_a_law_that_misses_outside_its_premises_does_not_pass(monkeypatch):
     """The same negative control with the root premise restored: the wrong points are outside, where the checker runs
     the law's checks with the premise set aside and counts the misses (outside_misses). A law with any does not pass:
     it takes a verdict of its own (misses outside a premise), counted apart to be read. The true law passes with its
-    points outside, none missed."""
+    points outside, none missed. Past the branch point solutions through the start exist (not unique, each bound by
+    the rate law): the value check there is not decided ("branch point"), and the rate law's misses count."""
     tr, z = _branch_point_law()
     monkeypatch.setattr(D, "_past_branch_point", lambda n: False, raising=False)
     assert len(R.Context(tr).premises[0]) == 1                  # z, as the solver writes it
@@ -481,6 +482,25 @@ def test_a_law_that_misses_outside_its_premises_does_not_pass(monkeypatch):
     assert true["verdict"] == "pass" and true["outside"] > 0 and true["outside_misses"] == 0
     law = _wrong_past(tr, z)
     assert law["verdict"] == R.OUTSIDE_MISS and law["fails"] == 0 and law["outside_misses"] > 0
+
+
+def test_only_the_integrators_end_of_the_solution_sets_a_rate_law_miss_apart():
+    """At a point outside a premise, a rate-law miss counts apart only where the point's value check reads past a
+    blow-up or past the domain's end (no solution through the start continues there): never past a branch point, at
+    a point no solution reaches for another reason, at a value check that is not decided or that misses, or for the
+    premise alone. Every other check counts as it is."""
+    one = mpmath.mpf(1)
+    rate, start = (R.RATE_LAW, one, one), ("initial value", one, one)
+    for value, apart in [(R.VALUE + " past blow-up", True), (R.VALUE + " past domain end", True),
+                         (R.VALUE + " past branch", False), (R.VALUE + " past extinction", False),
+                         (R.VALUE + " past " + R.NEVER_REACHED, False), (R.VALUE + " past " + R.NO_COEFFICIENT, False),
+                         (R.VALUE, False)]:
+        res = [rate, start, (value, one, one)]
+        assert R._claimed(res) == ([start, (value, one, one)] if apart else res), value
+    res = [rate, start, (R.VALUE, "branch point")]
+    assert R._claimed(res) == res
+    assert R._claimed([rate, start]) == [rate, start]
+    assert R._claimed(R.OUTSIDE) == R.OUTSIDE
 
 
 def test_a_point_past_the_reflected_solutions_zero_is_not_on_it(monkeypatch):
