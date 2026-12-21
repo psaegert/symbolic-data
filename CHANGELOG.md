@@ -17,9 +17,18 @@ All notable changes to `symbolic-data` are documented here. The format follows
   its table, a number or tree beyond its bounds, units with no completion) as `generator refused <name>`, any other
   exception as `generator error <name>`, so that unexpected errors can be required to be zero. After `derivation.max_redraws` consecutive redraws (default 10,000)
   the draw raises `NoValidSampleFoundError` with the counts. Unknown keys in `derivation` or its `weights` are
-  refused. Exact numbers beyond 64 bits and substitutions beyond 100,000 nodes are
+  refused. Exact numbers beyond 64 bits and substitutions beyond 100,000 nodes or 250 levels of nesting are
   generator errors, so the rare draw whose exact arithmetic grows without bound is redrawn instead of hanging a
-  worker. `derivation.weights` overrides the prior's weights.
+  worker, and the rare one whose elimination nests past Python's recursion limit is refused by name
+  (`ExpressionTooLarge`) instead of raising `RecursionError`. An inverse of odd numerator and denominator that the
+  vocabulary writes as a principal power (z^(1/5), z^(5/3); not z^3 or z^(1/3)) records z > 0 as a premise of its law,
+  and a start where it is not real is refused; a start drawn as a phase that meets a partial-fraction integral is
+  refused (`NotIsolable`). The regime (complex, double or two real roots) is read only where the terms' signs leave
+  the case open: an order-1 quadratic integrand whose end coefficients differ in sign takes its two real roots
+  whatever the draw (it took the drawn case, real nowhere). Where the regime decides, the case's condition (the
+  sign of q for order 1; -Uc, Uc, c0 - c1^2/4 or c1^2/4 - c0 for order 2) is recorded as a premise of the law, so a
+  draw whose drawn case holds nowhere is refused by the region test. `derivation.weights` overrides the prior's
+  weights.
 - **Binding units in the derivation prior** (`derivation.weights.bind_units`, default off; see
   [docs/derivation.md](docs/derivation.md#binding-units-derivationweightsbind_units)): a draw first fixes the units
   of its setting (1 + Poisson(`setting_kinds`) dimensional units, default 1.5, drawn without replacement by
@@ -86,7 +95,13 @@ All notable changes to `symbolic-data` are documented here. The format follows
   decided (the law is `undecided`). A float floor where every move of the literals
   leaves the domain is measured at smaller moves, scaled back; a floor is measured where the moves are linear in
   the literals (moved in exact arithmetic), and one that reaches the check's own scale leaves the point not decided
-  (`float`; the law is `undecided`). New relation kinds
+  (`float`; the law is `undecided`). A `no real formula` point is not decided where moving a single float literal by
+  1e-15 relative leaves it no longer failing (`no real formula: float`), or where a negative base of a fractional power is a
+  rounding residue of the working precision (re-evaluated at 2p + 64 bits it changes sign or shrinks by more than
+  2^(p/2)) and reading it as 0 makes the formula real (`no real formula: precision edge`). An order-1 value miss that
+  a single literal's move by 1e-15 relative takes across an obstacle of the law (an equilibrium, a domain end) is not
+  decided (`float`), and a strict value miss is evaluated again with the path integrals at the ladder's digits, which
+  replace it only where they decide it (a blow-up within 1e-49 relative of the start). New relation kinds
   register a rule in `replay.RULES`.
 - **Derivation prior: angle premise and small-angle approximation step** (`derivation.weights.angle`, default 0,
   off; see [docs/derivation.md](docs/derivation.md#angle-premise-and-approximation-step-derivationweightsangle)). A

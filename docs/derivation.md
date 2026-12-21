@@ -43,7 +43,22 @@ draws now pass that were refused. Like terms whose float coefficients do not sum
 gives 5.55e-17 r).
 
 Where the signs of a law's terms leave its discriminant open, the drawn regime decides between complex roots, two real
-roots and a double root (weights 0.70, 0.25, 0.05). A double root needs c0 = c1^2 / 4 between the coefficients, which
+roots and a double root (weights 0.70, 0.25, 0.05). The signs decide it where they can: an order-1 quadratic
+integrand c0 + c1 v + c2 v^2 with c0 c2 < 0 has q = (4 c0 c2 - c1^2) / (4 c2^2) < 0, two real roots, whatever c1 (the
+regime is still drawn, so the random stream is the same, but it is not read); with c1 absent, q has the sign of
+c0 c2; an order-2 law without damping is an oscillation or a growth by the sign of its restoring terms, and with an
+anti-restoring term it has two real roots. Where the regime does decide, the formula is that case's, real only where
+the case's condition holds: q > 0 (complex) or q < 0 (two real roots) for order 1; -Uc > 0 (oscillation), Uc > 0
+(growth), c0 - c1^2/4 > 0 (damped) or c1^2/4 - c0 > 0 (two real roots), with c0 = -Uc and c1 = -Vc, for order 2.
+That condition is recorded as a premise of the law (below), with no flip test (the other case is another formula by
+definition), so the checker counts a point where the drawn case fails as outside the premise, and the region test
+refuses a draw whose case holds at none of its points. On 2,000 draws at a units-bound configuration with networks
+(share 0.25) and the angle premise at 0.04, 20 draws gain such a premise and 2 are refused: a law drawn with two real
+roots whose coefficients make it damped for every positive input (c1^2/4 - c0 = -3/(4 q^2) - 7.05 q'), and one whose
+restoring terms cancel exactly (1/q^2 - 1/q^2, so -Uc is 0). The tokens of the other 1,762 accepted draws are
+unchanged. Replayed, the 20 draws keep their verdicts except one: an order-1 law solved for t whose drawn complex
+case (atan) holds only where its c0 < 0, which failed "no real formula" where c0 > 0 (there the law has two real
+roots) and now counts those points outside its premise. A double root needs c0 = c1^2 / 4 between the coefficients, which
 free coefficients meet only by chance, so it is built where it is taken. An order-2 law y'' = Uc (y - r) + Vc y' + S
 in the double-root case has its restoring terms replaced by -(1/4) (sum of the damping terms)^2, expanded term by term
 with equal bases merged, so that (A + B t) e^(-c1 t / 2) solves it identically; a law solved for a parameter in the
@@ -103,7 +118,9 @@ domain:
   initial value instead of a phase: t = t0 + (outer(u) - outer(u0)) / k is on the start's own branch, where
   t = (outer(u) - phase) / k inverts on the principal branch only and a phase off it puts the start on another branch.
   The law records its convention (`phase`); asin and acosh starts are not drawn at 0, which can lie outside their
-  domain. In the other roles the constant stays a phase.
+  domain. In the other roles the constant stays a phase. A start drawn as a phase for one integral cannot serve a
+  partial-fraction integral (a rate with two distinct roots), whose start is a value: an elimination that meets one
+  with a phase is refused (`NotIsolable`).
 - An order-2 law solved for a parameter in its restoring force (a frequency, or a growth rate, which the solution holds
   under a square root) is kept only in the cos form: acos or acosh of the point's relative displacement is the angle of
   the first passage from the turning-point start, never negative, so its square gives the rate back. In the sin form
@@ -128,8 +145,12 @@ are an order-1 law integrated in z = y^(1 - p) and inverted as y = z^(1/(1 - p))
 extinction or a blow-up), the Bernoulli row (rate c1 u + ck u^k, the same in z = u^(1 - k)), and a balance solved for
 a subject q^p with p = 1/2, 3/2, .... The derivation took z > 0 there, and that is recorded as a premise of the law,
 with no flip test (no other formula exists for z < 0), unless z is known positive (a sum never is). An inverse of odd
-numerator records nothing: an odd power or root (z^3, z^(1/3)) is real on both sides and keeps the sign, and one of
-even denominator (z^(1/2), z^(3/2)) is not real for z < 0, a limit of the formula's domain. The replay checker does
+numerator and odd denominator has a real value for z < 0 too, but the formula has it only where the vocabulary writes
+it as a real root: an odd power (z^3) and z^(1/3), z^(-1/3) (rootn) are real on both sides, keep the sign and record
+nothing. Every other one (z^(1/5), z^(3/5), z^(5/3)) is written as a principal power, not real for z < 0, so it records
+z > 0 as well: there the formula's domain as written ends, although the law goes on. A law whose start already lies
+where such a z is negative is refused (`NotIsolable`). One of even denominator (z^(1/2), z^(3/2)) is not real for
+z < 0, a limit of the formula's domain. The replay checker does
 not check a law at a point outside its premises (`outside`, below), so points past such a law's extinction are
 `outside` it, and the checker's extinction check (below) meets them only where no such premise is recorded. Two
 kinds of law record none where the formula serves another solution the checker reads. A law solved for a
@@ -157,8 +178,10 @@ pull request that introduced them.
 A draw is redrawn, and counted by cause in `DerivationCatalog.derivation_redrawn`, when
 
 - the generator raises: an elimination it cannot solve, an exact number beyond 64 bits (`NumberTooLarge`), a
-  substitution that would build more than 100,000 nodes (`ExpressionTooLarge`), or a law whose sign premises hold
-  nowhere it is evaluated (`EmptyPremise`);
+  substitution that would build more than 100,000 nodes or nest more than 250 levels deep (`ExpressionTooLarge`;
+  the depth bound is half the depth at which Python's default recursion limit stops the substitution, so such a draw
+  is refused by name instead of raising `RecursionError`), or a law whose sign premises hold nowhere it is evaluated
+  (`EmptyPremise`);
 - it is longer than `max_written` tokens as written;
 - simplification fails, removes every variable, or leaves more than `sample_strategy.max_length` tokens;
 - a literal is non-finite;
@@ -555,8 +578,13 @@ law to another between the points (a step w s with s a sign switch, constant whe
 each point of an order-1 or order-2 law is also checked against the law's solution through its start, found apart
 from the generator's integral table and its inversion (`integrated value`).
 
-An order-1 law is separable, y'^p = f(u) g(t) with u = y - r and f, g sums of powers (one of them a single power). It
-is integrated as Phi(u) = int f^(-1/p) du from the start's u0 = y0 - r and Gamma(t) = int g^(1/p) dt from t0, and the
+An order-1 law is separable, y'^p = f(u) g(t) with u = y - r and f, g sums of powers (one of them a single power). A
+rate power p of even denominator (p = 1/2: sqrt(y') = f g) is read as y'^num = (f g)^den, the generator's and the
+checker's convention alike: sqrt(y') = f g is solved as y' = (f g)^2. Where f g < 0 the written law has no real
+reading (a square root is not negative), and the formula is the solution of y' = (f g)^2 there. A right-hand side of
+one power on each side whose sign is negative everywhere is refused; one of open sign (an affine f, say) records no
+premise f g > 0. It is
+integrated as Phi(u) = int f^(-1/p) du from the start's u0 = y0 - r and Gamma(t) = int g^(1/p) dt from t0, and the
 point lies on the solution where Phi(u) = Gamma(t), within Phi of the band u -+ 1e-12 (|y| + |r|). Phi is integrated
 in pieces between the obstacles of f: its roots (isolated exactly by Sturm sequences, then bisected on P's exact
 sign to the working precision relative to the root, however small), 0 and infinity; in closed form on
@@ -674,8 +702,32 @@ by exactly zero (a pole, or a removable singularity such as (e^(k t) - 1) / k at
 the inputs and decides nothing about the formula: such a point is skipped and counted per law as `pole`. So is a
 point where a rate law's own rate is infinite (dy/dt = -k / (y - r) at y = r) and the formula, solved for t, gives
 dt/dy = 0 there.
+An order-1 law's value check that still misses after its float floor is read once more where the law has an
+obstacle (an equilibrium the solution approaches, the end of its domain). A float floor cannot measure a miss there:
+beyond an equilibrium the solution never reaches the formula's value, and the check reports the value as beyond it
+(not a residual), whichever move of the literals is made; inside it, the residual in time is flat in the state. So
+each float literal is moved alone by 1e-15 relative, up and down, as for `no real formula`; if the unmoved formula's
+values all lie on one side of the law's obstacles and any single move puts them on the other side, the point is not
+decided (`float`): a saturated tanh solution whose formula folds (c / 2)^2 into a float reaches its equilibrium only
+to that float's rounding. What this cannot catch: a formula wrong only within that reach of its literals (about nine
+float64 steps) at an obstacle of its law; an equilibrium off by 1e-9 relative is crossed by no move, and that point
+fails. Before the floors, a strict check whose order-1 value check misses is evaluated again with the path integrals
+(which otherwise run at 50 digits) at each digit count of the ladder in turn, until one decides the point: a
+coefficient near 1e49 puts a solution's blow-up within 1e-49 relative of its start, and the point's time, which lies
+before the blow-up, compares equal to it at 50 digits. A deeper evaluation replaces the miss only where it holds or
+puts the point past the solution's end (counted apart); one that misses again or runs out of the step budget leaves
+the miss as it was, so the budget never turns a fail into an undecided point.
 A point where the law's formula is not real, or too large to evaluate, while the law itself has a real solution there
-is a fail (`no real formula`, `formula too large`). Where that premise is not decided, the point is skipped and
+is a fail (`no real formula`, `formula too large`). A formula that is not real only by rounding is not failed: a
+`no real formula` point is evaluated again with each float literal moved alone by 1e-15 relative (about nine
+float64 steps) up and down, and if any single move leaves it no longer failing the point is not decided (`no real
+formula: float`).
+Then, at the last working precision of p bits, every fractional power whose base is negative is read once more with
+that base taken as 0 where the base is a rounding residue: evaluated again at 2p + 64 bits, it changes sign or shrinks
+by more than 2^(p/2). If the formula is then real, the point is not decided either (`no real formula: precision
+edge`); otherwise it fails. Both leave the law `undecided`, never `pass`. What this cannot catch: a formula wrong by
+less than about 1e-15 relative at the edge of its domain, and one whose base is truly negative by less than about
+2^(-3p/2) of its terms (below 10^-900 relative at 640 digits). Where that premise is not decided, the point is skipped and
 counted per law with the reason (`premise`). A point whose law's own solution lies beyond the magnitude bound too is
 skipped as well (`large`): nothing is evaluated there, so a formula wrong only at such points is not caught. The
 `premise` and `large` counts report how many points a wrong formula could hide behind; they are not assumed away. A
