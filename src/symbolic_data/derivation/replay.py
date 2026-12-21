@@ -1571,7 +1571,8 @@ UPSTREAM, OWN, LARGE, POLE = "upstream", "own", "large", "pole"   # why a law is
 TIE = "tie"   # a side of the separated rate vanishes and the law's model does not decide it (_tied): apart like a pole
 BEFORE = "before the start"   # the point's time is before the law's start: outside the premises, not checked
 OUTSIDE = "outside a sign premise"   # a sign the derivation assumed for the law does not hold there: not checked
-SMALL = "small"             # a value below 2^-MAG_MAX where the law has a solution: not decided (never a fail)
+SMALL = "small"             # a value below 2^-MAG_MAX where the law has a solution: not decided (never a fail);
+# also one below the wider bound that the formula meets at every rung of the ladder (_wider, _settle)
 LARGE_MISS = "large miss"   # a check misses while values exceed 2^MAG_MAX: the miss is not decided (_settle)
 CAP = "cap"                 # the law's step budget is spent (check's cap)
 STEP = "approximation"          # key of the approximation step's criterion among a point's results
@@ -1642,6 +1643,7 @@ def _evaluate_within(ctx, q, n, env):
 
 
 WIDER = 16    # a formula too large to evaluate is evaluated once more with a magnitude bound this many times as wide
+WIDE = {"small": False}   # the evaluation at the wider bound met a value below even that bound (_wider, _settle)
 
 
 def _wider(ctx, q, n, env):
@@ -1651,12 +1653,16 @@ def _wider(ctx, q, n, env):
     2^77,000: a discriminant's root less its leading term), and the digits that resolves are more than the law's own
     values call for. While TRACK is on (_magnitude), the magnitudes of the values that enter its sums are tracked
     apart (TRACK["wide"]): they size the rung of _settle's ladder this evaluation needs, at most MAX_DPS digits, and
-    nothing else (the law's own values do not include them)."""
+    nothing else (the law's own values do not include them). A value below even the wider bound (exp of an argument
+    beyond it, e^(-2^77000)) sets WIDE["small"]: no number of digits evaluates the formula there (_settle)."""
     global MAG_MAX
     saved, on, kept = MAG_MAX, TRACK["on"], (TRACK["mag"], TRACK["cancel"])
     MAG_MAX, TRACK["cancel"] = saved * WIDER, 0
     try:
         return RULES[n[0]](ctx, q, n, env if q in env else {**env, q: value(ctx.sol[q].n, env)})
+    except TooSmall:
+        WIDE["small"] = True
+        return None
     except (Skip, ZeroDivisionError):
         return None
     finally:
@@ -1855,7 +1861,8 @@ def _settle(compute, res=None, precisions=PRECISIONS, floor=True, strict=True):
     undecided: a miss that more digits might resolve is not a pass). The same holds for a formula evaluated at the
     wider bound (_wider, where its intermediate values exceed 2^MAG_MAX): the sums of that evaluation size a rung of
     their own, at most MAX_DPS digits, and where they need more, a check that fails there is not decided either
-    (LARGE_MISS). A check that still fails gets a float floor: how far its residual moves when every float
+    (LARGE_MISS); where it meets a value below even the wider bound at the last rung, no digits evaluate it, and the
+    point is not decided as below the bound itself (SMALL). A check that still fails gets a float floor: how far its residual moves when every float
     literal of the solutions and the formula moves by FLOAT_EPS, at the digits of its last evaluation (so a residual
     that has no float literal moves by nothing and gets no floor). Each literal moves up or down; the floor is the
     largest move over FLOAT_PATTERNS patterns of these directions, since in any one pattern the moves of two literals
@@ -1873,14 +1880,18 @@ def _settle(compute, res=None, precisions=PRECISIONS, floor=True, strict=True):
     if precisions[-1] < wide_need <= MAX_DPS:
         ladder = sorted(set(ladder) | {wide_need})
     for dps in ladder:
+        WIDE["small"] = False
         with mpmath.workdps(dps):
             res = compute()
         if not isinstance(res, list) or all(_ok(c) for c in res):
             return res
+    too_large = any(c[0] == TOO_LARGE and not _ok(c) for c in res)
+    if ladder and too_large and WIDE["small"]:                 # a value below even the wider bound at the last rung:
+        return SMALL                                           # not decided, as below the bound itself (_evaluate)
     if mag > MAG_MAX and cancel > MAG_MAX:                     # a sum beyond the bound: no rung has its digits
         return LARGE_MISS
-    if wide_need > MAX_DPS and any(c[0] == TOO_LARGE and not _ok(c) for c in res):   # even MAX_DPS does not resolve
-        return LARGE_MISS                                      # the wider evaluation's sums: not decided
+    if wide_need > MAX_DPS and too_large:                      # even MAX_DPS does not resolve the wider evaluation's
+        return LARGE_MISS                                      # sums: not decided
     if strict:                                                 # the path integrals at the ladder's digits
         res = _deep_path(compute, res, ladder or precisions[:1])
         if not isinstance(res, list) or all(_ok(c) for c in res):

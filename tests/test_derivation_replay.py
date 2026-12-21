@@ -454,6 +454,39 @@ def test_a_formula_beyond_the_bound_is_evaluated_at_the_digits_its_sums_need():
     assert _cancelling(120000) == R.LARGE_MISS
 
 
+def _riccati(rel=None):
+    """dq1/dq7 = q9 - (q5^q2 / q3) (q1 - r) - (q1 - r)^2 / q10 from q1(0) = q11, r = q6^(1/2) / q8, solved for q1 (its
+    formula times rel where given)."""
+    d = {"y": ("q", 1), "t": ("q", 7), "p": Fr(1), "r": ("T", 1, None, [(("q", 8), Fr(-1)), (("q", 6), Fr(1, 2))]),
+         "terms": [(Fr(0), Fr(0), ("T", 1, None, [(("q", 9), Fr(1))])),
+                   (Fr(1), Fr(0), ("T", -1, None, [(("q", 3), Fr(-1)), (("q", 5), ("q", 2))])),
+                   (Fr(2), Fr(0), ("T", -1, None, [(("q", 10), Fr(-1))]))],
+         "param": None, "regime": "real", "tanh": False, "phase": False, "y0": ("q", 11), "t0": None}
+    ctx = R.Context(("R1", ("q", 1), "dependent", d))
+    if rel is not None:
+        ctx.sol[1] = types.SimpleNamespace(n=("*", (("n", rel), ctx.sol[1].n)))
+    return ctx
+
+
+def test_a_formula_below_even_the_wider_bound_is_not_decided():
+    """At q5^q2 = 798.675^8000 = 2^77,132 the linear coefficient is beyond 2^MAG_MAX, and the formula is evaluated at
+    the wider bound; there it meets exp(-2 sqrt(D) t) with sqrt(D) about 2^77,135, a value below even that bound at
+    every rung of the ladder (its exponent has 77,000 bits). Evaluated without an exponent bound, at 47,000 digits, the
+    formula holds there (rate-law residual 1e-563 relative); within the checker's bounds no rung evaluates it, and the
+    point is not decided (SMALL), as below the bound itself, where it was "formula too large". The same law with its
+    formula wrong by 1e-9 still fails at a point where nothing leaves the bound, and holds there unchanged."""
+    big = {2: Fr(8000), 3: Fr(1, 100), 5: Fr(798675, 1000), 6: Fr(290, 19), 7: Fr(1, 10), 8: Fr(8, 55), 9: Fr(7, 120),
+           10: Fr(1, 19000), 11: Fr(150000, 23)}
+    ctx = _riccati()
+    assert R._settle(lambda: R._point(ctx, big, only={1})[1]) == R.SMALL
+    moderate = {**big, 2: Fr(1), 3: Fr(1), 5: Fr(2), 10: Fr(1)}
+    res = R._settle(lambda: R._point(ctx, moderate, only={1})[1])
+    assert isinstance(res, list) and all(R._ok(c) for c in res), res
+    bad = _riccati(Fr(10 ** 9 + 1, 10 ** 9))
+    res = R._settle(lambda: R._point(bad, moderate, only={1})[1])
+    assert isinstance(res, list) and any(c[0] == "rate law" and not R._ok(c) for c in res), res
+
+
 def test_an_even_rate_inverse_holds_on_the_reflected_solution(monkeypatch):
     """(dy/dt)^2 = q4 q5 + q6 has two solutions through the start, q3 + t sqrt(q4 q5 + q6) and its reflection in time,
     q3 - t sqrt(...); the parameter's formula (in (y - q3)^2) serves both. The derivation took the first, inverting the
