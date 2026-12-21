@@ -328,7 +328,7 @@ class Context:
         self.budget = {}                                       # steps left per law (check's cap); none: no limit
         self.deep_budget = {}                                  # the deep path rungs' own steps per law (_deep_path)
         self.critical = {}                                     # order-2 laws: critically damped as written
-        X.SIGNED.clear()
+        D.start_signs(tr)                                      # execute's own start: the step angles may be negative
         try:                                                   # the same loop as derive.execute, keeping each law's solution
             for q in D.exec_order({q: self.rel[q] for q in self.order}, self.order):
                 self.sol[q] = D.ex(self.rel[q])

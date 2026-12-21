@@ -417,6 +417,27 @@ def test_a_step_s_angle_is_taken_of_either_sign():
     assert TH[1] not in D.step_angles(parent)                          # a plain draw's angle: drawn as any input
 
 
+def _root_of_square_step():
+    """q0^2 = q1 q2 sin(q2), the step taking sin(q2) -> q2: q0^2 = q1 q2^2, so q0 = q1^(1/2) |q2|. The root of the
+    square keeps the abs because the angle q2 lies in [-0.1, 0.1]."""
+    parent = ("BAL", ("q", 0), "subject", [("T", -1, None, [(("q", 0), Fr(2))]),
+                                           ("T", 1, None, [(("q", 1), Fr(1)), (TH, Fr(1)), _atom("sin", TH)])])
+    return ("APPROX", ("q", 0), "subject", parent,
+            {"angle": TH, "fn": "sin", "term": 1, "bound": 0.1, "rtol": 0.01, "order": 1})
+
+
+def test_the_replay_starts_a_step_s_laws_in_execute_s_sign_context():
+    """The checker replays the trajectory law by law from the sign context execute starts in (start_signs): a step's
+    angle may be negative. So it rebuilds q1^(1/2) |q2|, the draw's formula, rather than q1^(1/2) q2 with the abs
+    dropped, which made it refuse the draw as 'the replayed execution differs from the draw's formula'."""
+    tr = _root_of_square_step()
+    e = D.execute(tr)
+    assert "abs q2" in str(e), e
+    ctx = R.Context(tr, e)
+    assert ctx.e == e
+    assert not X.SIGNED                                                # the replay leaves no sign context behind
+
+
 def test_regime_columns_need_every_column_s_endpoints_in_one_call():
     """Regime endpoints are drawn where the box's endpoints come for all columns at once; a sampler that draws one
     parameter set for every column cannot tell the regime column apart and is refused by name."""

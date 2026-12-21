@@ -1581,13 +1581,12 @@ def execute(tr, signed_out=None, memo_out=None, angles=None):
             collect(sub)
     collect(tr)
     X.SIGNED.clear()
-    signed0 = step_angles(tr) if angles is None else set(angles)
     memo = {}
     try:
         marks = ASSUME["marks"]
         if ASSUME["start"] is None:
             seq, k0 = exec_order(subs, order), 0
-            X.SIGNED.update(signed0)
+            start_signs(tr, angles)
         else:                                                  # the flip test resumes at its law (_changes)
             k0, ncalls, signed, seq = ASSUME["start"]
             memo.update((q, ASSUME["base"][q]) for q in seq[:k0])
@@ -1817,6 +1816,15 @@ def map_approx(x, f):
 def step_angles(tr):
     """The angle quantities of tr's approximation steps."""
     return {n[4]["angle"][1] for n in approx_nodes(tr)}
+
+
+def start_signs(tr, angles=None):
+    """Set the sign context tr is executed in before its first law (X.SIGNED): the quantities that may be negative
+    from the start, the angles of tr's approximation steps (their regime [-bound, bound] holds both signs), or the
+    given angles instead, where tr no longer holds its step (its parent). execute and the checker's replay of the
+    trajectory (replay.Context) both start here, so the two build each law in the same context."""
+    X.SIGNED.clear()
+    X.SIGNED.update(step_angles(tr) if angles is None else set(angles))
 
 
 def approx_nodes(x, out=None):
