@@ -487,6 +487,60 @@ def test_a_formula_below_even_the_wider_bound_is_not_decided():
     assert isinstance(res, list) and any(c[0] == "rate law" and not R._ok(c) for c in res), res
 
 
+def _tanh_law(phase=True, rel=None):
+    """dq0/dq1 = q4 - q0^2 / q2^2 from q3 (a phase: q0 = A tanh(A q1 / q2^2 + q3), A = q2 sqrt(q4); else q0(0) =
+    q3), solved for q1 (its formula times rel where given)."""
+    d = {"y": ("q", 0), "t": ("q", 1), "p": Fr(1), "r": None, "param": None, "regime": "real", "tanh": True,
+         "phase": phase, "y0": ("q", 3), "t0": None,
+         "terms": [(Fr(2), Fr(0), ("T", -1, None, [(("q", 2), Fr(-2))])),
+                   (Fr(0), Fr(0), ("T", 1, None, [(("q", 4), Fr(1))]))]}
+    ctx = R.Context(("R1", ("q", 1), "independent", d))
+    if rel is not None:
+        ctx.sol[1] = types.SimpleNamespace(n=("*", (("n", rel), ctx.sol[1].n)))
+    return ctx
+
+
+def test_a_start_on_an_equilibrium_within_the_path_digits_is_not_decided():
+    """A phase start -23,333 puts the start A tanh(-23,333) within 2 e^-46,667 (10^-20,267) of the equilibrium -A,
+    with A = 2.1e495: the path integrals, at every rung up to 1,050 digits, read the rate there as 0 and put the
+    point's y (4.9e489) past a blow-up, reached at another time than the formula's 1.3e-485 (a miss). Measured at the
+    point (at 50,000 digits the rate's terms cancel to 10^-20,267), the start lies on the equilibrium below the path's
+    digits, and the formula leaves it: the value check is not decided there, and the reason names the distance. At a
+    phase of -2, which the path resolves, the right formula holds and one wrong by 1e-9 still fails its value check
+    (at the far start it fails by its rate law, which the start does not touch)."""
+    big = {0: Fr(494) * Fr(10) ** 487, 2: Fr(1100), 3: Fr(-70000, 3), 4: Fr(373) * Fr(10) ** 982}
+    res = R._settle(lambda: R._point(_tanh_law(), big, only={1})[1])
+    value = [c for c in res if c[0] == R.VALUE]
+    assert len(value) == 1 and len(value[0]) == 2 and value[0][1].startswith(R.EQUILIBRIUM), res
+    assert "10^-20267" in value[0][1] and all(R._ok(c) for c in res), res
+    bad = _tanh_law(rel=Fr(10 ** 9 + 1, 10 ** 9))
+    moderate = {0: Fr(3, 2), 2: Fr(2), 3: Fr(-2), 4: Fr(1)}
+    assert all(R._ok(c) for c in R._settle(lambda: R._point(_tanh_law(), moderate, only={1})[1]))
+    res = R._settle(lambda: R._point(bad, moderate, only={1})[1])
+    assert any(c[0] == R.VALUE and len(c) > 2 and not R._ok(c) for c in res), res
+
+
+def test_a_start_exactly_on_an_equilibrium_or_a_formula_that_stays_keeps_its_miss():
+    """The measure leaves a miss as it is where the start is the law's equilibrium at every digits up to MAX_DPS
+    (q0(0) = q3 = 2 = q2 sqrt(q4)), or where the formula's value at the point is its start's (a constant formula);
+    and where the path's digits resolve the start (a phase of -2)."""
+    ctx = _tanh_law(phase=False)
+    node = ctx.rel[1]
+    py = D.plans(node[3])[0]
+    on = {2: mpmath.mpf(2), 3: mpmath.mpf(2), 4: mpmath.mpf(1)}
+    assert R._equilibrium_start((ctx, 1, node, {**on, 0: mpmath.mpf(1)}, py, mpmath.mpf(1)), R.PATH_DPS) is None
+    near = {2: mpmath.mpf(1100), 3: mpmath.mpf(-70000) / 3, 4: mpmath.mpf(373) * mpmath.mpf(10) ** 982}
+    phased = _tanh_law()
+    with mpmath.workdps(R.PATH_DPS):
+        u0 = R._start1(phased, 1, phased.rel[1], near, mpmath.mpf(0), py)[0]
+    probe = (phased, 1, phased.rel[1], near, py, u0)                      # the formula's value is the start's
+    assert R._equilibrium_start(probe, R.PATH_DPS) is None
+    probe = (phased, 1, phased.rel[1], near, py, mpmath.mpf(494) * mpmath.mpf(10) ** 487)
+    assert R._equilibrium_start(probe, R.PATH_DPS).startswith(R.EQUILIBRIUM)
+    moderate = {2: mpmath.mpf(2), 3: mpmath.mpf(-2), 4: mpmath.mpf(1)}
+    assert R._equilibrium_start((phased, 1, phased.rel[1], moderate, py, mpmath.mpf(1.5)), R.PATH_DPS) is None
+
+
 def test_an_even_rate_inverse_holds_on_the_reflected_solution(monkeypatch):
     """(dy/dt)^2 = q4 q5 + q6 has two solutions through the start, q3 + t sqrt(q4 q5 + q6) and its reflection in time,
     q3 - t sqrt(...); the parameter's formula (in (y - q3)^2) serves both. The derivation took the first, inverting the

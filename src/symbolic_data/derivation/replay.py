@@ -858,9 +858,56 @@ def _integrated1(ctx, q, node, env, rv, py):
         return (VALUE, "value at a root")
     if out[0] == "past":
         return (f"{VALUE} past {out[1]}", mpmath.mpf(1), mpmath.mpf(1))
-    if out[0] == "beyond":
+    EQUI["last"] = (ctx, q, node, env, py, yv)                 # a miss, or a value a floor may still decide: the
+    if out[0] == "beyond":                                     # point's start, for _deep_path (_equilibrium_start)
         return (VALUE, mpmath.mpf(1), mpmath.mpf(1))
     return (VALUE, out[1], out[2])
+
+
+EQUI = {"last": None}   # the law, point and formula value of the last order-1 value check (_integrated1, _deep_path)
+EQUILIBRIUM = "start at an equilibrium within the digits"   # a value miss the path cannot leave its start for
+
+
+def _equilibrium_start(probe, digits):
+    """The reason a value miss is not decided where the law's start lies on an equilibrium of its rate within the
+    digits of the path integrals (digits), or None. The path from such a start reads the rate there as 0, cannot
+    leave, and puts every other y past the start's end or never reached, while the solution leaves after a time of
+    order log(1 / distance) / rate' (a phase start A tanh(phi) at phi = -23,333 lies within 2 e^-46,667 of -A, and
+    the solution leaves it by t of order 1e-485). Measured at the point: the rate's terms at the start, |sum| / sum
+    of |terms|, the law's coefficients, its reference state and its start evaluated again at 4, 16, ... times the
+    digits, at most MAX_DPS, until the sum is resolved (nonzero at those digits). Not decided only where that
+    distance is resolved, so the start is not the law's equilibrium (a start the digits up to MAX_DPS put on it is
+    one, and its miss stays), lies below 10^-digits, and the formula's value at the point is not the start's (a
+    formula that stays at its start is a constant one, and its miss stays). The reason names the distance and the
+    digits."""
+    ctx, q, node, env, py, yv = probe
+    d = node[3]
+    dps = 4 * digits
+    while True:
+        try:
+            with mpmath.workdps(dps):
+                law = law1(d, env)
+                if law.f is None or law.E < 0:                 # (dt/dy = 0 there: the solution leaves at once)
+                    return None
+                rv = term_value(d["r"], env) if d["r"] is not None else mpmath.mpf(0)
+                u0 = _start1(ctx, q, node, env, rv, py)[0]
+                parts = [c * _pow(u0, mp(k)) if k else c for k, c in law.f.terms]
+                rate, scale = abs(mpmath.fsum(parts)), mpmath.fsum(abs(x) for x in parts)
+                if not scale:
+                    return None
+                if rate > scale * mpmath.mpf(10) ** (20 - dps):    # resolved at these digits
+                    rel, uv = rate / scale, yv - rv
+                    break
+        except (Skip, ZeroDivisionError, P.Undecided, P.NotReal):  # TooLarge included: not measured
+            return None
+        if dps >= MAX_DPS:                                     # on the equilibrium as far as any digits tell
+            return None
+        dps = min(4 * dps, MAX_DPS)
+    if rel >= mpmath.mpf(10) ** -digits:                       # the path resolves the start: the miss stands
+        return None
+    if abs(uv - u0) <= mpmath.mpf(10) ** -digits * (abs(uv) + abs(u0)):   # the formula stays at its start
+        return None
+    return f"{EQUILIBRIUM}: 10^{int(mpmath.floor(mpmath.log10(rel)))} of its rate's terms, path digits {digits}"
 
 
 NO_COEFFICIENT = "no coefficient value"   # a point no value of the law's coefficient puts on its solution
@@ -1880,7 +1927,7 @@ def _settle(compute, res=None, precisions=PRECISIONS, floor=True, strict=True):
     if precisions[-1] < wide_need <= MAX_DPS:
         ladder = sorted(set(ladder) | {wide_need})
     for dps in ladder:
-        WIDE["small"] = False
+        WIDE["small"], EQUI["last"] = False, None
         with mpmath.workdps(dps):
             res = compute()
         if not isinstance(res, list) or all(_ok(c) for c in res):
@@ -1893,6 +1940,8 @@ def _settle(compute, res=None, precisions=PRECISIONS, floor=True, strict=True):
     if wide_need > MAX_DPS and too_large:                      # even MAX_DPS does not resolve the wider evaluation's
         return LARGE_MISS                                      # sums: not decided
     if strict:                                                 # the path integrals at the ladder's digits
+        if not ladder:                                         # res is not from an evaluation here: no probe
+            EQUI["last"] = None
         res = _deep_path(compute, res, ladder or precisions[:1])
         if not isinstance(res, list) or all(_ok(c) for c in res):
             return res
@@ -1985,6 +2034,7 @@ def _deep_path(compute, res, rungs):
     def kinds(r):
         return [VALUE if c[0].startswith(VALUE) else c[0] for c in r]
 
+    probe = EQUI["last"]                                       # the start of the point res is for (_settle)
     for dps in rungs:
         if not isinstance(res, list) or not any(c[0] == VALUE and not _ok(c) for c in res):
             break
@@ -2002,6 +2052,10 @@ def _deep_path(compute, res, rungs):
             continue                                           # (another set of checks: not decided here)
         res = [d if c[0] == VALUE and not _ok(c) and (len(d) > 2 and _ok(d) or _apart(d[0])) else c
                for c, d in zip(res, deep)]
+    if probe is not None and isinstance(res, list) and any(c[0] == VALUE and not _ok(c) for c in res):
+        reason = _equilibrium_start(probe, max([PATH_DPS] + list(rungs)))   # a start the deepest path digits
+        if reason is not None:                                 # cannot leave: not decided
+            res = [(VALUE, reason) if c[0] == VALUE and not _ok(c) else c for c in res]
     return res
 
 
