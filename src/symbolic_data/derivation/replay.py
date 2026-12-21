@@ -233,9 +233,23 @@ def _pow(b, e):
         raise Pole
     if b < 0 and e != int(e):
         raise Skip
-    if b != 0 and abs(e) * abs(mpmath.log(abs(b), 2)) > MAG_MAX:
+    if b != 0 and _beyond(b, e):
         raise TooSmall if (e > 0) == (abs(b) < 1) else TooLarge
     return _real(b ** e)
+
+
+def _beyond(b, e):
+    """|e| * |log2 |b|| > MAG_MAX: decided from b's binary exponent m (log2 |b| lies in [m - 1, m)) where that bound
+    settles it, else by the logarithm at the working precision. The decisions are the logarithm's, at the cost of an
+    exponent read: a full logarithm at 16,000 digits takes about 2 ms, and a precision ladder evaluates every power."""
+    if isinstance(b, mpmath.mpf):
+        m = mpmath.mag(b)
+        low, high = (m - 1, m) if m >= 1 else (-m, 1 - m)   # |log2 |b||, at least / at most
+        if abs(e) * high <= MAG_MAX:
+            return False
+        if abs(e) * low > MAG_MAX:
+            return True
+    return abs(e) * abs(mpmath.log(abs(b), 2)) > MAG_MAX
 
 
 GROWTH = {"exp", "sinh", "cosh"}

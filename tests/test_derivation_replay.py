@@ -2653,3 +2653,49 @@ def test_deeper_path_digits_replace_a_miss_only_where_they_decide_it():
     for deep in (held, past):
         assert R._deep_path(lambda: deep, miss, (R.DPS, 160)) == deep
     assert R._deep_path(lambda: held, miss, (R.PATH_DPS,)) == miss       # no rung above PATH_DPS: nothing to add
+
+
+def _old_beyond(b, e):
+    return abs(e) * abs(mpmath.log(abs(b), 2)) > R.MAG_MAX
+
+
+def test_the_power_bound_is_decided_as_the_logarithm_decides_it():
+    """_pow's magnitude bound |e| * |log2 |b|| > MAG_MAX, read from b's binary exponent where that settles it: the
+    same decision as the logarithm at the working precision, at exact powers of two and just either side of the bound,
+    for large and small b and exponents of either sign."""
+    cases = 0
+    with mpmath.workdps(60):
+        for e in (Fr(1, 2), Fr(1), Fr(2), Fr(3), Fr(1, 3), Fr(-1, 2), Fr(-2), Fr(15, 2)):
+            ev = mpmath.mpf(e.numerator) / e.denominator
+            edge = mpmath.mpf(R.MAG_MAX) / abs(ev)                    # |log2 |b|| at the bound
+            for sign in (1, -1):                                       # b above 1 and below 1
+                for shift in (-2, -1, 0, 1, 2):
+                    for rel in (0, mpmath.mpf(2) ** -50, -mpmath.mpf(2) ** -50, mpmath.mpf(2) ** -150, mpmath.mpf(1) / 3):
+                        b = mpmath.power(2, sign * (mpmath.floor(edge) + shift)) * (1 + rel)
+                        for x in (b, -b):
+                            assert R._beyond(x, ev) == _old_beyond(x, ev), (e, sign, shift, rel)
+                            cases += 1
+            for b in (mpmath.mpf(1), mpmath.mpf(2), mpmath.mpf(0.5), mpmath.mpf(3), mpmath.mpf(10) ** 30):
+                assert R._beyond(b, ev) == _old_beyond(b, ev)
+    assert cases == 8 * 2 * 5 * 5 * 2
+
+
+def test_a_power_at_many_digits_needs_no_logarithm(monkeypatch):
+    """At 16,000 digits a logarithm costs milliseconds, and a precision ladder evaluates every power of a formula: the
+    bound is read from the exponent. A square root of 3^5000 (2^7925, far from the bound) takes none; a square of
+    2^(MAG_MAX / 2 + 1/2), whose bound lies inside its binade, takes the logarithm, which decides it as before."""
+    calls = []
+    log = mpmath.log
+
+    def counted(*a, **k):
+        calls.append(a)
+        return log(*a, **k)
+    with mpmath.workdps(16000):
+        b = mpmath.mpf(3) ** 5000
+        monkeypatch.setattr(R.mpmath, "log", counted)
+        assert abs(R._pow(b, mpmath.mpf(1) / 2) / mpmath.sqrt(b) - 1) < mpmath.mpf(10) ** -15990
+        assert not calls
+        near = mpmath.power(2, mpmath.mpf(R.MAG_MAX) / 2 + mpmath.mpf(1) / 2)
+        with pytest.raises(R.TooLarge):
+            R._pow(near, mpmath.mpf(2))
+        assert len(calls) == 1
