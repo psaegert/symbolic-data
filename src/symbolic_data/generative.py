@@ -13,6 +13,8 @@ import re
 import warnings
 import pickle
 import zlib
+import copy
+import functools
 from abc import ABC, abstractmethod
 from copy import deepcopy
 from dataclasses import dataclass
@@ -40,6 +42,7 @@ from symbolic_data.prior_factory import build_iid_prior_callable
 from symbolic_data._generate.holdout import HoldoutManager
 from symbolic_data._generate.skeleton_sampling import SkeletonSampler
 from symbolic_data._generate.support_sampling import SupportSampler, SupportSamplingError
+from symbolic_data.distributions import sampler_dist
 from symbolic_data.token_ops import desugar_sqrt, flatten_nested_list
 from symbolic_data.errors import NoValidSampleFoundError
 from symbolic_data.catalog import Catalog, ProblemCatalog, RealizedExpression
@@ -144,6 +147,26 @@ class GeneratedEntry:
     code: CodeType
     constants: list[str]              # constant-placeholder token names
     variables: list[str]             # the catalog's variable column order
+    regimes: tuple[tuple[int, float], ...] = ()   # (column, bound): the column's data drawn inside [-bound, bound]
+    approximation: Any = None         # an approximation the formula stands for, checked on its rows (check_realized)
+
+
+class _RegimeEndpoints:
+    """Box endpoints with the regime columns drawn apart: a regime column's endpoint comes from the Cauchy(0, bound)
+    truncated to [-bound, bound], by its inverse CDF, bound * tan(pi/4 * (2u - 1)) for u uniform on [0, 1) (no value
+    piles up at the bound, as clipping would make it). Every other column's endpoint is the base sampler's."""
+
+    def __init__(self, base: Callable[..., np.ndarray], regimes: tuple[tuple[int, float], ...], n_columns: int):
+        self.base, self.regimes, self.n_columns = base, regimes, n_columns
+
+    def __call__(self, size: Any = 1, rng: np.random.Generator | None = None) -> np.ndarray:
+        rng = rng if rng is not None else np.random.default_rng()
+        out = np.array(self.base(size=size, rng=rng), dtype=np.float64)
+        if out.shape[-1:] != (self.n_columns,):
+            raise ValueError(f"regime columns need one endpoint per column; the support prior drew shape {out.shape}")
+        for column, bound in self.regimes:
+            out[..., column] = bound * np.tan(np.pi / 4 * (2 * rng.random(out.shape[:-1]) - 1))
+        return out
 
 
 class GenerativeCatalog(Catalog, ABC):
@@ -162,6 +185,23 @@ class GenerativeCatalog(Catalog, ABC):
         """Always ``False``: a generative catalog produces fresh expressions on the fly and has no
         bounded entry set."""
         return False
+
+    def skeleton_regimes(self, skeleton: Sequence[str]) -> tuple[tuple[int, float], ...]:
+        """The regimes of the skeleton :meth:`sample_skeleton` returned last: ``(column, bound)`` pairs whose data must
+        be drawn inside ``[-bound, bound]`` (a formula that approximates its law there). None by default."""
+        return ()
+
+    def skeleton_approximation(self, skeleton: Sequence[str]) -> Any:
+        """The approximation the skeleton :meth:`sample_skeleton` returned last stands for (checked on its realized
+        rows by :meth:`check_realized`). None by default."""
+        return None
+
+    def check_realized(self, entry: GeneratedEntry, x: np.ndarray, y: np.ndarray) -> None:
+        """Refuse realized rows that the entry's formula does not stand for, by raising
+        :class:`~symbolic_data.errors.CatalogEntryError` (the whole entry is refused, not retried). Nothing to check
+        for an entry without an approximation."""
+        if getattr(entry, "approximation", None) is not None:
+            raise NotImplementedError(f"{type(self).__name__} cannot check an approximation")
 
     def evaluate(self, entry: GeneratedEntry, x: np.ndarray, constants: Sequence[float]) -> np.ndarray | None:
         """The entry's law at the rows of ``x`` with its realized ``constants``: ``(n,)`` float64, or None when a
@@ -1511,6 +1551,9 @@ class LampleChartonCatalog(GenerativeCatalog):
         recursive : bool, optional
             Whether to save the model recursively (i.e. save the config and holdout pools).
         '''
+        if getattr(self, "stored_regimes", None) or getattr(self, "stored_approximations", None):
+            raise ValueError("this pool holds skeletons with regimes or approximations, which skeletons.pkl does not "
+                             "store; realize them before saving instead")
         directory = substitute_root_path(directory)
 
         os.makedirs(directory, exist_ok=True)
@@ -1812,7 +1855,8 @@ class LampleChartonCatalog(GenerativeCatalog):
             support_prior: Callable | None = None, support_scale_prior: Callable | None = None,
             rng: np.random.Generator | None = None,
             x_settings: dict | None = None,
-            law_columns: list[int] | None = None) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+            law_columns: list[int] | None = None,
+            regimes: tuple[tuple[int, float], ...] = ()) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         '''
         Sample support points and literals for an expression.
 
@@ -1840,6 +1884,7 @@ class LampleChartonCatalog(GenerativeCatalog):
         '''
         rng = rng if rng is not None else np.random.default_rng()
         expression_callable = self.simplipy_engine.code_to_lambda(code)
+        sampler = self._support_for(regimes)
         if n_support is None:
             n_support = self.support_sampler.sample_n_support(rng=rng)
 
@@ -1868,7 +1913,7 @@ class LampleChartonCatalog(GenerativeCatalog):
         if (not self.allow_nan and max_oversampling == 1
                 and support_prior is None and support_scale_prior is None):
             n_probe = min(_VALIDITY_PROBE_ROWS, n_support)
-            batch = self.support_sampler.sample_box_batch(
+            batch = sampler.sample_box_batch(
                 int(self.sample_strategy['max_tries']), n_probe, n_support, rng, settings=x_settings,
                 law_columns=law_columns)
             if batch is not None:
@@ -1890,7 +1935,7 @@ class LampleChartonCatalog(GenerativeCatalog):
             override_support_scale = SupportSampler.ensure_prior_callable(support_scale_prior) if support_scale_prior is not None else None
 
             try:
-                x_support = self.support_sampler.sample(
+                x_support = sampler.sample(
                     n_support=oversampling * n_support,
                     support_prior=override_support_prior,
                     support_scale_prior=override_support_scale,
@@ -1989,7 +2034,13 @@ class LampleChartonCatalog(GenerativeCatalog):
         '''
         rng = rng if rng is not None else np.random.default_rng()
         skeleton_hash, skeleton_code, skeleton_constants = self.sample_skeleton(rng=rng)
-        x_support, y_support, literals = self.sample_data(skeleton_code, len(skeleton_constants), n_support, rng=rng)
+        x_support, y_support, literals = self.sample_data(skeleton_code, len(skeleton_constants), n_support, rng=rng,
+                                                          regimes=self.skeleton_regimes(skeleton_hash))
+        approximation = self.skeleton_approximation(skeleton_hash)
+        if approximation is not None:
+            self.check_realized(GeneratedEntry(skeleton=tuple(skeleton_hash), code=skeleton_code,
+                                               constants=list(skeleton_constants), variables=list(self.variables),
+                                               approximation=approximation), x_support, y_support)
 
         return {
             'skeleton_hash': skeleton_hash,
@@ -2030,8 +2081,14 @@ class LampleChartonCatalog(GenerativeCatalog):
 
             if not isinstance(skeleton, tuple):
                 skeleton = tuple(skeleton)
+            regimes = self.skeleton_regimes(skeleton)
+            approximation = self.skeleton_approximation(skeleton)
             self.skeletons.add(skeleton)
             self.skeleton_codes[skeleton] = (code, constants)
+            if regimes:
+                self.__dict__.setdefault("stored_regimes", {})[skeleton] = regimes
+            if approximation is not None:
+                self.__dict__.setdefault("stored_approximations", {})[skeleton] = approximation
             n_created += 1
 
             pbar.update(1)
@@ -2064,7 +2121,9 @@ class LampleChartonCatalog(GenerativeCatalog):
                     skeleton, code, constants = self.sample_skeleton(new=False, decontaminate=self.decontaminate, rng=rng)
                 except NoValidSampleFoundError:
                     continue
-                yield GeneratedEntry(skeleton=tuple(skeleton), code=code, constants=list(constants), variables=list(self.variables))
+                yield GeneratedEntry(skeleton=tuple(skeleton), code=code, constants=list(constants),
+                                     variables=list(self.variables), regimes=self.skeleton_regimes(skeleton),
+                                     approximation=self.skeleton_approximation(skeleton))
             return
         # Bounded paths: an explicit `size` generates a finite pool; otherwise iterate the fixed set.
         if size is not None:
@@ -2079,7 +2138,9 @@ class LampleChartonCatalog(GenerativeCatalog):
             self.skeleton_codes = self.compile_codes()
         for skeleton in sorted(self.skeletons):
             code, constants = self.skeleton_codes[skeleton]
-            yield GeneratedEntry(skeleton=tuple(skeleton), code=code, constants=list(constants), variables=list(self.variables))
+            yield GeneratedEntry(skeleton=tuple(skeleton), code=code, constants=list(constants), variables=list(self.variables),
+                                 regimes=getattr(self, "stored_regimes", {}).get(tuple(skeleton), ()),
+                                 approximation=getattr(self, "stored_approximations", {}).get(tuple(skeleton)))
 
     def realize(self, entry: GeneratedEntry, n_points: int, rng: np.random.Generator, *, engine: Any = None, layout: str = "random",
                 x_settings: dict | None = None) -> RealizedExpression:
@@ -2092,10 +2153,34 @@ class LampleChartonCatalog(GenerativeCatalog):
         """
         law_columns = self._law_columns(entry, x_settings)
         x_all, y_all, literals = self.sample_data(entry.code, len(entry.constants), n_support=n_points, rng=rng,
-                                                  x_settings=x_settings, law_columns=law_columns)
+                                                  x_settings=x_settings, law_columns=law_columns,
+                                                  regimes=getattr(entry, "regimes", ()))
         if x_all.size == 0 or y_all.size == 0:
             raise NoValidSampleFoundError("empty support sample")
+        if getattr(entry, "approximation", None) is not None:
+            self.check_realized(entry, x_all, y_all)
         return self._realized(entry, x_all, y_all, literals)
+
+    def _support_for(self, regimes: tuple[tuple[int, float], ...]) -> SupportSampler:
+        """The support sampler for an entry with these regimes: the catalog's own when there are none (every draw as
+        before), else a copy whose regime columns take their box endpoints from :class:`_RegimeEndpoints`. A regime
+        needs a box prior: a ``sampler`` over ``uniform``/``uniform_real`` with ``low``/``high`` endpoints, independent
+        dimensions and no transforms (a transform would move the values out of the regime); anything else raises."""
+        if not regimes:
+            return self.support_sampler
+        base = self.support_sampler
+        prior = base.support_prior
+        keywords = prior.keywords if isinstance(prior, functools.partial) and prior.func is sampler_dist else {}
+        if (keywords.get("base_dist_name") not in ("uniform", "uniform_real")
+                or set(keywords.get("param_samplers") or ()) != {"low", "high"} or not base.independent_dimensions
+                or base.scale_transform is not None or base._post_scale_transforms):
+            raise ValueError("an entry with regimes needs a box support prior: a 'sampler' over uniform or uniform_real "
+                             "with low/high endpoints, independent dimensions and no transforms")
+        params = {name: _RegimeEndpoints(fn, tuple(regimes), base.n_variables)
+                  for name, fn in keywords["param_samplers"].items()}
+        sampler = copy.copy(base)
+        sampler.support_prior = functools.partial(sampler_dist, **{**keywords, "param_samplers": params})
+        return sampler
 
     @staticmethod
     def _law_columns(entry: GeneratedEntry, x_settings: dict | None) -> list[int] | None:
@@ -2155,7 +2240,7 @@ class LampleChartonCatalog(GenerativeCatalog):
             while end < trials and min(_VALIDITY_PROBE_ROWS, sizes[end]) == n_probe:
                 end += 1
             totals = np.repeat(np.asarray(sizes[start:end], dtype=np.int64), boxes)
-            batch = self.support_sampler.sample_box_batch(
+            batch = self._support_for(getattr(entry, "regimes", ())).sample_box_batch(
                 boxes * (end - start), n_probe, totals, rng, settings=x_settings, law_columns=law_columns)
             if batch is None:
                 # The sampler cannot block-draw (its configuration decides, before any draw): the remaining trials
@@ -2175,6 +2260,8 @@ class LampleChartonCatalog(GenerativeCatalog):
                 y_all = y_rows.reshape(-1, 1)
                 if x_all.size == 0 or y_all.size == 0:
                     return None, used
+                if getattr(entry, "approximation", None) is not None:
+                    self.check_realized(entry, x_all, y_all)
                 return self._realized(entry, x_all, y_all, literals), used
             start = end
         return None, trials

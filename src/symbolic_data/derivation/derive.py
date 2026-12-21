@@ -17,6 +17,7 @@ import bisect
 import collections
 import itertools
 import numpy as np
+from symbolic_data.derivation import approx as A
 from symbolic_data.derivation import expr as X
 
 D = 3
@@ -79,6 +80,13 @@ W = dict(
     rel={"C1": 1.0, "C2": 0.4, "C3": 1.0, "C4": 1.0},     # relative site rates
     eps=0.060,               # per-site violation rate: half the draws have no violation (root width 3.75)
     tau_beta=(1.0, 3.0),     # Factorise only: Phi's sites break at a per-draw rate ~ Beta(1, 3)
+    # ---- angle premise and the approximation step (off: every draw as before, no extra random number)
+    angle=0.0,               # share of draws with an angle premise: a balance term carries one projection factor
+                             # f(theta) of a dimensionless angle input theta (a component along a direction)
+    angle_fns={"sin": 1, "cos": 1, "tan": 1},
+    approx=0.5,              # share of angle premises whose relation takes the small-angle step (approx.py)
+    angle_bound=0.1,         # the step's regime: |theta| <= angle_bound
+    approx_rtol=0.01,        # the step's criterion: the composed formula within this relative error of its parent's
 )
 MATCH = [1, -1, 2, -2, Fr(1, 2), Fr(-1, 2)]
 
@@ -131,6 +139,24 @@ def check_binding(w):
                          "(a weight too small against the others); binding units draws the setting from these")
 
 
+def check_angle(w):
+    """Refuse malformed angle-premise knobs (ValueError naming them)."""
+    for key in ("angle", "approx"):
+        v = w[key]
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or not 0 <= v <= 1:
+            raise ValueError(f"derivation.weights.{key} must be a number in [0, 1] (got {v!r})")
+    for key, top in (("angle_bound", 1.0), ("approx_rtol", 1.0)):
+        v = w[key]
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or not 0 < v <= top:
+            raise ValueError(f"derivation.weights.{key} must be a number in (0, {top:g}] (got {v!r})")
+    fns = w["angle_fns"]
+    if (not isinstance(fns, dict) or not fns or set(fns) - set(A.SERIES)
+            or any(isinstance(p, bool) or not isinstance(p, (int, float)) or p < 0 for p in fns.values())
+            or not sum(fns.values()) > 0):
+        raise ValueError(f"derivation.weights.angle_fns must map some of {sorted(A.SERIES)} to weights >= 0 with a "
+                         f"positive sum (got {fns!r})")
+
+
 class Gen:
     def __init__(self, rng, tau=0.0, **kw):
         self.rng, self.W, self.tau = rng, {**W, **kw}, tau
@@ -145,6 +171,10 @@ class Gen:
         self.unit_stats = collections.Counter()                # terms of the accepted tree, how incomplete ones were completed
         self.unit_tries = collections.Counter()                # binding units: attempts discarded for want of a completion
         self.kinds, self.scale_budget, self.sites = None, 0, []    # sites: the C1/C2 rolls of the terms being drawn
+        self.angle_pending = False                             # an angle premise not yet placed in a balance
+        self.approx_stats = collections.Counter()              # angle premises, steps, and how the steps settled
+        if self.W["angle"]:
+            check_angle(self.W)
         if self.W["bind_units"]:
             check_binding(self.W)
             self.kinds = self.setting()
@@ -176,6 +206,12 @@ class Gen:
         self.bits += -np.log2(p if hit else 1 - p) if 0 < p < 1 else 0.0
         if hit:
             self.violations[kind] += 1
+        return hit
+
+    def flip(self, p):
+        """True with probability p, priced."""
+        hit = self.r() < p
+        self.bits += -np.log2(p if hit else 1 - p) if 0 < p < 1 else 0.0
         return hit
 
     def cat(self, d):
@@ -394,7 +430,7 @@ class Gen:
             self.count[out] -= 1                               # term() counted the pre factor once more
             rest = [self.term(Ua, excl, -1, min_free=1, pre=pre_f if i == 0 else ())
                     for i in range(1 + self.pois(width / 2))]
-            return ("BAL", ("q", out), role, [t1, t2] + rest)
+            return self.project(("BAL", ("q", out), role, [t1, t2] + rest))
         p = Fr(self.cat(self.W["subject_exp"]))
         if role == "inside":                                   # s^p = q^a F + ...  (v^2 = u^2 + 2as for s)
             s = self.newq(self.fresh_unit())
@@ -412,7 +448,34 @@ class Gen:
         Us = self.unit[s] if role == "inside" else U               # like terms are like the subject (s or out)
         for _ in range(self.pois(width)):
             terms.append(self.rhs(Ut, Us, p, excl, terms[-1], ()))
-        return ("BAL", ("q", out), role, two_signs(terms))
+        return self.project(("BAL", ("q", out), role, two_signs(terms)))
+
+    def project(self, node):
+        """The draw's angle premise, if still pending, placed in this balance: one of its terms other than the subject
+        (uniformly) takes a projection factor f(theta), f by angle_fns, theta a new dimensionless angle input that is
+        never eliminated. With probability approx the relation then takes the small-angle step (an APPROX node; its
+        order is settled after composition, see settle)."""
+        if not self.angle_pending:
+            return node
+        self.angle_pending = False
+        _, out, role, terms = node
+        th = self.newq(Z, role="angle")
+        self.count[th] += 1
+        self.dead.add(th)
+        fn = self.cat(self.W["angle_fns"])
+        i = 1 + int(self.rng.integers(len(terms) - 1))
+        self.bits += np.log2(len(terms) - 1)
+        T = terms[i]
+        atom = (("f", fn, 1, ("T", 1, None, [(("q", th), Fr(1))])), Fr(1))
+        terms = terms[:i] + [("T", T[1], T[2], T[3] + [atom])] + terms[i + 1:]
+        node = ("BAL", out, role, terms)
+        self.approx_stats["angle premise"] += 1
+        if not self.flip(self.W["approx"]):
+            return node
+        self.approx_stats["step"] += 1
+        info = {"angle": ("q", th), "fn": fn, "term": i, "bound": float(self.W["angle_bound"]),
+                "rtol": float(self.W["approx_rtol"]), "order": A.ORDERS[0]}
+        return ("APPROX", out, role, node, info)
 
     def rhs(self, Ut, U, p, excl, prev, pre):
         sign = -1 if self.r() < self.W["term_minus"] else 1
@@ -692,6 +755,8 @@ class Gen:
         return ("SUB", node, [(phi, sub)])
 
     def draw(self):
+        if self.W["angle"] and self.flip(self.W["angle"]):     # no random number while the premise is off
+            self.angle_pending = True
         y = self.newq(self.fresh_unit())
         return self.law("root", y), y
 
@@ -750,6 +815,8 @@ def ex(n):
         return e
     if k == "BAL":
         return X.isolate(X.add(*[ex(t) for t in n[3]]), 0, n[1][1])
+    if k == "APPROX":
+        return ex(A.produce(n))
     if k == "R1":
         return ex_r1(n)
     if k == "R2":
@@ -1316,7 +1383,7 @@ def _resume(marks, flip=None, own=None):
 
 
 def _law_q(n):
-    return n[1][1] if n[0] in ("BAL", "R1", "R2", "DIFF") and n[1][0] == "q" else None
+    return n[1][1] if n[0] in ("BAL", "R1", "R2", "DIFF", "APPROX") and n[1][0] == "q" else None
 
 
 NON_NEGATIVE = {"abs", "exp", "cosh", "acos", "acosh"}         # functions >= 0 wherever they are real
@@ -1639,7 +1706,7 @@ def laws(n, out=None):
     """(op, role) of every law in the derivation, root first."""
     out = [] if out is None else out
     s = n[1] if n[0] == "SUB" else n
-    out.append(f"{s[0]}.{s[2] if s[0] in ('BAL', 'R1', 'R2', 'NET') else 'd'}")
+    out.append(f"{s[0]}.{s[2] if s[0] in ('BAL', 'R1', 'R2', 'NET', 'APPROX') else 'd'}")
     for _, sub in (n[2] if n[0] == "SUB" else []):
         laws(sub, out)
     return out
@@ -1654,6 +1721,7 @@ def sample(rng, tau=0.0, n_names=17, **kw):
     g = Gen(rng, tau=tau, **kw)
     LAST["gen"] = g                                            # the generator of the last draw (solver counters)
     tr, top = g.draw()
+    tr, _ = settle(g, tr)                                     # the approximation step's order, or its parent
     e = premised(tr)
     names = name_quantities(rng, tr, e, n_names)
     return tr, e, X.prefix(e, names), names
@@ -1677,6 +1745,81 @@ def _law_nodes(n, out=None):
     for _, sub in (n[2] if n[0] == "SUB" else []):
         _law_nodes(sub, out)
     return out
+
+
+def map_approx(x, f):
+    """The trajectory x with every APPROX node n replaced by f(n) (also inside a rate's differentiated law)."""
+    if isinstance(x, tuple) and x and x[0] == "APPROX":
+        return f(x)
+    if isinstance(x, tuple):
+        return tuple(map_approx(y, f) for y in x)
+    if isinstance(x, list):
+        return [map_approx(y, f) for y in x]
+    return x
+
+
+def approx_nodes(x, out=None):
+    """The APPROX nodes of a trajectory, each once."""
+    out = [] if out is None else out
+    if isinstance(x, tuple) and x and x[0] == "APPROX":
+        if x not in out:
+            out.append(x)
+    elif isinstance(x, (tuple, list)):
+        for y in x:
+            approx_nodes(y, out)
+    return out
+
+
+def settle(g, tr):
+    """Execute tr, settling its approximation step: the composed formula is checked against the formula of the parent
+    relation (approx.check) at each order in turn, and the first order that holds is kept; when none holds, or the
+    check cannot be made, the step is not taken (the parent stays). Counted in g.approx_stats. A draw without a step
+    is executed as before and uses no random number here. Returns (trajectory, formula)."""
+    nodes = approx_nodes(tr)
+    if not nodes:
+        return tr, execute(tr)
+    if len(nodes) > 1:
+        raise AssertionError("a draw holds one angle premise")
+    _, _, _, parent, info = nodes[0]
+    seed = int(g.rng.integers(2 ** 63))                         # one number, whatever the outcome: the check points
+    plain = map_approx(tr, lambda n: n[3])
+    e_parent = execute(plain)
+    for order in A.ORDERS:
+        at = map_approx(tr, lambda n: n[:4] + ({**n[4], "order": order},))
+        e = execute(at)
+        try:                                                   # the same points at every order
+            verdict = A.check(e, e_parent, info["angle"][1], info["bound"], info["rtol"], np.random.default_rng(seed))
+        except A.Unsupported:
+            verdict = "unverifiable"
+        if verdict == "holds":
+            g.approx_stats[f"taken at order {order}"] += 1
+            return at, e
+        if verdict == "unverifiable":
+            break
+    g.approx_stats[f"refused ({verdict})"] += 1
+    return plain, e_parent
+
+
+def regimes(tr, e, names):
+    """{variable name: bound} for the angle of each approximation step in tr whose angle is in the formula e: the
+    range |theta| <= bound its data must be drawn in."""
+    syms = X.symbols(e)
+    return {names[n[4]["angle"][1]]: n[4]["bound"] for n in approx_nodes(tr) if n[4]["angle"][1] in syms}
+
+
+def approximation(tr, e, names):
+    """The approximation step of tr whose angle is in the formula e, as {"angle": its variable name, "bound", "rtol",
+    "parent": the prefix tokens of the formula the parent relations give}; None when there is none. The realizer
+    checks the data of e against the parent on its rows (approx.line_misses). "parent" is None when the parent holds a
+    quantity that e lost (terms that cancel once the series is in): the data have no column for it."""
+    syms = X.symbols(e)
+    nodes = [n for n in approx_nodes(tr) if n[4]["angle"][1] in syms]
+    if not nodes:
+        return None
+    info = nodes[0][4]
+    parent = execute(map_approx(tr, lambda n: n[3]))
+    return {"angle": names[info["angle"][1]], "bound": info["bound"], "rtol": info["rtol"],
+            "parent": X.prefix(parent, names) if X.symbols(parent) <= syms else None}
 
 
 def name_quantities(rng, tr, e, n_names):

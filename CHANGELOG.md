@@ -88,6 +88,23 @@ All notable changes to `symbolic-data` are documented here. The format follows
   the literals (moved in exact arithmetic), and one that reaches the check's own scale leaves the point not decided
   (`float`; the law is `undecided`). New relation kinds
   register a rule in `replay.RULES`.
+- **Derivation prior: angle premise and small-angle approximation step** (`derivation.weights.angle`, default 0,
+  off; see [docs/derivation.md](docs/derivation.md#angle-premise-and-approximation-step-derivationweightsangle)). A
+  share `angle` of draws gives one balance term a projection factor sin, cos or tan of a new dimensionless angle;
+  with probability `approx` that relation takes the small-angle step: the factor becomes its Taylor series at 0, of
+  the lowest order (1, then 2) whose composed formula stays within `approx_rtol` (1 %) of the parent's formula at 9
+  evenly spaced values of theta over the regime |theta| <= `angle_bound` (0.1), relative to the parent's largest value
+  there; otherwise the parent stays.
+  The angle column of such an entry is drawn inside the regime (`GeneratedEntry.regimes`; box endpoints from a
+  truncated Cauchy; a box support prior is required). At realization the rows must bear the short formula out: if any
+  realized row misses the same criterion (9 values over the interval of the angle the rows span, plus the row's own
+  angle), the entry is refused
+  (`CatalogEntryError`, a placeholder with the reason, no further trial), counted by cause in
+  `DerivationCatalog.realization_refused`; the parent is never a fallback. `replay.check(..., rows=...)` checks the
+  step at the realized rows by the same definition, and `replay.RULES["APPROX"]` checks the produced relation.
+  Measured with `angle: 1` and `approx: 0.5` on 8,000 entries: 32 % carry a step, 7.6 % of those are refused at
+  realization, and the mean time per entry rises from 200 to 225 ms ([docs/derivation.md](docs/derivation.md#measured)).
+  With the premise off, draws and their data are unchanged.
 - **Power-law noise levels**: `noise.level` and `noise.x.level` accept `{name: power, lo, hi, exponent}`, a level
   density proportional to `level ** exponent` on `[lo, hi]`, and `{name: loguniform, lo, hi}` (see
   [docs/noise.md](docs/noise.md#level-priors)). The `[lo, hi]` pair keeps its meaning and its draws. A composed

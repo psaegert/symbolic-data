@@ -57,6 +57,7 @@ import math
 
 import mpmath
 
+from symbolic_data.derivation import approx as A
 from symbolic_data.derivation import derive as D
 from symbolic_data.derivation import expr as X
 from symbolic_data.derivation import network as N
@@ -329,6 +330,13 @@ class Context:
         self.leaves = sorted(set().union(*self.inputs.values()) - set(self.sol)
                              | set(q for q in D.quantities(self.tr) if q not in self.sol))
         self.premises = D.premises(tr)                         # the sign assumptions its laws need (OUTSIDE)
+        self.steps = D.approx_nodes(tr)                        # approximation steps: their angles' regimes, and the
+        self.regime = {n[4]["angle"][1]: n[4] for n in self.steps}     # formula the parent relations give
+        self.e_parent = None
+        self.interval = None                                   # the angle's interval when checked at realized rows
+        if self.steps:
+            X.SIGNED.clear()
+            self.e_parent = D.execute(D.map_approx(tr, lambda n: n[3]))
 
     def _dependent(self, q):
         """An order-1 law: whether the sign of y0 - r (the start against the reference state, which picks the branch of
@@ -1394,13 +1402,21 @@ def rule_diff(ctx, q, node, env):
     return [("rate", env[q] - part, abs(env[q]) + abs(part))]
 
 
+def rule_approx(ctx, q, node, env):
+    """An approximation step: the produced relation (approx.produce: the parent with its atom replaced by the series)
+    holds at the law's solution, as a balance. That the produced relation stands in for its parent is checked on the
+    composed formula (_approximation)."""
+    return rule_balance(ctx, q, A.produce(node), env)
+
+
 def rule_network(ctx, q, node, env):
     """No check at a trajectory point: the law's value is its readout by construction. A network is checked at states
     of the network itself (_network_point)."""
     return []
 
 
-RULES = {"BAL": rule_balance, "R1": rule_rate1, "R2": rule_rate2, "DIFF": rule_diff, "NET": rule_network}
+RULES = {"BAL": rule_balance, "R1": rule_rate1, "R2": rule_rate2, "DIFF": rule_diff, "NET": rule_network,
+         "APPROX": rule_approx}
 
 
 # ---------------------------------------------------------------- networks: states on the premises' solution set
@@ -1499,6 +1515,7 @@ OUTSIDE = "outside a sign premise"   # a sign the derivation assumed for the law
 SMALL = "small"             # a value below 2^-MAG_MAX where the law has a solution: not decided (never a fail)
 LARGE_MISS = "large miss"   # a check misses while values exceed 2^MAG_MAX: the miss is not decided (_settle)
 CAP = "cap"                 # the law's step budget is spent (check's cap)
+STEP = "approximation"          # key of the approximation step's criterion among a point's results
 
 
 def _evaluate(ctx, q, n, env):
@@ -1601,6 +1618,11 @@ def _point(ctx, leaves, only=None, sides=None):
         if only is not None and q not in only:
             continue
         out[q] = BEFORE if _before_start(n, env) else OUTSIDE if _outside(ctx, q, env) else _evaluate(ctx, q, n, env)
+    if ctx.steps and ctx.interval is None:                       # with realized rows, the step is checked there
+        try:
+            out[STEP] = _approximation(ctx, env)
+        except Skip:
+            out[STEP] = OWN
     if ctx.root not in env:
         out[None] = UPSTREAM
     else:
@@ -1706,6 +1728,48 @@ def _claimed(res):
 def _before(t, t0):
     """Is time t before the law's start t0 (outside the derivation's premises)?"""
     return t < t0
+
+
+def _approximation(ctx, env):
+    """The step's criterion at one setting, the definition of approx.line_misses evaluated in exact arithmetic: with
+    the other leaves at this point, theta takes approx.THETA_GRID evenly spaced values over the interval (the realized
+    rows' span of theta when check() is given rows, else the regime [-bound, bound]) and its own value at the point.
+    The point misses when the parent is not real there while the formula is, or when the largest |formula - parent|
+    over the values where the parent is real exceeds rtol times the largest |parent| there (a formula not real where
+    the parent is counts as infinite). Returned as one check whose residual is the excess over that bound (scale: the
+    largest |parent|); a point where the formula itself is not real is not a data point (Skip). Like the realizer's
+    check, it bounds the error at these values of theta, not between them (approx's module docstring)."""
+    (theta, info), = ctx.regime.items()
+    leaves = {q: env[q] for q in ctx.leaves if q in env and q != theta}
+    lo, hi = ctx.interval if ctx.interval is not None else (-info["bound"], info["bound"])
+    lo, hi, n = mp(lo), mp(hi), A.THETA_GRID
+    own = {**leaves, theta: env[theta]}
+    g = value(ctx.e.n, own)                                    # Skip: not a data point
+    try:
+        f = value(ctx.e_parent.n, own)
+    except Skip:
+        return [("approximation", mpmath.inf, abs(g))]
+    top, worst = abs(f), abs(g - f)
+    for i in range(n):
+        point = {**leaves, theta: lo + (hi - lo) * mp(i) / (n - 1)}
+        try:
+            f = value(ctx.e_parent.n, point)
+        except Skip:                                           # TooLarge included: not admissible
+            continue
+        top = max(top, abs(f))
+        try:
+            worst = max(worst, abs(value(ctx.e.n, point) - f))
+        except Skip:
+            worst = mpmath.inf
+    return [("approximation", max(mp(0), worst - mp(info["rtol"]) * top), top)]
+
+
+def _approximation_at(ctx, row):
+    """_approximation at one realized row (exact leaf values), or OWN where the formula is not real there."""
+    try:
+        return _approximation(ctx, {q: mp(v) for q, v in row.items()})
+    except Skip:
+        return OWN
 
 
 def _settle(compute, res=None, precisions=PRECISIONS, floor=True, strict=True):
@@ -1921,6 +1985,12 @@ def _magnitude(compute, dps):
     return TRACK["mag"], TRACK["cancel"]
 
 
+def _regime_leaf(rng, lo, hi):
+    """A leaf inside an approximation's interval [lo, hi]: lo + (hi - lo) p/30, p in 0..30 (both edges included)."""
+    lo, hi = Fr(lo).limit_denominator(10 ** 6), Fr(hi).limit_denominator(10 ** 6)
+    return lo + (hi - lo) * Fr(int(rng.integers(0, 31)), 30)
+
+
 def _leaf(rng, wide=False):
     """A random positive rational leaf: p/q with p, q in 1..30, times 10^k with k in -4..4 when wide (to reach regions
     that need leaves of different magnitudes, such as a start below its reference state, or a law real only there)."""
@@ -1969,7 +2039,7 @@ CAP_STEPS = 2_000_000   # default step budget per law: path integrand values, bi
 
 
 def check(tr, e=None, rng=None, min_points=16, max_points=32, extra_points=1000, side_points=4, side_tries=50,
-          ctx=None, cap=CAP_STEPS, float_cap=FLOAT_CAP):
+          ctx=None, cap=CAP_STEPS, float_cap=FLOAT_CAP, rows=None):
     """Replay one draw (trajectory tr, formula e as derive.sample returns them). Returns a dict: verdict, laws (one
     entry per law: q, kind, role, holds, fails, skipped, own, float, verdict, worst relative residual, checks: {name:
     [holds, fails]}), composition (the same fields), notes.
@@ -1993,22 +2063,33 @@ def check(tr, e=None, rng=None, min_points=16, max_points=32, extra_points=1000,
     (_misses_outside) spend a budget of their own of the same size: spent, the outside points that follow are not
     decided either ("outside: cap"), which keeps the law from passing. float_cap: the evaluations under moved
     literals that all float floors of the draw may take together (None: no limit); a miss whose floor is still to be
-    measured past it is not decided at its point (float), never a hold. The cap holds only within the call."""
+    measured past it is not decided at its point (float), never a hold. The cap holds only within the call.
+
+    A draw with an approximation step checks the step's criterion (_approximation). Given rows ({leaf quantity: its
+    values on the realized rows}), it is checked at each row, over the interval of the angle the rows span, as the
+    realizer checks it (approx.line_misses), and the sweeps draw the angle inside that interval; without rows, at
+    the sweep points over the regime [-bound, bound]."""
     FLOAT_EVALS["n"], FLOAT_EVALS["cap"] = 0, float_cap
     try:
-        return _check(tr, e, rng, min_points, max_points, extra_points, side_points, side_tries, ctx, cap)
+        return _check(tr, e, rng, min_points, max_points, extra_points, side_points, side_tries, ctx, cap, rows)
     finally:
         FLOAT_EVALS["cap"] = None
 
 
-def _check(tr, e, rng, min_points, max_points, extra_points, side_points, side_tries, ctx, cap):
+def _check(tr, e, rng, min_points, max_points, extra_points, side_points, side_tries, ctx, cap, rows):
     import numpy as np
     rng = np.random.default_rng(0) if rng is None else rng
     ctx = Context(tr, e) if ctx is None else ctx
     ctx.budget = {} if cap is None else {q: cap for q in ctx.rel}
     ctx.outside_budget = {} if cap is None else {q: cap for q in ctx.rel}   # _misses_outside's own steps
+    ctx.interval = None
+    if rows is not None and ctx.steps:
+        (theta, _), = ctx.regime.items()
+        ctx.interval = (Fr(float(min(rows[theta]))), Fr(float(max(rows[theta]))))
     laws = {q: _rec(q, n[0], n[2] if n[0] != "DIFF" else "rate") for q, n in ctx.rel.items()}
     laws[None] = _rec(None, "composition", "")
+    if ctx.steps:
+        laws[STEP] = _rec(STEP, STEP, "")
     notes = []
     for q, n in ctx.rel.items():
         if n[0] == "DIFF":
@@ -2027,13 +2108,16 @@ def _check(tr, e, rng, min_points, max_points, extra_points, side_points, side_t
 
     def sweep(only, wide):
         leaves = draw_point(rng, ctx.leaves, starts, wide)
+        for q in ctx.regime:                                   # an approximation step's angle: inside its regime
+            if q in leaves:
+                leaves[q] = _regime_leaf(rng, *(ctx.interval or (-ctx.regime[q]["bound"], ctx.regime[q]["bound"])))
         sides = {}
         with mpmath.workdps(DPS):
-            first = _point(ctx, leaves, only=None if only is None else only - {None}, sides=sides)
+            first = _point(ctx, leaves, only=None if only is None else only - {None, STEP}, sides=sides)
         for q, res in first.items():
             if only is None or q in only:
-                res = _settle(lambda: _point(ctx, leaves, only={q} - {None})[q], res, strict=not laws[q]["fails"])
-                if q is not None and ctx.rel[q][0] in ("R1", "R2") and ctx.rel[q][2] == "parameter":
+                res = _settle(lambda: _point(ctx, leaves, only={q} - {None, STEP})[q], res, strict=not laws[q]["fails"])
+                if q in ctx.rel and ctx.rel[q][0] in ("R1", "R2") and ctx.rel[q][2] == "parameter":
                     res = _coefficient(ctx, q, leaves, res)
                 res = _tied(res)
                 _record(laws[q], res)
@@ -2096,15 +2180,26 @@ def _check(tr, e, rng, min_points, max_points, extra_points, side_points, side_t
             early(q, L)
             if not L["checks"].get("rate law", (0, 0))[0]:
                 _count(L["undecided"], "no point before extinction")
+    if ctx.interval is not None:
+        for k in range(len(rows[next(iter(rows))])):
+            row = {q: Fr(float(rows[q][k])) for q in ctx.leaves if q in rows}
+            with mpmath.workdps(DPS):
+                res = _approximation_at(ctx, row)
+            _record(laws[STEP], _settle(lambda: _approximation_at(ctx, row), res))
     for q, n in side_count.items():
         laws[q]["sides"] = n
         laws[q]["sides_tried"] = side_tried[q]
     comp = laws.pop(None)
-    for L in [*laws.values(), comp]:
+    step = laws.pop(STEP, None)
+    extra = [comp] + ([step] if step else [])
+    for L in [*laws.values(), *extra]:
         L["verdict"] = _verdict(L)
-    vs = {L["verdict"] for L in [*laws.values(), comp]}
+    vs = {L["verdict"] for L in [*laws.values(), *extra]}
     verdict = next(v for v in VERDICTS if v in vs)
-    return {"verdict": verdict, "laws": list(laws.values()), "composition": comp, "notes": notes}
+    out = {"verdict": verdict, "laws": list(laws.values()), "composition": comp, "notes": notes}
+    if step:
+        out[STEP] = step
+    return out
 
 
 OUTSIDE_MISS = "misses outside a premise"   # a law that misses only where its premises put the point outside

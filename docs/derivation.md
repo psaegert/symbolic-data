@@ -329,6 +329,77 @@ A network draw returns the same `(trajectory, expression, prefix tokens, names)`
 simplification, the redraw counts and `max_redraws` apply to it unchanged. Refused networks and readouts are counted
 in `derivation_redrawn` under the causes above.
 
+## Angle premise and approximation step (`derivation.weights.angle`)
+
+Off by default (`angle: 0`): every draw is the same as before, no extra random number is drawn, and an entry carries
+no regime, so its data come from the catalog's own support sampler unchanged.
+
+```yaml
+derivation:
+  weights:
+    angle: 0.04             # share of draws with an angle premise
+    angle_fns: {sin: 1, cos: 1, tan: 1}
+    approx: 0.5             # share of angle premises whose relation takes the small-angle step
+    angle_bound: 0.1        # the step's regime: |theta| <= angle_bound
+    approx_rtol: 0.01       # the step's criterion
+```
+
+**The premise.** In a draw with an angle premise, one balance term (other than the subject's) carries a projection
+factor f(theta), f in `angle_fns`: a component along a direction at a new dimensionless angle theta, an input that is
+never eliminated.
+
+**The step.** With probability `approx` that relation takes the small-angle step: f(theta) is replaced by the first
+terms of its Taylor series at 0. At order 1, sin theta -> theta, tan theta -> theta and cos theta -> 1 - theta^2/2 (the
+cosine keeps its first correction, so a balance of L and -L cos theta composes to L theta^2/2, not to 0); order 2 adds
+one more term of each series. After composition the generator checks the formula against the formula the parent
+relation gives (`approx.check`): with the other quantities fixed, theta takes 9 evenly spaced values over the regime
+[-angle_bound, angle_bound], and the largest |formula - parent| over the values where the parent is real must be at most
+`approx_rtol` times the largest |parent| there. This is the error relative to the parent's range in the regime, not
+to its value at each point, since the parent may cross zero there. It is measured at those 9 values only: it bounds
+the error there, not between them, and a sub-interval's grid evaluates other values, so the criterion is not monotone
+in its interval. The check is made at 8 settings or more, with
+magnitudes log-uniform over 10^-3 to 10^3, each negative with probability 0.25. Order 1 is tried first, then order 2,
+on the same points. If neither holds, the step is not taken and the parent stays. The generator counts the outcomes
+in `Gen.approx_stats`.
+
+**The data.** The angle column of an entry whose formula keeps a step is drawn inside the regime. The box endpoints
+for that column come from a Cauchy(0, `angle_bound`) truncated to the regime, through its inverse CDF, so no value
+piles up at the bound. Every other column is drawn as the support prior draws it. This needs a box support prior: a
+`sampler` over `uniform` or `uniform_real` with `low`/`high` endpoints, independent dimensions and no transforms.
+Anything else raises.
+
+**The realized rows.** The short formula stands for the data it is shown with, so at realization the catalog checks
+the formula against its parent on the realized rows (`approx.line_misses`). This is the step's criterion with the
+regime replaced by the interval of theta that the rows span. For each row, theta takes 9 evenly spaced values over
+that interval plus the row's own value, and every other column keeps the row's value. A row misses when the parent is
+not real at the row itself, or when the largest |formula - parent| over the values where the parent is real exceeds
+`approx_rtol` times the largest |parent| there (a formula not finite where the parent is counts as a miss). If any row
+misses, the whole entry is refused: `CatalogEntryError`, so the source writes a placeholder with the reason and makes
+no further trial. Refusals are counted by cause in `DerivationCatalog.realization_refused`. The catalog never falls
+back to the parent, because on a box of |theta| <= 0.1 the data cannot tell sin theta from theta. An entry is refused
+too when its parent holds a quantity that the formula lost (terms that cancel once the series is in: the data have no
+column for it) or when the parent cannot be compiled. The rule is the same for every formula, a formula with a pole
+in the box included (q1 / (q3 - q2 sin theta) with sin theta = q3/q2 inside it): a draw is refused when any realized
+row misses the criterion, and kept when every row meets it, whether or not the regime holds a pole somewhere.
+
+The realized rows are all the rows of a problem: validation rows are split from the same realization, and a generated
+entry draws no rows apart. Later stages transform these rows (rounding, errors in x, changes of units) but draw no
+new ones.
+
+Stored skeletons keep their regime and approximation (`create`, `entries`); `save` refuses a pool that holds them,
+since `skeletons.pkl` does not store them.
+
+### Measured
+
+On a units-bound catalog with networks, one realization per entry, four processes at once on one machine:
+
+| Setting (info only) | Entries (info only) | Entries carrying a step, 95 % interval (info only) | Refused at realization, share of step entries (info only) | Mean time per entry (↓) |
+|---|---|---|---|---|
+| `angle: 0` (premise off) | 4,000 | 0 | – | 200 ms (medians of 1,000-entry chunks 44–48 ms) |
+| `angle: 1`, `approx: 0.5` | 8,000 | 2,563 = 32.0 % (31.0–33.1 %) | 194 = 7.6 % (6.6–8.7 %) | 225 ms (medians 50–61 ms) |
+
+With `angle: 1`, the generator tried 2,673 steps: 2,558 were taken at order 1 and 55 at order 2, and 58 kept the parent (15 miss the criterion at both orders, 43 cannot be verified). Of the 194 entries refused at realization, 193 have a row that misses the criterion and 1 a parent that cannot be checked on the rows.
+
 ## Replay checker (`symbolic_data.derivation.replay`)
 
 An offline check that a draw's formula follows from its premises; it never runs in the data stream.
@@ -355,6 +426,7 @@ and evaluated with mpmath, apart from the generator's solver:
 | rate | the quantity equals the partial derivative of the differentiated law, the law's other quantities held fixed |
 | network | the readout equals the target at exact states of the network (potentials falling along every passive component, positive path flows, the coefficients their laws give), points on the solution set of the network's premises |
 | composition | the formula at the leaves equals the root law's value computed law by law |
+| approximation step | the produced relation (the parent with its atom replaced by the series) holds as a balance; the formula stands for the parent's formula within the step's criterion: given the realized rows (`check(tr, e, rows=...)`, leaf quantity -> values), at each row over the interval of theta the rows span, the realizer's definition; otherwise at the sweep points, over the regime |
 
 Rates and second derivatives come from the solution by numerical differentiation (implicitly where a law is solved for
 its independent variable or a coefficient), with the step 2^-(prec + 10) max(|x|, 1): fixed where the variable is
