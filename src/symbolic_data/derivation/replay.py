@@ -326,6 +326,7 @@ class Context:
         self.rel[self.root] = root
         self.sol, self.xsol, self.ysol, self.tsol, self.sides, memo = {}, {}, {}, {}, {}, {}
         self.budget = {}                                       # steps left per law (check's cap); none: no limit
+        self.deep_budget = {}                                  # the deep path rungs' own steps per law (_deep_path)
         self.critical = {}                                     # order-2 laws: critically damped as written
         X.SIGNED.clear()
         try:                                                   # the same loop as derive.execute, keeping each law's solution
@@ -1548,17 +1549,20 @@ def _evaluate(ctx, q, n, env):
     """The law's checks at the point; UPSTREAM where an input is not real, OWN / LARGE where its own value or one its
     check needs is not real / too large, unless the law itself has a real solution there (_premise_real): then the
     point fails ("no real formula" / "formula too large"). OWN carries what the premise found (Why). Every step of
-    the law's path computations counts against its budget (ctx.budget, paths.STEPS); past it the point is CAP."""
-    if ctx.budget.get(q, 1) < 0:
+    the law's path computations counts against its budget (ctx.budget, paths.STEPS); past it the point is CAP. Under
+    the deep path rungs (PATH["deep"] set, _deep_path) the steps count against the law's deep budget instead
+    (ctx.deep_budget), so a rung that spends it leaves the law's budget, and its other points, as they were."""
+    budget = ctx.deep_budget if PATH["deep"] is not None else ctx.budget
+    if budget.get(q, 1) < 0:
         return CAP
-    P.STEPS["left"] = ctx.budget.get(q)
+    P.STEPS["left"] = budget.get(q)
     try:
         return _evaluate_within(ctx, q, n, env)
     except P.Undecided:                                        # the budget is spent
         return CAP
     finally:
-        if q in ctx.budget:
-            ctx.budget[q] = P.STEPS["left"]
+        if q in budget:
+            budget[q] = P.STEPS["left"]
         P.STEPS["left"] = None
 
 
@@ -1915,7 +1919,9 @@ def _deep_path(compute, res, rungs):
     coefficient near 3e49) puts the point's time within 1e-49 (relative) of the start's, below the resolution of
     PATH_DPS, where the end time and the point's time compare equal, and the check reads the point as past the
     blow-up. A miss the deeper path integrals do not decide (it still misses, or the step budget runs out under them)
-    stays as it was, so the budget cannot turn a fail into an open point; its float floor follows. Only a point still
+    stays as it was, so the budget cannot turn a fail into an open point; its float floor follows. The rungs run on a
+    step budget of their own (ctx.deep_budget, _evaluate): one that spends it leaves the law's budget unchanged, so
+    neither the point's float floor nor the law's later points are left to a budget the rungs spent. Only a point still
     missing at every rung, of a law not yet failing (strict, _settle), pays the digits."""
     def kinds(r):
         return [VALUE if c[0].startswith(VALUE) else c[0] for c in r]
@@ -2286,6 +2292,7 @@ def _check(tr, e, rng, min_points, max_points, extra_points, side_points, side_t
     ctx = Context(tr, e) if ctx is None else ctx
     ctx.budget = {} if cap is None else {q: cap for q in ctx.rel}
     ctx.outside_budget = {} if cap is None else {q: cap for q in ctx.rel}   # _misses_outside's own steps
+    ctx.deep_budget = {} if cap is None else {q: cap for q in ctx.rel}   # _deep_path's own steps
     ctx.interval = None
     if rows is not None and ctx.steps:
         (theta, _), = ctx.regime.items()

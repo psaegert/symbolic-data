@@ -1454,11 +1454,13 @@ def test_a_coefficient_scan_propagates_a_law_critical_as_written_on_its_double_r
 
 def test_an_oscillator_fails_where_its_case_is_real_and_skips_where_it_is_not():
     """y'' = (q5 - q2) y with the oscillating case declared (the regime decided the open sign): the solution
-    q3 cos(sqrt(q2 - q5) t) is real where q2 > q5, and where q2 < q5 the declared case has no real solution, so those
-    points are skipped, not failed. A formula that is never real fails where the case is real."""
+    q3 cos(sqrt(q2 - q5) t) is real where q2 > q5. The terms' signs leave the case open, so the derivation records the
+    case's condition q2 - q5 > 0 as the law's premise (derive._regime_premise), and where q2 < q5 the points are
+    outside it: skipped, not failed, and the formula misses nowhere there. A formula that is never real fails where
+    the case is real."""
     tr = _oscillator([("T", 1, None, [(("q", 5), Fr(1))]), ("T", -1, None, [(("q", 2), Fr(1))])])
     law = R.check(tr, rng=np.random.default_rng(4))["laws"][0]
-    assert law["verdict"] == "pass" and law["own"] > 0
+    assert law["verdict"] == "pass" and law["skipped"] == law["outside"] > 0 and law["outside_misses"] == 0
     ctx = R.Context(tr)
     ctx.sol[0] = X.sqrt(X.number(-1) - ctx.sol[0] * ctx.sol[0])
     ctx.e = ctx.sol[0]
@@ -2441,6 +2443,29 @@ def test_a_time_within_the_path_digits_of_a_blow_up_is_read_at_the_ladder_s_digi
     value = [c for c in res if c[0].startswith(R.VALUE)]
     assert len(value) == 1 and len(value[0]) > 2, value
     assert R._ok(value[0]) == (offset is None), value
+
+
+def test_a_deep_rung_that_spends_its_budget_leaves_the_law_s_budget(no_float_cap, monkeypatch):
+    """The deep path rungs run on a step budget of their own (ctx.deep_budget): a rung that spends all of it leaves the
+    miss as it was and the law's budget unchanged, so the point's float floor and the law's later points are still
+    decided. Charged to the law's budget, a spent rung left the point and every later point of the law at CAP, and a
+    law that fails undecided."""
+    tr, leaves = _blowup_point()
+    ctx = R.Context(tr)
+    ctx.sol[11] = ctx.e = X.Q(29) + X.number(Fr(2)) * (ctx.sol[11] - X.Q(29))   # past the blow-up: misses at every rung
+    ctx.budget, ctx.deep_budget = {11: 10 ** 9}, {11: 10 ** 9}
+    within = R._evaluate_within
+
+    def spending(ctx, q, n, env):
+        if R.PATH["deep"] is not None:
+            P.tick(10 ** 9 + 1)                                # the rung spends its whole budget
+        return within(ctx, q, n, env)
+    monkeypatch.setattr(R, "_evaluate_within", spending)
+    res = R._settle(lambda: R._point(ctx, leaves, only={11})[11], precisions=(R.DPS, 160))
+    value = [c for c in res if c[0].startswith(R.VALUE)]
+    assert len(value) == 1 and len(value[0]) > 2 and not R._ok(value[0]), value
+    assert ctx.deep_budget[11] < 0 <= ctx.budget[11]
+    assert R._point(ctx, leaves, only={11})[11] != R.CAP                 # a later point is still checked
 
 
 def test_deeper_path_digits_replace_a_miss_only_where_they_decide_it():

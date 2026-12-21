@@ -101,8 +101,9 @@ All notable changes to `symbolic-data` are documented here. The format follows
   2^(p/2)) and reading it as 0 makes the formula real (`no real formula: precision edge`). An order-1 value miss that
   a single literal's move by 1e-15 relative takes across an obstacle of the law (an equilibrium, a domain end) is not
   decided (`float`), and a strict value miss is evaluated again with the path integrals at the ladder's digits, which
-  replace it only where they decide it (a blow-up within 1e-49 relative of the start). New relation kinds
-  register a rule in `replay.RULES`.
+  replace it only where they decide it (a blow-up within 1e-49 relative of the start), on a step budget of their
+  own, so that a deep evaluation that runs out leaves the law's budget and its other points as they were. New
+  relation kinds register a rule in `replay.RULES`.
 - **Derivation prior: angle premise and small-angle approximation step** (`derivation.weights.angle`, default 0,
   off; see [docs/derivation.md](docs/derivation.md#angle-premise-and-approximation-step-derivationweightsangle)). A
   share `angle` of draws gives one balance term a projection factor sin, cos or tan of a new dimensionless angle;
