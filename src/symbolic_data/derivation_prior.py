@@ -76,6 +76,21 @@ def check_derivation_params(params: dict[str, Any]) -> None:
         raise ValueError(f"derivation.max_redraws must be an integer >= 1 (got {max_redraws!r})")
 
 
+def _assert_reproduces(fn, x, y, entry) -> None:
+    """Raise ``RuntimeError`` unless fn on the data columns of x gives y on every row (rtol 1e-9; NaN exactly where y
+    is NaN): the approximation check must evaluate the function the data come from."""
+    y = np.asarray(y, dtype=np.float64).reshape(-1)
+    with np.errstate(all="ignore"):
+        got = np.asarray(_call_expression(fn, *np.asarray(x).T), dtype=np.float64)
+    got = np.broadcast_to(got.reshape(-1) if got.size == y.size else got, y.shape)
+    nan = np.isnan(y)
+    same = np.where(nan, np.isnan(got), np.isclose(got, y, rtol=1e-9, atol=0.0))
+    if not same.all():
+        raise RuntimeError(f"the approximation check does not evaluate the function the rows come from: "
+                           f"{int((~same).sum())} of {y.size} rows differ (skeleton {list(entry.skeleton)}, "
+                           f"constants {list(entry.constants)})")
+
+
 class DerivationCatalog(LampleChartonCatalog):
     """A Lample-Charton catalog whose fresh skeletons come from the derivation prior (``type: derivation``)."""
 
@@ -217,15 +232,21 @@ class DerivationCatalog(LampleChartonCatalog):
         """Refuse the entry when its formula does not stand for its parent on the realized rows: some row misses the
         step's criterion (``approx.line_misses``, over the interval of the angle the rows span), or the parent cannot
         be evaluated there. Raises ``CatalogEntryError`` (the whole entry is refused, not retried), counted by cause
-        in ``realization_refused``."""
+        in ``realization_refused``.
+
+        The formula is evaluated on the data columns alone: a derivation draw writes its fitted coefficients as
+        literals (no constant slots), so its code takes the variables only. That the check evaluates the very
+        function the rows' y come from is asserted first, on every row; a mismatch (a formula with constant slots, a
+        y from another function) raises ``RuntimeError`` and is not counted as a cause."""
         record = getattr(entry, "approximation", None)
         if record is None:
             return
         column, rtol, parent = record
+        produced_fn = self.simplipy_engine.code_to_lambda(entry.code)
+        _assert_reproduces(produced_fn, x, y, entry)
         if parent is None:
             cause = "approximation: parent not checkable on the rows"
         else:
-            produced_fn = self.simplipy_engine.code_to_lambda(entry.code)
             parent_fn = self.simplipy_engine.code_to_lambda(parent)
             misses = A.line_misses(lambda rows: _call_expression(produced_fn, *rows.T),
                                    lambda rows: _call_expression(parent_fn, *rows.T), x, column, rtol)

@@ -100,7 +100,9 @@ All notable changes to `symbolic-data` are documented here. The format follows
   realized row misses the same criterion (9 values over the interval of the angle the rows span, plus the row's own
   angle), the entry is refused
   (`CatalogEntryError`, a placeholder with the reason, no further trial), counted by cause in
-  `DerivationCatalog.realization_refused`; the parent is never a fallback. `replay.check(..., rows=...)` checks the
+  `DerivationCatalog.realization_refused`; the parent is never a fallback. The check evaluates the formula on the
+  data columns alone (a draw writes its fitted coefficients as literals, with no constant slots) and first asserts
+  that this gives the rows' y on every row; a mismatch raises `RuntimeError` and is not counted as a cause. `replay.check(..., rows=...)` checks the
   step at the realized rows by the same definition, and `replay.RULES["APPROX"]` checks the produced relation. A
   premise drawn in a derivation without a balance is counted as not placed; the step's laws take its angle as of
   either sign, so a law that needs the angle's sign records it as a premise. Measured with `angle: 1` and `approx: 0.5` on 8,000 entries: 32 % carry a step, 7.6 % of those are refused at

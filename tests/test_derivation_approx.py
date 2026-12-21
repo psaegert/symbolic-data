@@ -266,6 +266,75 @@ def test_a_parent_that_cannot_be_checked_refuses_the_draw(stepped, monkeypatch):
     assert catalog.realization_refused == {UNCHECKABLE: 1}
 
 
+FIT = {"angle": 1.0, "approx": 1.0, "coef": {"none": 0.0, "exact": 0.0, "pi": 0.0, "fit": 1.0}}
+
+
+@pytest.fixture(scope="module")
+def fitted_step():
+    """A generator draw whose stepped term (the term holding the approximated atom) carries a fitted coefficient, with
+    a checkable parent; and a catalog drawing with the same weights."""
+    for seed in range(60):
+        try:
+            draw = D.sample(np.random.default_rng(seed), n_names=24, **FIT)
+        except Exception:  # noqa: BLE001 -- a refused draw: try the next seed
+            continue
+        nodes = D.approx_nodes(draw[0])
+        record = D.approximation(draw[0], draw[1], draw[3])
+        if nodes and record is not None and record["parent"] is not None:
+            coef = nodes[0][3][3][nodes[0][4]["term"]][2]
+            if isinstance(coef, tuple) and coef[1] == "fit":
+                return DerivationCatalog.from_config(_config(weights=FIT)), draw, coef[2]
+    raise AssertionError("no draw in 60 with a fitted coefficient on the stepped term")
+
+
+def _entry_of(catalog, draw, monkeypatch):
+    """The catalog's entry for the given generator draw."""
+    monkeypatch.setattr(D, "sample", lambda rng, *a, **k: draw)
+    skeleton, code, constants = catalog.sample_skeleton(new=True, rng=np.random.default_rng(0))
+    return GeneratedEntry(skeleton=skeleton, code=code, constants=list(constants), variables=list(catalog.variables),
+                          regimes=catalog.skeleton_regimes(skeleton), approximation=catalog.skeleton_approximation(skeleton))
+
+
+def test_a_stepped_term_with_a_fitted_coefficient_is_accepted_in_its_regime(fitted_step, monkeypatch):
+    """The fitted coefficient stays a literal in the code (no constant slot), so the check evaluates the formula on
+    the data columns alone, and rows in the regime are accepted."""
+    catalog, draw, value = fitted_step
+    entry = _entry_of(catalog, draw, monkeypatch)
+    assert entry.approximation is not None and entry.approximation[2] is not None
+    assert entry.constants == []
+    catalog.realization_refused.clear()
+    problem, calls = _realize_problem(catalog, entry, monkeypatch)
+    assert "check" in calls
+    assert not problem.is_placeholder and not catalog.realization_refused
+    column, bound = entry.regimes[0]
+    assert np.abs(problem.x_support[:, column]).max() <= bound
+
+
+def test_the_check_raises_when_it_would_evaluate_another_function_than_the_rows(fitted_step, monkeypatch):
+    """Negative controls of the self-check: a y the formula does not give, and a formula with a constant slot (called
+    on the data columns alone it cannot be evaluated), raise; neither is counted as a cause."""
+    catalog, draw, _ = fitted_step
+    entry = _entry_of(catalog, draw, monkeypatch)
+    rows = []
+    check = catalog.check_realized
+    monkeypatch.setattr(catalog, "check_realized", lambda e, x, y: rows.append((x, y)) or check(e, x, y))
+    _realize_problem(catalog, entry, monkeypatch)
+    monkeypatch.setattr(catalog, "check_realized", check)
+    x, y = rows[0]
+    catalog.realization_refused.clear()
+    check(entry, x, y)                                                  # the rows' own y: no error, no cause
+    with pytest.raises(RuntimeError, match="does not evaluate the function"):
+        catalog.check_realized(entry, x, y * (1 + 1e-6))
+    infix = catalog.simplipy_engine.prefix_to_infix(
+        catalog.simplipy_engine.operators_to_realizations(list(entry.skeleton)), realization=True)
+    slotted = GeneratedEntry(skeleton=entry.skeleton, code=codify(f"C_0*({infix})", catalog.variables + ["C_0"]),
+                             constants=["C_0"], variables=entry.variables, regimes=entry.regimes,
+                             approximation=entry.approximation)
+    with pytest.raises(RuntimeError, match="does not evaluate the function"):
+        catalog.check_realized(slotted, x, y)
+    assert not catalog.realization_refused
+
+
 def test_a_pool_with_approximations_is_not_saved(stepped, tmp_path):
     catalog, entry = stepped
     catalog.__dict__["stored_approximations"] = {tuple(entry.skeleton): entry.approximation}
