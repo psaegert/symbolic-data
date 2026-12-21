@@ -979,6 +979,8 @@ def _integral(P, m, regime, tanh):
             sq = sg[0] * s2                                    # the sign of q = K/c2 follows from the terms' signs
         elif keys == [1, 2]:
             sq = -1                                            # K = -c1^2/(4 c2): two real roots
+        elif sg[0] * s2 < 0:                                   # c0 c2 < 0: q = (4 c0 c2 - c1^2) / (4 c2^2) < 0, two
+            sq = -1                                            # real roots whatever c1 (the drawn regime is not read)
         else:
             sq = {"complex": 1, "real": -1, "double": 0}[regime]   # the discriminant's sign is open: the regime decides
             opened = True
@@ -992,6 +994,12 @@ def _integral(P, m, regime, tanh):
             raise Unsolvable("root of a negative quadratic")
         return {"row": "quad", "sq": sq, "name": name, "open": opened}
     raise Unsolvable(f"outside the integral table: {[str(k) for k in keys]} at m = {m}")
+
+
+def _quad_q(C):
+    """q = K/c2 of the quadratic row c2 (w^2 + q) with coefficients C ({0, 1, 2}: c0, c1, c2; c1 may be absent)."""
+    c2, c1, c0 = C[2], C.get(1), C.get(0, X.ZERO)
+    return (c0 - c1 * c1 / (4 * c2) if c1 is not None else c0) / c2
 
 
 def plans(d):
@@ -1057,9 +1065,9 @@ def build(pl, C, m):
         return {"A": X.power(X.number(1 - k) * c1, -1), "name": "log", "e": 0, "bern": k,
                 "inner": lambda v: c1 * X.power(v, 1 - k) + ck}
     if row == "quad":                                          # c2 (w^2 + q), w = v - rho, q = K/c2 (completed square)
-        c2, c1, c0 = C[2], C.get(1), C.get(0, X.ZERO)
+        c2, c1 = C[2], C.get(1)
         rho = -c1 / (2 * c2) if c1 is not None else X.ZERO
-        q = (c0 - c1 * c1 / (4 * c2) if c1 is not None else c0) / c2
+        q = _quad_q(C)
         if m == -1:
             if name == "atan":                                 # (1/c2) q^(-1/2) atan(w q^(-1/2))
                 iq = X.power(q, Fr(-1, 2))
@@ -1121,6 +1129,8 @@ def _solve(Gs, V, R, q, c=None, phase=None, at=None):
     if n == "sum":
         raise X.NotIsolable("termwise integral")
     if n == "ratio":
+        if phase is not None:                                  # a phase drawn for another outer function (an atan
+            raise X.NotIsolable("a phase start meets a partial-fraction integral")   # law under a reversed sign)
         r1, r2 = Gs["roots"]
         E = X.F("exp", X.F("log", (c - r1) / (c - r2)) + R / A)   # folds to ((c - r1)/(c - r2)) exp(R/A)
         return X.isolate(V, X.moebius(E, r1, r2), q, at)
@@ -1135,8 +1145,12 @@ def ex_r1(n):
     _, (_, out), role, d = n
     f, g = _groups(d)
     py, pt = plans(d)
-    Gy = build(py, {k: _coef(v) for k, v in f.items()}, -1 / d["p"])
-    Gt = build(pt, {k: _coef(v) for k, v in g.items()}, 1 / d["p"])
+    Cy, Ct = {k: _coef(v) for k, v in f.items()}, {k: _coef(v) for k, v in g.items()}
+    Gy = build(py, Cy, -1 / d["p"])
+    Gt = build(pt, Ct, 1 / d["p"])
+    for pl, C in ((py, Cy), (pt, Ct)):
+        if pl.get("open"):                                     # a drawn regime: the formula is its case's (q > 0 or < 0)
+            _regime_premise(X.number(pl["sq"]) * _quad_q(C))
     Y, T = ex(d["y"]), ex(d["t"])
     r = opt(d["r"], X.ZERO)
     U, T0 = Y - r, opt(d["t0"], X.ZERO)
@@ -1231,14 +1245,15 @@ def plan2(d):
             raise Unsolvable("a non-linear force law")
         G.setdefault(dep, []).append(T)
     if "u" not in G:
-        return {"case": "drag" if "v" in G else "free", "G": G}
+        return {"case": "drag" if "v" in G else "free", "G": G, "open": False}
     su = _sign(G["u"])
     if "v" not in G:
+        opened = su == 0                                       # a restoring term of mixed signs: the regime decides
         su = su or {"complex": -1, "double": -1, "real": 1}[d["regime"]]
-        return {"case": "osc" if su < 0 else "hyp", "G": G}
+        return {"case": "osc" if su < 0 else "hyp", "G": G, "open": opened}
     if su > 0:                                                 # anti-restoring: c0 < 0, two real roots
-        return {"case": "real", "G": G}
-    return {"case": {"complex": "damped", "double": "double", "real": "real"}[d["regime"]], "G": G}
+        return {"case": "real", "G": G, "open": False}
+    return {"case": {"complex": "damped", "double": "double", "real": "real"}[d["regime"]], "G": G, "open": True}
 
 
 RATE_NOT_INVERTED = ("sin", "phase")    # forms of an order-2 solution not solved for a rate of its restoring force
@@ -1258,6 +1273,10 @@ def ex_r2(n):
         raise Unsolvable("a rate in the restoring force solved through an odd inverse or a phase")
     sm = lambda k: X.add(*[ex(x) for x in G[k]]) if k in G else None  # noqa: E731
     Uc, Vc, S = sm("u"), sm("v"), sm("src")
+    if pl["open"] and case != "double":                        # a drawn regime: the formula is its case's (the double
+        c0, c1 = -Uc, -Vc if Vc is not None else None          # root holds by construction, critical())
+        _regime_premise({"osc": c0, "hyp": Uc}[case] if c1 is None else
+                        c0 - c1 * c1 / 4 if case == "damped" else c1 * c1 / 4 - c0)
     Y, T = ex(d["y"]), ex(d["t"])
     A = opt(d["A"], X.ZERO if case in ("free", "drag") else X.ONE)
     B = opt(d["B"], X.ONE)
@@ -1694,22 +1713,44 @@ def _odd_in_time(n, z):
     return decided > 0
 
 
+def _regime_premise(z):
+    """Under premises(): record z > 0 as a premise of the law being built (ASSUME["law"]), where its regime was drawn
+    because the terms' signs leave the case open: z is the case's condition, the radicand of the formula's root (the
+    order-1 quadratic row's q, or -q, for its complex or two-real-roots case; the order-2 case's -Uc, Uc, c0 - c1^2/4
+    or c1^2/4 - c0 for oscillation, growth, damping or two real roots). Where z <= 0 the law has a real solution of
+    another case, which the formula is not, so the derivation makes no claim there. There is no flip test: the other
+    case is another formula by definition. A double root drawn where the signs leave it open is refused (order 1) or
+    made by construction (order 2, critical()), so it records nothing."""
+    if not ASSUME["on"] or ASSUME["law"] is None:
+        return
+    asked, X.ASKED = X.ASKED, None
+    try:
+        if not X.positive(z.n):
+            ASSUME["roots"].append((ASSUME["law"], z))
+    finally:
+        X.ASKED = asked
+
+
 def _root_premises(q, roots):
-    """Under premises(): record z > 0 as a premise of q's law for each z the law inverted as b = z^(1/e), e of even
-    denominator (expr._root: b^(1/2) = z, so b = z^2), whose inverse has an even numerator. That inverse is real for
-    z < 0 too, where b^e = z has no real b: there the formula continues as if the law still held (a k = 1/2 decay past
-    its extinction, say). The derivation took z > 0 when it inverted, and no other formula exists for z < 0, so there
-    is no flip test. An inverse of odd numerator records nothing: with an odd denominator (b = z^3, z^(1/3)) it is real
-    on both sides and keeps the sign; with an even one (b = z^(1/2), z^(3/2)) it is not real for z < 0, a limit of the
-    formula's domain, not a lost sign. A z the isolation reached through a function that is not one-to-one (asin of
-    sin, an even power's root, abs) is not recorded (expr._root): z <= 0 may mark where that inverse took the wrong
+    """Under premises(): record z > 0 as a premise of q's law for each z the law inverted as b = z^(1/e) where
+    expr._root records it: e of even denominator, or e of odd numerator and denominator written as a principal power
+    (below). With an even denominator (b^(1/2) = z, so b = z^2) the inverse has an even numerator; it is real for z < 0
+    too, where b^e = z has no real b: there the formula continues as if the law still held (a k = 1/2 decay past its
+    extinction, say). The derivation took z > 0 when it inverted, and no other formula exists for z < 0, so there is no
+    flip test. An e of odd numerator and odd denominator records z only where the vocabulary writes its inverse as a
+    principal power (expr.principal_odd_root: b = z^(1/5), z^(1/7), z^(5/3)), which is not real for z < 0 although the
+    law's real (odd) root exists there; z > 0 is then the formula's domain as written. Its other inverses are real on
+    both sides and keep the sign: an integer power (b = z^3) and z^(+-1/3), written as a real root (rootn). An inverse
+    of odd numerator with an even denominator (b = z^(1/2), z^(3/2)) records nothing: it is not real for z < 0, a limit
+    of the formula's domain, not a lost sign. A z the isolation reached through a function that is not one-to-one (asin
+    of sin, an even power's root, abs) is not recorded (expr._root): z <= 0 may mark where that inverse took the wrong
     branch, which a premise would hide, so the law is checked there as everywhere else. That covers inverses taken
-    inside one isolation only: a function that is not one-to-one applied forward, written into the law's right-hand
-    side by its own construction (a time formula from an asin, atan or acosh row whose time side is t^(1/2) or
-    t^(-1/2)), can still feed a root premise; that is a limit of the formula's domain rather than a lost branch, and
-    a miss it hid would show as the law's outside_misses, which keep the law from passing. A z known positive
-    (expr.positive, its quantities not taken as positive on its account) is no premise; a sum is never known
-    positive, so a sum of positive quantities is recorded, and it holds wherever its leaves are positive."""
+    inside one isolation only: a function that is not one-to-one applied forward, written into the law's right-hand side
+    by its own construction (a time formula from an asin, atan or acosh row whose time side is t^(1/2) or t^(-1/2)), can
+    still feed a root premise; that is a limit of the formula's domain rather than a lost branch, and a miss it hid
+    would show as the law's outside_misses, which keep the law from passing. A z known positive (expr.positive, its
+    quantities not taken as positive on its account) is no premise; a sum is never known positive, so a sum of positive
+    quantities is recorded, and it holds wherever its leaves are positive."""
     asked, X.ASKED = X.ASKED, None
     try:
         ASSUME["roots"].extend((q, z) for z in roots if not X.positive(z.n))

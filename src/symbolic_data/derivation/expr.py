@@ -590,6 +590,17 @@ def _branch(b, root, q, at, carry):
     return carry(b0)
 
 
+def principal_odd_root(e):
+    """Is R^(1/e), for b^e = R with e of odd numerator and odd denominator, written as a principal power, not real for
+    R < 0 although b^e = R has a real b there? 1/e = d/n is an integer where |n| = 1, and _pre writes R^(+-1/3) as a
+    real root (rootn); every other such inverse (R^(1/5), R^(1/7), R^(3/5), R^(5/3)) is a principal pow."""
+    if not isnum(e):
+        return False
+    f = Fr(e.n[1])
+    n, d = abs(f.numerator), f.denominator
+    return n % 2 == 1 and d % 2 == 1 and n >= 3 and not (n == 3 and d == 1)
+
+
 def _root(b, e, R, q, at, branched=False):
     """b from b^e = R: R^(1/e), on the branch through q = at where e has an even numerator. A non-integer e (2/3, say)
     makes b^e real only for b >= 0, so the root is the non-negative one; a start where b is known negative lies outside
@@ -598,12 +609,19 @@ def _root(b, e, R, q, at, branched=False):
     premise of the law), unless branched: the isolation took one branch of a function that is not one-to-one on R's
     way from the law (_iso), and R <= 0 may then mark the points where that branch is the wrong one (asin of a
     negative displacement, its square taken), not points where the law makes no claim. Nothing is recorded, and the law
-    is checked at every point. A float exponent raises: its parity, which decides the root, is not read from a float."""
+    is checked at every point. An e of odd numerator and odd denominator whose inverse the vocabulary writes as a
+    principal power (principal_odd_root: b^5 = R, b^7 = R, b^(3/5) = R) is treated the same way: the written R^(1/e)
+    is not real for R < 0, where the law's real (odd) root exists, so R is recorded (R > 0 is the formula's domain as
+    written) and a start where b is known negative raises NotIsolable. A float exponent raises: its parity, which
+    decides the root, is not read from a float."""
     if isnum(e) and not isinstance(e.n[1], (int, Fr)):
         raise TypeError(f"a root of float exponent {e.n[1]!r}: its parity is not read from a float")
     inv = power(e, -1)
     if not (isnum(e) and Fr(e.n[1]).numerator % 2 == 0):
-        if ROOTS is not None and not branched and isnum(e) and Fr(e.n[1]).denominator % 2 == 0:
+        principal = principal_odd_root(e)
+        if principal and at is not None and positive((-subst(b, q, at)).n):
+            raise NotIsolable("the start lies where the written odd root of its base is not real")
+        if ROOTS is not None and not branched and isnum(e) and (Fr(e.n[1]).denominator % 2 == 0 or principal):
             ROOTS.append(R)
         return power(R, inv)
     if Fr(e.n[1]).denominator != 1:
