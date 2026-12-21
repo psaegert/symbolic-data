@@ -449,3 +449,29 @@ def test_regime_columns_need_every_column_s_endpoints_in_one_call():
     assert endpoints(size=3, rng=rng).shape == (3,)                    # per_column_params
     with pytest.raises(ValueError, match="one endpoint per column"):
         endpoints(size=1, rng=rng)
+
+
+def test_the_step_is_evaluated_only_where_the_sweep_counts_it(monkeypatch):
+    """A point's evaluation for one law (another law's extra points, or a law's rung in _settle) does not evaluate the
+    step's criterion, which the sweep counts at its full points only; a full point and the step's own rung do, once,
+    with the same result; and the check's verdicts and step record are as they were."""
+    tr = _small_angle()
+    e = D.execute(tr)
+    ctx = R.Context(tr, e)
+    calls = []
+    original = R._approximation
+
+    def counted(c, env):
+        calls.append(1)
+        return original(c, env)
+    monkeypatch.setattr(R, "_approximation", counted)
+    leaves = {1: Fr(3, 2), 2: Fr(1, 20)}
+    with mpmath.workdps(R.DPS):
+        full = R._point(ctx, leaves)
+        assert len(calls) == 1 and R.STEP in full
+        assert R.STEP not in R._point(ctx, leaves, only={0}) and len(calls) == 1
+        assert R._point(ctx, leaves, only={R.STEP})[R.STEP] == full[R.STEP] and len(calls) == 2
+    calls.clear()
+    r = R.check(tr, e, rng=np.random.default_rng(2))
+    assert r["verdict"] == "pass" and r["approximation"]["verdict"] == "pass"
+    assert len(calls) == r["approximation"]["points"]                 # one evaluation per counted point

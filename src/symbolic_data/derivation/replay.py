@@ -1720,8 +1720,10 @@ def _wider(ctx, q, n, env):
 
 def _point(ctx, leaves, only=None, sides=None):
     """{law: [(check, residual, scale)], or UPSTREAM / OWN where it is not evaluable at this point} and the
-    composition's (key None), at the working precision; only: the laws to check (default all). sides (a dict) gets,
-    for each law in ctx.sides evaluated here, the sign of y0 - r at the point."""
+    composition's (key None), at the working precision; only: the laws to check (default all), and the step's
+    criterion (key STEP) where only holds STEP: a sweep counts the step at its full points only, so a point drawn
+    for another law's extra points, or a law's rung, does not evaluate it. sides (a dict) gets, for each law in
+    ctx.sides evaluated here, the sign of y0 - r at the point."""
     on, TRACK["on"] = TRACK["on"], False                       # the values of the quantities: each law has its own
     try:
         env = ctx.values({q: mp(v) for q, v in leaves.items()})
@@ -1741,8 +1743,8 @@ def _point(ctx, leaves, only=None, sides=None):
         if only is not None and q not in only:
             continue
         out[q] = BEFORE if _before_start(n, env) else OUTSIDE if _outside(ctx, q, env) else _evaluate(ctx, q, n, env)
-    if ctx.steps and ctx.interval is None:                       # with realized rows, the step is checked there
-        try:
+    if ctx.steps and ctx.interval is None and (only is None or STEP in only):   # (with realized rows, the step is
+        try:                                                   # checked there)
             out[STEP] = _approximation(ctx, env)
         except Skip:
             out[STEP] = OWN
@@ -2438,10 +2440,10 @@ def _check(tr, e, rng, min_points, max_points, extra_points, side_points, side_t
                 leaves[q] = _regime_leaf(rng, *(ctx.interval or (-ctx.regime[q]["bound"], ctx.regime[q]["bound"])))
         sides = {}
         with mpmath.workdps(DPS):
-            first = _point(ctx, leaves, only=None if only is None else only - {None, STEP}, sides=sides)
+            first = _point(ctx, leaves, only=None if only is None else only - {None}, sides=sides)
         for q, res in first.items():
             if only is None or q in only:
-                res = _settle(lambda: _point(ctx, leaves, only={q} - {None, STEP})[q], res, strict=not laws[q]["fails"])
+                res = _settle(lambda: _point(ctx, leaves, only={q} - {None})[q], res, strict=not laws[q]["fails"])
                 if q in ctx.rel and ctx.rel[q][0] in ("R1", "R2") and ctx.rel[q][2] == "parameter":
                     res = _coefficient(ctx, q, leaves, res)
                 res = _tied(res)
