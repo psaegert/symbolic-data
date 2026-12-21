@@ -864,7 +864,8 @@ def _integrated1(ctx, q, node, env, rv, py):
     return (VALUE, out[1], out[2])
 
 
-EQUI = {"last": None}   # the law, point and formula value of the last order-1 value check (_integrated1, _deep_path)
+EQUI = {"last": None, "law": None}   # the law, point and formula value of the last order-1 value check
+#                                     (_integrated1, _deep_path), and the law _check is settling (_equilibrium_start)
 EQUILIBRIUM = "start at an equilibrium within the digits"   # a value miss the path cannot leave its start for
 
 
@@ -879,8 +880,10 @@ def _equilibrium_start(probe, digits):
     distance is resolved, so the start is not the law's equilibrium (a start the digits up to MAX_DPS put on it is
     one, and its miss stays), lies below 10^-digits, and the formula's value at the point is not the start's (a
     formula that stays at its start is a constant one, and its miss stays). The reason names the distance and the
-    digits."""
+    digits. Only for the law being settled (EQUI["law"], set by _check): a probe of any other law keeps the miss."""
     ctx, q, node, env, py, yv = probe
+    if q != EQUI["law"]:                                       # a probe left by another law's check: the miss stays
+        return None
     d = node[3]
     dps = 4 * digits
     while True:
@@ -1821,6 +1824,7 @@ def _misses_outside(ctx, q, leaves):
     try:
         with mpmath.workdps(DPS):
             res = _point(ctx, leaves, only={q})[q]
+        EQUI["law"] = q
         res = _settle(lambda: _point(ctx, leaves, only={q})[q], res)
         if ctx.rel[q][0] in ("R1", "R2") and ctx.rel[q][2] == "parameter":
             res = _coefficient(ctx, q, leaves, res)
@@ -2413,6 +2417,7 @@ def _check(tr, e, rng, min_points, max_points, extra_points, side_points, side_t
     if rows is not None and ctx.steps:
         (theta, _), = ctx.regime.items()
         ctx.interval = (Fr(float(min(rows[theta]))), Fr(float(max(rows[theta]))))
+    EQUI["law"] = None                                        # set to each law before its points are settled
     laws = {q: _rec(q, n[0], n[2] if n[0] != "DIFF" else "rate") for q, n in ctx.rel.items()}
     laws[None] = _rec(None, "composition", "")
     if ctx.steps:
@@ -2424,6 +2429,7 @@ def _check(tr, e, rng, min_points, max_points, extra_points, side_points, side_t
             if held:
                 notes.append(f"q{q} = d q{n[3][1][1]} / d q{n[2][1]} holds q{held} fixed, which depend on q{n[2][1]}")
         if n[0] == "NET":
+            EQUI["law"] = q
             for _ in range(3):
                 state = network_state(n[3], rng)
                 _record(laws[q], _settle(lambda: _network_point(n, state)))
@@ -2443,6 +2449,7 @@ def _check(tr, e, rng, min_points, max_points, extra_points, side_points, side_t
             first = _point(ctx, leaves, only=None if only is None else only - {None}, sides=sides)
         for q, res in first.items():
             if only is None or q in only:
+                EQUI["law"] = q
                 res = _settle(lambda: _point(ctx, leaves, only={q} - {None})[q], res, strict=not laws[q]["fails"])
                 if q in ctx.rel and ctx.rel[q][0] in ("R1", "R2") and ctx.rel[q][2] == "parameter":
                     res = _coefficient(ctx, q, leaves, res)
@@ -2493,6 +2500,7 @@ def _check(tr, e, rng, min_points, max_points, extra_points, side_points, side_t
                 leaves[t] = base + off / Fr(10) ** k
                 with mpmath.workdps(DPS):
                     res = _point(ctx, leaves, only={q})[q]
+                EQUI["law"] = q
                 res = _tied(_settle(lambda: _point(ctx, leaves, only={q})[q], res, strict=not laws[q]["fails"]))
                 if not isinstance(res, list):
                     break                                      # not evaluable at this point: the next try
@@ -2512,6 +2520,7 @@ def _check(tr, e, rng, min_points, max_points, extra_points, side_points, side_t
             row = {q: Fr(float(rows[q][k])) for q in ctx.leaves if q in rows}
             with mpmath.workdps(DPS):
                 res = _approximation_at(ctx, row)
+            EQUI["law"] = STEP
             _record(laws[STEP], _settle(lambda: _approximation_at(ctx, row), res))
     for q, n in side_count.items():
         laws[q]["sides"] = n

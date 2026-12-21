@@ -500,7 +500,7 @@ def _tanh_law(phase=True, rel=None):
     return ctx
 
 
-def test_a_start_on_an_equilibrium_within_the_path_digits_is_not_decided():
+def test_a_start_on_an_equilibrium_within_the_path_digits_is_not_decided(monkeypatch):
     """A phase start -23,333 puts the start A tanh(-23,333) within 2 e^-46,667 (10^-20,267) of the equilibrium -A,
     with A = 2.1e495: the path integrals, at every rung up to 1,050 digits, read the rate there as 0 and put the
     point's y (4.9e489) past a blow-up, reached at another time than the formula's 1.3e-485 (a miss). Measured at the
@@ -508,6 +508,7 @@ def test_a_start_on_an_equilibrium_within_the_path_digits_is_not_decided():
     digits, and the formula leaves it: the value check is not decided there, and the reason names the distance. At a
     phase of -2, which the path resolves, the right formula holds and one wrong by 1e-9 still fails its value check
     (at the far start it fails by its rate law, which the start does not touch)."""
+    monkeypatch.setitem(R.EQUI, "law", 1)                             # the law being settled, as _check sets it
     big = {0: Fr(494) * Fr(10) ** 487, 2: Fr(1100), 3: Fr(-70000, 3), 4: Fr(373) * Fr(10) ** 982}
     res = R._settle(lambda: R._point(_tanh_law(), big, only={1})[1])
     value = [c for c in res if c[0] == R.VALUE]
@@ -520,10 +521,11 @@ def test_a_start_on_an_equilibrium_within_the_path_digits_is_not_decided():
     assert any(c[0] == R.VALUE and len(c) > 2 and not R._ok(c) for c in res), res
 
 
-def test_a_start_exactly_on_an_equilibrium_or_a_formula_that_stays_keeps_its_miss():
+def test_a_start_exactly_on_an_equilibrium_or_a_formula_that_stays_keeps_its_miss(monkeypatch):
     """The measure leaves a miss as it is where the start is the law's equilibrium at every digits up to MAX_DPS
     (q0(0) = q3 = 2 = q2 sqrt(q4)), or where the formula's value at the point is its start's (a constant formula);
     and where the path's digits resolve the start (a phase of -2)."""
+    monkeypatch.setitem(R.EQUI, "law", 1)
     ctx = _tanh_law(phase=False)
     node = ctx.rel[1]
     py = D.plans(node[3])[0]
@@ -539,6 +541,27 @@ def test_a_start_exactly_on_an_equilibrium_or_a_formula_that_stays_keeps_its_mis
     assert R._equilibrium_start(probe, R.PATH_DPS).startswith(R.EQUILIBRIUM)
     moderate = {2: mpmath.mpf(2), 3: mpmath.mpf(-2), 4: mpmath.mpf(1)}
     assert R._equilibrium_start((phased, 1, phased.rel[1], moderate, py, mpmath.mpf(1.5)), R.PATH_DPS) is None
+
+
+def test_a_probe_left_by_another_law_keeps_the_miss(monkeypatch):
+    """The equilibrium measure reads the probe the last order-1 value check left (EQUI["last"]); it applies only
+    where that probe is of the law being settled (EQUI["law"]). A probe of law 1 at a start on its equilibrium labels
+    law 1's value miss not decided; the same probe while another law is settled leaves the miss as it is."""
+    phased = _tanh_law()
+    node = phased.rel[1]
+    py = D.plans(node[3])[0]
+    near = {2: mpmath.mpf(1100), 3: mpmath.mpf(-70000) / 3, 4: mpmath.mpf(373) * mpmath.mpf(10) ** 982}
+    probe = (phased, 1, node, near, py, mpmath.mpf(494) * mpmath.mpf(10) ** 487)
+    miss = [("rate law", mpmath.mpf(0), mpmath.mpf(1)), (R.VALUE, mpmath.mpf(1), mpmath.mpf(1))]
+    for law, labelled in ((1, True), (0, False), (None, False)):
+        monkeypatch.setitem(R.EQUI, "last", probe)
+        monkeypatch.setitem(R.EQUI, "law", law)
+        res = R._deep_path(lambda: miss, list(miss), [R.PATH_DPS])
+        value = res[1]
+        if labelled:
+            assert len(value) == 2 and value[1].startswith(R.EQUILIBRIUM), res
+        else:
+            assert res == miss, res
 
 
 def test_an_even_rate_inverse_holds_on_the_reflected_solution(monkeypatch):
