@@ -80,6 +80,49 @@ def test_substitution_is_bounded():
         X.subst(x, 0, r)
 
 
+def _chain(kind, levels):
+    """A raw tree nesting `levels` deep with q1 at the bottom, under functions or under cores (built without the
+    constructors, which would not change it here but are not what is tested)."""
+    n = ("s", 1)
+    for _ in range(levels - 1):
+        n = ("f", "sin", n) if kind == "f" else ("core", ("x",), (("x", n),))
+    return X.E(n)
+
+
+@pytest.mark.parametrize("kind", ["f", "core"])
+def test_a_substitution_up_to_the_depth_bound_executes_and_one_level_more_is_refused_by_name(kind):
+    x = _chain(kind, X.SUBST_DEPTH)
+    out = X.subst(x, 1, X.Q(2))                        # q1 at the bound's depth, replaced by a leaf: exactly the bound
+    assert X._shape(out.n)[1] == X.SUBST_DEPTH
+    assert X.symbols(out) == {2}                       # walk() runs on it
+    with pytest.raises(X.ExpressionTooLarge, match="nest beyond"):
+        X.subst(x, 1, X.E(("f", "sin", ("s", 2))))      # one level more
+    with pytest.raises(X.ExpressionTooLarge, match="nest beyond"):
+        X.subst(_chain(kind, X.SUBST_DEPTH + 1), 3, X.Q(2))   # too deep already, q absent
+
+
+def test_the_depth_bound_stands_in_for_a_recursion_error(monkeypatch):
+    """Nested cores take two frames per level to rebuild: without the bound, 600 levels exceed the default recursion
+    limit; with it, the same substitution is refused by name."""
+    x = _chain("core", 600)
+    with pytest.raises(X.ExpressionTooLarge):
+        X.subst(x, 1, X.Q(2))
+    monkeypatch.setattr(X, "SUBST_DEPTH", 10 ** 6)
+    with pytest.raises(RecursionError):
+        X.subst(x, 1, X.Q(2))
+
+
+def test_a_draw_whose_elimination_nests_past_the_recursion_limit_is_refused_by_name():
+    """A recorded generator state whose elimination chain nests past a thousand levels (it raised RecursionError before
+    the depth bound)."""
+    rng = np.random.default_rng()
+    rng.bit_generator.state = {"bit_generator": "PCG64", "has_uint32": 0, "uinteger": 3903341151,
+                               "state": {"state": 26692072422483084032852399926137197244,
+                                         "inc": 67055187474417677082408328211669548967}}
+    with pytest.raises(X.ExpressionTooLarge, match="nest beyond"):
+        D.sample(rng, n_names=24, bind_units=True, angle=0.0, approx=0.0)
+
+
 def _config(**derivation):
     path = os.path.join(os.path.dirname(__file__), "..", "configs", "test", "catalog_train.yaml")
     cfg = yaml.safe_load(open(path, encoding="utf-8"))

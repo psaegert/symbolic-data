@@ -280,10 +280,37 @@ def in_roots(x):
 
 
 SUBST_BUDGET = 100_000     # see subst
+SUBST_DEPTH = 250          # see subst
 
 
 class ExpressionTooLarge(Exception):
-    """A substitution would build a tree beyond SUBST_BUDGET nodes (the catalog redraws, as for any generator error)."""
+    """A substitution would build a tree beyond SUBST_BUDGET nodes or SUBST_DEPTH levels of nesting (the catalog
+    redraws, as for any generator error)."""
+
+
+def _shape(n, q=None):
+    """Size, nesting depth, occurrences of quantity q and the depth of its deepest occurrence, without recursion (so
+    that it can measure a tree too deep for walk)."""
+    size = depth = occ = deep = 0
+    stack = [(n, 1)]
+    while stack:
+        m, d = stack.pop()
+        size += 1
+        depth = max(depth, d)
+        k = m[0]
+        if k == "s":
+            if m[1] == q:
+                occ += 1
+                deep = max(deep, d)
+        elif k in ("+", "*"):
+            stack.extend((c, d + 1) for c in m[1])
+        elif k == "^":
+            stack += [(m[1], d + 1), (m[2], d + 1)]
+        elif k == "f":
+            stack.append((m[2], d + 1))
+        elif k == "core":
+            stack.extend((g, d + 1) for _, g in m[2])
+    return size, depth, occ, deep
 
 
 def subst(x, q, r):
@@ -293,13 +320,25 @@ def subst(x, q, r):
     nodes the draw raises ExpressionTooLarge instead of building. About one generator call in 40,000 eliminates through
     a chain whose substitutions grow exponentially and never finish (one reached 15 GB). On 40,000 seeded draws no draw
     came near the budget: the largest bound among draws of <= 128 written tokens was 1,738 nodes, among longer ones
-    68,102."""
+    68,102.
+
+    The nesting depth is bounded the same way, before building and without recursion: the result nests at most
+    max(depth(x), depth of q's deepest occurrence - 1 + depth(r)) levels, and above SUBST_DEPTH levels the draw raises
+    ExpressionTooLarge. The rebuild below and walk() recurse once per level, so under Python's default recursion limit
+    (1,000 frames) a substitution called from a shallow stack fails with RecursionError at 993-997 levels of sums,
+    products, powers or functions, and at 499 levels of nested cores (two frames per level); measured on Python 3.12
+    and 3.13. SUBST_DEPTH is half the lowest of these, which leaves the caller's own stack room. On 32,000 seeded
+    catalog entries (38,172 generator calls) the deepest substitution that completed nested 213 levels, apart from one
+    call that reached 987 levels and then raised RecursionError; that call raises here instead, from the same generator
+    state, so a catalog that redraws on a generator error draws the same entries."""
     r = wrap(r)
-    size = occ = 0
-    for m in walk(x.n):
-        size += 1
-        occ += m[0] == "s" and m[1] == q
-    if occ and size + occ * (sum(1 for _ in walk(r.n)) - 1) > SUBST_BUDGET:
+    size, depth, occ, deep = _shape(x.n, q)
+    if occ:
+        rsize, rdepth, _, _ = _shape(r.n)
+        depth = max(depth, deep - 1 + rdepth)
+    if depth > SUBST_DEPTH:
+        raise ExpressionTooLarge(f"substituting q{q} would nest beyond {SUBST_DEPTH} levels")
+    if occ and size + occ * (rsize - 1) > SUBST_BUDGET:
         raise ExpressionTooLarge(f"substituting q{q} would exceed {SUBST_BUDGET} nodes")
     return E(_subst(x.n, q, r))
 
