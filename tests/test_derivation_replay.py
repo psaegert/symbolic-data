@@ -429,6 +429,31 @@ def test_an_exponential_inverse_off_by_a_factor_is_judged_by_its_backward_error_
         assert not R._ok(_inverse_at(tr, moderate, rel)), rel
 
 
+def _cancelling(e, rel=None):
+    """dy/dt = q4 from q0(0) = q3, solved for q0 = q3 + q4 t, with the formula written (K + q0) - K, K = q5^q6 (times
+    rel where given): an intermediate value beyond 2^MAG_MAX, whose sum cancels to the moderate value."""
+    d = {"y": ("q", 0), "t": ("q", 1), "p": Fr(1), "r": None, "param": None, "regime": "real", "tanh": False,
+         "terms": [(Fr(0), Fr(0), ("T", 1, None, [(("q", 4), Fr(1))]))], "y0": ("q", 3), "t0": None}
+    ctx = R.Context(("R1", ("q", 0), "dependent", d))
+    sol = ctx.sol[0].n if rel is None else ("*", (("n", rel), ctx.sol[0].n))
+    K = ("^", ("s", 5), ("s", 6))
+    ctx.sol[0] = types.SimpleNamespace(n=("+", (("+", (K, sol)), ("*", (("n", Fr(-1)), K)))))
+    leaves = {1: Fr(7, 3), 3: Fr(5, 2), 4: Fr(11, 7), 5: Fr(3), 6: Fr(e)}
+    return R._settle(lambda: R._point(ctx, leaves, only={0})[0])
+
+
+def test_a_formula_beyond_the_bound_is_evaluated_at_the_digits_its_sums_need():
+    """K = 3^100000 = 2^158,496 lies beyond 2^MAG_MAX, so the formula is evaluated at the wider bound (_wider); its sum
+    K + q0 needs 47,773 digits to keep q0, and at the ladder's 40 to 640 the formula comes out 0 and misses. The wider
+    evaluation's sums size a rung of _settle's ladder: there the formula holds. Wrong by 1e-9 it still fails ("formula
+    too large"), and where the sums need more than MAX_DPS digits (3^120000) the miss is not decided (LARGE_MISS)."""
+    res = _cancelling(100000)
+    assert isinstance(res, list) and all(R._ok(c) for c in res) and {c[0] for c in res} >= {"rate law"}, res
+    res = _cancelling(100000, Fr(10 ** 9 + 1, 10 ** 9))
+    assert isinstance(res, list) and any(c[0] == R.TOO_LARGE and not R._ok(c) for c in res), res
+    assert _cancelling(120000) == R.LARGE_MISS
+
+
 def test_an_even_rate_inverse_holds_on_the_reflected_solution(monkeypatch):
     """(dy/dt)^2 = q4 q5 + q6 has two solutions through the start, q3 + t sqrt(q4 q5 + q6) and its reflection in time,
     q3 - t sqrt(...); the parameter's formula (in (y - q3)^2) serves both. The derivation took the first, inverting the

@@ -149,7 +149,7 @@ def _jitter_sign(x):
 
 # While on: the largest binary magnitude of any value the evaluation produces (mag), and of any value that can enter a
 # sum (cancel): an operand of a sum node, a value of a whole formula or a term (which the checks add and subtract).
-TRACK = {"on": False, "mag": 0, "cancel": 0, "depth": 0}
+TRACK = {"on": False, "mag": 0, "cancel": 0, "depth": 0, "wide": 0}   # wide: the sums of _wider's evaluations
 
 
 def value(n, env):
@@ -1576,6 +1576,7 @@ LARGE_MISS = "large miss"   # a check misses while values exceed 2^MAG_MAX: the 
 CAP = "cap"                 # the law's step budget is spent (check's cap)
 STEP = "approximation"          # key of the approximation step's criterion among a point's results
 NO_REAL = "no real formula"     # a point where the formula is not real but the law has a real solution (_evaluate)
+TOO_LARGE = "formula too large"  # a point where the formula exceeds even the wider bound, or misses there (_evaluate)
 
 
 def _evaluate(ctx, q, n, env):
@@ -1636,7 +1637,7 @@ def _evaluate_within(ctx, q, n, env):
             res = _wider(ctx, q, n, env)
             if isinstance(res, list) and all(_ok(c) for c in res):
                 return res
-        return [("formula too large" if why == LARGE else NO_REAL, mpmath.mpf(1), mpmath.mpf(1))]
+        return [(TOO_LARGE if why == LARGE else NO_REAL, mpmath.mpf(1), mpmath.mpf(1))]
     return LARGE if why == SMALL else why
 
 
@@ -1646,16 +1647,22 @@ WIDER = 16    # a formula too large to evaluate is evaluated once more with a ma
 def _wider(ctx, q, n, env):
     """The law's checks with the magnitude bound WIDER times as wide (MAG_MAX), or None where its values exceed even
     that or are not real: a formula whose intermediate values overflow while its value and the law's do not (x e^K /
-    (y e^K)) is evaluated there, and holds or fails by its checks."""
+    (y e^K)) is evaluated there, and holds or fails by its checks. Its sums can cancel too (K^2 + c - K^2, with K =
+    2^77,000: a discriminant's root less its leading term), and the digits that resolves are more than the law's own
+    values call for. While TRACK is on (_magnitude), the magnitudes of the values that enter its sums are tracked
+    apart (TRACK["wide"]): they size the rung of _settle's ladder this evaluation needs, at most MAX_DPS digits, and
+    nothing else (the law's own values do not include them)."""
     global MAG_MAX
-    saved, on = MAG_MAX, TRACK["on"]
-    MAG_MAX, TRACK["on"] = saved * WIDER, False                # its values lie beyond the bound: they size nothing
+    saved, on, kept = MAG_MAX, TRACK["on"], (TRACK["mag"], TRACK["cancel"])
+    MAG_MAX, TRACK["cancel"] = saved * WIDER, 0
     try:
         return RULES[n[0]](ctx, q, n, env if q in env else {**env, q: value(ctx.sol[q].n, env)})
     except (Skip, ZeroDivisionError):
         return None
     finally:
-        MAG_MAX, TRACK["on"] = saved, on
+        if on:
+            TRACK["wide"] = max(TRACK["wide"], TRACK["cancel"])
+        MAG_MAX, (TRACK["mag"], TRACK["cancel"]) = saved, kept
 
 
 def _point(ctx, leaves, only=None, sides=None):
@@ -1845,7 +1852,10 @@ def _settle(compute, res=None, precisions=PRECISIONS, floor=True, strict=True):
     sum can cancel, so the rung is sized by the values that enter a sum (an operand of a sum node, the value of a
     formula or a term, which the checks add and subtract; TRACK). Where those exceed 2^MAG_MAX too, no rung has the
     digits the check needs, and a check that fails is not decided at the point (LARGE_MISS, which makes the law
-    undecided: a miss that more digits might resolve is not a pass). A check that still fails gets a float floor: how far its residual moves when every float
+    undecided: a miss that more digits might resolve is not a pass). The same holds for a formula evaluated at the
+    wider bound (_wider, where its intermediate values exceed 2^MAG_MAX): the sums of that evaluation size a rung of
+    their own, at most MAX_DPS digits, and where they need more, a check that fails there is not decided either
+    (LARGE_MISS). A check that still fails gets a float floor: how far its residual moves when every float
     literal of the solutions and the formula moves by FLOAT_EPS, at the digits of its last evaluation (so a residual
     that has no float literal moves by nothing and gets no floor). Each literal moves up or down; the floor is the
     largest move over FLOAT_PATTERNS patterns of these directions, since in any one pattern the moves of two literals
@@ -1855,10 +1865,13 @@ def _settle(compute, res=None, precisions=PRECISIONS, floor=True, strict=True):
     if res is not None and (not isinstance(res, list) or all(_ok(c) for c in res)):
         return res
     ladder = list(precisions[1 if res is not None else 0:])
-    mag, cancel = _magnitude(compute, precisions[0])
+    mag, cancel, wide = _magnitude(compute, precisions[0])
     need = int((mag if mag <= MAG_MAX else cancel) * 0.30103) + 60   # beyond the bound: sized by the sums
     if precisions[-1] < need <= MAX_DPS:
         ladder.append(need)
+    wide_need = int(wide * 0.30103) + 60                       # the sums of an evaluation at the wider bound (_wider)
+    if precisions[-1] < wide_need <= MAX_DPS:
+        ladder = sorted(set(ladder) | {wide_need})
     for dps in ladder:
         with mpmath.workdps(dps):
             res = compute()
@@ -1866,6 +1879,8 @@ def _settle(compute, res=None, precisions=PRECISIONS, floor=True, strict=True):
             return res
     if mag > MAG_MAX and cancel > MAG_MAX:                     # a sum beyond the bound: no rung has its digits
         return LARGE_MISS
+    if wide_need > MAX_DPS and any(c[0] == TOO_LARGE and not _ok(c) for c in res):   # even MAX_DPS does not resolve
+        return LARGE_MISS                                      # the wider evaluation's sums: not decided
     if strict:                                                 # the path integrals at the ladder's digits
         res = _deep_path(compute, res, ladder or precisions[:1])
         if not isinstance(res, list) or all(_ok(c) for c in res):
@@ -2214,10 +2229,11 @@ def _deep_floor(compute, name, scale, dps, measured):
 
 
 def _magnitude(compute, dps):
-    """(mag, cancel): the largest binary magnitude of the values compute() produces at dps digits, and of those that
-    enter a sum (TRACK); the quantities' own values, which each law's check reads, included; the evaluation of the
-    quantities from the leaves, the extinction scan and the evaluation at the wider bound (_wider) excluded."""
-    TRACK["on"], TRACK["mag"], TRACK["cancel"], TRACK["depth"] = True, 0, 0, 0
+    """(mag, cancel, wide): the largest binary magnitude of the values compute() produces at dps digits, and of those
+    that enter a sum (TRACK); the quantities' own values, which each law's check reads, included; the evaluation of
+    the quantities from the leaves, the extinction scan and the evaluation at the wider bound (_wider) excluded; and
+    that of the values entering a sum of the evaluation at the wider bound, apart (wide)."""
+    TRACK["on"], TRACK["mag"], TRACK["cancel"], TRACK["depth"], TRACK["wide"] = True, 0, 0, 0, 0
     try:
         with mpmath.workdps(dps):
             compute()
@@ -2225,7 +2241,7 @@ def _magnitude(compute, dps):
         pass
     finally:
         TRACK["on"], TRACK["depth"] = False, 0
-    return TRACK["mag"], TRACK["cancel"]
+    return TRACK["mag"], TRACK["cancel"], TRACK["wide"]
 
 
 def _regime_leaf(rng, lo, hi):
