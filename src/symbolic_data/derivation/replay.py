@@ -102,6 +102,13 @@ class Unsupported(Exception):
     """A node the checker cannot evaluate."""
 
 
+EDGE = {"test": False}       # while on, a power whose negative base is a rounding residue reads that base as 0
+PRECISION_EDGE = "precision edge"   # the undecided reason of a point failing only by such a base (_edge_moves)
+SIDES = {"log": None}   # while a list, each order-1 value check adds the side of its law's obstacles the formula's
+#                         state lies on: BEYOND one, WITHIN (a value the check measures), or None (_obstacle_moves)
+BEYOND, WITHIN = "beyond", "within"
+
+
 # ---------------------------------------------------------------- evaluation
 def mp(v):
     if isinstance(v, Fr):
@@ -115,9 +122,9 @@ def _real(v):
     return v
 
 
-JITTER = {"eps": 0, "pattern": 0, "only": None, "seen": None}   # a relative change of every float literal (the float
-# error a check can carry); only: move this one literal alone (_strict_floor); seen: a set that collects the float
-# literals an evaluation reads
+JITTER = {"eps": 0, "pattern": 0, "only": None, "dir": 1, "seen": None}   # a relative change of every float literal
+# (the float error a check can carry); only: move this one literal alone (_strict_floor, _realness_moves), in
+# direction dir (+1 or -1); seen: a set that collects the float literals an evaluation reads
 FLOAT_PATTERNS = 4                   # patterns of directions in which the literals move, for a check's float floor
 FLOAT_SHRINK = (1, 2 ** 4, 2 ** 8, 2 ** 12)   # divisors of FLOAT_EPS, tried in turn where no pattern evaluates
 SATURATED = 1e-3   # a miss whose residual the moves shift by this share of its scale may be past their linear regime
@@ -134,9 +141,9 @@ class FloatCapped(Exception):
 
 def _jitter_sign(x):
     """The direction (+1 or -1) in which float literal x moves under the current pattern; 0 for every literal but
-    JITTER["only"] where that is set (one literal moves alone)."""
+    JITTER["only"] where that is set (one literal moves alone, in direction JITTER["dir"])."""
     if JITTER["only"] is not None:
-        return 1 if x == JITTER["only"] else 0
+        return JITTER["dir"] if x == JITTER["only"] else 0
     return 1 if hash(x if not JITTER["pattern"] else (x, JITTER["pattern"])) & 1 else -1
 
 
@@ -195,6 +202,8 @@ def _value(n, env):
         b, e = value(n[1], env), value(n[2], env)
         if b < 0 and n[2][0] == "n" and isinstance(n[2][1], Fr) and abs(n[2][1]) == CUBE_ROOT:
             return -_pow(-b, e)                                # written as rootn(b, 3): the real cube root
+        if b < 0 and e != int(e) and EDGE["test"] and _residue(n[1], env, b):
+            b = mpmath.mpf(0)                                  # the digits cannot tell this base from 0 (_edge_moves)
         return _pow(b, e)
     if k == "f":
         return _fn(n[1], value(n[2], env))
@@ -202,6 +211,19 @@ def _value(n, env):
 
 
 CUBE_ROOT = Fr(1, 3)   # x^(+-1/3) is written as rootn(x, 3) (expr._pre), real for x < 0 as the written form reads it
+
+
+def _residue(node, env, b):
+    """Is base b (< 0, node's value at env at the working precision of p bits) a rounding residue: at 2p + 64 bits its
+    value is not negative, or smaller than |b| by more than 2^(p/2)? A base truly negative keeps its value as the
+    digits grow; one negative by less than about 2^(-3p/2) of its terms is taken for a residue (_edge_moves)."""
+    p = mpmath.mp.prec
+    try:
+        with mpmath.workprec(2 * p + 64):
+            b2 = value(node, env)
+    except (Skip, ZeroDivisionError):
+        return False
+    return b2 >= 0 or abs(b2) < abs(b) * mpmath.mpf(2) ** (-(p // 2))
 
 
 def _pow(b, e):
@@ -761,6 +783,7 @@ RESTS = RATE_EXTINCT + ": the solution rests at its reference state, the formula
 NO_SOLUTION = (VALUE + " past blow-up", VALUE + " past domain end")   # the integrator finds that the
 #                                                                       solution through the start ended before t
 PATH_DPS = 50      # digits of the path integrals (their inputs keep the digits they were computed at)
+PATH = {"deep": None}   # while set, the order-1 value check's path integrals take these digits instead (_deep_path)
 
 
 def law1(d, env):
@@ -813,7 +836,7 @@ def _integrated1(ctx, q, node, env, rv, py):
         law = law1(d, env)
         u0, t0, du0 = _start1(ctx, q, node, env, rv, py)
         yv, tv = env[d["y"][1]], env[d["t"][1]]
-        with mpmath.workdps(PATH_DPS):
+        with mpmath.workdps(max(PATH_DPS, PATH["deep"] or 0)):
             branch = _branch1(ctx, q, node, env, u0 + rv) if law.even and node[2] == "independent" else (0,)
             if node[2] == "independent" and _before(tv, t0):    # a time before the start: outside the premises
                 reached = law.premise_u(u0, t0, yv - rv, *branch)
@@ -821,6 +844,8 @@ def _integrated1(ctx, q, node, env, rv, py):
                     return (f"{VALUE} past {NEVER_REACHED}", mpmath.mpf(1), mpmath.mpf(1))
                 return (VALUE, mpmath.mpf(1), mpmath.mpf(1))    # reached after the start: the formula's time is wrong
             out = law.check(u0, t0, yv - rv, tv, abs(yv) + abs(rv), du0, TOL)
+            if SIDES["log"] is not None:                        # which side of the law's obstacles (_obstacle_moves)
+                SIDES["log"].append(BEYOND if out == ("beyond", P.OBSTACLE) else WITHIN if out[0] == "value" else None)
             if node[2] == "independent" and out[0] in ("past", "beyond"):   # is the point's y reached at all?
                 reached = law.premise_u(u0, t0, yv - rv, *branch)
                 if reached is not True:                         # never: the law has no time for the point
@@ -1516,6 +1541,7 @@ SMALL = "small"             # a value below 2^-MAG_MAX where the law has a solut
 LARGE_MISS = "large miss"   # a check misses while values exceed 2^MAG_MAX: the miss is not decided (_settle)
 CAP = "cap"                 # the law's step budget is spent (check's cap)
 STEP = "approximation"          # key of the approximation step's criterion among a point's results
+NO_REAL = "no real formula"     # a point where the formula is not real but the law has a real solution (_evaluate)
 
 
 def _evaluate(ctx, q, n, env):
@@ -1573,7 +1599,7 @@ def _evaluate_within(ctx, q, n, env):
             res = _wider(ctx, q, n, env)
             if isinstance(res, list) and all(_ok(c) for c in res):
                 return res
-        return [("formula too large" if why == LARGE else "no real formula", mpmath.mpf(1), mpmath.mpf(1))]
+        return [("formula too large" if why == LARGE else NO_REAL, mpmath.mpf(1), mpmath.mpf(1))]
     return LARGE if why == SMALL else why
 
 
@@ -1803,6 +1829,10 @@ def _settle(compute, res=None, precisions=PRECISIONS, floor=True, strict=True):
             return res
     if mag > MAG_MAX and cancel > MAG_MAX:                     # a sum beyond the bound: no rung has its digits
         return LARGE_MISS
+    if strict:                                                 # the path integrals at the ladder's digits
+        res = _deep_path(compute, res, ladder or precisions[:1])
+        if not isinstance(res, list) or all(_ok(c) for c in res):
+            return res
     if not floor:
         return res
     names = {c[0] for c in res if len(c) > 2}                  # a check's floor from the moves that have that check
@@ -1831,6 +1861,17 @@ def _settle(compute, res=None, precisions=PRECISIONS, floor=True, strict=True):
         if _ok(c):
             out.append(c)
             continue
+        if c[0] == NO_REAL and strict:                         # undecided where a single literal's move leaves it
+            dps = ladder[-1] if ladder else precisions[0]      # (_realness_moves: "float"), or where the digits do
+            try:                                               # not decide a base's sign (_edge_moves)
+                reason = None if _realness_moves(compute, dps) else "float"
+                if reason is None and not _edge_moves(compute, dps):
+                    reason = PRECISION_EDGE
+            except FloatCapped:                                # not measured: the miss is open
+                reason = "float"
+            if reason is not None:
+                out.append((c[0], reason))
+                continue                                       # where both keep it, the floors below decide
         if c[0] not in moved:                                  # no move measured: where the moves were not decided
             if _apart(c[0]) or not (capped or c[0] in unsettled):   # (the step budget ran out under them, or the
                 out.append(c)                                  # path left the check open), the miss is not either;
@@ -1854,8 +1895,171 @@ def _settle(compute, res=None, precisions=PRECISIONS, floor=True, strict=True):
         if floor >= c[2]:                                      # the literals' rounding alone spans the whole scale
             out.append(c if _apart(c[0]) else (c[0], "float"))  # (a miss counted apart is not a check of the law)
             continue
+        if strict and c[0] == VALUE and not _holds(c[1], c[2], floor):   # a fail one literal's move takes across an
+            try:                                               # obstacle of the law is not decided (_obstacle_moves)
+                crossed = _obstacle_moves(compute, dps)
+            except FloatCapped:                                # not measured: the miss is open
+                crossed = True
+            if crossed:
+                out.append((c[0], "float"))
+                continue
         out.append((*c[:3], floor))
     return out
+
+
+def _deep_path(compute, res, rungs):
+    """res with each order-1 value check that still misses after the whole ladder evaluated again with its path
+    integrals at the ladder's digits (rungs above PATH_DPS, in turn) instead of PATH_DPS, where that decides it: it
+    holds, or lies past the solution's end (counted apart). The ladder gives the formula's values more digits but its
+    path integrals none: a law whose solution leaves its start for a blow-up within 1e-53 of the start's time (a
+    coefficient near 3e49) puts the point's time within 1e-49 (relative) of the start's, below the resolution of
+    PATH_DPS, where the end time and the point's time compare equal, and the check reads the point as past the
+    blow-up. A miss the deeper path integrals do not decide (it still misses, or the step budget runs out under them)
+    stays as it was, so the budget cannot turn a fail into an open point; its float floor follows. Only a point still
+    missing at every rung, of a law not yet failing (strict, _settle), pays the digits."""
+    def kinds(r):
+        return [VALUE if c[0].startswith(VALUE) else c[0] for c in r]
+
+    for dps in rungs:
+        if not isinstance(res, list) or not any(c[0] == VALUE and not _ok(c) for c in res):
+            break
+        if dps <= PATH_DPS:
+            continue
+        PATH["deep"] = dps
+        try:
+            with mpmath.workdps(dps):
+                deep = compute()
+        except (Skip, ZeroDivisionError):                      # TooLarge included: not evaluated
+            continue
+        finally:
+            PATH["deep"] = None
+        if not isinstance(deep, list) or kinds(deep) != kinds(res):
+            continue                                           # (another set of checks: not decided here)
+        res = [d if c[0] == VALUE and not _ok(c) and (len(d) > 2 and _ok(d) or _apart(d[0])) else c
+               for c, d in zip(res, deep)]
+    return res
+
+
+def _no_real(r):
+    """Does the point's result r fail as "no real formula" (NO_REAL)?"""
+    return isinstance(r, list) and any(c[0] == NO_REAL and not _ok(c) for c in r)
+
+
+def _realness_moves(compute, dps):
+    """The float floor of realness ("the float floor covers realness"): does the point still fail as "no real formula"
+    when any one of the float literals its evaluation reads moves alone by FLOAT_EPS, up or down (2k evaluations for k
+    literals)? A start the derivation puts exactly on the edge of the formula's domain (a phase start of the tanh
+    family saturated at the band's edge, a root whose radicand is exactly 0 at the start) can lie past that edge by
+    the rounding of a literal alone (about 1e-16 relative): the formula is then not real where the law's real
+    solution reaches, though in exact arithmetic it is. A point fails only where every such move keeps it failing;
+    where one does not (the formula is real under it, or the point is no longer a fail), the point is not decided
+    (float). What this can hide: a formula wrong only within about FLOAT_EPS (relative) of a domain edge, which
+    float data cannot show either. A formula not real by more than the literals' rounding (a start outside its band
+    by 1e-6, a principal odd root of a negative base) fails under every move. Every evaluation counts against the
+    draw's FLOAT_CAP (FloatCapped)."""
+    def tick():
+        if FLOAT_EVALS["cap"] is not None and FLOAT_EVALS["n"] >= FLOAT_EVALS["cap"]:
+            raise FloatCapped
+        FLOAT_EVALS["n"] += 1
+
+    def run():
+        tick()
+        try:
+            return compute()
+        except (Skip, ZeroDivisionError):                      # not evaluated: not shown to fail
+            return None
+
+    seen = set()
+    JITTER["seen"] = seen
+    try:
+        with mpmath.workdps(dps):
+            base = run()
+    finally:
+        JITTER["seen"] = None
+    if not _no_real(base):
+        return False
+    for x in sorted(seen):
+        for direction in (1, -1):
+            JITTER["eps"], JITTER["only"], JITTER["dir"] = FLOAT_EPS, x, direction
+            try:
+                with mpmath.workdps(dps):
+                    r = run()
+            finally:
+                JITTER["eps"], JITTER["only"], JITTER["dir"] = 0, None, 1
+            if not _no_real(r):
+                return False
+    return True
+
+
+def _edge_moves(compute, dps):
+    """Does the point still fail as "no real formula" when a power whose negative base is a rounding residue
+    (_residue) reads that base as 0, the value the digits cannot tell it from (EDGE)? A start the law puts exactly on
+    the edge of the formula's domain (a radicand that is 0 there in exact arithmetic but is computed through rounded
+    intermediate values) evaluates to a residue of either sign at any number of digits: the formula is not real there
+    only by that rounding. Where the point no longer fails so, it is not decided (PRECISION_EDGE), never a hold; where
+    it still does (another base truly negative), it fails. One evaluation, counted against the draw's FLOAT_CAP
+    (FloatCapped). What this can hide: a base that is truly negative by less than about 2^(-3p/2) of its terms at the
+    p bits of the ladder's last rung (below 1e-900 at 640 digits)."""
+    if FLOAT_EVALS["cap"] is not None and FLOAT_EVALS["n"] >= FLOAT_EVALS["cap"]:
+        raise FloatCapped
+    FLOAT_EVALS["n"] += 1
+    EDGE["test"] = True
+    try:
+        with mpmath.workdps(dps):
+            r = compute()
+    except (Skip, ZeroDivisionError):                          # not evaluated: still failing as it was
+        return True
+    finally:
+        EDGE["test"] = False
+    return _no_real(r)
+
+
+def _obstacle_moves(compute, dps):
+    """Does a single float literal's move by FLOAT_EPS, up or down, put the formula's state on the other side of an
+    obstacle of its order-1 law (an equilibrium the solution approaches forever, a domain end) than it lies on as
+    evaluated (SIDES: beyond the obstacle, or within it, where the check measures a value)? Where the solution has
+    reached an equilibrium to within its own exponential decay, the formula's value there is the equilibrium written
+    through folded float literals (a fitted coefficient's (c/2)^2, say), and a sum that cancels (s - c q / 2 with s
+    near c q / 2) turns a literal's rounding into a miss above TOL on either side: beyond the equilibrium, which the
+    check reads as a state never reached, or inside it, where the check's residual in time is flat (logarithmic) in
+    the state; no float floor measures either. Where one literal's move crosses the obstacle, the miss is within the
+    literals' reach and the point is not decided (float); where none does, the miss stands. What this can hide: a
+    formula wrong only within the reach of a move of about FLOAT_EPS (relative, about 9 ulp) of its literals at an
+    obstacle of its law, which float data cannot show either; a formula off by more (an equilibrium off by 1e-9
+    relative) is crossed by no move. 2k + 1 evaluations for k literals, each counted against the draw's FLOAT_CAP
+    (FloatCapped)."""
+    def run():
+        if FLOAT_EVALS["cap"] is not None and FLOAT_EVALS["n"] >= FLOAT_EVALS["cap"]:
+            raise FloatCapped
+        FLOAT_EVALS["n"] += 1
+        SIDES["log"] = []
+        try:
+            with mpmath.workdps(dps):
+                compute()
+        except (Skip, ZeroDivisionError):                      # not evaluated: no side
+            pass
+        finally:
+            sides, SIDES["log"] = set(SIDES["log"]) - {None}, None
+        return sides
+
+    seen = set()
+    JITTER["seen"] = seen
+    try:
+        base = run()
+    finally:
+        JITTER["seen"] = None
+    if len(base) != 1:                                         # no side, or not one: nothing to cross
+        return False
+    for x in sorted(seen):
+        for direction in (1, -1):
+            JITTER["eps"], JITTER["only"], JITTER["dir"] = FLOAT_EPS, x, direction
+            try:
+                sides = run()
+            finally:
+                JITTER["eps"], JITTER["only"], JITTER["dir"] = 0, None, 1
+            if sides and sides != base:
+                return True
+    return False
 
 
 STRICT_SHRINK = tuple(16 ** k for k in range(33))   # divisors of FLOAT_EPS for one literal's move (_strict_floor)

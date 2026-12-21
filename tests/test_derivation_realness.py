@@ -1,6 +1,7 @@
 """Where a written formula is real: odd roots written as principal powers, a phase start that meets a partial-fraction
-integral, a quadratic rate whose signs decide its roots, and a drawn regime's case recorded as a premise, each with
-controls that must still fail."""
+integral, the replay checker's floors for "no real formula" (a literal's rounding, the working precision's rounding),
+a quadratic rate whose signs decide its roots, and a drawn regime's case recorded as a premise, each with controls that
+must still fail."""
 from fractions import Fraction as Fr
 
 import mpmath
@@ -80,6 +81,83 @@ def test_a_phase_start_meeting_a_partial_fraction_integral_is_refused_and_the_pr
     tr, e, toks, names = D.sample(np.random.default_rng([41, 7438]), bind_units=True, angle=1.0, n_names=24)
     assert any("partial-fraction" in m for m in refused)
     assert D.premises(tr).get(0)
+
+
+# ---------------------------------------------------------------- the checker: "no real formula" and its floors
+_BALANCE = ("BAL", ("q", 0), "subject", [
+    ("T", -1, None, [(("q", 0), Fr(2))]), ("T", 1, None, [(("q", 1), Fr(2))]),
+    ("T", 1, ("c", "exact", Fr(5, 2)), [(("q", 2), Fr(1))])])
+_Q1 = ("s", 1)
+_MINUS_Q1 = ("*", (("n", Fr(-1)), _Q1))
+_EXP_LOG = ("+", (("f", "exp", ("f", "log", _Q1)), _MINUS_Q1))        # 0 in exact arithmetic, rounded either way
+_CUBED = ("+", (("^", ("^", _Q1, ("n", Fr(1, 3))), ("n", Fr(3))), _MINUS_Q1))
+_TINY = ("*", (("n", -1e-50), _Q1))
+_ONE_BY_LITERALS = ("*", (("n", 0.1), ("n", 10.0)))                   # 1 + 5.6e-17 after the literals' rounding
+
+
+def _sqrt(n):
+    return ("^", n, ("n", Fr(1, 2)))
+
+
+def _planted(term, seed):
+    """The balance -q0^2 + q1^2 + 5/2 q2 = 0, solved for q0, with 0 * term added to the solution (raw nodes, no
+    folding): the formula's value is unchanged where term is real, and it is not real where term is not."""
+    ctx = R.Context(_BALANCE)
+    ctx.sol[0] = X.E(("+", (ctx.sol[0].n, ("*", (("n", Fr(0)), term)))))
+    ctx.e = ctx.sol[0]
+    return R.check(_BALANCE, rng=np.random.default_rng(seed), ctx=ctx, extra_points=50)["laws"][0]
+
+
+@pytest.mark.parametrize("name,term,seed", [
+    ("a radicand 1e-6 q1 below 0", _sqrt(("*", (("n", -1e-6), _Q1))), 3),
+    ("a radicand 1e-50 q1 below 0", _sqrt(_TINY), 3),
+    ("an exact-zero radicand less 1e-50 q1", _sqrt(("+", _EXP_LOG[1] + (_TINY,))), 3),
+    ("another exact-zero radicand less 1e-50 q1", _sqrt(("+", _CUBED[1] + (_TINY,))), 3),
+    ("atanh 1e-6 past its band", ("f", "atanh", ("+", (_ONE_BY_LITERALS, ("n", 1e-6)))), 3)])
+def test_a_formula_not_real_beyond_both_roundings_still_fails(no_float_cap, name, term, seed):
+    """Controls: a formula not real by more than a literal's rounding (1e-15 relative) and by more than the working
+    precision's (shrinking with the digits) fails as "no real formula", with no point left undecided by either
+    floor."""
+    law = _planted(term, seed)
+    assert law["verdict"] == "fail" and law["checks"]["no real formula"][1] > 0, name
+    assert not any(k.startswith("no real formula") for k in law["undecided"]), name
+
+
+def test_a_formula_past_its_band_by_a_literal_s_rounding_alone_is_undecided(no_float_cap):
+    """atanh(0.1 * 10.0): the two literals round to a product 5.6e-17 above 1, so the formula is not real at any
+    point, though in exact arithmetic it is atanh(1)'s edge. Moving one literal by its rounding (1e-15 relative) makes
+    it real: every point is undecided as "no real formula: float", none fails."""
+    law = _planted(("f", "atanh", _ONE_BY_LITERALS), 3)
+    assert law["verdict"] == "undecided" and "no real formula" not in law["checks"]
+    assert law["undecided"] == {"no real formula: float": law["points"]}
+
+
+@pytest.mark.parametrize("radicand", [_EXP_LOG, _CUBED])
+def test_a_radicand_zero_but_for_the_working_precision_is_undecided(no_float_cap, radicand):
+    """exp(log q1) - q1 and (q1^(1/3))^3 - q1 are 0 in exact arithmetic and carry no float literal. At one of this
+    seed's points they round below 0 at every rung of the precision ladder (-3e-643 at 640 digits), and at 2p + 64
+    bits the residue shrinks by far more than 2^(p/2): the point is undecided as "no real formula: precision edge",
+    counted apart from the literal floor's "float", and the law does not fail."""
+    law = _planted(_sqrt(radicand), 3)
+    assert law["verdict"] == "undecided" and "no real formula" not in law["checks"]
+    assert law["undecided"] == {"no real formula: precision edge": 1}
+
+
+@pytest.fixture
+def no_float_cap(monkeypatch):
+    monkeypatch.setitem(R.FLOAT_EVALS, "n", 0)
+    monkeypatch.setitem(R.FLOAT_EVALS, "cap", None)
+
+
+def test_a_residue_shrinks_with_the_digits_and_a_true_negative_does_not():
+    """The precision test itself: at 40 digits, exp(log q1) - q1 at q1 = 1/70 is -3e-41 or so; at 2p + 64 bits it is
+    smaller by far more than 2^(p/2). -1e-50 q1 keeps its value."""
+    env = {1: mpmath.mpf(1) / 70}
+    with mpmath.workdps(40):
+        b = R.value(_EXP_LOG, env)
+        assert b < 0 and R._residue(_EXP_LOG, env, b)
+        t = R.value(_TINY, env)
+        assert t < 0 and not R._residue(_TINY, env, t)
 
 
 # ---------------------------------------------------------------- a quadratic rate whose signs decide its roots

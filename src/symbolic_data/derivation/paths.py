@@ -74,6 +74,7 @@ def tick(n=1):
 
 
 INF = mpmath.inf
+OBSTACLE = "obstacle"   # Law1.check: the formula's state lies beyond an obstacle of the law
 
 
 def _sgn(x):
@@ -462,8 +463,9 @@ class Law1:
             is not decided (an even numerator whose solution reaches a branch point before t may switch branch
             there), or None;
         ("past", kind) -- the solution through the start ends (kind) before t;
-        ("beyond", None) -- the formula's state lies beyond an obstacle the solution has not passed by t, or where
-            its rate is not real;
+        ("beyond", OBSTACLE) -- the formula's state lies beyond an obstacle the solution has not passed by t (an
+            equilibrium it approaches, a domain end);
+        ("beyond", None) -- the formula's state lies where its rate is not real on the path;
         raises Undecided."""
         w = tol * du
         if self._still(u0, t0, t) and self.vertical:           # the point is on t = t0 only
@@ -501,7 +503,7 @@ class Law1:
         if a > b or a == b and (a == xm or a == xp):           # the whole band lies beyond an obstacle
             if switch:
                 raise Undecided(switch)
-            return "beyond", None
+            return "beyond", OBSTACLE
         Pa = ends[-1][0] if a == xm else f.integral(u0, a)
         Pb = ends[1][0] if b == xp else f.integral(u0, b)
         band = (min(Pa, Pb), max(Pa, Pb))

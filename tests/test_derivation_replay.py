@@ -1,6 +1,7 @@
 """Replay checker for the derivation prior: verdicts on draws, on hand-written laws, and negative controls (a law, a
 network or a formula changed after its solution was drawn must be caught)."""
 import json
+import math
 import types
 from fractions import Fraction as Fr
 from pathlib import Path
@@ -2364,3 +2365,95 @@ def test_a_point_outside_a_laws_sign_premise_is_counted_apart_not_checked(monkey
         assert never["verdict"] == "unevaluated" and never["points"] == 0 and never["outside"] > 0
     else:
         assert never["verdict"] == "pass" and never["outside"] == 0
+
+
+# ---------------------------------------------------------------- a fail at an obstacle within the literals' reach
+SATURATED_LITERAL = 72.44031822877149   # (c / 2)^2 for c = 17.022375654270057, folded to a float (2.2e-18 relative)
+
+
+def _saturated_tanh(literal):
+    """dy/dt = -(y^2 + c q2 y + q5) from the centre of the tanh band (a phase start), c = 17.022375654270057 fitted,
+    solved for y: y = s tanh(s t) - c q2 / 2 with s = sqrt((c / 2)^2 q2^2 - q5), (c / 2)^2 folded to a float. At q2 =
+    13500/11, q5 = 5000/27, t = 1000/3, s t is about 3.5e6: the solution sits on its upper equilibrium, -0.00886, to
+    within exp(-7e6), and the formula's value there, s - c q2 / 2 with s near 10,439, cancels the literal's rounding
+    up to 1.15e-14 (1.3e-12 relative): just past TOL, beyond the equilibrium the solution never crosses. literal
+    replaces the folded float (one float lower: rounding the other way, inside the equilibrium; off by 1e-9: a wrong
+    formula). The point's settled checks."""
+    d = {"y": ("q", 3), "t": ("q", 4), "p": Fr(1), "r": None, "param": None, "regime": "real", "tanh": True,
+         "phase": True, "y0": None, "t0": None,
+         "terms": [(Fr(1), Fr(0), ("T", -1, ("c", "fit", 17.022375654270057), [(("q", 2), Fr(1))])),
+                   (Fr(0), Fr(0), ("T", -1, None, [(("q", 5), Fr(1))])), (Fr(2), Fr(0), ("T", -1, None, []))]}
+    ctx = R.Context(("R1", ("q", 3), "dependent", d))
+
+    def swap(n):
+        if isinstance(n, tuple):
+            if len(n) == 2 and n[0] == "n" and isinstance(n[1], float) and n[1] == SATURATED_LITERAL:
+                return ("n", literal)
+            return tuple(swap(m) for m in n)
+        return n
+    assert SATURATED_LITERAL in {m[1] for m in X.walk(ctx.sol[3].n) if m[0] == "n"}
+    ctx.sol[3] = ctx.e = X.E(swap(ctx.sol[3].n))
+    leaves = {1: Fr(1, 5750), 2: Fr(13500, 11), 4: Fr(1000, 3), 5: Fr(5000, 27)}
+    return R._settle(lambda: R._point(ctx, leaves, only={3})[3])
+
+
+@pytest.mark.parametrize("literal,decided", [
+    (SATURATED_LITERAL, False), (math.nextafter(SATURATED_LITERAL, 0), False),
+    (SATURATED_LITERAL * (1 + 1e-9), True), (SATURATED_LITERAL * (1 - 1e-9), True)])
+def test_a_miss_at_an_equilibrium_within_a_literal_s_reach_is_not_decided(no_float_cap, literal, decided):
+    """The folded literal's rounding puts the formula's value beyond the equilibrium (as drawn) or, one float lower,
+    inside it, by more than TOL; no float floor measures either (beyond: a state never reached; inside: the residual in
+    time is flat in the state). One literal's move by FLOAT_EPS takes the value across the equilibrium, so the point is
+    not decided (float). A literal off by 1e-9 puts the value 5e-6 off the equilibrium, which no move crosses: the
+    point fails, on either side."""
+    value = [c for c in _saturated_tanh(literal) if c[0].startswith(R.VALUE)]
+    assert len(value) == 1
+    if decided:
+        assert len(value[0]) > 2 and not R._ok(value[0]), value
+    else:
+        assert value[0] == (R.VALUE, "float"), value
+
+
+def _blowup_point():
+    """dy/dt = -u - pi q13 q8 / q27 u^2 with u = y - q18, from y(q29) = q28, solved for its time q11. At these values
+    (one point of a seeded draw, exact) the coefficient is about 3e49 and the solution leaves u0 = -2,889 for a blow-up
+    within about 1e-53 of the start's time: the point's time (state -1.7e14) is the start's to 49 digits, and with its
+    path integrals at PATH_DPS the check compared the blow-up time and the point's as equal, and read the point as
+    past the blow-up."""
+    data = json.loads((Path(__file__).parent / "data" / "replay_blowup_point.json").read_text())
+    d = {"y": ("q", 26), "t": ("q", 11), "p": Fr(1), "r": ("T", 1, None, [(("q", 18), Fr(1))]), "param": None,
+         "regime": "complex", "tanh": True, "phase": False, "y0": ("q", 28), "t0": ("q", 29),
+         "terms": [(Fr(1), Fr(0), ("T", -1, None, [])),
+                   (Fr(2), Fr(0), ("T", -1, ("c", "pi", (Fr(1), Fr(1))),
+                                   [(("q", 13), Fr(1)), (("q", 8), Fr(1)), (("q", 27), Fr(-1))]))]}
+    return ("R1", ("q", 11), "independent", d), {int(k): Fr(v) for k, v in data["leaves"].items()}
+
+
+@pytest.mark.parametrize("offset", [None, Fr(2), 1 + Fr(1, 10 ** 6)])
+def test_a_time_within_the_path_digits_of_a_blow_up_is_read_at_the_ladder_s_digits(no_float_cap, offset):
+    """The formula's time holds once its path integrals have the ladder's digits (160 suffice). A formula whose time
+    lies twice as far from the start (past the blow-up), or 1e-6 farther, still fails."""
+    tr, leaves = _blowup_point()
+    ctx = R.Context(tr)
+    if offset is not None:
+        ctx.sol[11] = ctx.e = X.Q(29) + X.number(offset) * (ctx.sol[11] - X.Q(29))
+    res = R._settle(lambda: R._point(ctx, leaves, only={11})[11], precisions=(R.DPS, 160))
+    value = [c for c in res if c[0].startswith(R.VALUE)]
+    assert len(value) == 1 and len(value[0]) > 2, value
+    assert R._ok(value[0]) == (offset is None), value
+
+
+def test_deeper_path_digits_replace_a_miss_only_where_they_decide_it():
+    """A deeper evaluation that misses again or runs out of the step budget leaves the miss as it was (so the budget
+    cannot turn a fail into an open point); one that holds, or puts the point past the solution's end (counted apart),
+    replaces it."""
+    one = mpmath.mpf(1)
+    miss = [("rate law", 0 * one, one), (R.VALUE, one, one)]
+    for deep in ([("rate law", 0 * one, one), (R.VALUE, R.CAP)], [("rate law", 0 * one, one), (R.VALUE, one, one)],
+                 [("rate law", 0 * one, one)]):
+        assert R._deep_path(lambda: deep, miss, (R.DPS, 160)) == miss
+    held = [("rate law", 0 * one, one), (R.VALUE, 0 * one, one)]
+    past = [("rate law", 0 * one, one), (R.VALUE + " past blow-up", one, one)]
+    for deep in (held, past):
+        assert R._deep_path(lambda: deep, miss, (R.DPS, 160)) == deep
+    assert R._deep_path(lambda: held, miss, (R.PATH_DPS,)) == miss       # no rung above PATH_DPS: nothing to add
