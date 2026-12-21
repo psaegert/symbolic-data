@@ -101,8 +101,9 @@ All notable changes to `symbolic-data` are documented here. The format follows
   angle), the entry is refused
   (`CatalogEntryError`, a placeholder with the reason, no further trial), counted by cause in
   `DerivationCatalog.realization_refused`; the parent is never a fallback. `replay.check(..., rows=...)` checks the
-  step at the realized rows by the same definition, and `replay.RULES["APPROX"]` checks the produced relation.
-  Measured with `angle: 1` and `approx: 0.5` on 8,000 entries: 32 % carry a step, 7.6 % of those are refused at
+  step at the realized rows by the same definition, and `replay.RULES["APPROX"]` checks the produced relation. A
+  premise drawn in a derivation without a balance is counted as not placed; the step's laws take its angle as of
+  either sign, so a law that needs the angle's sign records it as a premise. Measured with `angle: 1` and `approx: 0.5` on 8,000 entries: 32 % carry a step, 7.6 % of those are refused at
   realization, and the mean time per entry rises from 200 to 225 ms ([docs/derivation.md](docs/derivation.md#measured)).
   With the premise off, draws and their data are unchanged.
 - **Power-law noise levels**: `noise.level` and `noise.x.level` accept `{name: power, lo, hi, exponent}`, a level

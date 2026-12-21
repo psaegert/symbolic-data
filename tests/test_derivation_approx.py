@@ -13,6 +13,7 @@ from simplipy.utils import codify
 
 from symbolic_data.derivation import approx as A
 from symbolic_data.derivation import derive as D
+from symbolic_data.derivation import expr as X
 from symbolic_data.derivation import replay as R
 from symbolic_data.derivation_prior import DerivationCatalog
 from symbolic_data.generative import GeneratedEntry, GenerativeCatalog
@@ -291,3 +292,70 @@ def test_draws_without_the_premise_carry_no_regime_or_approximation():
         skeleton, _, _ = catalog.sample_skeleton(new=True, rng=rng)
         assert catalog.skeleton_regimes(skeleton) == () and catalog.skeleton_approximation(skeleton) is None
     assert catalog._support_for(()) is catalog.support_sampler        # their data: the catalog's own sampler
+
+
+# ---------------------------------------------------------------- the premise's placement, its angle's sign, regimes
+def test_a_premise_goes_to_a_balance_term_other_than_the_subject_or_is_refused_by_name():
+    """balance() builds the subject and at least one more term (two_signs keeps them), so the term is drawn from at
+    least one; a one-term balance, which balance() never builds, is refused by name rather than by numpy."""
+    g = D.Gen(np.random.default_rng(0), angle=1.0)
+    g.angle_pending = True
+    with pytest.raises(AssertionError, match="needs a balance term other than the subject"):
+        g.project(("BAL", ("q", 0), "subject", [("T", -1, None, [(("q", 0), Fr(1))])]))
+
+
+def test_every_drawn_premise_is_placed_once_or_counted_as_not_placed():
+    """With angle 1 every draw draws the premise; a derivation without a balance (a rate law alone) cannot place it,
+    and that is counted per draw, so the placed share can be read off the counters. A premise not placed makes no
+    angle quantity, so no formula carries an angle without its premise."""
+    rng = np.random.default_rng(2)
+    seen = {"angle premise": 0, "angle premise drawn, not placed": 0}
+    for _ in range(60):
+        try:
+            D.sample(rng, angle=1.0, approx=0.0)
+        except Exception:
+            continue
+        stats = D.LAST["gen"].approx_stats
+        assert stats["angle premise"] + stats["angle premise drawn, not placed"] == 1, stats
+        angles = [q for q, role in D.LAST["gen"].role.items() if role == "angle"]
+        assert len(angles) == stats["angle premise"], (angles, stats)
+        for key in seen:
+            seen[key] += stats[key]
+    assert all(seen.values()), seen
+
+
+def _half_power_step(fn="tan"):
+    """q0^(1/2) = q1^(1/2) f(q2), the step taking f(q2) -> q2: q0 = q1 q2^2, which inverts the even power under the
+    premise q1^(1/2) q2 > 0. The angle q2 lies in [-0.1, 0.1], so that premise is not always true."""
+    parent = ("BAL", ("q", 0), "subject", [("T", -1, None, [(("q", 0), Fr(1, 2))]),
+                                           ("T", 1, None, [(("q", 1), Fr(1, 2)), _atom(fn, TH)])])
+    return ("APPROX", ("q", 0), "subject", parent,
+            {"angle": TH, "fn": fn, "term": 1, "bound": 0.1, "rtol": 0.01, "order": 1})
+
+
+def test_a_step_s_angle_is_taken_of_either_sign():
+    """The angle's regime holds both signs, so the step's laws are built with the angle possibly negative: the even
+    power's inversion records its premise (taking the angle positive dropped it), and the region test draws the angle
+    inside its regime, where the premise holds at some points."""
+    tr = _half_power_step()
+    signed = set()
+    D.execute(tr, signed_out=signed)
+    assert TH[1] in signed
+    P = D.premises(tr)
+    assert any(TH[1] in X.symbols(p) for p in P.get(0, [])), P
+    D.premised(tr)                                                     # not refused: the premise holds somewhere
+    parent = D.map_approx(tr, lambda n: n[3])
+    assert TH[1] not in D.step_angles(parent)                          # a plain draw's angle: drawn as any input
+
+
+def test_regime_columns_need_every_column_s_endpoints_in_one_call():
+    """Regime endpoints are drawn where the box's endpoints come for all columns at once; a sampler that draws one
+    parameter set for every column cannot tell the regime column apart and is refused by name."""
+    from symbolic_data.generative import _RegimeEndpoints
+    endpoints = _RegimeEndpoints(lambda size=1, rng=None: np.ones(size), ((1, 0.1),), 3)
+    rng = np.random.default_rng(0)
+    out = endpoints(size=(5, 3), rng=rng)                              # a box batch: rows of three endpoints
+    assert out.shape == (5, 3) and np.all(out[:, [0, 2]] == 1) and np.all(np.abs(out[:, 1]) <= 0.1)
+    assert endpoints(size=3, rng=rng).shape == (3,)                    # per_column_params
+    with pytest.raises(ValueError, match="one endpoint per column"):
+        endpoints(size=1, rng=rng)

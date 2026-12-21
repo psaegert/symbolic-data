@@ -336,7 +336,7 @@ class Context:
         self.interval = None                                   # the angle's interval when checked at realized rows
         if self.steps:
             X.SIGNED.clear()
-            self.e_parent = D.execute(D.map_approx(tr, lambda n: n[3]))
+            self.e_parent = D.execute(D.map_approx(tr, lambda n: n[3]), angles=D.step_angles(tr))
 
     def _dependent(self, q):
         """An order-1 law: whether the sign of y0 - r (the start against the reference state, which picks the branch of

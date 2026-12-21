@@ -154,7 +154,12 @@ class GeneratedEntry:
 class _RegimeEndpoints:
     """Box endpoints with the regime columns drawn apart: a regime column's endpoint comes from the Cauchy(0, bound)
     truncated to [-bound, bound], by its inverse CDF, bound * tan(pi/4 * (2u - 1)) for u uniform on [0, 1) (no value
-    piles up at the bound, as clipping would make it). Every other column's endpoint is the base sampler's."""
+    piles up at the bound, as clipping would make it). Every other column's endpoint is the base sampler's.
+
+    It needs the endpoints of every column in one call, to know which is the regime column: a box batch
+    (``sampler_box_batch``, size ``(n_boxes, n_columns)``) and a sampler with ``per_column_params`` (size
+    ``n_columns``) give them. A sampler that draws one parameter set for all columns (size 1) cannot tell the regime
+    column apart and is refused (ValueError)."""
 
     def __init__(self, base: Callable[..., np.ndarray], regimes: tuple[tuple[int, float], ...], n_columns: int):
         self.base, self.regimes, self.n_columns = base, regimes, n_columns
@@ -163,7 +168,8 @@ class _RegimeEndpoints:
         rng = rng if rng is not None else np.random.default_rng()
         out = np.array(self.base(size=size, rng=rng), dtype=np.float64)
         if out.shape[-1:] != (self.n_columns,):
-            raise ValueError(f"regime columns need one endpoint per column; the support prior drew shape {out.shape}")
+            raise ValueError(f"regime columns need one endpoint per column (a box batch or per_column_params); "
+                             f"the support prior drew shape {out.shape}")
         for column, bound in self.regimes:
             out[..., column] = bound * np.tan(np.pi / 4 * (2 * rng.random(out.shape[:-1]) - 1))
         return out

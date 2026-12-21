@@ -346,12 +346,17 @@ derivation:
 
 **The premise.** In a draw with an angle premise, one balance term (other than the subject's) carries a projection
 factor f(theta), f in `angle_fns`: a component along a direction at a new dimensionless angle theta, an input that is
-never eliminated.
+never eliminated. The premise is drawn once per draw and placed in the first balance the derivation builds (every
+balance has its subject and at least one other term); a derivation without a balance, a rate law alone, cannot take
+it, and that is counted (`angle premise drawn, not placed` in `Gen.approx_stats`, next to `angle premise` for a placed
+one).
 
 **The step.** With probability `approx` that relation takes the small-angle step: f(theta) is replaced by the first
 terms of its Taylor series at 0. At order 1, sin theta -> theta, tan theta -> theta and cos theta -> 1 - theta^2/2 (the
 cosine keeps its first correction, so a balance of L and -L cos theta composes to L theta^2/2, not to 0); order 2 adds
-one more term of each series. After composition the generator checks the formula against the formula the parent
+one more term of each series. The step's laws are built with theta possibly negative (its regime holds both signs),
+so where a law needs theta's sign, for instance to invert an even power, it records that sign as a premise rather
+than taking theta positive like the other inputs; the parent relation is built the same way. After composition the generator checks the formula against the formula the parent
 relation gives (`approx.check`): with the other quantities fixed, theta takes 9 evenly spaced values over the regime
 [-angle_bound, angle_bound], and the largest |formula - parent| over the values where the parent is real must be at most
 `approx_rtol` times the largest |parent| there. This is the error relative to the parent's range in the regime, not
@@ -366,7 +371,9 @@ in `Gen.approx_stats`.
 for that column come from a Cauchy(0, `angle_bound`) truncated to the regime, through its inverse CDF, so no value
 piles up at the bound. Every other column is drawn as the support prior draws it. This needs a box support prior: a
 `sampler` over `uniform` or `uniform_real` with `low`/`high` endpoints, independent dimensions and no transforms.
-Anything else raises.
+Anything else raises. The endpoints of every column must be drawn in one call, so that the regime column is known: a
+box batch or `per_column_params` draw them so; a sampler that draws one parameter set for all columns is refused
+(ValueError).
 
 **The realized rows.** The short formula stands for the data it is shown with, so at realization the catalog checks
 the formula against its parent on the realized rows (`approx.line_misses`). This is the step's criterion with the

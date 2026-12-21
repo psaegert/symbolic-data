@@ -459,6 +459,8 @@ class Gen:
             return node
         self.angle_pending = False
         _, out, role, terms = node
+        if len(terms) < 2:                                     # balance() builds the subject and at least one term
+            raise AssertionError(f"an angle premise needs a balance term other than the subject; got {len(terms)} term")
         th = self.newq(Z, role="angle")
         self.count[th] += 1
         self.dead.add(th)
@@ -758,7 +760,11 @@ class Gen:
         if self.W["angle"] and self.flip(self.W["angle"]):     # no random number while the premise is off
             self.angle_pending = True
         y = self.newq(self.fresh_unit())
-        return self.law("root", y), y
+        law = self.law("root", y)
+        if self.angle_pending:                                 # drawn, but the derivation holds no balance to take it
+            self.angle_pending = False
+            self.approx_stats["angle premise drawn, not placed"] += 1
+        return law, y
 
 
 # ---------------------------------------------------------------- structure helpers
@@ -1506,10 +1512,15 @@ def premise_region(P, memo, tr=None):
     if tr is not None:                                         # a time in a premise is drawn past its start
         starts = [(t, t0) for t, t0 in R.law_starts(_law_nodes(tr), set(quantities(tr)) - set(memo)) if t in syms]
     leaves = sorted(syms | {t0 for _, t0 in starts})
+    regime = {n[4]["angle"][1]: n[4]["bound"] for n in approx_nodes(tr)} if tr is not None else {}
     rows = {q: [] for q in laws}                               # per law, its premises' values at each point
     with R.mpmath.workdps(R.DPS):
         for i in range(REGION_POINTS):
-            env = {q: R.mp(v) for q, v in R.draw_point(rng, leaves, starts, bool(i % 2)).items()}
+            point = R.draw_point(rng, leaves, starts, bool(i % 2))
+            for q, bound in regime.items():                    # an approximation step's angle: inside its regime
+                if q in point:
+                    point[q] = R._regime_leaf(rng, -bound, bound)
+            env = {q: R.mp(v) for q, v in point.items()}
             for q in list(laws):
                 vs = [_premise_value(p, env, R) for p in laws[q]]
                 if all(v is not None and v > 0 for v in vs):  # holds here, whichever premises are left out
@@ -1536,10 +1547,12 @@ def _premise_value(p, env, R):
         return None
 
 
-def execute(tr, signed_out=None, memo_out=None):
+def execute(tr, signed_out=None, memo_out=None, angles=None):
     """Eliminate every intermediate everywhere it occurs. Laws are executed in exec_order, so each law is built
-    knowing which of its quantities may be negative (an intermediate whose own law is not known positive): only then
-    may a root of a square drop its abs, sqrt(q^2) = |q|, exactly."""
+    knowing which of its quantities may be negative (an intermediate whose own law is not known positive, or the
+    angle of an approximation step, whose regime [-bound, bound] holds both signs): only then may a root of a square
+    drop its abs, sqrt(q^2) = |q|, exactly. angles: those angles, where tr no longer holds its step (its parent);
+    by default, the angles of tr's own steps."""
     subs, order = {}, []
 
     def collect(n):
@@ -1549,11 +1562,13 @@ def execute(tr, signed_out=None, memo_out=None):
             collect(sub)
     collect(tr)
     X.SIGNED.clear()
+    signed0 = step_angles(tr) if angles is None else set(angles)
     memo = {}
     try:
         marks = ASSUME["marks"]
         if ASSUME["start"] is None:
             seq, k0 = exec_order(subs, order), 0
+            X.SIGNED.update(signed0)
         else:                                                  # the flip test resumes at its law (_changes)
             k0, ncalls, signed, seq = ASSUME["start"]
             memo.update((q, ASSUME["base"][q]) for q in seq[:k0])
@@ -1758,6 +1773,11 @@ def map_approx(x, f):
     return x
 
 
+def step_angles(tr):
+    """The angle quantities of tr's approximation steps."""
+    return {n[4]["angle"][1] for n in approx_nodes(tr)}
+
+
 def approx_nodes(x, out=None):
     """The APPROX nodes of a trajectory, each once."""
     out = [] if out is None else out
@@ -1783,7 +1803,7 @@ def settle(g, tr):
     _, _, _, parent, info = nodes[0]
     seed = int(g.rng.integers(2 ** 63))                         # one number, whatever the outcome: the check points
     plain = map_approx(tr, lambda n: n[3])
-    e_parent = execute(plain)
+    e_parent = execute(plain, angles={info["angle"][1]})
     for order in A.ORDERS:
         at = map_approx(tr, lambda n: n[:4] + ({**n[4], "order": order},))
         e = execute(at)
@@ -1817,7 +1837,7 @@ def approximation(tr, e, names):
     if not nodes:
         return None
     info = nodes[0][4]
-    parent = execute(map_approx(tr, lambda n: n[3]))
+    parent = execute(map_approx(tr, lambda n: n[3]), angles=step_angles(tr))
     return {"angle": names[info["angle"][1]], "bound": info["bound"], "rtol": info["rtol"],
             "parent": X.prefix(parent, names) if X.symbols(parent) <= syms else None}
 
