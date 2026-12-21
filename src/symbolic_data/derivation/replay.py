@@ -1154,23 +1154,56 @@ def _small_move_floor(move, s, res, scale):
     return BELOW_ROUNDING if _holds(res, scale, scaled) else scaled
 
 
+BACKWARD_STEPS = 6   # Newton steps in log|sol| at most, after the first step in sol, for a backward error (_backward)
+
+
 def _backward(sol, env, p, miss, v):
-    """The parameter's backward error for a direction that misses by `miss`: one Newton step in the parameter,
-    step = miss / (d sol / d p), taken only where the solution at the stepped value meets v (|sol - v| within TOL);
-    then the check (inverse, step, |p| + |p - step|), which holds where the step is within TOL of the parameter's
-    value. None where the derivative is not real, finite and nonzero, or the step does not land on the solution."""
+    """The parameter's backward error for a direction that misses by `miss`: the value p* of the parameter that puts
+    the point on that solution (|sol(p*) - v| within TOL), found by Newton steps from the parameter's value; then the
+    check (inverse, p - p*, |p| + |p*|), which holds where p* is within TOL of the parameter's value.
+
+    The first step is in sol itself, step = miss / (d sol / d p). Where it does not land and sol and v have one sign,
+    up to BACKWARD_STEPS more are taken in log|sol| - log|v|: a solution exponential in the parameter (y0 exp(t k(p)))
+    is linear there, while in sol a step from a point the composition puts off by a factor of 100 lands nowhere near.
+    That is where the composition is ill-conditioned and the formula is not: a rate that cancels 10^12 to 10^-4 carries
+    the rounding of a folded float literal (1 / 6.67 as a float) at a factor of e^5 in y, while the parameter's own
+    formula is right to 1e-16. Each step must reduce |log|sol| - log|v||, and keep sol's sign; where one does not, the
+    miss stands. None where a derivative is not real, finite and nonzero, a step does not reduce the residual, or no
+    step lands."""
     pv = env[p]
+
+    def at(x):
+        return value(sol.n, {**env, p: x})
+
     try:
-        slope = _real(_d(lambda x: value(sol.n, {**env, p: x}), pv, 1))
+        slope = _real(_d(at, pv, 1))
         if not slope or not mpmath.isfinite(slope):
             return None
-        step = miss / slope
-        landed = value(sol.n, {**env, p: pv - step})
+        x = pv - miss / slope
+        landed = at(x)
+        if _holds(landed - v, abs(landed) + abs(v)):
+            return ("inverse", pv - x, abs(pv) + abs(x))
+        y0 = v + miss                                          # the direction's value at the parameter's value
+        if not v or not y0 or (y0 > 0) != (v > 0):
+            return None
+        x, res = pv, mpmath.log(abs(y0)) - mpmath.log(abs(v))
+        for _ in range(BACKWARD_STEPS):
+            slope = _real(_d(lambda u: mpmath.log(abs(at(u))), x, 1))
+            if not slope or not mpmath.isfinite(slope):
+                return None
+            x = x - res / slope
+            landed = at(x)
+            if not landed or (landed > 0) != (v > 0):
+                return None
+            if _holds(landed - v, abs(landed) + abs(v)):
+                return ("inverse", pv - x, abs(pv) + abs(x))
+            new = mpmath.log(abs(landed)) - mpmath.log(abs(v))
+            if abs(new) >= abs(res):                           # a step that does not reduce the residual: the miss
+                return None                                    # stands
+            res = new
     except (Skip, ZeroDivisionError):
         return None
-    if not _holds(landed - v, abs(landed) + abs(v)):
-        return None
-    return ("inverse", step, abs(pv) + abs(pv - step))
+    return None
 
 
 EXTINCT = mpmath.mpf(10) ** -10     # |y - r| at the extinction time, relative to its values at the ends of [t0, t]

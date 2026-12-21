@@ -393,6 +393,42 @@ def test_an_ill_conditioned_inverse_is_judged_by_its_backward_error(monkeypatch)
     assert law["verdict"] == "fail" and law["checks"]["inverse"][1] > 0 and not law["undecided"]
 
 
+def _exp_param_law():
+    """dq1/dq2 = (c q0 q3 - 2 pi q4 q3 / q5) q1 from q1(0) = q6, solved for q0, with c a float: q0's formula carries
+    the folded float 1/c, and the solution for y is q6 exp(q2 k), k the difference of the two rate terms."""
+    pi_term = ("T", -1, ("c", "pi", (Fr(2), Fr(1))), [(("q", 4), Fr(1)), (("q", 3), Fr(1)), (("q", 5), Fr(-1))])
+    terms = [(Fr(1), Fr(0), ("T", 1, ("c", "fit", 6.674732587761794), [(("q", 0), Fr(1)), (("q", 3), Fr(1))])),
+             (Fr(1), Fr(0), pi_term)]
+    d = {"y": ("q", 1), "t": ("q", 2), "p": Fr(1), "r": None, "terms": terms, "param": ("q", 0), "regime": "real",
+         "tanh": False, "phase": False, "y0": ("q", 6), "t0": None}
+    return ("R1", ("q", 0), "parameter", d)
+
+
+def _inverse_at(tr, leaves, rel=0):
+    """The inverse check at the leaves, with the parameter at its formula's value (moved by rel, relative)."""
+    ctx = R.Context(tr)
+    with mpmath.workdps(R.DPS):
+        env = {q: mpmath.mpf(v) for q, v in leaves.items()}
+        env[0] = R.value(ctx.sol[0].n, env) * (1 + mpmath.mpf(rel))
+        return R._inverse(ctx, 0, tr[3], env, env[1], env[2])
+
+
+def test_an_exponential_inverse_off_by_a_factor_is_judged_by_its_backward_error_in_log():
+    """At q4 q3 / q5 = 3e11 and q2 = 43,333 the rate's two terms cancel 1.8e12 to -3.6e-4, so the folded literal's
+    rounding (c * float(1/c) = 1 - 1.1e-16) puts the solution for y off by a factor of about 157 (y = 0.0315 against
+    0.0002). One Newton step in y lands nowhere near; steps in log|y|, where the solution is
+    linear in q0, land at once, on a q0 within 4e-17 (relative) of the formula's. A parameter off by 1e-9 or 1e-11
+    is still a miss: its backward error is far above TOL (negative control, at a point where exp stays in range)."""
+    tr = _exp_param_law()
+    c = _inverse_at(tr, {1: "0.0002", 2: "43333.3333333333", 3: "100361.84461", 4: "36000", 5: "0.0125",
+                         6: "1238.09523809524"})
+    assert c[0] == "inverse" and R._ok(c) and abs(c[1]) < 1e-15 * c[2], c
+    moderate = {1: "1.238e-3", 2: "1e10", 3: "1", 4: "1", 5: "1", 6: "1.238"}
+    assert R._ok(_inverse_at(tr, moderate))
+    for rel in ("1e-9", "1e-11"):
+        assert not R._ok(_inverse_at(tr, moderate, rel)), rel
+
+
 def test_an_even_rate_inverse_holds_on_the_reflected_solution(monkeypatch):
     """(dy/dt)^2 = q4 q5 + q6 has two solutions through the start, q3 + t sqrt(q4 q5 + q6) and its reflection in time,
     q3 - t sqrt(...); the parameter's formula (in (y - q3)^2) serves both. The derivation took the first, inverting the
