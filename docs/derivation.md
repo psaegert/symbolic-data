@@ -55,7 +55,8 @@ definition), so the checker counts a point where the drawn case fails as outside
 refuses a draw whose case holds at none of its points. On 2,000 draws at a units-bound configuration with networks
 (share 0.25) and the angle premise at 0.04, 20 draws gain such a premise and 2 are refused: a law drawn with two real
 roots whose coefficients make it damped for every positive input (c1^2/4 - c0 = -3/(4 q^2) - 7.05 q'), and one whose
-restoring terms cancel exactly (1/q^2 - 1/q^2, so -Uc is 0). The tokens of the other 1,762 accepted draws are
+restoring terms cancel exactly (1/q^2 - 1/q^2, so -Uc is 0). (Laws like these two no longer reach the test: see the
+next paragraph and "Further constructions".) The tokens of the other 1,762 accepted draws are
 unchanged. Replayed, the 20 draws keep their verdicts except one: an order-1 law solved for t whose drawn complex
 case (atan) holds only where its c0 < 0, which failed "no real formula" where c0 > 0 (there the law has two real
 roots) and now counts those points outside its premise. A double root needs c0 = c1^2 / 4 between the coefficients, which
@@ -72,6 +73,17 @@ on the damping alone, and its law now holds. No order-1 law took the double-root
 moved between accepted and refused. With the regime forced to the double root (weight 1, 300 draws), 3 draws have such
 an order-2 law, which failed their force law before and now hold, and 2 had the order-1 row, which failed their rate
 law before and are now redrawn.
+
+The signs of an order-2 law's terms can leave its case open while their sum does not. The discriminant c1^2/4 - c0 is
+therefore multiplied out and its like terms are collected before the regime is read: y'' = -y / q^2 - y' / q has
+1/(4 q^2) - 1/q^2 = -3/(4 q^2), negative for every positive q, so it is a damped oscillation whatever regime was drawn.
+Where every collected term has one sign, that sign is the law's case: two real roots (or a growth) if positive,
+complex roots (or an oscillation) if negative, a double root if nothing is left. The regime decides where terms of both
+signs are left, or a term whose own sign is open (a log or a sine). A fitted coefficient counts as the decimal it is
+written as. The sign is asked once, where the law is drawn, with every quantity positive, and the law keeps the answer
+as its `regime`, so that every later execution and the checker read the same case. The laws of the quantities are drawn
+later; where they fix the sign against the drawn case, the region test still refuses the draw. So it does where the sum
+has one sign that its terms do not show (q^4/4 - q^2/2 - q + 9/4, positive for every q).
 
 ## Config
 

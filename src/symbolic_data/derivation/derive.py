@@ -644,6 +644,9 @@ class Gen:
             terms.append(self.force_term(Us, Uy, Uv, Ut, excl, terms[-1] if terms else None, pre))
         d = {"y": ("q", y), "t": ("q", t), "r": r, "terms": terms, "param": ("q", out) if role == "parameter" else None,
              "regime": self.cat(self.W["regime"]), "form": self.cat(self.W["sup_form"])}
+        pl = plan2(d)
+        if pl["open"]:                                         # the drawn regime is read only where the terms leave the
+            d["regime"] = CASE_OF.get(discriminant_sign(pl["G"]), d["regime"])   # case open once they are collected
         case, form = plan2(d)["case"], d["form"]
         if case == "double":                                   # a double root holds by construction, not by chance
             d["terms"] = critical(d["terms"], d["param"])
@@ -1232,9 +1235,67 @@ def critical(terms, param):
     return us + [t for t in terms if t[0] != "u"]
 
 
+def _monomial(T):
+    """The term T as (rational coefficient, power of pi, {factor: exponent}), a fitted coefficient read as the decimal
+    it is written as. Equal factors are merged; a power with a variable exponent is a factor of its own."""
+    _, sign, c, facs = T
+    k, pi, out = Fr(sign), Fr(0), collections.Counter()
+    if c is not None:
+        if c[1] == "pi":
+            k, pi = k * Fr(c[2][0]), Fr(c[2][1])
+        else:
+            k *= Fr(repr(c[2])) if c[1] == "fit" else Fr(c[2])
+    for b, a in facs:
+        base = X.Q(b[1]) if b[0] == "q" else X.F(b[1], b[2] * ex(b[3]))
+        if isinstance(a, tuple):
+            base, a = X.power(base, X.Q(a[1])), 1
+        out[base] += Fr(a)
+    return k, pi, out
+
+
+def _sum_sign(monomials):
+    """The sign of a sum of monomials (_monomial) for every positive value of its quantities, read once like terms are
+    collected: 1 or -1 where all the terms left have that sign, 0 where none is left, None where it is not known: terms
+    of both signs, a term with a factor of open sign (a log, a sine), or powers of pi that cancel to within rounding."""
+    like = {}
+    for k, pi, facs in monomials:
+        key = frozenset((b, a) for b, a in facs.items() if a != 0)
+        like.setdefault(key, collections.Counter())[pi] += k
+    signs = set()
+    for key, by_pi in like.items():
+        ks = [(k, pi) for pi, k in by_pi.items() if k != 0]
+        if not ks:                                             # the like terms cancel
+            continue
+        total = ks[0][0] if len(ks) == 1 else sum(float(k) * float(np.pi) ** float(pi) for k, pi in ks)
+        if len(ks) > 1 and abs(total) <= 1e-12 * sum(abs(float(k)) * float(np.pi) ** float(pi) for k, pi in ks):
+            return None
+        if any(_written_sign(X.power(b, a).n) != 1 for b, a in key):
+            return None
+        signs.add(1 if total > 0 else -1)
+    return 0 if not signs else signs.pop() if len(signs) == 1 else None
+
+
+def discriminant_sign(G):
+    """The sign of an order-2 law's discriminant c1^2/4 - c0, for every positive value of its quantities, where its
+    terms fix it: 1 (two real roots, a growth), -1 (complex roots, an oscillation), 0 (a double root), None (open: the
+    drawn regime decides). c0 = -Uc and c1 = -Vc are the sums of the restoring and the damping terms G (plan2). Their
+    written signs can leave it open while the sum, multiplied out and with its like terms collected, has one sign:
+    y'' = -(1/q^2) y - (1/q) y' has 1/(4 q^2) - 1/q^2 = -3/(4 q^2). Gen._rate2 asks this once, as it draws the law, and
+    keeps the answer as the law's regime, so every later execution, and the checker, reads the same case."""
+    U, V = [_monomial(T) for T in G["u"]], [_monomial(T) for T in G.get("v", ())]
+    if _sum_sign(U) == 1:                                      # a square is never negative
+        return 1
+    return _sum_sign(U + [(k1 * k2 / 4, p1 + p2, collections.Counter({b: f1[b] + f2[b] for b in f1.keys() | f2.keys()}))
+                          for k1, p1, f1 in V for k2, p2, f2 in V])
+
+
+CASE_OF = {1: "real", -1: "complex", 0: "double"}              # the regime a discriminant's sign (discriminant_sign) is
+
+
 def plan2(d):
     """y'' = Uc (y - r) + Vc y' + S with constant coefficients: the case follows from which terms are present and their
-    signs; the regime decides only where the signs leave the discriminant open."""
+    signs; the regime decides only where the signs leave the discriminant open (open), and is what the collected terms
+    fix where they do (discriminant_sign)."""
     yt, G = {d["y"][1], d["t"][1]}, {}
     for dep, a, b, T in d["terms"]:
         if yt & set(quantities(T)):

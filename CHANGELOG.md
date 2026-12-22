@@ -34,6 +34,10 @@ All notable changes to `symbolic-data` are documented here. The format follows
   the oscillation takes the value again after it. Such a law is now kept only where its written time is known
   non-negative, and redrawn otherwise. A law that takes each value once (A sinh(k t), A + B e^(-k t)) has no other
   time and is kept.
+- **Derivation prior: an order-2 law's case follows from its collected terms where they fix it.** The discriminant
+  c1^2/4 - c0 is multiplied out and collected where the law is drawn; where all its terms then have one sign, that sign is
+  the case, and the drawn regime is not read. Before, a law could be drawn with two real roots although its discriminant
+  was negative for every positive input, and the draw was refused.
 - **Binding units in the derivation prior** (`derivation.weights.bind_units`, default off; see
   [docs/derivation.md](docs/derivation.md#binding-units-derivationweightsbind_units)): a draw first fixes the units
   of its setting (1 + Poisson(`setting_kinds`) dimensional units, default 1.5, drawn without replacement by

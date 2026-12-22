@@ -159,3 +159,78 @@ def test_no_drawn_time_of_an_oscillation_lies_before_its_start():
             laws += 1
             assert all(t >= 0 for _, t in _points(time, np.random.default_rng([32, i]), 12))
     assert laws >= 15
+
+
+# ---------------------------------------------------------------- the case of a law, from its collected terms
+def _c(kind, v):
+    return ("c", kind, v)
+
+
+def _drawn(monkeypatch, terms, regime, form="cos", role="dependent", **law):
+    """The order-2 law that the generator draws with these terms and this regime (_rate2, the terms given)."""
+    g = D.Gen(np.random.default_rng(0), p_ref=0.0, regime={regime: 1.0}, sup_form={form: 1.0})
+    out = g.newq(D.Z)
+    qs = [g.newq(D.Z) for _ in range(2, 9)]                    # q1.. : the quantities the terms name
+    assert qs[0] == 1
+    given = [(dep, Fr(1 if dep != "src" else 0), Fr(0), T) for dep, T in terms]
+    monkeypatch.setattr(g, "pois", lambda lam: len(given) - 1)
+    monkeypatch.setattr(g, "force_term", lambda *a: given.pop(0))
+    return g._rate2(D.Z, out, role, None)
+
+
+Q2 = {"damping": ("v", _T(-1, (1, -1))), "fit": ("v", _T(-1, (1, -1), coef=_c("fit", 1.7))),
+      "strong": ("v", _T(-1, (1, -1), coef=_c("exact", Fr(3)))), "pi": ("v", _T(-1, (1, -1), coef=_c("pi", (Fr(1), Fr(1))))),
+      "twice": ("v", _T(-1, (1, -1), coef=_c("exact", Fr(2)))), "spring": ("u", _T(-1, (1, -2))),
+      "spring2": ("u", _T(-1, (1, -2), coef=_c("exact", Fr(2)))), "push": ("u", _T(1, (1, -2), coef=_c("exact", Fr(3)))),
+      "other": ("u", _T(-1, (2, 1))), "source": ("src", _T(1, (3, 1)))}
+
+
+@pytest.mark.parametrize("terms, case", [
+    (("damping", "spring"), "damped"),                         # 1/(4 q^2) - 1/q^2 = -3/(4 q^2)
+    (("damping", "spring", "other"), "damped"),                # -3/(4 q^2) - q2
+    (("fit", "spring"), "damped"),                             # (1.7^2/4 - 1)/q^2 = -0.2775/q^2
+    (("strong", "spring"), "real"),                            # 9/(4 q^2) - 1/q^2 = 5/(4 q^2)
+    (("pi", "spring2"), "real"),                               # (pi^2/4 - 2)/q^2, pi^2/4 = 2.467
+    (("pi", "spring2", "spring"), "damped"),                   # (pi^2/4 - 3)/q^2
+    (("damping", "damping", "damping", "spring"), "real"),     # the damping terms summed first: 9/(4 q^2) - 1/q^2
+    (("damping", "spring", "push"), "real"),                   # the restoring terms collect to +2/q^2
+    (("twice", "spring"), "double"),                           # 4/(4 q^2) - 1/q^2 = 0
+    (("spring", "push"), "hyp"),                               # no damping: +2/q^2, a growth
+    (("spring2", "spring", "push", "spring"), "osc"),          # -1/q^2, an oscillation
+])
+@pytest.mark.parametrize("regime", ["complex", "real", "double"])
+def test_a_case_its_collected_terms_fix_is_not_drawn(monkeypatch, terms, case, regime):
+    """Where the discriminant c1^2/4 - c0 has one sign for all positive quantities once it is multiplied out and
+    collected, that sign is the law's case, whatever regime was drawn: at the draw, and again wherever it is executed."""
+    tr = _drawn(monkeypatch, [Q2[k] for k in terms], regime)
+    assert D.plan2(tr[3])["case"] == case
+    e = D.execute(tr)
+    points = _points(e, np.random.default_rng(1), 20)          # the formula is real for positive quantities
+    assert len(points) == 20
+    if case != "double":                                       # (a double root is written critical: critical())
+        assert [T for _, _, _, T in tr[3]["terms"]] == [Q2[k][1] for k in terms]
+
+
+@pytest.mark.parametrize("terms", [("damping", "other"), ("damping", "spring2", "push", "other")])
+def test_a_case_its_collected_terms_leave_open_is_drawn(monkeypatch, terms):
+    """1/(4 q^2) - q2 has either sign, so the drawn regime decides (and records its condition as a premise)."""
+    cases = {r: D.plan2(_drawn(monkeypatch, [Q2[k] for k in terms], r)[3])["case"] for r in ("complex", "real", "double")}
+    assert cases == {"complex": "damped", "real": "real", "double": "double"}
+
+
+def test_a_term_of_open_sign_leaves_the_case_open():
+    """A restoring term with a factor log(q2) has either sign; its square is not negative."""
+    log = (("f", "log", 1, _T(1, (2, 1))), Fr(1))
+    T = ("T", -1, None, [log])
+    assert D.discriminant_sign({"u": [T]}) is None
+    assert D.discriminant_sign({"u": [("T", 1, None, [(log[0], Fr(2))])], "v": [T]}) == 1
+    assert D.discriminant_sign({"u": [T, ("T", 1, None, [log])]}) == 0      # the terms cancel, whatever their sign
+
+
+@pytest.mark.parametrize("kw,i", [({"bind_units": True}, 9219)])
+def test_a_draw_whose_collected_terms_contradict_its_regime_takes_their_case(kw, i):
+    """Draw [77, i] drew two real roots for a law whose discriminant is negative for all positive quantities, and was
+    refused (its condition held nowhere). It is now the damped law its terms make."""
+    tr, e, _, _ = D.sample(np.random.default_rng([77, i]), n_names=24, **kw)
+    laws = [n for n in D._law_nodes(tr) if n[0] == "R2" and "v" in D.plan2(n[3])["G"] and "u" in D.plan2(n[3])["G"]]
+    assert laws and all(D.plan2(n[3])["case"] == "damped" and n[3]["regime"] == "complex" for n in laws)
