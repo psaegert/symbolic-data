@@ -136,6 +136,18 @@ def test_a_time_before_the_start_is_kept_where_the_law_takes_each_value_once(ter
     D.execute(("SUB", tr, [(1, _state(7, 8, -1))]))            # y = q7 - q8
 
 
+@pytest.mark.parametrize("force, form", [(RESTORING, "cos"), (RESTORING, "sin"), (REPELLING, "cos"), (REPELLING, "sin")])
+def test_the_case_of_a_law_solved_for_its_time_is_asked_once(force, form):
+    """The sign a law reads its case from is a decision, which the flip test numbers and reverses by its number. Asking
+    whether the time can lie before the start must not ask for the case again: it would count one decision twice."""
+    D.ASSUME.update(on=True, calls=[], marks=[])
+    try:
+        D.execute(_law([force], role="independent", form=form))
+        assert [law for law, _, _, _ in D.ASSUME["calls"]] == [0]
+    finally:
+        D.ASSUME.update(on=False, calls=[], marks=None, asked=set(), roots=[])
+
+
 def _time_laws(tr, e):
     """The oscillations solved for their time, each with its formula in the draw's leaves."""
     memo = {}

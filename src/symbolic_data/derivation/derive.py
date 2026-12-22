@@ -926,11 +926,18 @@ def _groups(d):
     raise Unsolvable("not separable")
 
 
+def _term_sign(Ts):
+    """The sign that all terms of a combined coefficient are written with, 0 where they are written with both."""
+    s = {T[1] for T in Ts}
+    return s.pop() if len(s) == 1 else 0
+
+
 def _sign(Ts):
+    """_term_sign as a decision of the law being built: premises() records each call and reverses one at a time, so a law
+    asks each of its signs once."""
     if Ts is None:
         return 1
-    s = {T[1] for T in Ts}
-    s = s.pop() if len(s) == 1 else 0                          # 0: a combined coefficient of mixed signs
+    s = _term_sign(Ts)
     if s and ASSUME["on"]:                                     # premises(): record the decision, reverse one
         j = len(ASSUME["calls"])
         ASSUME["on"] = False
@@ -1298,10 +1305,11 @@ def discriminant_sign(G):
 CASE_OF = {1: "real", -1: "complex", 0: "double"}              # the regime a discriminant's sign (discriminant_sign) is
 
 
-def plan2(d):
+def plan2(d, sign=_sign):
     """y'' = Uc (y - r) + Vc y' + S with constant coefficients: the case follows from which terms are present and their
     signs; the regime decides only where the signs leave the discriminant open (open), and is what the collected terms
-    fix where they do (discriminant_sign)."""
+    fix where they do (discriminant_sign). sign: _sign where the law is built, _term_sign to read the case of a law
+    that has been built."""
     yt, G = {d["y"][1], d["t"][1]}, {}
     for dep, a, b, T in d["terms"]:
         if yt & set(quantities(T)):
@@ -1314,7 +1322,7 @@ def plan2(d):
     refuse_cancelled(G)
     if "u" not in G:
         return {"case": "drag" if "v" in G else "free", "G": G, "open": False}
-    su = _sign(G["u"])
+    su = sign(G["u"])
     if "v" not in G:
         opened = su == 0                                       # a restoring term of mixed signs: the regime decides
         su = su or {"complex": -1, "double": -1, "real": 1}[d["regime"]]
@@ -1364,15 +1372,15 @@ def _written_sign(n, signed=()):
     return None
 
 
-def _early(n, e, signed=()):
-    """Can the time e that the law n was solved for lie before the law's start, t = 0, although the law takes the value
-    again after it? Asked of an oscillation, which takes each value many times: its time is acos or asin on the
-    principal branch, the first time from the start on only where it is not negative. In the cos form it never is
-    negative; in the sin form asin takes the sign of the displacement from the equilibrium relative to the amplitude, so
-    that sign must be known; in the phase form (acos(x) - phi) / w is negative wherever phi > acos(x). The other laws
-    solved for their time have no such value: A + B exp(-k t) and A sinh(k t) take each value once, and acosh, the later
-    of the two times of A cosh(k t), is never negative. signed: quantities of open sign (_written_sign)."""
-    return n[0] == "R2" and n[2] == "independent" and plan2(n[3])["case"] == "osc" and _written_sign(e.n, signed) != 1
+def _early(case, e, signed=()):
+    """Can the time e that an order-2 law of this case (plan2) was solved for lie before the law's start, t = 0, although
+    the law takes the value again after it? Only for an oscillation, which takes each value many times: its time is acos
+    or asin on the principal branch, the first time from the start on only where it is not negative. In the cos form it
+    never is negative; in the sin form asin takes the sign of the displacement from the equilibrium relative to the
+    amplitude, so that sign must be known; in the phase form (acos(x) - phi) / w is negative wherever phi > acos(x). The
+    other laws solved for their time have no such value: A + B exp(-k t) and A sinh(k t) take each value once, and acosh,
+    the later of the two times of A cosh(k t), is never negative. signed: quantities of open sign (_written_sign)."""
+    return case == "osc" and _written_sign(e.n, signed) != 1
 
 
 def ex_r2(n):
@@ -1438,7 +1446,7 @@ def ex_r2(n):
         return e
     if role == "independent":
         time = X.isolate(e, Y, d["t"][1])
-        if _early(n, time):
+        if _early(case, time):
             raise Unsolvable(EARLY)
         return time
     return X.isolate(e, Y, d["param"][1])
@@ -1738,7 +1746,8 @@ def execute(tr, signed_out=None, memo_out=None, angles=None):
         for n in [root] + [subs[q] for q in order]:
             if n[0] in ("R1", "R2") and _zero_rate(n, memo):
                 raise ZeroRate(f"the rate of q{n[1][1]}, or a restoring or damping term of it, is identically 0")
-            if n[0] == "R2" and _early(n, e if n is root else _resolve(memo[n[1][1]], memo), X.SIGNED):
+            if n[0] == "R2" and n[2] == "independent" and _early(plan2(n[3], _term_sign)["case"], e if n is root else
+                                                                 _resolve(memo[n[1][1]], memo), X.SIGNED):
                 raise Unsolvable(EARLY)                        # its displacement's sign is open once the laws are in
         if signed_out is not None:
             signed_out.update(X.SIGNED)
