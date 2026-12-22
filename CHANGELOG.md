@@ -3,6 +3,25 @@
 All notable changes to `symbolic-data` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and the project adheres to semantic versioning.
 
+## [Unreleased]
+
+### Fixed
+
+- **SCRBenchmark's `FeynmanBonus6` squares epsilon** (`scrbenchmark@3`):
+  `sqrt(1 + 2 epsilon^2 E_n L^2 / (m (Z_1 Z_2 q^2)^2))`, as SCR-Benchmarks computes it. Version 2 copied the FastSRB
+  problem B6, which follows SRSD's code and does not square epsilon. On the 100,000 rows SCR-Benchmarks publishes for
+  the problem, version 2 had no real value on 49,802 and was off by a factor of up to 9e8 on the others; version 3
+  computes every row to 2.2e-16. The published values lie close to 1 (median 1.002), and both signs of epsilon now give
+  a value. The other 119 formulas are those of version 2. The problem now shares its law with AI Feynman's bonus
+  equation B6 and no longer with FastSRB's and SRSD's (`tags/overlap.json`: same law in another benchmark 1,236 ->
+  1,237 problems, identical there 497 -> 495).
+
+### Added
+
+- **`tools/catalog_build/scrbenchmark_rows.py`** checks every formula of `scrbenchmark` against all rows its authors
+  publish: all 120 agree, with a largest relative deviation of 2.7e-12. The first 5 rows of each problem (MIT) are in
+  `assets/upstream/scrbenchmark`, and the test suite holds the catalog against them.
+
 ## [0.21.1] - 2026-12-13
 
 ### Added

@@ -310,6 +310,12 @@
    "changed_2026_11_27": false
   },
   {
+   "catalog": "scrbenchmark",
+   "rule": "compilation code",
+   "text": "FeynmanBonus6 squares epsilon, as SCR-Benchmarks' code and published rows do; SRSD's code and data, which srbf's FastSRB and SRSD sets follow, do not square it.",
+   "star": false
+  },
+  {
    "catalog": "shape-constrained-sr-synthetic",
    "rule": "paper vs code",
    "text": "The three FDE problems use the boxes and formulas of the authors' generators (HeuristicLab), which produced the data (Flow psi with sin(pi theta/180)); the paper's tables print wider input spaces and sin(theta/(2 pi)).",

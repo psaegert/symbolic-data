@@ -1,5 +1,5 @@
 """The catalog builders' rules (tools/catalog_build): compilations kept whole (residue members copied from the
-identical problem already in the release), the rule for paper-vs-code conflicts (follow what produced the authors'
+matched problem already in the release), the rule for paper-vs-code conflicts (follow what produced the authors'
 published results), the added sets (LLM-SR oscillators, BMS Rössler, Brum et al.), the overlap fingerprint, the problem
 flags, and the metadata catalog_tags.py writes (stars from the deviations, notes, flags)."""
 import importlib.util
@@ -26,6 +26,7 @@ def _module(name):
 F = _module("build_formula_catalogs")
 P = _module("paths")
 T = _module("catalog_tags")
+S = _module("scrbenchmark_rows")
 
 
 # ------------------------------------------------------------------------------------------ compilations kept whole
@@ -47,6 +48,25 @@ def test_every_residue_member_copies_an_existing_problem_under_its_own_id_and_su
 def test_the_compilations_hold_their_published_size(catalog, total):
     doc = yaml.safe_load((REPO / f"assets/catalogs/{catalog}.yaml").read_text())
     assert len(doc["expressions"]) == total
+
+
+def test_every_scrbenchmark_formula_computes_its_authors_published_rows():
+    rows = json.loads(S.SAMPLE.read_text())["problems"]
+    entries = S.entries()
+    assert set(rows) == set(entries) and all(len(r) == S.SAMPLE_ROWS for r in rows.values())
+    found = {k: S.deviation(e, np.array(rows[k])) for k, e in entries.items()}
+    assert not {k: d for k, d in found.items() if not S.fits(*d)}
+
+
+def test_a_copy_that_differs_from_its_compilation_takes_the_compilations_formula():
+    member = next(m for m in F.residues()["critic-1"]["members"] if m["id"] == "FeynmanBonus6")
+    built = F.copied(member, REPO / "assets/catalogs", F.RULE_FIXES[("critic-1", "FeynmanBonus6")])
+    assert built == S.entries()["FeynmanBonus6"] and "same_as" not in built["meta"]
+    rows = np.array(json.loads(S.SAMPLE.read_text())["problems"]["FeynmanBonus6"])
+    for form in built["accept"]:
+        assert S.fits(*S.deviation({**built, "prepared": form}, rows)), form
+    plain = F.copied(member, REPO / "assets/catalogs")                       # FastSRB's problem: epsilon not squared
+    assert not S.fits(*S.deviation(plain, rows))
 
 
 # ------------------------------------------------------------------------------------------- paper vs code (data)

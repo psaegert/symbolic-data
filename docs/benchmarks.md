@@ -153,8 +153,8 @@ benchmarks, subsets, catalogs and problems.
 
 Every compilation is kept whole as published and every copy is fitted on its own, so some laws appear in several
 benchmarks. `tools/catalog_build/overlap.py` measures it (`tools/catalog_build/tags/overlap.json`, per catalog): of the
-release's 14,261 problems, 1,236 (8.7 %) pose a law another benchmark also poses (the same function of the inputs up to
-renaming them, its constants included), 497 (3.5 %) are identical there (the same law on the same input distributions,
+release's 14,261 problems, 1,237 (8.7 %) pose a law another benchmark also poses (the same function of the inputs up to
+renaming them, its constants included), 495 (3.5 %) are identical there (the same law on the same input distributions,
 or the same rows), and 497 are identical to another problem of their own catalog.
 
 A law is told apart by its exact values: the formula as SimpliPy reads it, evaluated in 80-digit arithmetic with its

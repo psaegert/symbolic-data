@@ -1,12 +1,13 @@
 metadata:
   name: scrbenchmark
   display_name: "scrbenchmark*"
-  version: 2
+  version: 3
   benchmark: "scrbenchmark"
   tags: {"tags": ["srbf-modified"]}
   license: "MIT (prescriptiveanalytics/SCR-Benchmarks; SRSD laws: omron-sinicx/srsd-benchmark, MIT)"
   citation: {"paper": {"short": "Bachinger et al. 2025", "title": "SCRBenchmark: A Benchmarking Library for Shape-Constrained Regression", "venue": "Proceedings of the Genetic and Evolutionary Computation Conference Companion (GECCO '25 Companion), pp. 2505-2513", "url": "https://doi.org/10.1145/3712255.3734280"}, "data": {"short": "GitHub prescriptiveanalytics/SCR-Benchmarks@2869bd5", "title": "SCR-Benchmarks (MIT)", "url": "https://github.com/prescriptiveanalytics/SCR-Benchmarks/tree/2869bd564ff5eaa859577f02504752411bed817f"}}
   srbf_changes: [{"kind": "changed", "problems": 15, "text": "srbf uses neither the shape constraints that define this benchmark nor its fixed validation sets (uniform over each input's range); it tests on new points from the training distribution."}, {"kind": "changed", "problems": 30, "text": "The named physical constants are priced as numbers: c = 2.99792458e8, G = 6.67430e-11, g = 9.80665 and alpha = 7.2973525693e-3, the values of the FastSRB laws srbf copies; a method recovers each as a fitted constant."}]
+  srbf_notes: ["Follows the compilation's own code or data: FeynmanBonus6 squares epsilon, as SCR-Benchmarks' code and published rows do; SRSD's code and data, which srbf's FastSRB and SRSD sets follow, do not square it."]
   problem_flags: {"trivial": ["FeynmanICh15Eq3t", "FeynmanIIICh4Eq33", "FeynmanBonus15", "FeynmanICh29Eq4", "FeynmanICh34Eq27", "FeynmanIIICh12Eq43"]}
   problem_types: {"scientific": 120}
   description: SCRBenchmark (shape-constrained regression on SRSD-Feynman; Bachinger, Werth, Zenisek, Haider & de Franca,
@@ -3454,11 +3455,11 @@ expressions:
     difficulty: hard
     moniker: relativistic_orbit_shift
     feyn_name: 3.99 Goldstein
-    raw: sqrt(1 + 2 * epsilon * E_n * L ^ 2 / (m * (Z_1 * Z_2 * q ^ 2) ^ 2))
-    prepared: sqrt(1 + 2 * v1 * v2 * v3 ^ 2 / (v4 * (v5 * v6 * v7 ^ 2) ^ 2))
+    raw: sqrt(1 + 2 * epsilon ^ 2 * E_n * L ^ 2 / (m * (Z_1 * Z_2 * q ^ 2) ^ 2))
+    prepared: sqrt(1 + 2 * v1 ^ 2 * v2 * v3 ^ 2 / (v4 * (v5 * v6 * v7 ^ 2) ^ 2))
     accept:
-    - sqrt((((2.0*v1*v2*(v3^2.0))/(v4*(v5^2.0)*(v6^2.0)*(v7^4.0)))+1.0))
-    - (1.4142135623730951*sqrt((((v1*v2*(v3^2.0))/(v4*(v5^2.0)*(v6^2.0)*(v7^4.0)))+0.5)))
+    - sqrt((((2.0*(v1^2.0)*v2*(v3^2.0))/(v4*(v5^2.0)*(v6^2.0)*(v7^4.0)))+1.0))
+    - (1.4142135623730951*sqrt(((((v1^2.0)*v2*(v3^2.0))/(v4*(v5^2.0)*(v6^2.0)*(v7^4.0)))+0.5)))
     vars:
       v1:
         name: epsilon
@@ -3579,13 +3580,11 @@ expressions:
     - v5 != 0
     - v6 != 0
     - v7 != 0
-    - 1 + 2 * v1 * v2 * v3 ^ 2 / (v4 * (v5 * v6 * v7 ^ 2) ^ 2) >= 0
     n_variables: 7
-    source_audit: epsilon not squared, as SRSD's code, true_eq and published data; integer inputs on {lo..hi-1}, as SRSD's
-      IntegerSampling (numpy randint) and published data
+    source_audit: epsilon squared, as SCR-Benchmarks' code and published data; integer inputs on {lo..hi-1}, as its IntegerSampling
+      (numpy randint)
     meta:
-      finite_fraction: 0.5041
-      same_as: fastsrb:B6
+      finite_fraction: 1.0
   FeynmanBonus9:
     subset: "hard"
     problem_type: "scientific"

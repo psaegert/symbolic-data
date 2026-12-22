@@ -1,5 +1,5 @@
 {
- "note": "The members of six compilations that the survey left out because srbf runs an identical problem in another catalog (residues). srbf keeps every compilation whole as published (2026-11-27): build_formula_catalogs.py copies each member from the catalog named in copy_of, under the compilation's id and subset. `subsets` lists each compilation's own subsets (the authors' grouping), by member id.",
+ "note": "The members of six compilations that the survey left out because srbf runs an identical problem in another catalog (residues). srbf keeps every compilation whole as published (2026-11-27): build_formula_catalogs.py copies each member from the catalog named in copy_of, under the compilation's id and subset, and with the compilation's own formula where it differs (SCRBenchmark's FeynmanBonus6: RULE_FIXES there). `subsets` lists each compilation's own subsets (the authors' grouping), by member id.",
  "sets": {
   "critic-1": {
    "catalog": "scrbenchmark",

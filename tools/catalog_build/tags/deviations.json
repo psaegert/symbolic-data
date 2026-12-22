@@ -1431,7 +1431,10 @@
     "text": "The named physical constants are priced as numbers: c = 2.99792458e8, G = 6.67430e-11, g = 9.80665 and alpha = 7.2973525693e-3, the values of the FastSRB laws srbf copies; a method recovers each as a fitted constant."
    }
   ],
-  "follows_first_publication": []
+  "follows_first_publication": [],
+  "compilation_code": [
+   "FeynmanBonus6 squares epsilon, as SCR-Benchmarks' code and published rows do; SRSD's code and data, which srbf's FastSRB and SRSD sets follow, do not square it."
+  ]
  },
  {
   "catalog": "shape-constrained-real-world",

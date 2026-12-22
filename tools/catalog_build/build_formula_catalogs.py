@@ -184,6 +184,18 @@ RULE_FIXES = {
                     "- x_0*sqrt(1 - x_1**2)*sqrt(1-x_2**2)"),
         "replace_variables": [("x_0", 0.9327809291515141, 0.9952809291515141), ("x_1", -0.6901104506009879, -0.6276104506009879),
                               ("x_2", 0.8038061536253802, 0.8663061536253802)]},
+    # SCR-Benchmarks @2869bd5 (SCRBenchmark/SRSDFeynman/feynman.py and its published rows) squares epsilon; the FastSRB
+    # problem this one is copied from follows SRSD's code and data, which do not. The radicand is then at least 1 for
+    # every input: no condition on it. Fields of the copied entry (``copied``)
+    ("critic-1", "FeynmanBonus6"): {
+        "raw": "sqrt(1 + 2 * epsilon ^ 2 * E_n * L ^ 2 / (m * (Z_1 * Z_2 * q ^ 2) ^ 2))",
+        "prepared": "sqrt(1 + 2 * v1 ^ 2 * v2 * v3 ^ 2 / (v4 * (v5 * v6 * v7 ^ 2) ^ 2))",
+        "accept": ["sqrt((((2.0*(v1^2.0)*v2*(v3^2.0))/(v4*(v5^2.0)*(v6^2.0)*(v7^4.0)))+1.0))",
+                   "(1.4142135623730951*sqrt(((((v1^2.0)*v2*(v3^2.0))/(v4*(v5^2.0)*(v6^2.0)*(v7^4.0)))+0.5)))"],
+        "constraints": ["v4 != 0", "v5 != 0", "v6 != 0", "v7 != 0"],
+        "source_audit": ("epsilon squared, as SCR-Benchmarks' code and published data; integer inputs on {lo..hi-1}, as "
+                         "its IntegerSampling (numpy randint)"),
+        "meta": {"finite_fraction": 1.0}},
 }
 
 
@@ -198,15 +210,18 @@ def residues() -> dict[str, dict[str, Any]]:
 _SOURCES: dict[str, dict[str, Any]] = {}
 
 
-def copied(member: dict[str, Any], out: Path) -> dict[str, Any]:
-    """A residue member's entry: the identical srbf problem's entry (FastSRB at its default version), with the
-    compilation's subset and a note of what it is the same as."""
+def copied(member: dict[str, Any], out: Path, own: dict[str, Any] | None = None) -> dict[str, Any]:
+    """A residue member's entry: the matched srbf problem's entry (FastSRB at its default version), with the
+    compilation's subset and a note of what it is the same as. ``own`` (RULE_FIXES): the fields in which the
+    compilation poses another problem than the matched one; they replace the copy's, and the note goes."""
     catalog, key = member["copy_of"].split(":", 1)
     if catalog not in _SOURCES:
         name = VERSIONED_DEFAULT.get(catalog, catalog)
         _SOURCES[catalog] = yaml.safe_load((paths.CATALOGS / f"{name}.yaml").read_text())["expressions"]
     entry = json.loads(json.dumps(_SOURCES[catalog][key]))                    # a deep copy
     entry["subset"] = member["subset"]
+    if own:
+        return {**entry, **json.loads(json.dumps(own))}
     entry.setdefault("meta", {})["same_as"] = f"{catalog}:{key}"
     return entry
 
@@ -1021,7 +1036,7 @@ def main() -> None:
             except Exception as exc:                      # a formula sympy cannot read, ...
                 skipped[p["id"]] = f"{type(exc).__name__}: {exc}"[:200]
         for member in residues().get(tag, {}).get("members", []):      # a compilation kept whole
-            entries[member["id"]] = copied(member, out)
+            entries[member["id"]] = copied(member, out, RULE_FIXES.get((tag, member["id"])))
         subset_of = {i: name for name, ids in residues().get(tag, {}).get("subsets", {}).items() for i in ids}
         for key, entry in entries.items():                         # the compilation's own subsets, for every member
             if key in subset_of:

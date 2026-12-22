@@ -123,8 +123,10 @@ VERSIONS = {
     "ai-hilbert-problem-set": 2, "dso-benchmark-registry": 2, "dgsr-additional-feynman": 2,
     "dgsr-feynman-d-2-d-5-subsets": 2, "hep-llm-sr-angular-distribution-problems": 2,
     "heuristiclab-regression-instance-providers": 2, "kan-feynman-no-units-subset": 2,
-    "physo-astrophysical-case-studies": 2, "rsrm-constant-optimization-benchmark": 2, "scrbenchmark": 2,
+    "physo-astrophysical-case-studies": 2, "rsrm-constant-optimization-benchmark": 2,
     "shape-constrained-sr-synthetic": 2,
+    # FeynmanBonus6 squares epsilon, as its authors do (version 2 is published)
+    "scrbenchmark": 3,
     # compilations that now follow their own code or data; heuristiclab is at 2 already
     "gp-benchmarks-sr-table": 2, "erbench-public-legacy-formulas": 2,
     # pinned points changed (AutoRA's Weber-Fechner keeps S1 <= S2; cp3-bench F7's y on the CSV's grid)
