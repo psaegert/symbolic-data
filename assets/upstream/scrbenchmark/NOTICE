@@ -1,0 +1,12 @@
+published_rows.json: the first 5 rows of each of the 120 published test sets of SCRBenchmark, the inputs and then the
+target, read from SCRBenchmark/Data/Test/<problem>.csv of
+
+  github.com/prescriptiveanalytics/SCR-Benchmarks @ 2869bd564ff5eaa859577f02504752411bed817f
+
+(Bachinger, Werth, Zenisek, Haider & de Franca, "SCRBenchmark: A Benchmarking Library for Shape-Constrained
+Regression", GECCO 2025 Companion; MIT, LICENSE.SCR-Benchmarks, whose file names no copyright holder; its laws are
+copied from omron-sinicx/srsd-benchmark, MIT, Copyright (c) 2022 OMRON SINIC X Corporation).
+
+Written by tools/catalog_build/scrbenchmark_rows.py --sample, which also checks every formula of
+assets/catalogs/scrbenchmark.yaml against all 100,000 rows of each file. The test suite checks them against these
+rows. The catalog does not use the rows: srbf draws its own points.

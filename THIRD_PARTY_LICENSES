@@ -1,6 +1,6 @@
 NOTE (2026-07-10 program audit): path anchors updated after the 0.4.0+ refactor moved catalog
 specs from src/symbolic_data/benchmarks/data/ to assets/catalogs/; P0-P6 import-program upstreams
-(PMLB, CP3-Origins, IBM/AI-Descartes, PhySO, NeSymReS/SOOSE, ERBench, DSO, SRSD) each carry their
+(PMLB, CP3-Origins, IBM/AI-Descartes, PhySO, NeSymReS/SOOSE, ERBench, DSO, SRSD, SCR-Benchmarks) each carry their
 own NOTICE + license file under assets/upstream/*/ and assets_sa/upstream/*/ -- see those files
 and the HF dataset card (assets/hf_card/) for the per-catalog table. assets_sa/ is CC-BY-SA-4.0
 (its own LICENSE); everything else in this repo is per the root LICENSE + the notices below.
