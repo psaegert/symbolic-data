@@ -148,6 +148,31 @@ def test_the_time_limit_keeps_the_float_value(monkeypatch):
     assert stats.reasons == {"timeout": kept.sum()}
 
 
+def test_an_alarm_after_a_rows_end_stops_nothing(monkeypatch):
+    """The time limit can run out between the end of a row's evaluation and the call that stops the timer. That alarm
+    changes no row: neither one with a value nor one that ended with an error."""
+    node = E.parse(["erf", "x1"], ["x1"])
+    X, floats = np.array([[0.3], [0.7], [0.5]]), np.array([5.0, 6.0, 7.0])
+    exact, _ = E.correctly_rounded(node, X, floats)
+    reference, set_timer, late = E.reference, signal.setitimer, []
+
+    def evaluate(node, x):
+        if x == [0.7]:
+            raise OverflowError
+        return reference(node, x)
+
+    def stop_late(which, seconds):
+        if seconds == 0.0:
+            late.append(which)
+            signal.raise_signal(signal.SIGALRM)
+        return set_timer(which, seconds)
+    monkeypatch.setattr(E, "reference", evaluate)
+    monkeypatch.setattr(signal, "setitimer", stop_late)
+    y, stats = E.correctly_rounded(node, X, floats, row_seconds=600.0)
+    assert len(late) == 3 and y.tolist() == [exact[0], 6.0, exact[2]]
+    assert (stats.reference, stats.kept_float, stats.reasons) == (2, 1, {"overflowerror": 1})
+
+
 def test_outside_the_main_thread_rows_run_without_a_time_limit():
     out = {}
 

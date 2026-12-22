@@ -588,10 +588,6 @@ class _Timeout(Exception):
     pass
 
 
-def _on_alarm(signum, frame):
-    raise _Timeout
-
-
 _TIMER_API = ("setitimer", "getitimer", "ITIMER_REAL", "SIGALRM")
 
 
@@ -623,22 +619,29 @@ def correctly_rounded(node: _Node, X: np.ndarray, y_float: np.ndarray,
     out[settled] = lo64[settled]
     stats.interval = int(settled.sum())
     todo = np.flatnonzero(~settled)
+    running = False                                            # is a row being evaluated?
+
+    def on_alarm(signum, frame):
+        if running:                                            # an alarm after the row's end stops nothing
+            raise _Timeout
+
     if todo.size:
-        old = signal.signal(signal.SIGALRM, _on_alarm) if timed else None
+        old = signal.signal(signal.SIGALRM, on_alarm) if timed else None
         try:
             for i in todo.tolist():
-                reason = None
+                reason, running = None, True
                 try:
                     if timed:
                         signal.setitimer(signal.ITIMER_REAL, float(row_seconds))
                     v = reference(node, X[i].tolist())
                 except (_Timeout, _Magnitude, OverflowError, MemoryError, RecursionError) as exc:
-                    v, reason = None, type(exc).__name__.lstrip("_").lower()
+                    v, reason = None, exc.__class__.__name__    # no call here: a handler can run after one
                 finally:
+                    running = False
                     if timed:
                         signal.setitimer(signal.ITIMER_REAL, 0.0)
                 if v is None:
-                    reason = reason or "no_agreement"
+                    reason = reason.lstrip("_").lower() if reason else "no_agreement"
                 elif not math.isfinite(v) and math.isfinite(y_float[i]):
                     reason = "no_real_value" if math.isnan(v) else "overflow"
                 if reason is not None:
