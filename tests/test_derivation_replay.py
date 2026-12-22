@@ -2108,10 +2108,12 @@ def test_formulas_through_the_start_pass_where_principal_roots_fail(monkeypatch)
     of those points, which are not checked), once the law has its extra points; solved through the start, no law of
     any of them fails. One draw holds a rate law whose terms of equal exponents cancel (dt/dy = -q2 y + q2 y), which
     the solver now refuses, and one (row 137, a formula that differs) solves a rate of its restoring force through an
-    odd inverse or a phase, which the solver now refuses too (the generator redraws such a law)."""
+    odd inverse or a phase, which the solver now refuses too (the generator redraws such a law). The solver also
+    refuses row 45 (a formula real nowhere): it solves an oscillation y = A sin(w t) for t, and its y holds a
+    difference, so that time can lie before the start."""
     rows = [json.loads(line) for line in START_BRANCH.read_text().splitlines()]
     solve = D._solve
-    counts = {"differs": 0, "refused": 0, "extra": 0, "restoring force": 0}
+    counts = {"differs": 0, "refused": 0, "extra": 0, "restoring force": 0, "before the law's start": 0}
     for k, row in enumerate(rows):
         tr = _decode(row["tr"])
         if row["values"] == "refused":
@@ -2122,8 +2124,9 @@ def test_formulas_through_the_start_pass_where_principal_roots_fail(monkeypatch)
         try:
             new = R.check(tr, rng=np.random.default_rng([11, k]))
         except D.Unsolvable as ex:
-            assert "restoring force" in str(ex), (k, ex)
-            counts["restoring force"] += 1
+            reason = [c for c in ("restoring force", "before the law's start") if c in str(ex)]
+            assert len(reason) == 1, (k, ex)
+            counts[reason[0]] += 1
             continue
         assert new["verdict"] != "fail", (k, [L for L in new["laws"] if L["verdict"] == "fail"])
         if row["values"] == "differs":
@@ -2135,7 +2138,8 @@ def test_formulas_through_the_start_pass_where_principal_roots_fail(monkeypatch)
                     counts["extra"] += 1
             counts["differs"] += 1
             assert old["verdict"] == "fail", (k, old["verdict"])
-    assert (len(rows), counts) == (153, {"differs": 96, "refused": 1, "extra": 2, "restoring force": 1})
+    assert len(rows) == 153
+    assert counts == {"differs": 96, "refused": 1, "extra": 2, "restoring force": 1, "before the law's start": 1}
 
 
 def test_like_terms_cancel_and_combine_whatever_they_hold():
