@@ -454,6 +454,23 @@ def test_a_formula_beyond_the_bound_is_evaluated_at_the_digits_its_sums_need():
     assert _cancelling(120000) == R.LARGE_MISS
 
 
+def test_a_formula_beyond_even_the_wider_bound_fails_whatever_its_sums_needed():
+    """(K + q0) - K + (q5^q7)^2, K = 3^120000: at the wider bound the sum K + q0 is evaluated (it needs more than
+    MAX_DPS digits), then (3^800000)^2 = 2^2,536,000 leaves even the wider bound. The evaluation does not complete, so
+    its sums size nothing: the point fails as "formula too large", as a formula beyond the wider bound always has, and
+    is not left undecided as a cancelling sum would be (LARGE_MISS). Fails on the checker before this change."""
+    d = {"y": ("q", 0), "t": ("q", 1), "p": Fr(1), "r": None, "param": None, "regime": "real", "tanh": False,
+         "terms": [(Fr(0), Fr(0), ("T", 1, None, [(("q", 4), Fr(1))]))], "y0": ("q", 3), "t0": None}
+    ctx = R.Context(("R1", ("q", 0), "dependent", d))
+    K = ("^", ("s", 5), ("s", 6))
+    over = ("^", ("^", ("s", 5), ("s", 7)), ("n", Fr(2)))
+    cancel = ("+", (("+", (K, ctx.sol[0].n)), ("*", (("n", Fr(-1)), K))))
+    ctx.sol[0] = types.SimpleNamespace(n=("+", (cancel, over)))
+    leaves = {1: Fr(7, 3), 3: Fr(5, 2), 4: Fr(11, 7), 5: Fr(3), 6: Fr(120000), 7: Fr(800000)}
+    res = R._settle(lambda: R._point(ctx, leaves, only={0})[0])
+    assert isinstance(res, list) and any(c[0] == R.TOO_LARGE and not R._ok(c) for c in res), res
+
+
 def _riccati(rel=None):
     """dq1/dq7 = q9 - (q5^q2 / q3) (q1 - r) - (q1 - r)^2 / q10 from q1(0) = q11, r = q6^(1/2) / q8, solved for q1 (its
     formula times rel where given)."""

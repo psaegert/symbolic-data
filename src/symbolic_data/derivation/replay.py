@@ -1716,22 +1716,24 @@ def _wider(ctx, q, n, env):
     (y e^K)) is evaluated there, and holds or fails by its checks. Its sums can cancel too (K^2 + c - K^2, with K =
     2^77,000: a discriminant's root less its leading term), and the digits that resolves are more than the law's own
     values call for. While TRACK is on (_magnitude), the magnitudes of the values that enter its sums are tracked
-    apart (TRACK["wide"]): they size the rung of _settle's ladder this evaluation needs, at most MAX_DPS digits, and
-    nothing else (the law's own values do not include them). A value below even the wider bound (exp of an argument
+    apart (TRACK["wide"]) where the evaluation completes: they size the rung of _settle's ladder this evaluation
+    needs, at most MAX_DPS digits, and nothing else (the law's own values do not include them). An evaluation that
+    leaves even the wider bound or is not real sizes nothing, and its point fails as before. A value below even the wider bound (exp of an argument
     beyond it, e^(-2^77000)) sets WIDE["small"]: no number of digits evaluates the formula there (_settle)."""
     global MAG_MAX
     saved, on, kept = MAG_MAX, TRACK["on"], (TRACK["mag"], TRACK["cancel"])
     MAG_MAX, TRACK["cancel"] = saved * WIDER, 0
     try:
-        return RULES[n[0]](ctx, q, n, env if q in env else {**env, q: value(ctx.sol[q].n, env)})
+        res = RULES[n[0]](ctx, q, n, env if q in env else {**env, q: value(ctx.sol[q].n, env)})
+        if on:                                                 # only an evaluation that completes sizes a rung: one
+            TRACK["wide"] = max(TRACK["wide"], TRACK["cancel"])   # beyond even the wider bound, or not real, is
+        return res                                             # "formula too large" or not real at every rung
     except TooSmall:
         WIDE["small"] = True
         return None
     except (Skip, ZeroDivisionError):
         return None
     finally:
-        if on:
-            TRACK["wide"] = max(TRACK["wide"], TRACK["cancel"])
         MAG_MAX, (TRACK["mag"], TRACK["cancel"]) = saved, kept
 
 
