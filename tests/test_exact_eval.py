@@ -126,12 +126,26 @@ def test_a_row_without_a_real_value_keeps_its_float():
     assert y[1] == 7.0 and stats.kept_float == 1 and stats.reasons == {"no_real_value": 1}
 
 
-def test_the_time_limit_keeps_the_float_value():
+def test_the_time_limit_keeps_the_float_value(monkeypatch):
+    """A row that runs past its limit keeps its float value, and a row that does not takes the correct one. The clock
+    decides which rows run past it, except for one whose evaluation never ends: that one is always kept."""
+    assert E._row_limit_available()
     node = E.parse(["erf", "x1"], ["x1"])           # always evaluated by the reference
-    X = np.array([[0.3], [0.7]])
-    y, stats = E.correctly_rounded(node, X, np.array([5.0, 6.0]), row_seconds=1e-6)
-    assert stats.kept_float + stats.reference == 2
-    assert all(v in (5.0, 6.0) for v in y[:stats.kept_float])
+    X, floats = np.array([[0.3], [0.7], [0.5]]), np.array([5.0, 6.0, 7.0])
+    exact, _ = E.correctly_rounded(node, X, floats)
+    reference = E.reference
+
+    def evaluate(node, x):
+        v = reference(node, x)
+        while x == [0.7]:
+            reference(node, x)
+        return v
+    monkeypatch.setattr(E, "reference", evaluate)
+    y, stats = E.correctly_rounded(node, X, floats, row_seconds=1e-3)
+    kept = y == floats                              # erf is below 1, so a kept value cannot be a correct one
+    assert kept[1] and (y[~kept] == exact[~kept]).all()
+    assert (stats.kept_float, stats.reference) == (kept.sum(), (~kept).sum())
+    assert stats.reasons == {"timeout": kept.sum()}
 
 
 def test_outside_the_main_thread_rows_run_without_a_time_limit():
