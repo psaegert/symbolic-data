@@ -33,13 +33,19 @@ All notable changes to `symbolic-data` are documented here. The format follows
   A cos(w t + phi) solved for t took the principal value of asin or acos, which can lie before the start t = 0, although
   the oscillation takes the value again after it. Such a law is now kept only where its written time is known
   non-negative, and redrawn otherwise. A law that takes each value once (A sinh(k t), A + B e^(-k t)) has no other
-  time and is kept.
+  time and is kept. On 20,000 draws per configuration (default; `bind_units`; `bind_units` with networks at share 0.25,
+  `angle` 0.04 and `approx` 0.5), 123 of 161, 145 of 185 and 105 of 151 sin and phase laws solved for t gave a time before
+  the start; now none of 187, 217 and 179 oscillations does. 131, 154 and 118 draws change.
 - **Derivation prior: an order-2 law's case follows from its collected terms where they fix it.** The discriminant
   c1^2/4 - c0 is multiplied out and collected where the law is drawn; where all its terms then have one sign, that sign is
   the case, and the drawn regime is not read. Before, a law could be drawn with two real roots although its discriminant
-  was negative for every positive input, and the draw was refused.
+  was negative for every positive input, and the draw was refused. 2, 3 and 2 of the same draws change.
 - **Derivation prior: an order-2 law whose restoring or damping terms cancel is refused**, as drawn or once the laws of
-  its quantities are substituted, as an order-1 law whose terms cancel is.
+  its quantities are substituted, as an order-1 law whose terms cancel is. 6, 7 and 7 of the same draws change. The
+  other 19,861, 19,837 and 19,873 draws keep their tokens and random stream under the three changes together. 11 draws
+  accepted before are refused now, and 20 refused before are accepted. The replay checker passes 223 of the 437 draws that
+  differ in anything, a refusal's message included (21 before), leaves 175 undecided (377 before) and fails 2 (2 before);
+  on 540 unchanged draws every verdict is the one from before.
 - **Binding units in the derivation prior** (`derivation.weights.bind_units`, default off; see
   [docs/derivation.md](docs/derivation.md#binding-units-derivationweightsbind_units)): a draw first fixes the units
   of its setting (1 + Poisson(`setting_kinds`) dimensional units, default 1.5, drawn without replacement by

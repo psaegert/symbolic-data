@@ -83,7 +83,10 @@ signs are left, or a term whose own sign is open (a log or a sine). A fitted coe
 written as. The sign is asked once, where the law is drawn, with every quantity positive, and the law keeps the answer
 as its `regime`, so that every later execution and the checker read the same case. The laws of the quantities are drawn
 later; where they fix the sign against the drawn case, the region test still refuses the draw. So it does where the sum
-has one sign that its terms do not show (q^4/4 - q^2/2 - q + 9/4, positive for every q).
+has one sign that its terms do not show (q^4/4 - q^2/2 - q + 9/4, positive for every q). On 20,000 draws per
+configuration (those of the table under "Further constructions"), the written signs leave the case of 232, 293 and 243
+drawn laws open. The collected terms fix it for 12, 17 and 12 of them, in 3, 4 and 6 against the drawn regime. This
+changes 2, 3 and 2 draws; 6 of these 7 were refused before, since their case held nowhere, and are accepted now.
 
 ## Config
 
@@ -124,7 +127,9 @@ domain:
 - An order-2 law whose restoring, damping or source terms cancel as drawn (q2 y' - q2 y') is redrawn, as an order-1 law
   is. One whose restoring or damping terms cancel once the intermediates are substituted is refused (`ZeroRate`): its case
   was read from terms that are not there, and y'' = 0 y' was solved as y = A + B e^(0 t), a constant, instead of A + B t.
-  So is one with no force left at all. A source that cancels beside other terms leaves the law's case and is kept, as for order 1.
+  So is one with no force left at all. A source that cancels beside other terms leaves the law's case and is kept, as
+  for order 1. On the 20,000 draws per configuration of the table below, this changes 6, 7 and 7 draws: 17 redraw the
+  law, 3 are refused.
 - A start is drawn at 0 only where the rate side has no obstacle there (a fractional power, or a lowest power other
   than 0: a pole or a root of the rate), on which the solution through the start is not unique or does not exist.
 - A balance q^p = sum of terms, with p of even numerator or denominator, has a real solution only where the sum is not
@@ -157,12 +162,26 @@ domain:
   | cos + sin, damped, two exponentials | none: t occurs more than once | | | redrawn, as before |
 
   Only an oscillation takes a value again. Where its written time is not the first one from the start on, no single short
-  formula gives that one: the branch depends on the sign of x, or on the phase. x is known non-negative where its terms
+  formula gives that one: the branch depends on the sign of x, or on the phase. A negative phase (a quantity phi whose own
+  law is negative) puts no time before the start, but where |phi| > acos(x) the first time is (|phi| - acos(x)) / w, not
+  the written one, so the phase form is redrawn whatever the sign of phi. x is known non-negative where its terms
   are, as in y / A or (y + g / w^2) / A. This is asked where the law is drawn, and again once the laws of its quantities
   are substituted: y = q1 - q2 opens the sign of y / A, and the draw is refused (`Unsolvable`). The forms A sinh(k t)
   and A + B e^(-k t) take each value once, so no branch is chosen. A value they never take after the start gives a time
   before it, where the law says nothing: an empty answer, not a wrong one. The order-1 law y' = -k y, solved for t, is
   kept in the same way.
+
+  Measured on 20,000 draws per configuration, the same seeds before and after, each law at up to 24 random points:
+
+  | configuration (info only) | sin and phase laws solved for t, before (info only) | of these, with a time before the start (↓) | oscillations solved for t, after (info only) | of these, with a time before the start (→ 0) | draws the rule changes (info only) |
+  |---|---|---|---|---|---|
+  | default | 161 | 123 | 187 | 0 | 131 (0.66 %) |
+  | `bind_units` | 185 | 145 | 217 | 0 | 154 (0.77 %) |
+  | `bind_units`, networks (share 0.25), `angle` 0.04, `approx` 0.5 | 151 | 105 | 179 | 0 | 118 (0.59 %) |
+
+  Of the 583 oscillations after the change, 7 are real at none of the points tried. Of the 403 changed draws, 2 had
+  a law that needed no change: its x is never negative, but the written form does not show it. In the same runs, no A sinh(k t) or
+  A + B e^(-k t) law takes a value again after the start that its formula puts before it.
 
 **Sign premises.** Some laws are built on a sign the derivation takes rather than knows. A law reads a coefficient's
 sign from its terms' written signs (the order-1 integral row, the order-2 case) while a term holds a factor that may
