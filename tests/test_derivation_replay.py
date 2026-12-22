@@ -256,10 +256,11 @@ def test_a_double_root_holds_by_construction():
     """With every open discriminant taken as a double root (regime weights {double: 1}): an order-2 law in the double
     case has its restoring terms built as -(damping)^2 / 4, so that (A + B t) e^(-c1 t / 2) solves it, and replays;
     an order-1 law whose quadratic integrand would need c0 = c1^2 / (4 c2) by chance is redrawn instead. Draws with a
-    double root are searched over 1,000 seeds (which seeds draw one depends on the rest of the generator): none fails,
-    and at least three pass (the others stop short of a decision, at the step budget or at another of their laws)."""
+    double root are searched over 3,000 seeds (which seeds draw one depends on the rest of the generator; a law whose
+    collected terms fix another case draws none): none fails, and at least three pass (the others stop short of a
+    decision, at the step budget or at another of their laws)."""
     found = []
-    for i in range(1, 1001):
+    for i in range(1, 3001):
         try:
             tr, e, raw, names = D.sample(np.random.default_rng([77, i]), regime={"double": 1.0})
         except Exception:  # noqa: BLE001  a refused draw
