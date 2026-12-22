@@ -15,9 +15,19 @@ All notable changes to `symbolic-data` are documented here. The format follows
   a value. The other 119 formulas are those of version 2. The problem now shares its law with AI Feynman's bonus
   equation B6 and no longer with FastSRB's and SRSD's (`tags/overlap.json`: same law in another benchmark 1,236 ->
   1,237 problems, identical there 497 -> 495).
+- **SRSD's `III.9.52` squares the factor before the sine** (`srsd-dummy@4`): `(p_d Ef t / h_bar)^2 sin(u)^2 / u^2` with
+  `u = (omega - omega_0) t / 2`, as SRSD's table, code and published rows have it. Versions 1 to 3 had the factor without
+  the square, the form of SRSD's ground-truth file and of FastSRB. They gave none of SRSD's 10,000 published rows;
+  version 4 gives all of them to the files' float32 precision. The other 119 formulas are those of version 3. The
+  catalog's notes also name the three problems that differ from SRSD's rows on purpose (I.34.14, B13, III.21.20).
+  `fastsrb` keeps FastSRB's form. The problem now shares its law with SCRBenchmark's `FeynmanIIICh9Eq52` and no longer
+  with FastSRB's; the totals of `tags/overlap.json` stay at 1,237 and 495.
+- The docs describe both corrections (docs/benchmarks.md, "Corrected formulas").
 
 ### Added
 
+- **`tools/build_srsd_dummy.py --sample`** writes the first 5 rows of each of SRSD's published test files (CC BY 4.0) to
+  `assets/upstream/srsd/published_rows.json`, and the test suite holds `srsd-dummy` against them.
 - **`tools/catalog_build/scrbenchmark_rows.py`** checks every formula of `scrbenchmark` against all rows its authors
   publish: all 120 agree, with a largest relative deviation of 2.7e-12. The first 5 rows of each problem (MIT) are in
   `assets/upstream/scrbenchmark`, and the test suite holds the catalog against them.

@@ -1,10 +1,10 @@
 metadata:
   name: srsd-dummy
   display_name: "srsd-dummy*"
-  version: 3
+  version: 4
   benchmark: "srsd-dummy"
   tags: {"tags": ["dummy inputs", "srbf-modified"]}
-  srbf_notes: ["Follows the defining publication: Built on the corrected FastSRB laws (SRSD's code and published data where SRSD's files disagree) with SRSD's own published dummy columns."]
+  srbf_notes: ["Follows the defining publication: Built on FastSRB's laws, corrected where SRSD's files disagree, with SRSD's own published dummy columns.", "Paper and code differ: Where SRSD's files disagree, srbf follows its code and published data. So III.9.52 squares the factor before the sine, from version 4 of this catalog on: SRSD's table, code and all 10,000 published rows square it. Versions 1 to 3 did not, as SRSD's ground-truth file and FastSRB; srbf's FastSRB set keeps FastSRB's form.", "Paper and code differ: Three problems differ from SRSD's published rows on purpose. I.34.14 and B13 are the laws of SRSD's table and ground truth, while the rows were computed with omega_0 in place of the speed of light (I.34.14) and with the vacuum permittivity in place of the input epsilon (B13). III.21.20 draws the charge from the range in SRSD's code; in the rows it is 1e20 times larger."]
   problem_flags: {"trivial": ["III.12.43", "I.29.4", "I.34.27", "I.15.3t", "III.4.33", "B15"]}
   problem_types: {"scientific": 120}
   citation: {"paper": {"short": "Matsubara et al. 2024", "title": "Rethinking Symbolic Regression Datasets and Benchmarks for Scientific Discovery", "venue": "Journal of Data-centric Machine Learning Research (DMLR) 2024", "url": "https://arxiv.org/abs/2206.10540"}}
@@ -43,6 +43,8 @@ metadata:
       rho/q negative, I.44.4 n on [1e24, 1e26], integer inputs on {lo..hi-1} as SRSD's IntegerSampling) with SRSD's published
       dummy columns in place of srsd-dummy@1's re-draw with seed 20260710 (which matched SRSD's dummy count on 41/120, positions
       on 9/120, full configuration on 0/120).
+    '4': III.9.52's factor before the sine is squared, as SRSD's table, code and published data have it; versions 1 to 3 had
+      FastSRB's form, which follows SRSD's ground-truth file.
 expressions:
   II.38.3:
     subset: "easy"
@@ -10358,12 +10360,11 @@ expressions:
       the published rows; recipe omron-sinicx/srsd-benchmark dummy_column_mixer.py (MIT), data CC BY 4.0'
     difficulty: hard
     moniker: rabi_flopping
-    srsd: (p_d * Ef * t / (6.626e-34 / (2 * pi))) ^ 2 * sin((omega - omega_0) * t / 2) ^ 2 / ((omega - omega_0) * t / 2) ^
+    raw: (p_d * Ef * t / (6.626e-34 / (2 * pi))) ^ 2 * sin((omega - omega_0) * t / 2) ^ 2 / ((omega - omega_0) * t / 2) ^
       2
-    raw: (p_d * Ef * t / (6.626e-34 / (2 * pi))) * sin((omega - omega_0) * t / 2) ^ 2 / ((omega - omega_0) * t / 2) ^ 2
-    prepared: (v2 * v3 * v4 / (6.626e-34 / (2 * pi))) * sin((v5 - v7) * v4 / 2) ^ 2 / ((v5 - v7) * v4 / 2) ^ 2
+    prepared: (v2 * v3 * v4 / (6.626e-34 / (2 * pi))) ^ 2 * sin((v5 - v7) * v4 / 2) ^ 2 / ((v5 - v7) * v4 / 2) ^ 2
     accept:
-    - ((3.79304878187709e34*v2*v3*(sin(((v4*(v5-v7))/2.0))^2.0))/(v4*((v5-v7)^2.0)))
+    - ((3.596804765425033e68*(v2^2.0)*(v3^2.0)*(sin(((v4*(v5-v7))/2.0))^2.0))/((v5-v7)^2.0))
     vars:
       v1:
         name: dummy1
@@ -10469,6 +10470,8 @@ expressions:
     - v4 != 0
     - v5 - v7 != 0
     n_variables: 7
+    source_audit: the factor before the sine squared, as SRSD's table, code (eq_func) and published data; its ground truth
+      (sympy_eq, true_eq) and FastSRB do not square it
     meta:
       base_catalog: fastsrb@3
       base_eq_id: III.9.52
@@ -10479,7 +10482,7 @@ expressions:
       - v1
       - v6
       finite_fraction: 1.0
-      finite_fraction_source: srsd-dummy@1 (same base law)
+      finite_fraction_source: srsd-dummy@1 (same domain)
   III.10.19:
     subset: "hard"
     problem_type: "scientific"

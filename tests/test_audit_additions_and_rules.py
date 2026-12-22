@@ -15,9 +15,9 @@ BUILD = Path(__file__).resolve().parents[1] / "tools" / "catalog_build"
 REPO = BUILD.parents[1]
 
 
-def _module(name):
+def _module(name, folder=BUILD):
     sys.path.insert(0, str(BUILD))
-    spec = importlib.util.spec_from_file_location(name, BUILD / f"{name}.py")
+    spec = importlib.util.spec_from_file_location(name, folder / f"{name}.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -27,6 +27,7 @@ F = _module("build_formula_catalogs")
 P = _module("paths")
 T = _module("catalog_tags")
 S = _module("scrbenchmark_rows")
+D = _module("build_srsd_dummy", REPO / "tools")
 
 
 # ------------------------------------------------------------------------------------------ compilations kept whole
@@ -67,6 +68,36 @@ def test_a_copy_that_differs_from_its_compilation_takes_the_compilations_formula
         assert S.fits(*S.deviation({**built, "prepared": form}, rows)), form
     plain = F.copied(member, REPO / "assets/catalogs")                       # FastSRB's problem: epsilon not squared
     assert not S.fits(*S.deviation(plain, rows))
+
+
+def _srsd_misses(entries):
+    """The problems whose formula misses the first rows SRSD publishes for them. The rows are rounded to float32 (at most
+    1.4e-3 of the target, I.30.3), and a target below 1e-37 is 0 or a few digits there: such a row is left out."""
+    rows = {k: np.array(v) for k, v in json.loads(D.SAMPLE.read_text())["problems"].items()}
+    assert set(rows) == set(entries) and all(len(v) == D.SAMPLE_ROWS for v in rows.values())
+    rows = {k: v[np.abs(v[:, -1]) >= 1e-37] for k, v in rows.items()}
+    assert all(len(v) for v in rows.values())
+    return {k for k, e in entries.items() for undefined, largest in [S.deviation(e, rows[k])] if undefined or largest > 2e-3}
+
+
+def test_every_srsd_dummy_formula_computes_srsds_published_rows():
+    entries = P.load_yaml(P.CATALOGS / "srsd-dummy.yaml")["expressions"]
+    assert _srsd_misses(entries) == set(D.EQ_FUNC_FORMS) == {"I.34.14", "B13"}       # the rows follow another law there
+    assert _srsd_misses({k: {**e, "prepared": D.eq_func_form(k, e) or e["prepared"]} for k, e in entries.items()}) == set()
+
+
+def test_srsd_dummy_takes_its_own_law_where_srsds_data_differ_from_fastsrb():
+    spec = json.loads((REPO / "assets/upstream/srsd/srsd_dummy_spec.json").read_text())
+    built = D.build(spec, D.FASTSRB, D.CURRENT)[0]["expressions"]
+    shipped = P.load_yaml(D.CURRENT)["expressions"]
+    label = [{**e, "meta": {k: v for k, v in e["meta"].items() if k != "base_catalog"}} for x in (built, shipped) for e in x.values()]
+    assert list(built) == list(shipped) and label[:len(built)] == label[len(built):]
+    fastsrb = P.load_yaml(D.FASTSRB)["expressions"]
+    assert {k for k in built if built[k]["raw"] != fastsrb[k]["raw"]} == set(D.LAW_FIXES) == {"III.9.52"}
+    law = built["III.9.52"]
+    assert _srsd_misses({**shipped, "III.9.52": {**law, "prepared": law["accept"][0]}}) == set(D.EQ_FUNC_FORMS)
+    unsquared = D.renumber(fastsrb["III.9.52"]["prepared"], {"v1": "v2", "v2": "v3", "v3": "v4", "v4": "v5", "v5": "v7"})
+    assert "III.9.52" in _srsd_misses({**shipped, "III.9.52": {**law, "prepared": unsquared}})
 
 
 # ------------------------------------------------------------------------------------------- paper vs code (data)

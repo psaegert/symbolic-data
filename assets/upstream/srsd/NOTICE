@@ -9,3 +9,8 @@ tools/build_srsd_dummy.py (stage "derive") from the published files of
 Scientific Discovery", DMLR 2024; datasets CC BY 4.0, code omron-sinicx/srsd-benchmark MIT). Per
 problem: which input columns are dummies (supp_info.json dummy_vars) and each dummy's law
 (DefaultSampling(10^(k-1), 10^(k+1), uses_negative=u), k and u read off the published rows).
+
+published_rows.json: the first 5 rows of each problem's test file in the same three datasets, unchanged: the inputs, dummies
+included, and then the target. Written by tools/build_srsd_dummy.py --sample; --verify checks every formula of
+assets/catalogs/srsd-dummy.yaml against all 10,000 rows of each problem, the test suite against these. The catalog does not
+use the rows: srbf draws its own points.

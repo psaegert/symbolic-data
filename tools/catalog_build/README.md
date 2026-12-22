@@ -13,7 +13,9 @@ own generator, and the release catalogs' corrections. Run them from the reposito
 3. `python tools/catalog_build/build_formula_catalogs.py [--only <set tags>]` — one catalog per collected formula set,
    and `--family-points` for the release catalogs' companion `-points` catalogs. Writes into `assets/catalogs` and a
    `build_formula_report.json` (what was built, skipped, and why).
-4. `python tools/build_srsd_dummy.py` — srsd-dummy on FastSRB's corrected laws with SRSD's published dummy columns.
+4. `python tools/build_srsd_dummy.py` — srsd-dummy on FastSRB's corrected laws with SRSD's published dummy columns, and
+   with SRSD's own law where its data differ from FastSRB's (`LAW_FIXES`: III.9.52). `--verify` checks every formula
+   against all rows SRSD publishes.
    Then `python tools/catalog_build/written_catalogs.py` — the release's hand-curated formula catalogs (the DSO,
    Feynman, FastSRB, SRSD, SOOSE and PhySO transcriptions) with each prepared formula written as the authors wrote it
    (below); it changes only `prepared` lines, gates each one and is idempotent.

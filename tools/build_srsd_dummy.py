@@ -1,5 +1,7 @@
 """srsd-dummy: FastSRB's laws (fastsrb.v2.yaml) with SRSD's PUBLISHED dummy columns.
 
+One law is SRSD's and not FastSRB's (LAW_FIXES): III.9.52, whose factor before the sine SRSD's data square.
+
 Rule (srbf, 2026-11-04): dummies come from the benchmark. SRSD publishes its dummy configuration only as
 data: the Hugging Face datasets yoshitomo-matsubara/srsd-feynman_{easy,medium,hard}_dummy (CC BY 4.0). No
 seed exists anywhere in omron-sinicx/srsd-benchmark (dummy_column_mixer.py uses the unseeded `random`
@@ -57,6 +59,22 @@ SPLITS = ("train", "val", "test")
 SIGN_TOL = 0.03       # |neg share - 1/2| for a signed dummy; 10,000 rows give sd 0.005
 EDGE_TOL = 0.01       # decades: log10|x| must reach within this of k-1 and k+1
 FLOAT32_TOL = 1e-6    # the published dummy files are float32-rounded throughout
+
+
+# The laws in which srbf's srsd-dummy differs from FastSRB's, by problem: the fields that replace FastSRB's (its variables
+# v1..vn; None leaves the field out).
+LAW_FIXES = {
+    # SRSD's table, the function that computes its data (eq_func) and all its published rows square the factor before the
+    # sine; the ground truth it publishes beside them (sympy_eq, true_eq) does not, and FastSRB keeps that form on purpose.
+    "III.9.52": {
+        "srsd": None,
+        "raw": "(p_d * Ef * t / (6.626e-34 / (2 * pi))) ^ 2 * sin((omega - omega_0) * t / 2) ^ 2 / ((omega - omega_0) * t / 2) ^ 2",
+        "prepared": "(v1 * v2 * v3 / (6.626e-34 / (2 * pi))) ^ 2 * sin((v4 - v5) * v3 / 2) ^ 2 / ((v4 - v5) * v3 / 2) ^ 2",
+        "accept": ["((3.596804765425033e68*(v1^2.0)*(v2^2.0)*(sin(((v3*(v4-v5))/2.0))^2.0))/((v4-v5)^2.0))"],
+        "source_audit": ("the factor before the sine squared, as SRSD's table, code (eq_func) and published data; its ground "
+                         "truth (sympy_eq, true_eq) and FastSRB do not square it"),
+    },
+}
 
 
 # ----------------------------------------------------------------------------------------------- naming
@@ -190,6 +208,9 @@ def build(spec: dict, fastsrb_path: Path, current_path: Path) -> tuple[dict, lis
     notes: list[str] = []
     out = {}
     for fid, entry in fs_doc["expressions"].items():
+        law = entry
+        if fid in LAW_FIXES:
+            entry = {k: v for k, v in {**entry, **LAW_FIXES[fid]}.items() if v is not None}
         s = spec["problems"][fid]
         keys = sorted((k for k in entry["vars"] if k != "v0"), key=lambda k: int(k[1:]))
         assert keys == [f"v{i}" for i in range(1, len(keys) + 1)], fid
@@ -215,12 +236,13 @@ def build(spec: dict, fastsrb_path: Path, current_path: Path) -> tuple[dict, lis
         meta_in = entry.get("meta") or {}
         ce = cur.get(fid, {})
         cur_real = [v for v in real_vars_of(ce) if not str(v.get("name", "")).startswith("dummy")] if ce else []
-        same_law = bool(ce) and ce.get("raw") == entry["raw"] and \
+        same_law = bool(ce) and ce.get("raw") in (law["raw"], entry["raw"]) and \
             [norm_var(v) for v in cur_real] == [norm_var(v) for v in real_vars_of(entry)]
         if "finite_fraction" in meta_in:
             ff, ff_src = meta_in["finite_fraction"], "fastsrb.v2"
         elif same_law and "finite_fraction" in (ce.get("meta") or {}):
-            ff, ff_src = ce["meta"]["finite_fraction"], "srsd-dummy@1 (same base law)"
+            same = "domain" if fid in LAW_FIXES else "base law"
+            ff, ff_src = ce["meta"]["finite_fraction"], f"srsd-dummy@1 (same {same})"
         else:
             ff, ff_src = None, "RECOMPUTE"
             notes.append(f"{fid}: no finite_fraction to carry; run tools/audit_finite_fraction.py")
@@ -265,7 +287,7 @@ def build(spec: dict, fastsrb_path: Path, current_path: Path) -> tuple[dict, lis
     catalog = {
         "metadata": {
             "name": "srsd-dummy",
-            "version": 2,
+            "version": 4,
             "license": ("MIT (base laws: viktmar/FastSRB; dummy recipe: omron-sinicx/srsd-benchmark) + "
                         "CC BY 4.0 (dummy configuration: SRSD's Hugging Face datasets); see THIRD_PARTY_LICENSES"),
             "description": (f"SRSD-Feynman with dummy variables (120): FastSRB's laws (fastsrb@{base_version}) "
@@ -305,6 +327,8 @@ def build(spec: dict, fastsrb_path: Path, current_path: Path) -> tuple[dict, lis
                       "with SRSD's published dummy columns in place of srsd-dummy@1's re-draw with seed "
                       "20260710 (which matched SRSD's dummy count on 41/120, positions on 9/120, full "
                       "configuration on 0/120)."),
+                "4": ("III.9.52's factor before the sine is squared, as SRSD's table, code and published data have it; versions "
+                      "1 to 3 had FastSRB's form, which follows SRSD's ground-truth file."),
             },
         },
         "expressions": out,
@@ -369,13 +393,35 @@ def diff(candidate: dict, current_path: Path, fastsrb1_path: Path) -> tuple[str,
 # ------------------------------------------------------------------------------------------- 4. verify
 FUNCS = {"sqrt": np.sqrt, "cos": np.cos, "sin": np.sin, "exp": np.exp, "log": np.log, "tanh": np.tanh,
          "cosh": np.cosh, "neg": np.negative, "abs": np.abs, "pi": np.pi}       # pi as written (2026-11)
-# Where SRSD's data generator (eq_func) is not its own ground truth (sympy_eq) -- the data follows eq_func.
+# Where srbf keeps the law of SRSD's table and ground truth (sympy_eq), and SRSD's published rows follow another (eq_func).
 EQ_FUNC_FORMS = {
-    "III.9.52": "(v1 * v2 * v3 / (6.626e-34 / (2 * 3.1415926535897))) ^ 2 * sin((v4 - v5) * v3 / 2) ^ 2 "
-                "/ ((v4 - v5) * v3 / 2) ^ 2",                                    # prefactor squared
     "I.34.14": "(1 + v1 / v2) / sqrt(1 - v1 ^ 2 / v2 ^ 2) * v2",               # omega_0 in place of c
     "B13": "1 / (4 * 3.1415926535897 * 8.854e-12) * v2 / sqrt(v3 ^ 2 + v4 ^ 2 - 2 * v3 * v4 * cos(v5))",  # eps0
 }
+
+
+SAMPLE = REPO / "assets/upstream/srsd/published_rows.json"
+SAMPLE_ROWS = 5       # the first rows of each test file
+
+
+def eq_func_form(fid: str, entry: dict) -> str | None:
+    """The law of SRSD's published rows where it is not the catalog's (EQ_FUNC_FORMS), in the entry's variables."""
+    if fid not in EQ_FUNC_FORMS:
+        return None
+    real = [k for k in sorted((k for k in entry["vars"] if k != "v0"), key=lambda k: int(k[1:]))
+            if k not in entry["meta"]["dummy_vars"]]
+    return renumber(EQ_FUNC_FORMS[fid], {f"v{j + 1}": k for j, k in enumerate(real)})
+
+
+def write_sample(spec: dict, hf_dir: Path) -> None:
+    """The first rows of every problem's published test file, which the test suite holds the catalog against."""
+    head = {"source": f"huggingface.co/datasets/{HF_REPO} test/<problem>.txt, at the revisions in NOTICE",
+            "rows": f"the first {SAMPLE_ROWS} rows of each test file, each the inputs (dummies included), then the target"}
+    lines = []
+    for fid, s in spec["problems"].items():
+        rows = np.loadtxt(hf_file(hf_dir, s["tier"], f"test/{s['srsd_key']}.txt"), max_rows=SAMPLE_ROWS, ndmin=2)
+        lines.append(f"{json.dumps(fid)}: {json.dumps(rows.tolist())}")
+    SAMPLE.write_text(json.dumps(head, indent=1)[:-2] + ',\n "problems": {\n  ' + ",\n  ".join(lines) + "\n }\n}\n")
 
 
 def evaluate(expr: str, cols: dict) -> np.ndarray:
@@ -400,10 +446,7 @@ def verify(candidate: dict, spec: dict, hf_dir: Path) -> list[str]:
             assert (spec_v["sample_type"][1] == "pos") == bool(np.all(x > 0)), (fid, vk)
         # (b) the published target from the candidate's own formula over the file's columns in order
         cols = {f"v{i + 1}": X[:, i] for i in range(X.shape[1])}
-        expr = EQ_FUNC_FORMS.get(fid)
-        if expr is not None:  # renumber the eq_func form like the candidate's prepared
-            real = [i for i in range(X.shape[1]) if f"v{i + 1}" not in e["meta"]["dummy_vars"]]
-            expr = renumber(expr, {f"v{j + 1}": f"v{c + 1}" for j, c in enumerate(real)})
+        expr = eq_func_form(fid, e)
         for tag, ex in (("prepared", e["prepared"]), ("eq_func", expr)):
             if ex is None:
                 continue
@@ -469,6 +512,7 @@ def main() -> None:
     ap.add_argument("--report-dir", type=Path, default=None, help="where the diff and verify reports go")
     ap.add_argument("--rederive", action="store_true", help="re-read the HF files even if the spec exists")
     ap.add_argument("--verify", action="store_true")
+    ap.add_argument("--sample", action="store_true", help=f"write the first {SAMPLE_ROWS} rows of every test file")
     ap.add_argument("--validate-loader", action="store_true")
     ap.add_argument("--engine", default="acj-4-llm_0.16")
     args = ap.parse_args()
@@ -494,6 +538,9 @@ def main() -> None:
     for n in notes:
         print("  note:", n)
 
+    if args.sample:
+        write_sample(spec, args.hf_dir)
+        print(f"-> {SAMPLE}")
     if args.verify:
         rep = verify(catalog, spec, args.hf_dir)
         if args.report_dir:

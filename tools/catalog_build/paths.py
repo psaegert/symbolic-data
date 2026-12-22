@@ -137,7 +137,9 @@ VERSIONS = {
     "physo-astro": 3,
     # formulas as written: a prepared formula that changes takes its catalog one version above
     # the latest published or rendered one (tags/versions_in_use.json); written_catalogs.py and the builders
-    "feynman": 3, "feynman-bonus": 3, "fastsrb": 4, "keijzer": 3, "korns": 3, "poly": 3, "srsd-dummy": 3,
+    "feynman": 3, "feynman-bonus": 3, "fastsrb": 4, "keijzer": 3, "korns": 3, "poly": 3,
+    # III.9.52 squares its factor, as SRSD's data do (version 3 is published)
+    "srsd-dummy": 4,
     "erbench-syneq": 3, "erbench-phybench": 3, "erbench-densities": 3, "erbench-oeis": 3,
     # sympy's log(u, b) as SimpliPy 0.15's logn(b, u): version 3 was read by a render with the old spelling
     "erbench-eponymous": 4,

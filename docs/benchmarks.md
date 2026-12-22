@@ -261,6 +261,34 @@ formula as sympy reads it on points of the entry's input ranges, and that every 
 rows (`tools/catalog_build/formula_gate.py`); a difference stops the build unless
 `tools/catalog_build/tags/raw_vs_prepared_allowed.json` lists it with its reason.
 
+## Corrected formulas
+
+Two published catalogs stated a law that differs from the one their authors computed their data with. Each is corrected in a
+new version of the catalog. A published version never changes, so the older ones keep their formula. `srsd-dummy@3` and
+`srsd-dummy@4` therefore pose different problems under the same name, and results on them cannot be compared for this problem.
+
+| problem (info only) | before (info only) | now (info only) | corrected from (info only) |
+|---|---|---|---|
+| `FeynmanBonus6` in `scrbenchmark` | `sqrt(1 + 2 * epsilon * E_n * L^2 / (m * (Z_1 * Z_2 * q^2)^2))` | `sqrt(1 + 2 * epsilon^2 * E_n * L^2 / (m * (Z_1 * Z_2 * q^2)^2))` | version 3 |
+| `III.9.52` in `srsd-dummy` | `(p_d * Ef * t / h_bar) * s` | `(p_d * Ef * t / h_bar)^2 * s` | version 4 |
+
+Here `h_bar` is `6.626e-34 / (2 * pi)` and `s` is `sin((omega - omega_0) * t / 2)^2 / ((omega - omega_0) * t / 2)^2`.
+
+- **`FeynmanBonus6`.** SCRBenchmark's code and the 100,000 rows it publishes square `epsilon`. The catalog had copied FastSRB's
+  problem B6, which follows SRSD, and SRSD does not square it. The old formula has no real value on 49,802 of the published
+  rows; the new one gives every row to 2.2e-16. FastSRB's and SRSD's B6 stay as they are, since they match their authors' data.
+- **`III.9.52`.** SRSD contradicts itself here. Its table of equations, its code and all 10,000 rows it publishes square the
+  factor before the sine; the ground-truth file it publishes beside them does not. Where SRSD's files disagree, srbf follows
+  the code and the data. The old formula gives none of the 10,000 rows (it is negative on 4,978 of them, the published
+  target never is); the new one gives all of them to the precision of the file. FastSRB keeps the form without the square on
+  purpose, so the problem of the same name in the `fastsrb` catalog keeps it too.
+
+`tools/catalog_build/scrbenchmark_rows.py` and `tools/build_srsd_dummy.py --verify` compare the two catalogs with all
+published rows, and the test suite with the first five of each problem. Three problems of `srsd-dummy` differ from SRSD's
+rows on purpose, and the catalog's notes say so: `I.34.14` and `B13` are the laws of SRSD's table and ground truth, while a
+slip in SRSD's code computed the rows with `omega_0` in place of the speed of light, and with the vacuum permittivity in
+place of the input `epsilon`. `III.21.20` draws the charge from the range in SRSD's code; in the rows it is 1e20 times larger.
+
 ## Provenance
 
 A loaded `ProblemCatalog` carries its `name`, `version`, and `source` (`"local"` or `"huggingface"`)
