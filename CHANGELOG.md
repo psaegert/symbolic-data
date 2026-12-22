@@ -29,6 +29,11 @@ All notable changes to `symbolic-data` are documented here. The format follows
   sign of q for order 1; -Uc, Uc, c0 - c1^2/4 or c1^2/4 - c0 for order 2) is recorded as a premise of the law, so a
   draw whose drawn case holds nowhere is refused by the region test. `derivation.weights` overrides the prior's
   weights.
+- **Derivation prior: an oscillation solved for its time gives a time from its start on.** y = A sin(w t) or
+  A cos(w t + phi) solved for t took the principal value of asin or acos, which can lie before the start t = 0, although
+  the oscillation takes the value again after it. Such a law is now kept only where its written time is known
+  non-negative, and redrawn otherwise. A law that takes each value once (A sinh(k t), A + B e^(-k t)) has no other
+  time and is kept.
 - **Binding units in the derivation prior** (`derivation.weights.bind_units`, default off; see
   [docs/derivation.md](docs/derivation.md#binding-units-derivationweightsbind_units)): a draw first fixes the units
   of its setting (1 + Poisson(`setting_kinds`) dimensional units, default 1.5, drawn without replacement by

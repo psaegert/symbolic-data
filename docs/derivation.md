@@ -126,6 +126,27 @@ domain:
   the first passage from the turning-point start, never negative, so its square gives the rate back. In the sin form
   the inverse is odd (asin, asinh) and its square loses the sign of a negative displacement; in the phase form the
   passage's branch depends on the phase. Both are redrawn.
+- An order-2 law solved for its time t is redrawn where the formula can give a time before the law's start, t = 0,
+  although the law takes that value again after the start. The formula is then wrong: it is on another branch than the
+  passage the law describes. This is one rule for all forms. With x the displacement from the equilibrium divided by the
+  amplitude (for A + B e^(-k t), x = (y - A) / B):
+
+  | form (info only) | written time (info only) | before the start where (info only) | is the value taken after the start? (info only) | the law is (info only) |
+  |---|---|---|---|---|
+  | A cos(w t), A cosh(k t) | acos(x) / w, acosh(x) / k | nowhere | yes, first at the written time | kept |
+  | A sin(w t) | asin(x) / w | x < 0 | yes, first at (pi - asin(x)) / w | kept where x is known non-negative, else redrawn |
+  | A cos(w t + phi) | (acos(x) - phi) / w | phi > acos(x) | yes, first on a later branch, which depends on phi | redrawn |
+  | A sinh(k t) | asinh(x) / k | x < 0 | no | kept |
+  | A + B e^(-k t) | -log(x) / k | x > 1 | no | kept |
+  | cos + sin, damped, two exponentials | none: t occurs more than once | | | redrawn, as before |
+
+  Only an oscillation takes a value again. Where its written time is not the first one from the start on, no single short
+  formula gives that one: the branch depends on the sign of x, or on the phase. x is known non-negative where its terms
+  are, as in y / A or (y + g / w^2) / A. This is asked where the law is drawn, and again once the laws of its quantities
+  are substituted: y = q1 - q2 opens the sign of y / A, and the draw is refused (`Unsolvable`). The forms A sinh(k t)
+  and A + B e^(-k t) take each value once, so no branch is chosen. A value they never take after the start gives a time
+  before it, where the law says nothing: an empty answer, not a wrong one. The order-1 law y' = -k y, solved for t, is
+  kept in the same way.
 
 **Sign premises.** Some laws are built on a sign the derivation takes rather than knows. A law reads a coefficient's
 sign from its terms' written signs (the order-1 integral row, the order-2 case) while a term holds a factor that may

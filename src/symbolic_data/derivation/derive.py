@@ -1259,13 +1259,62 @@ def plan2(d):
 RATE_NOT_INVERTED = ("sin", "phase")    # forms of an order-2 solution not solved for a rate of its restoring force
 
 
+EARLY = "an oscillation's time that can lie before the law's start"
+
+
+def _written_sign(n, signed=()):
+    """The sign that a node's written form fixes for positive quantities: 1 where it is never negative, -1 where it is
+    never positive, None where its form leaves it open (a difference, a log, a sine). signed: quantities of open sign.
+    Unlike expr.positive it reads a sum whose terms have one sign."""
+    k = n[0]
+    if k == "n":
+        return 1 if n[1] >= 0 else -1
+    if k == "pi":
+        return 1
+    if k == "s":
+        return None if n[1] in signed else 1
+    if k == "+":
+        signs = {_written_sign(t, signed) for t in n[1]}
+        return signs.pop() if len(signs) == 1 else None
+    if k == "*":
+        signs = [_written_sign(f, signed) for f in n[1]]
+        return None if None in signs else 1 if signs.count(-1) % 2 == 0 else -1
+    if k == "^":
+        b = _written_sign(n[1], signed)
+        if b == 1:
+            return 1
+        if n[2][0] != "n" or not isinstance(n[2][1], Fr):
+            return None
+        a = n[2][1]                                            # an even power, or a root that is real only for a base
+        if a.numerator % 2 == 0 or not (a.denominator == 1 or abs(a) == Fr(1, 3)):     # >= 0 (rootn keeps the sign)
+            return 1
+        return b
+    if k == "f" and n[1] in NON_NEGATIVE:
+        return 1
+    if k == "f" and n[1] in ODD_INCREASING:
+        return _written_sign(n[2], signed)
+    return None
+
+
+def _early(n, e, signed=()):
+    """Can the time e that the law n was solved for lie before the law's start, t = 0, although the law takes the value
+    again after it? Asked of an oscillation, which takes each value many times: its time is acos or asin on the
+    principal branch, the first time from the start on only where it is not negative. In the cos form it never is
+    negative; in the sin form asin takes the sign of the displacement from the equilibrium relative to the amplitude, so
+    that sign must be known; in the phase form (acos(x) - phi) / w is negative wherever phi > acos(x). The other laws
+    solved for their time have no such value: A + B exp(-k t) and A sinh(k t) take each value once, and acosh, the later
+    of the two times of A cosh(k t), is never negative. signed: quantities of open sign (_written_sign)."""
+    return n[0] == "R2" and n[2] == "independent" and plan2(n[3])["case"] == "osc" and _written_sign(e.n, signed) != 1
+
+
 def ex_r2(n):
     """Execute an order-2 (force) law. Solved for a parameter in its restoring force (the rate that the solution holds
     under a square root, a frequency or a growth rate), only in the cos form: acos or acosh of the point's relative
     displacement is the angle of the first passage from the turning-point start, never negative, so its square gives
     the rate back at every point. In the sin form the inverse (asin, asinh) is odd, and its square loses the sign of a
     negative displacement; in the phase form the passage's branch depends on the phase, which the written inverse
-    cannot follow. Both are refused (Unsolvable), so the law is redrawn."""
+    cannot follow. Both are refused (Unsolvable), so the law is redrawn. Solved for its time, an oscillation is
+    refused where its principal time can lie before the start (_early)."""
     _, (_, out), role, d = n
     pl = plan2(d)
     case, G, form = pl["case"], pl["G"], d["form"]
@@ -1320,7 +1369,10 @@ def ex_r2(n):
     if role == "dependent":
         return e
     if role == "independent":
-        return X.isolate(e, Y, d["t"][1])
+        time = X.isolate(e, Y, d["t"][1])
+        if _early(n, time):
+            raise Unsolvable(EARLY)
+        return time
     return X.isolate(e, Y, d["param"][1])
 
 
@@ -1611,6 +1663,8 @@ def execute(tr, signed_out=None, memo_out=None, angles=None):
         for n in [root] + [subs[q] for q in order]:
             if n[0] == "R1" and _zero_rate(n, memo):
                 raise ZeroRate(f"the rate of q{n[1][1]} is identically 0")
+            if n[0] == "R2" and _early(n, e if n is root else _resolve(memo[n[1][1]], memo), X.SIGNED):
+                raise Unsolvable(EARLY)                        # its displacement's sign is open once the laws are in
         if signed_out is not None:
             signed_out.update(X.SIGNED)
         if memo_out is not None:
