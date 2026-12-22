@@ -858,7 +858,7 @@ class NoUnitCompletion(Unsolvable):
 class ZeroRate(Unsolvable):
     """A rate law whose rate is identically 0 once the draw's solutions are substituted: its terms name one quantity
     twice with opposite signs (a two-term balance -qa + qb = 0 makes qa and qb one quantity), so the law states no
-    mechanism. The draw is refused."""
+    mechanism. The same for an order-2 law whose restoring or damping terms cancel (_zero_rate). The draw is refused."""
 
 
 class EmptyPremise(Unsolvable):
@@ -899,6 +899,14 @@ def phase_start(d):
     return plans(d)[0]["name"] in PHASE
 
 
+def refuse_cancelled(groups):
+    """Refuse a rate law one of whose groups of terms (equal dependence on the state and the time) has coefficients that
+    cancel: the solver would take it for a law that has the group, and read a sign or divide by a rate that is 0."""
+    for Ts in groups.values():
+        if len(Ts) > 1 and X.add(*[ex(T) for T in Ts]) == X.ZERO:
+            raise Unsolvable("terms of equal exponents cancel")
+
+
 def _groups(d):
     """Combine equal (state, time) exponents and separate the variables: f(u) and g(t) as
     {exponent: coefficient terms}, the coefficients on one side and None (= 1) on the other."""
@@ -907,9 +915,7 @@ def _groups(d):
         if yt & set(quantities(T)):                            # a coefficient that varies with y or t (a C4 exponent)
             raise Unsolvable("a coefficient depends on the state or the time")
         keys.setdefault((a, b), []).append(T)
-    for Ts in keys.values():                                   # y t - y t: a group whose coefficients cancel
-        if len(Ts) > 1 and X.add(*[ex(T) for T in Ts]) == X.ZERO:
-            raise Unsolvable("terms of equal exponents cancel")
+    refuse_cancelled(keys)                                     # y t - y t
     As, Bs = {a for a, _ in keys}, {b for _, b in keys}
     if len(Bs) == 1:
         (b,) = Bs
@@ -1305,6 +1311,7 @@ def plan2(d):
         if dep != "src" and a != 1:
             raise Unsolvable("a non-linear force law")
         G.setdefault(dep, []).append(T)
+    refuse_cancelled(G)
     if "u" not in G:
         return {"case": "drag" if "v" in G else "free", "G": G, "open": False}
     su = _sign(G["u"])
@@ -1448,12 +1455,19 @@ def _resolve(e, memo):
 
 
 def _zero_rate(node, memo):
-    """Is the order-1 law's rate identically 0 under the solutions memo: does every group of equal (state, time)
-    exponents have coefficients that sum to 0 once the intermediates are substituted?"""
+    """Is the rate law's right-hand side identically 0 under the solutions memo: does every group of equal (state, time)
+    exponents have coefficients that sum to 0 once the intermediates are substituted? For an order-2 law, also where
+    only its restoring or its damping terms do: its case was read from them, so its formula would hold a frequency or a
+    decay that is 0. A source that sums to 0 leaves the law's case and its solution."""
     groups = {}
-    for a, b, T in node[3]["terms"]:
-        groups.setdefault((a, b), []).append(T)
-    return all(_resolve(X.add(*[ex(T) for T in Ts]), memo) == X.ZERO for Ts in groups.values())
+    for *key, T in node[3]["terms"]:                           # order 1: (a, b); order 2: (dependence, a, b)
+        groups.setdefault(tuple(key), []).append(T)
+
+    def zero(Ts):
+        return _resolve(X.add(*[ex(T) for T in Ts]), memo) == X.ZERO
+    if node[0] == "R2" and any(zero(Ts) for key, Ts in groups.items() if key[0] != "src"):
+        return True
+    return all(zero(Ts) for Ts in groups.values())
 
 
 _ATOMS = (str, int, float, bool, Fr, type(None))
@@ -1722,8 +1736,8 @@ def execute(tr, signed_out=None, memo_out=None, angles=None):
             marks.append((None, len(ASSUME["calls"]), frozenset(X.SIGNED)))
         e = _ex_law(_law_q(root), root, memo)
         for n in [root] + [subs[q] for q in order]:
-            if n[0] == "R1" and _zero_rate(n, memo):
-                raise ZeroRate(f"the rate of q{n[1][1]} is identically 0")
+            if n[0] in ("R1", "R2") and _zero_rate(n, memo):
+                raise ZeroRate(f"the rate of q{n[1][1]}, or a restoring or damping term of it, is identically 0")
             if n[0] == "R2" and _early(n, e if n is root else _resolve(memo[n[1][1]], memo), X.SIGNED):
                 raise Unsolvable(EARLY)                        # its displacement's sign is open once the laws are in
         if signed_out is not None:

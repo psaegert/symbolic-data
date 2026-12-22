@@ -121,6 +121,10 @@ domain:
   start below 0 integrates on its own side.
 - A rate law whose rate is identically 0 under the draw's own solutions (its terms cancel once the intermediates are
   substituted) states nothing and is refused (`ZeroRate`). A tie of drawn leaves at some points is not refused.
+- An order-2 law whose restoring, damping or source terms cancel as drawn (q2 y' - q2 y') is redrawn, as an order-1 law
+  is. One whose restoring or damping terms cancel once the intermediates are substituted is refused (`ZeroRate`): its case
+  was read from terms that are not there, and y'' = 0 y' was solved as y = A + B e^(0 t), a constant, instead of A + B t.
+  So is one with no force left at all. A source that cancels beside other terms leaves the law's case and is kept, as for order 1.
 - A start is drawn at 0 only where the rate side has no obstacle there (a fractional power, or a lowest power other
   than 0: a pole or a root of the rate), on which the solution through the start is not unique or does not exist.
 - A balance q^p = sum of terms, with p of even numerator or denominator, has a real solution only where the sum is not

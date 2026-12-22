@@ -234,3 +234,41 @@ def test_a_draw_whose_collected_terms_contradict_its_regime_takes_their_case(kw,
     tr, e, _, _ = D.sample(np.random.default_rng([77, i]), n_names=24, **kw)
     laws = [n for n in D._law_nodes(tr) if n[0] == "R2" and "v" in D.plan2(n[3])["G"] and "u" in D.plan2(n[3])["G"]]
     assert laws and all(D.plan2(n[3])["case"] == "damped" and n[3]["regime"] == "complex" for n in laws)
+
+
+# ---------------------------------------------------------------- terms that cancel
+@pytest.mark.parametrize("dep", ["u", "v", "src"])
+def test_a_force_law_whose_terms_of_one_kind_cancel_is_refused(dep):
+    """y'' = -q2 y - q6 y' + q7 with one more pair of terms: q8 y - q8 y (or y', or a source) leaves no such term, which
+    the solver must not take for a restoring force, a damping or a source. Refused, as an order-1 law is; a pair that
+    does not cancel solves."""
+    rest = [t for t in [("u", _T(-1, (2, 1))), ("v", _T(-1, (6, 1))), ("src", _T(1, (7, 1)))] if t[0] != dep]
+    D.ex(_law(rest + [(dep, _T(1, (8, 1))), (dep, _T(-1, (9, 1)))]))
+    with pytest.raises(D.Unsolvable, match="terms of equal exponents cancel"):
+        D.ex(_law(rest + [(dep, _T(1, (8, 1))), (dep, _T(-1, (8, 1)))]))
+
+
+def _same(a, b):
+    """q_a = q_b, a law for q_a that makes the two quantities one."""
+    return ("BAL", _q(a), "subject", [_T(-1, (a, 1)), _T(1, (b, 1))])
+
+
+@pytest.mark.parametrize("dep,refused", [("u", True), ("v", True), ("src", False)])
+def test_a_force_law_whose_terms_cancel_once_the_laws_are_in_is_refused(dep, refused):
+    """The pair q8 - q9 with q8 = q9 from another law: a restoring force or a damping that is 0 is refused (ZeroRate). A
+    source that is 0 leaves the oscillation about r, and is kept, as a group of an order-1 law that vanishes beside
+    others is."""
+    rest = [t for t in [("u", _T(-1, (2, 1))), ("v", _T(-1, (6, 1))), ("src", _T(1, (7, 1)))] if t[0] != dep]
+    tr = ("SUB", _law(rest + [(dep, _T(1, (8, 1))), (dep, _T(-1, (9, 1)))]), [(8, _same(8, 9))])
+    if refused:
+        with pytest.raises(D.ZeroRate):
+            D.execute(tr)
+    else:
+        e = D.execute(tr)
+        assert not {8, 9} & X.symbols(e)
+
+
+def test_a_force_that_is_zero_altogether_is_refused():
+    """y'' = q8 - q9 with q8 = q9: no force at all, refused as an order-1 law whose rate is 0."""
+    with pytest.raises(D.ZeroRate):
+        D.execute(("SUB", _law([("src", _T(1, (8, 1))), ("src", _T(-1, (9, 1)))]), [(8, _same(8, 9))]))
