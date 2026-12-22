@@ -29,10 +29,11 @@ BOXES = 4
 # A support-size sequence that crosses the 32-row probe size, so chunks mix probe sizes.
 SIZES = (40, 10, 10, 700, 31, 32, 5, 64, 1, 33, 512, 16, 2, 100)
 
-# sha256 (first 16 hex digits) of 40 problems (8 of them placeholders) drawn by a source WITHOUT batch_trials on the
-# test catalog, and the generator's next draw afterwards; captured on 991ee78, before trial batches existed, so the
-# default path is pinned byte-identical through the source's trial loop.
-GOLDEN_SOURCE = ("0f6b1d6bbda76d60", 0.9201762582872675)
+# sha256 (first 16 hex digits) of the inputs and the expressions of 40 problems (8 of them placeholders) drawn by a
+# source WITHOUT batch_trials on the test catalog, and the generator's next draw afterwards; captured on 991ee78, before
+# trial batches existed, so what the default path draws is pinned through the source's trial loop. The values of y are
+# not pinned: the last digits of acosh and asinh depend on the version of the C math library.
+GOLDEN_SOURCE = ("dcf44945c17bc455", 0.9201762582872675)
 
 
 @pytest.fixture(scope="module")
@@ -326,5 +327,5 @@ def test_without_batch_trials_the_source_stream_is_unchanged(engine) -> None:
     it = iter(source)
     for _ in range(40):
         p = next(it)
-        h.update(b"P" if p.is_placeholder else p.x_support.tobytes() + p.y_support.tobytes())
+        h.update(b"P" if p.is_placeholder else p.x_support.tobytes() + " ".join(p.expression).encode())
     assert (h.hexdigest()[:16], rng.random()) == GOLDEN_SOURCE
