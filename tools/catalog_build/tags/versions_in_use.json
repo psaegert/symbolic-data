@@ -1,28 +1,52 @@
 {
- "about": "The latest version of each catalog that is published on the Hugging Face assets repositories or was read by a frozen-draw render (2026-11-26/27). A catalog whose problems change gets a version above both (paths.VERSIONS); tests/test_as_written.py checks every catalog against this table.",
+ "about": "The latest version of each catalog that is published on the Hugging Face assets repositories or was read by a frozen-draw render (versions_in_use.py writes it from their manifests; as of 2026-12-23). A catalog whose problems change gets a version above both (paths.VERSIONS); tests/test_as_written.py checks every catalog against this table.",
  "catalogs": {
   "ai-descartes": {
    "published": 1,
    "rendered": null
   },
-  "ai-feynman-2-0-modular-equations": {
-   "published": null,
+  "ai-descartes-real-data": {
+   "published": 1,
    "rendered": 1
+  },
+  "ai-feynman-2-0-modular-equations": {
+   "published": 2,
+   "rendered": 2
   },
   "ai-feynman-database-100-main-equations": {
-   "published": null,
-   "rendered": 1
+   "published": 2,
+   "rendered": 2
   },
   "ai-hilbert-problem-set": {
-   "published": null,
+   "published": 2,
+   "rendered": 2
+  },
+  "ai-hilbert-real-data": {
+   "published": 1,
    "rendered": 1
   },
   "bench-nv25": {
    "published": 1,
    "rendered": null
   },
+  "black-hole-spiral-plane": {
+   "published": 1,
+   "rendered": 1
+  },
+  "bms-real-data": {
+   "published": 1,
+   "rendered": 1
+  },
+  "bms-rossler": {
+   "published": 1,
+   "rendered": 1
+  },
   "bms-synthetic-prior-expression-and-bessel-functions": {
-   "published": null,
+   "published": 2,
+   "rendered": 2
+  },
+  "bms-synthetic-prior-expression-and-bessel-functions-points": {
+   "published": 1,
    "rendered": 1
   },
   "breiman-i": {
@@ -30,11 +54,23 @@
    "rendered": 1
   },
   "chen-luo-jiang-block-building-test-cases": {
-   "published": null,
+   "published": 2,
+   "rendered": 2
+  },
+  "coevolved-fitness-predictors-test-problems-points": {
+   "published": 1,
    "rendered": 1
   },
   "constant": {
-   "published": 1,
+   "published": 2,
+   "rendered": 2
+  },
+  "cp3-bench": {
+   "published": 2,
+   "rendered": 2
+  },
+  "cp3-bench-standard-tuning-datasets-points": {
+   "published": 2,
    "rendered": 2
   },
   "cp3-blackbox": {
@@ -46,191 +82,319 @@
    "rendered": null
   },
   "cvgp-trigonometric-control-variable-datasets": {
-   "published": null,
-   "rendered": 1
+   "published": 2,
+   "rendered": 2
   },
   "ddrsr-simple-test-and-complex-test": {
-   "published": null,
-   "rendered": 1
+   "published": 2,
+   "rendered": 2
   },
   "decomposable-nsr-synthetic-e1-e13": {
-   "published": null,
-   "rendered": 1
+   "published": 2,
+   "rendered": 2
   },
   "dgsr-additional-feynman": {
-   "published": null,
-   "rendered": 1
+   "published": 2,
+   "rendered": 2
   },
   "dgsr-feynman-d-2-d-5-subsets": {
-   "published": null,
-   "rendered": 1
+   "published": 2,
+   "rendered": 2
   },
   "dgsr-synthetic-d-12": {
-   "published": null,
+   "published": 2,
+   "rendered": 2
+  },
+  "dimensionless-learning": {
+   "published": 1,
+   "rendered": 1
+  },
+  "dow-chemical-evostar-2010": {
+   "published": 1,
+   "rendered": 1
+  },
+  "dow-distillation-tower": {
+   "published": 1,
+   "rendered": 1
+  },
+  "dow-emulator": {
+   "published": 1,
+   "rendered": 1
+  },
+  "drsr-debcat": {
+   "published": 1,
    "rendered": 1
   },
   "dso-benchmark-registry": {
-   "published": null,
+   "published": 2,
+   "rendered": 2
+  },
+  "dso-benchmark-registry-points": {
+   "published": 1,
    "rendered": 1
   },
   "e2e-in-domain-synthetic-validation-set": {
-   "published": null,
-   "rendered": 1
+   "published": 2,
+   "rendered": 2
   },
   "eql-cart-pendulum": {
-   "published": null,
+   "published": 2,
+   "rendered": 2
+  },
+  "eql-double-pendulum": {
+   "published": 1,
    "rendered": 1
   },
   "eql-formulas-f-1-f-4-and-division-formula": {
-   "published": null,
-   "rendered": 1
+   "published": 2,
+   "rendered": 2
   },
   "eql-pendulum-vector-field": {
-   "published": null,
-   "rendered": 1
+   "published": 2,
+   "rendered": 2
   },
   "eql-robotic-arm-forward-kinematics": {
-   "published": null,
-   "rendered": 1
+   "published": 2,
+   "rendered": 2
   },
   "erbench-densities": {
-   "published": 1,
-   "rendered": 2
-  },
-  "erbench-eponymous": {
-   "published": 1,
+   "published": 3,
    "rendered": 3
   },
+  "erbench-eponymous": {
+   "published": 4,
+   "rendered": 4
+  },
   "erbench-oeis": {
-   "published": 1,
-   "rendered": 2
+   "published": 3,
+   "rendered": 3
   },
   "erbench-phybench": {
-   "published": 1,
-   "rendered": 2
+   "published": 3,
+   "rendered": 3
   },
   "erbench-public-legacy-formulas": {
-   "published": null,
-   "rendered": 1
-  },
-  "erbench-syneq": {
-   "published": 1,
+   "published": 2,
    "rendered": 2
   },
+  "erbench-syneq": {
+   "published": 3,
+   "rendered": 3
+  },
   "errless-synthetic-posterior-set": {
-   "published": null,
+   "published": 2,
+   "rendered": 2
+  },
+  "esr-cosmology": {
+   "published": 1,
    "rendered": 1
   },
   "esr-cosmology-datasets": {
-   "published": null,
+   "published": 2,
+   "rendered": 2
+  },
+  "evogp-uci": {
+   "published": 1,
    "rendered": 1
   },
   "evomo-sr-random-expression-datasets-p1-p4": {
-   "published": null,
+   "published": 1,
+   "rendered": 1
+  },
+  "falling-balls": {
+   "published": 1,
    "rendered": 1
   },
   "fastsrb": {
-   "published": 2,
-   "rendered": 3
+   "published": 4,
+   "rendered": 4
   },
   "feynman": {
-   "published": 1,
-   "rendered": 2
+   "published": 3,
+   "rendered": 3
   },
   "feynman-bonus": {
+   "published": 3,
+   "rendered": 3
+  },
+  "ffx-cmos-ota": {
    "published": 1,
-   "rendered": 2
+   "rendered": 1
+  },
+  "ffx-high-dimensional-circuits": {
+   "published": 1,
+   "rendered": 1
   },
   "first-principles": {
    "published": 1,
    "rendered": null
   },
   "friedman-functions": {
-   "published": null,
-   "rendered": 1
+   "published": 2,
+   "rendered": 2
   },
   "friedman-random-function-generator-instances": {
-   "published": null,
+   "published": 2,
+   "rendered": 2
+  },
+  "gecco-2013-2017-real": {
+   "published": 1,
+   "rendered": 1
+  },
+  "gecco-2013-2017-real-restricted": {
+   "published": 1,
+   "rendered": 1
+  },
+  "gecco-2013-2017-real-share-alike": {
+   "published": 1,
+   "rendered": 1
+  },
+  "gecco-2022-covid-ny": {
+   "published": 1,
+   "rendered": 1
+  },
+  "gecco-2022-exact-rediscovery": {
+   "published": 1,
+   "rendered": 1
+  },
+  "gecco-2022-extrapolation": {
+   "published": 1,
+   "rendered": 1
+  },
+  "gecco-2022-feature-selection": {
+   "published": 1,
+   "rendered": 1
+  },
+  "gecco-2022-local-optima": {
+   "published": 1,
+   "rendered": 1
+  },
+  "gecco-2022-noise": {
+   "published": 1,
+   "rendered": 1
+  },
+  "gecco-2023-performance": {
+   "published": 1,
    "rendered": 1
   },
   "geobench": {
-   "published": null,
-   "rendered": 1
+   "published": 2,
+   "rendered": 2
   },
   "gfn-sr-noisy-near-twin-set": {
-   "published": null,
-   "rendered": 1
+   "published": 2,
+   "rendered": 2
   },
   "gp-benchmarks-sr-table": {
-   "published": null,
+   "published": 2,
+   "rendered": 2
+  },
+  "gp-benchmarks-sr-table-points": {
+   "published": 1,
+   "rendered": 1
+  },
+  "gp-gomea-real-world": {
+   "published": 1,
+   "rendered": 1
+  },
+  "gp-gomea-real-world-restricted": {
+   "published": 1,
+   "rendered": 1
+  },
+  "gplearn-diabetes": {
+   "published": 1,
    "rendered": 1
   },
   "gplearn-documentation-examples": {
-   "published": null,
+   "published": 1,
    "rendered": 1
   },
   "gpu-lm-inner-constant-recovery-problems": {
-   "published": null,
+   "published": 1,
    "rendered": 1
   },
   "grammarvae": {
    "published": 1,
    "rendered": null
   },
-  "gsr-symset": {
-   "published": null,
+  "grammarvae-points": {
+   "published": 1,
    "rendered": 1
+  },
+  "gsgp-real-world": {
+   "published": 1,
+   "rendered": 1
+  },
+  "gsr-symset": {
+   "published": 2,
+   "rendered": 2
   },
   "hep-llm-sr-angular-distribution-problems": {
-   "published": null,
-   "rendered": 1
+   "published": 2,
+   "rendered": 2
   },
   "heuristiclab-physics-instances": {
-   "published": null,
+   "published": 2,
+   "rendered": 2
+  },
+  "heuristiclab-real-world": {
+   "published": 1,
    "rendered": 1
   },
   "heuristiclab-regression-instance-providers": {
-   "published": null,
+   "published": 2,
+   "rendered": 2
+  },
+  "heuristiclab-regression-instance-providers-points": {
+   "published": 1,
+   "rendered": 1
+  },
+  "hierbosss-single-atom": {
+   "published": 1,
    "rendered": 1
   },
   "hierbosss-single-atom-catalysis-and-synthetic-polynomial": {
-   "published": null,
+   "published": 2,
+   "rendered": 2
+  },
+  "ideasearch-pdf": {
+   "published": 1,
    "rendered": 1
   },
   "jin": {
-   "published": 1,
+   "published": 2,
    "rendered": 2
   },
   "kan-feynman-no-units-subset": {
-   "published": null,
-   "rendered": 1
+   "published": 2,
+   "rendered": 2
   },
   "kan-toy-functions": {
-   "published": null,
-   "rendered": 1
+   "published": 2,
+   "rendered": 2
   },
   "keijzer": {
-   "published": 1,
-   "rendered": 2
+   "published": 3,
+   "rendered": 3
   },
   "keijzer-points": {
-   "published": null,
-   "rendered": 1
-  },
-  "kim-et-al-eql-benchmark-functions": {
-   "published": null,
-   "rendered": 1
-  },
-  "knowledge-integration-newtonian-cases": {
-   "published": null,
-   "rendered": 1
-  },
-  "korns": {
-   "published": 1,
+   "published": 2,
    "rendered": 2
   },
+  "kim-et-al-eql-benchmark-functions": {
+   "published": 2,
+   "rendered": 2
+  },
+  "knowledge-integration-newtonian-cases": {
+   "published": 2,
+   "rendered": 2
+  },
+  "korns": {
+   "published": 3,
+   "rendered": 3
+  },
   "koza": {
-   "published": 1,
+   "published": 2,
    "rendered": 2
   },
   "lample-charton-v23": {
@@ -238,35 +402,83 @@
    "rendered": null
   },
   "lample-charton-v24": {
-   "published": 1,
+   "published": 3,
    "rendered": null
   },
   "lample-charton-v24-bench": {
-   "published": 1,
+   "published": 3,
    "rendered": null
   },
-  "lasr-noisy-feynman-with-distractors": {
-   "published": null,
+  "langlaw-perovskites": {
+   "published": 1,
    "rendered": 1
+  },
+  "langlaw-perovskites-restricted": {
+   "published": 1,
+   "rendered": 1
+  },
+  "lasr-bigbench": {
+   "published": 1,
+   "rendered": 1
+  },
+  "lasr-noisy-feynman-with-distractors": {
+   "published": 2,
+   "rendered": 2
   },
   "lasr-synthetic-equations": {
-   "published": null,
-   "rendered": 1
+   "published": 2,
+   "rendered": 2
   },
   "livermore": {
-   "published": 1,
+   "published": 2,
    "rendered": 2
   },
   "livermore2": {
-   "published": 1,
+   "published": 2,
    "rendered": 2
   },
   "llm-lex-random-mathematica-functions": {
-   "published": null,
+   "published": 2,
+   "rendered": 2
+  },
+  "llm-lex-random-mathematica-functions-points": {
+   "published": 1,
+   "rendered": 1
+  },
+  "llm-pysr-battery": {
+   "published": 1,
+   "rendered": 1
+  },
+  "llm-sr-bactgrow": {
+   "published": 1,
+   "rendered": 1
+  },
+  "llm-sr-oscillators": {
+   "published": 1,
+   "rendered": 1
+  },
+  "llm-sr-stress-strain": {
+   "published": 1,
+   "rendered": 1
+  },
+  "llm-srbench": {
+   "published": 1,
+   "rendered": 1
+  },
+  "materials-laws-multi-agent": {
+   "published": 1,
+   "rendered": 1
+  },
+  "mcdermott-predictive-modelling": {
+   "published": 1,
+   "rendered": 1
+  },
+  "mcdermott-predictive-modelling-restricted": {
+   "published": 1,
    "rendered": 1
   },
   "meier": {
-   "published": 1,
+   "published": 2,
    "rendered": 2
   },
   "multi-view-sr-synthetic-benchmarks": {
@@ -274,56 +486,96 @@
    "rendered": 1
   },
   "neat": {
-   "published": 1,
+   "published": 2,
    "rendered": 2
+  },
+  "neat-points": {
+   "published": 1,
+   "rendered": 1
   },
   "newtonbench": {
    "published": null,
    "rendered": 1
   },
   "nguyen": {
-   "published": 1,
+   "published": 2,
    "rendered": 2
+  },
+  "nguyen-c-points": {
+   "published": 1,
+   "rendered": 1
+  },
+  "nikuradse": {
+   "published": 1,
+   "rendered": 1
   },
   "nonic": {
    "published": 1,
    "rendered": null
   },
-  "nsrwh-only-five-variables-nc": {
-   "published": null,
+  "nonic-points": {
+   "published": 1,
    "rendered": 1
+  },
+  "nsrwh-only-five-variables-nc": {
+   "published": 2,
+   "rendered": 2
   },
   "nsrwh-only-five-variables-wc": {
-   "published": null,
-   "rendered": 1
+   "published": 2,
+   "rendered": 2
   },
   "nsrwh-train-nc": {
-   "published": null,
-   "rendered": 1
+   "published": 2,
+   "rendered": 2
   },
   "nsrwh-train-wc": {
-   "published": null,
+   "published": 2,
+   "rendered": 2
+  },
+  "nuclear-misr": {
+   "published": 1,
+   "rendered": 1
+  },
+  "nuclear-misr-restricted": {
+   "published": 1,
    "rendered": 1
   },
   "occamnet-analytic-and-non-analytic-suites": {
    "published": null,
    "rendered": 1
   },
+  "oxygen-ion-conductors": {
+   "published": 1,
+   "rendered": 1
+  },
   "pagie": {
    "published": 1,
    "rendered": null
   },
+  "pagie-points": {
+   "published": 1,
+   "rendered": 1
+  },
   "phye2e-llm-generated-synthetic-formulas": {
-   "published": null,
+   "published": 2,
+   "rendered": 2
+  },
+  "phye2e-space-physics": {
+   "published": 2,
+   "rendered": 2
+  },
+  "phye2e-space-physics-restricted": {
+   "published": 1,
    "rendered": 1
   },
   "physo-astro": {
-   "published": 1,
-   "rendered": 2
+   "published": 3,
+   "rendered": 3
   },
   "physo-astrophysical-case-studies": {
-   "published": null,
-   "rendered": 1
+   "published": 2,
+   "rendered": 2
   },
   "physo-class": {
    "published": 1,
@@ -334,63 +586,143 @@
    "rendered": null
   },
   "poly": {
-   "published": 1,
-   "rendered": 2
+   "published": 3,
+   "rendered": 3
   },
   "pse-high-dimensional-distractor-set": {
-   "published": null,
+   "published": 2,
+   "rendered": 2
+  },
+  "pysr-empiricalbench": {
+   "published": 1,
    "rendered": 1
   },
   "pysr-empiricalbench-formulas": {
-   "published": null,
-   "rendered": 1
+   "published": 2,
+   "rendered": 2
   },
   "r-rationals": {
    "published": 1,
    "rendered": null
   },
-  "reproduction-bias-not-included-test-sets": {
-   "published": null,
+  "r-rationals-points": {
+   "published": 1,
    "rendered": 1
+  },
+  "reproduction-bias-not-included-test-sets": {
+   "published": 2,
+   "rendered": 2
   },
   "rils-rols-random-instances": {
-   "published": null,
-   "rendered": 1
+   "published": 2,
+   "rendered": 2
   },
   "rsrm-constant-optimization-benchmark": {
-   "published": null,
+   "published": 2,
+   "rendered": 2
+  },
+  "rsrm-gaussian-cdf-extrapolation-test-points": {
+   "published": 1,
+   "rendered": 1
+  },
+  "scilaws-real": {
+   "published": 1,
+   "rendered": 1
+  },
+  "scilaws-real-restricted": {
+   "published": 1,
+   "rendered": 1
+  },
+  "scilaws-real-share-alike": {
+   "published": 1,
    "rendered": 1
   },
   "scimed-settling-sphere-configurations": {
-   "published": null,
-   "rendered": 1
+   "published": 2,
+   "rendered": 2
   },
   "scrbenchmark": {
    "published": 2,
    "rendered": 2
   },
-  "shape-constrained-sr-synthetic": {
-   "published": null,
+  "shadow-economies": {
+   "published": 1,
    "rendered": 1
+  },
+  "shape-constrained-real-world": {
+   "published": 1,
+   "rendered": 1
+  },
+  "shape-constrained-real-world-restricted": {
+   "published": 1,
+   "rendered": 1
+  },
+  "shape-constrained-sr-synthetic": {
+   "published": 2,
+   "rendered": 2
   },
   "sine": {
    "published": 1,
    "rendered": null
   },
-  "soose-fc": {
+  "sine-points": {
    "published": 1,
+   "rendered": 1
+  },
+  "sisso-octet-binaries": {
+   "published": 1,
+   "rendered": 1
+  },
+  "soose-fc": {
+   "published": 2,
    "rendered": 2
   },
   "soose-nc": {
-   "published": 1,
+   "published": 2,
    "rendered": 2
   },
   "soose-wc": {
-   "published": 1,
+   "published": 2,
    "rendered": 2
   },
+  "sparc-radial-acceleration": {
+   "published": 1,
+   "rendered": 1
+  },
   "spl-noise-data-scarcity-grid": {
-   "published": null,
+   "published": 1,
+   "rendered": 1
+  },
+  "sr-dynamical-systems": {
+   "published": 1,
+   "rendered": 1
+  },
+  "srbench-2.0-blackbox": {
+   "published": 1,
+   "rendered": 1
+  },
+  "srbench-2.0-blackbox-restricted": {
+   "published": 1,
+   "rendered": 1
+  },
+  "srbench-2.0-first-principles": {
+   "published": 1,
+   "rendered": 1
+  },
+  "srbench-2.0-first-principles-restricted": {
+   "published": 1,
+   "rendered": 1
+  },
+  "srbench-2021-blackbox": {
+   "published": 1,
+   "rendered": 1
+  },
+  "srbench-2021-blackbox-restricted": {
+   "published": 1,
+   "rendered": 1
+  },
+  "srbench-2021-strogatz": {
+   "published": 1,
    "rendered": 1
   },
   "srbench2-blackbox": {
@@ -401,49 +733,77 @@
    "published": 3,
    "rendered": 3
   },
+  "superconductor-tc": {
+   "published": 1,
+   "rendered": 1
+  },
   "surfacebench-explicit-surfaces": {
    "published": null,
    "rendered": 1
   },
   "sym-q-ai-feynman-with-drift-terms": {
-   "published": null,
-   "rendered": 1
+   "published": 2,
+   "rendered": 2
   },
   "symantic-synthetic-set": {
-   "published": null,
+   "published": 2,
+   "rendered": 2
+  },
+  "symbolfit-lhc-spectra": {
+   "published": 1,
    "rendered": 1
   },
   "symbolicgpt-bivariate-set": {
-   "published": null,
-   "rendered": 1
+   "published": 2,
+   "rendered": 2
   },
   "symbolicgpt-test-sets": {
-   "published": null,
-   "rendered": 1
+   "published": 2,
+   "rendered": 2
   },
   "symbolicregression-com-toy-test-suite-1": {
-   "published": null,
+   "published": 1,
    "rendered": 1
   },
   "symformer-in-domain-synthetic-evaluation": {
-   "published": null,
-   "rendered": 1
+   "published": 2,
+   "rendered": 2
   },
   "symtree-benchmark-functions": {
-   "published": null,
+   "published": 2,
+   "rendered": 2
+  },
+  "tisr-air-density": {
+   "published": 1,
+   "rendered": 1
+  },
+  "torchsisso-specific-energy": {
+   "published": 1,
    "rendered": 1
   },
   "torchsisso-synthetic-expressions": {
-   "published": null,
-   "rendered": 1
+   "published": 2,
+   "rendered": 2
   },
   "v23-val": {
    "published": 1,
    "rendered": null
   },
   "vladislavleva": {
-   "published": 1,
+   "published": 2,
    "rendered": 2
+  },
+  "vladislavleva-points": {
+   "published": 1,
+   "rendered": 1
+  },
+  "white-2013-proposed": {
+   "published": 1,
+   "rendered": 1
+  },
+  "white-et-al-2013-proposed-sr-set-points": {
+   "published": 1,
+   "rendered": 1
   }
  }
 }

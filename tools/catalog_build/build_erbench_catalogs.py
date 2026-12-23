@@ -33,6 +33,8 @@ import as_written as A  # noqa: E402  the authors' formula with 1:1 renames
 import formula_gate  # noqa: E402  the numeric check that each prepared formula computes its raw formula
 import freeze as F  # noqa: E402  the 1,024-problem subsamples
 import paths  # noqa: E402  the curated inputs
+from versions_in_use import check_version  # noqa: E402  changed problems need a version not in use
+
 CATALOGS = {"erbench-syneq": "assets/catalogs", "erbench-phybench": "assets/catalogs",
             "erbench-densities": "assets/catalogs", "erbench-eponymous": "assets_sa/catalogs",
             "erbench-oeis": "assets_sa/catalogs"}
@@ -146,11 +148,7 @@ def main() -> None:
         # the version paths.VERSIONS names: one above the latest published or used one once the problems change
         doc["metadata"]["version"] = max(doc["metadata"]["version"], paths.version_of(catalog))
         if target.exists():
-            current = yaml.safe_load(target.read_text())
-            if current["expressions"] != doc["expressions"] and doc["metadata"]["version"] <= int(current["metadata"]["version"]) \
-                    and doc["metadata"]["version"] <= paths.used_version(catalog):
-                raise SystemExit(f"{catalog}: the problems changed; paths.VERSIONS must name a version above "
-                                 f"{paths.used_version(catalog)}, the latest published or used one")
+            check_version(catalog, paths.load_yaml(target)["expressions"], doc["expressions"])
         target.write_text(yaml.safe_dump(paths.public(doc), sort_keys=False, allow_unicode=True, width=120))
         rec = {"formulas": len(yaml.safe_load(text)["expressions"]), "problems": len(doc["expressions"]),
                "with_dummy": sum(e["meta"]["dummies"] for e in doc["expressions"].values()),

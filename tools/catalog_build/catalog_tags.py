@@ -43,6 +43,8 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import paths  # noqa: E402  the curated inputs
 import problem_types  # noqa: E402  the four problem types
+#: What ``apply`` writes into an entry. It describes a problem and does not define it, so the builders compare without it.
+ENTRY_TAGS = ("subset", "subset_detail", "problem_type")
 TAGS = ("extrapolation", "several tests", "no test split", "fit only", "generator in-distribution", "dummy inputs",
         "integer inputs", "fixed points", "noisy data", "outliers", "srbf-modified")
 # per-problem flags for filtering, written as ``problem_flags`` {flag: [ids]} into the catalog's

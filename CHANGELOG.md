@@ -35,6 +35,10 @@ All notable changes to `symbolic-data` are documented here. The format follows
   problems of the first draw do not meet. `nsrwh-train-nc`, `nsrwh-only-five-variables-wc` and
   `reproduction-bias-not-included-test-sets` therefore get the `srbf-modified` tag and the `*` after their name.
 - A formula that finds no valid point in its authors' test region stops the build, unless it is listed as having none.
+- **`build_formula_catalogs.py` and `build_erbench_catalogs.py` stop where a catalog's problems change under a version in
+  use**, one that is published or that frozen draws were rendered from. `tools/catalog_build/versions_in_use.py` writes the
+  table of versions in use from the manifests of the asset repositories and of the renders, and `--check` stops where the
+  table is behind them.
 
 ### Added
 
