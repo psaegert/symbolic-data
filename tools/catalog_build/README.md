@@ -12,7 +12,8 @@ own generator, and the release catalogs' corrections. Run them from the reposito
    per formula and alpha) and the frozen SynEq/OEIS subsamples; rebuilt from the published version 1 (`--base`).
 3. `python tools/catalog_build/build_formula_catalogs.py [--only <set tags>]` — one catalog per collected formula set,
    and `--family-points` for the release catalogs' companion `-points` catalogs. Writes into `assets/catalogs` and a
-   `build_formula_report.json` (what was built, skipped, and why).
+   `build_formula_report.json` (what was built, skipped, and why). The limits on y that NSRwH and Reproduction-bias
+   draw their points under are in `y_limits.py`.
 4. `python tools/build_srsd_dummy.py` — srsd-dummy on FastSRB's corrected laws with SRSD's published dummy columns, and
    with SRSD's own law where its data differ from FastSRB's (`LAW_FIXES`: III.9.52). `--verify` checks every formula
    against all rows SRSD publishes.

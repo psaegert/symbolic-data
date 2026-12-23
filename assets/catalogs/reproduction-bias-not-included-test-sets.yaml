@@ -1,11 +1,13 @@
 metadata:
   name: reproduction-bias-not-included-test-sets
-  version: 2
+  display_name: "reproduction-bias-not-included-test-sets*"
+  version: 3
   benchmark: "reproduction-bias-not-included-test-sets"
-  tags: {"tags": []}
+  tags: {"tags": ["srbf-modified"]}
   license: "MIT (Shun-0922/Mem-Bias-NSR; Sato & Sato 2025, arXiv:2505.22081)"
   citation: {"paper": {"short": "Sato & Sato 2025", "title": "Can Test-time Computation Mitigate Reproduction Bias in Neural Symbolic Regression?", "venue": "arXiv preprint arXiv:2505.22081", "url": "https://arxiv.org/abs/2505.22081"}, "data": {"short": "GitHub Shun-0922/Mem-Bias-NSR@7a153ec", "title": "Mem-Bias-NSR not_included.json + baseline.json (MIT)", "url": "https://github.com/Shun-0922/Mem-Bias-NSR/tree/7a153ec94f59caffbd9404094a2e1eab58aa0c2e/test_datasets/original_datasets"}}
-  srbf_changes: []
+  srbf_changes: [{"kind": "changed", "problems": 26, "text": "srbf computes y in double precision. The authors compute the points to fit and to test in half precision, which loses further points, for example where a value on the way to y exceeds 65504: in srbf's first draw this concerns 24 of the 300 expressions among the 512 points to fit, 25 among the 512 to test, and 26 in all."}, {"kind": "changed", "problems": 4, "text": "The authors draw an expression's input ranges again unless more than 1,000 of 5,000 points are valid, and leave the expression out after five tries. srbf draws them again only where 102,400 points hold fewer than 512 valid ones, at most 100 times. In srbf's first draw 4 of the 300 expressions have ranges that the authors would draw again."}]
+  srbf_notes: ["Follows the defining publication: points with |y| >= 65504 are drawn again, to fit and to test, as in the authors' code (data.py, MAX_NUM)."]
   problem_flags: {"trivial": ["not_included-033", "not_included-070", "baseline-013", "baseline-069", "baseline-087", "baseline-090", "baseline-103", "baseline-110"]}
   problem_types: {"synthetic": 300}
   description: Reproduction-bias 'not included' test sets
@@ -140,6 +142,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(-2.187*tan(-5.433*v1 + v3 + cos(v2 - 1.11270056282437*exp(0.059*v1)) + 7.841)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-001:
@@ -220,6 +226,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(v1 + v2 + sin(tan(exp(sin(v1))))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-002:
@@ -332,6 +342,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(cos(v3 + sin(v1 - v2)) + tan(v1 + 6.974)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-003:
@@ -412,6 +426,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(tan(v1 + v2) + tan(v1 - sin(v1))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-004:
@@ -524,6 +542,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(tan(0.051*v1 + v2 + tan(v3 - sin(v2)) - 5.430971) + 9.821) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-005:
@@ -604,6 +626,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(exp(-v1 + v2 + cos(0.075*v1 + tan(v1)))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-006:
@@ -716,6 +742,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(exp(v3) + cos(v1 + tan(v2 + v3))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-007:
@@ -828,6 +858,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(-0.076*sin(-v1 - v2 + sin(v3) + tan(v1) + 1.076)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-008:
@@ -908,6 +942,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(exp(-v2 + cos(0.357*v1)) + sin(v1)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-009:
@@ -988,6 +1026,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(-sin(exp(v1) - sin(v1 - v2))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-010:
@@ -1100,6 +1142,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(v1 + tan(v1) + tan(v3 + exp(v2))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-011:
@@ -1212,6 +1258,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(2.777*v1 + v3 + tan(v2 + 2.71460977460786*exp(v1 + v2)) - 3.568) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-012:
@@ -1324,6 +1374,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(v1 - cos(1.883*v1 - v2 + v3 + sin(v3)) + 3.841) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-013:
@@ -1404,8 +1458,13 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(exp(v1 - v2 + exp(v1)) + sin(v1)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.0001
+      low_validity: true
   not_included-014:
     subset: "reproduction-bias-not-included-test-sets"
     problem_type: "synthetic"
@@ -1452,8 +1511,12 @@ expressions:
       vars:
         v1:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
+    row_constraints:
+    - abs(exp(tan(9.80605448984741*exp(v1))) + 1.293*cos(v1) + 12.485495) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
-      finite_fraction: 0.9998
+      finite_fraction: 0.9708
   not_included-015:
     subset: "reproduction-bias-not-included-test-sets"
     problem_type: "synthetic"
@@ -1500,6 +1563,10 @@ expressions:
       vars:
         v1:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
+    row_constraints:
+    - abs(tan(v1 + cos(v1 - 1.1662370209674*exp(v1)))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-016:
@@ -1644,6 +1711,10 @@ expressions:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
         v4:
           expr: lo_v4 + (1 + w_v4 * (9 - lo_v4)) * t_v4
+    row_constraints:
+    - abs(-v1 + 0.189*v2 + cos(v1 + 0.616) + 0.375*tan(v3 + v4) - 1.716309) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-017:
@@ -1724,6 +1795,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(v1 - 4.69464667951715*exp(v1) + 1.643*cos(cos(cos(0.125*v2) + 7.098)) + 1.43) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-018:
@@ -1836,6 +1911,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(v1 + v2 + v3 + cos(v2) + cos(4.596*v3)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-019:
@@ -1916,6 +1995,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(v2 + tan(sin(0.109*exp(tan(v1)))) - 3.083) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 0.9995
   not_included-020:
@@ -1996,6 +2079,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(v1 - cos(v2 - sin(v2) + cos(v1))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-021:
@@ -2076,8 +2163,12 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(exp(tan(tan(0.341*v1 + 2.071*cos(tan(v2))) + 0.826))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
-      finite_fraction: 0.9999
+      finite_fraction: 0.9868
   not_included-022:
     subset: "reproduction-bias-not-included-test-sets"
     problem_type: "synthetic"
@@ -2156,6 +2247,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(cos(1.088*tan(v1) + tan(v2 + sin(v2)))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-023:
@@ -2268,6 +2363,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(v3 + sin(v1 - 2.779) - cos(v1 + v2 + 2.255*v3 + 0.0723820586759754) + 3.068) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-024:
@@ -2380,6 +2479,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(v2 - v3 + exp(cos(v1)) + cos(v2)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-025:
@@ -2524,6 +2627,10 @@ expressions:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
         v4:
           expr: lo_v4 + (1 + w_v4 * (9 - lo_v4)) * t_v4
+    row_constraints:
+    - abs(v1 + 0.096*v2 + v4 + 2.1573138865799*exp(0.481*v3) + sin(v1)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-026:
@@ -2636,8 +2743,13 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(-3.87179463012241*exp(v2 + v3 + exp(v1)) + sin(v1) + 1.26) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.0
+      low_validity: true
   not_included-027:
     subset: "reproduction-bias-not-included-test-sets"
     problem_type: "synthetic"
@@ -2716,6 +2828,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(sin(1.482*tan(v2)) + 0.637*tan(0.269*v1 + v2 - 1.980916) - 2.881) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-028:
@@ -2796,6 +2912,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(v1 + tan(cos(exp(v2) + cos(v2)))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-029:
@@ -2876,6 +2996,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(sin(sin(cos(v1 - sin(tan(v2 + 0.744)))))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-030:
@@ -2988,6 +3112,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(0.059*v1 + 0.998*cos(v3 + 4.929) - cos(cos(v1 - v2))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-031:
@@ -3100,6 +3228,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(0.071*v1 - v3 + sin(4.18706495327986*exp(v1 + sin(v2))) - 5.921848) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-032:
@@ -3180,6 +3312,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(v1 + exp(v1) - sin(sin(v1 - v2))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-033:
@@ -3260,6 +3396,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(2*v1 + cos(0.088*sin(sin(cos(v2))) - 0.149688) - 2.80876724611596) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-034:
@@ -3340,6 +3480,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(v1 + 1.98*v2 + 0.0132622183648642*exp(v1) - tan(sin(v2) - 8.063) - 7.58) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-035:
@@ -3420,6 +3564,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(-5.335*tan(-v1 + v2 + tan(v1 + 0.0653498587730457*exp(v2)) + 8.421)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-036:
@@ -3532,6 +3680,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(v3 + sin(v1) - cos(v2 + cos(v1))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-037:
@@ -3644,6 +3796,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(sin(v2 + v3 - cos(0.056*v1) + 1.081*tan(v1))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-038:
@@ -3724,6 +3880,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(v2 + 1.08934187034868*sin(v1 + 0.25*pi) + tan(v1)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-039:
@@ -3772,6 +3932,10 @@ expressions:
       vars:
         v1:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
+    row_constraints:
+    - abs(v1 + sin(cos(tan(sin(exp(v1)))))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-040:
@@ -3852,6 +4016,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(v1 + 1.08934187034868*cos(5.909*v1 + 0.25*pi) - 0.211*cos(0.515*v2 + 1.320975) - 1.984244) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-041:
@@ -3932,6 +4100,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(-1.1701606918756*exp(exp(-v2 + sin(v2) + cos(v1)))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-042:
@@ -3980,6 +4152,10 @@ expressions:
       vars:
         v1:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
+    row_constraints:
+    - abs(cos(v1 + tan(exp(exp(2*v1))) + 5.436)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 0.7671
   not_included-043:
@@ -4092,6 +4268,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(cos(tan(-6.022*v1 + v3 + tan(0.621*sin(v2 + 9.858)) + 8.895))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-044:
@@ -4172,6 +4352,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(cos(tan(v2 + exp(v1) + 5.897)) + 0.795*tan(v1 - 2.012) + 6.121) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-045:
@@ -4220,6 +4404,10 @@ expressions:
       vars:
         v1:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
+    row_constraints:
+    - abs(tan(tan(sin(3.031*v1) - cos(v1 - 9.181)) + 2.047)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-046:
@@ -4300,6 +4488,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(7.805*exp(cos(v1 + v2 - sin(v1 + v2)))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-047:
@@ -4348,6 +4540,10 @@ expressions:
       vars:
         v1:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
+    row_constraints:
+    - abs(tan(tan(0.061*cos(v1 + sin(v1)))) - 1.031) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-048:
@@ -4396,6 +4592,10 @@ expressions:
       vars:
         v1:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
+    row_constraints:
+    - abs(sin(v1) + 4.047*tan(v1) - tan(tan(v1)) + 4.784) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-049:
@@ -4508,6 +4708,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(tan(4.4336304834754*v1 + 0.225*v2 - cos(exp(1.924*v3)))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-050:
@@ -4588,8 +4792,12 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(exp(cos(v1) - 0.061*tan(v1 - v2 + 0.471))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9981
   not_included-051:
     subset: "reproduction-bias-not-included-test-sets"
     problem_type: "synthetic"
@@ -4636,6 +4844,10 @@ expressions:
       vars:
         v1:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
+    row_constraints:
+    - abs(v1 + sin(0.208*v1) + cos(v1 + cos(1.573*v1))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-052:
@@ -4716,6 +4928,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(tan(v1 + exp(sin(v2 + 2.302)) + cos(v2))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-053:
@@ -4796,8 +5012,12 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(exp(v1 + tan(v1 + v2 - sin(v2)))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
-      finite_fraction: 0.9996
+      finite_fraction: 0.9465
   not_included-054:
     subset: "reproduction-bias-not-included-test-sets"
     problem_type: "synthetic"
@@ -4876,6 +5096,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(v1 + 0.058*v2 - cos(exp(v1 + cos(v2)))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-055:
@@ -4988,6 +5212,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(-v1 + sin(v1) - sin(v3 - 3.534) - cos(v2) - 4.433) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-056:
@@ -5068,6 +5296,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(1.342*v1 - v2 - exp(exp(v1)) + sin(v1)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 0.0
       low_validity: true
@@ -5213,6 +5445,10 @@ expressions:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
         v4:
           expr: lo_v4 + (1 + w_v4 * (9 - lo_v4)) * t_v4
+    row_constraints:
+    - abs(v1 - v3 - v4 + cos(v1 + cos(v2))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-058:
@@ -5293,6 +5529,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(exp(-v1 + sin(v1) - sin(cos(v2)))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-059:
@@ -5341,6 +5581,10 @@ expressions:
       vars:
         v1:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
+    row_constraints:
+    - abs(v1 + tan(sin(exp(tan(0.814*v1))))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 0.9993
   not_included-060:
@@ -5421,6 +5665,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(exp(0.0703739421316119*exp(v2 + cos(tan(2.777*v1)))) + 3.5) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-061:
@@ -5501,6 +5749,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(exp(v2) + sin(2*v1 + exp(v1))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-062:
@@ -5581,6 +5833,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(-v1 + exp(v2) + cos(v1 - exp(v2))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-063:
@@ -5661,6 +5917,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(0.162*cos(v1 + v2 - cos(0.637*v1) + tan(v1 + 5.81) + 0.252)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-064:
@@ -5741,6 +6001,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(7.309*cos(1.279*v2 - cos(v2 + exp(2*v1)))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-065:
@@ -5821,6 +6085,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(cos(v1 + v2 + exp(v2 + tan(2.476*v2)))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 0.9998
   not_included-066:
@@ -5901,6 +6169,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(v1 + 0.0805401065994986*exp(v2) + sin(1.559*v1) + sin(v2) + 0.131) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-067:
@@ -6013,6 +6285,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(v2 + v3 + sin(tan(sin(0.995*v1))) + 1.375) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-068:
@@ -6125,6 +6401,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(sin(v1 + cos(-v1 + 2*v2 + v3) - 8.496)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-069:
@@ -6237,6 +6517,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(v3 + tan(v1 + v2 + 0.183*v3 + cos(v1) - 0.655323)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-070:
@@ -6285,6 +6569,10 @@ expressions:
       vars:
         v1:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
+    row_constraints:
+    - abs(4.987*v1 - sin(v1 - 1.36989783411104*exp(4.937*v1 - 6.13493817078233*exp(v1))) - 1.36989783411104) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-071:
@@ -6365,6 +6653,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(exp(4.202*cos(cos(cos(v1 - v2)))) - 5.784) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-072:
@@ -6477,6 +6769,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(v3 + cos(2*v2 + v3 + sin(v1) - 7.895)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-073:
@@ -6589,6 +6885,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(-v3 + tan(v2 + exp(v1) + tan(v3 - 5.823)) - 0.661) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-074:
@@ -6669,6 +6969,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(0.062*v1 + tan(v1 - exp(exp(sin(v2)))) + 0.012214) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-075:
@@ -6813,6 +7117,10 @@ expressions:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
         v4:
           expr: lo_v4 + (1 + w_v4 * (9 - lo_v4)) * t_v4
+    row_constraints:
+    - abs(v1 + cos(v2 + v3 + v4 + tan(v2))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-076:
@@ -6925,8 +7233,12 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(v3 + exp(v1) + exp(-tan(v1 - v2))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
-      finite_fraction: 0.9996
+      finite_fraction: 0.9714
   not_included-077:
     subset: "reproduction-bias-not-included-test-sets"
     problem_type: "synthetic"
@@ -6973,6 +7285,10 @@ expressions:
       vars:
         v1:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
+    row_constraints:
+    - abs(exp(1.082*sin(tan(v1 + tan(2*v1) - 7.669)))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-078:
@@ -7117,6 +7433,10 @@ expressions:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
         v4:
           expr: lo_v4 + (1 + w_v4 * (9 - lo_v4)) * t_v4
+    row_constraints:
+    - abs(v2 + exp(3.783*exp(v3 - v4)) + cos(v1)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 0.0
       low_validity: true
@@ -7262,6 +7582,10 @@ expressions:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
         v4:
           expr: lo_v4 + (1 + w_v4 * (9 - lo_v4)) * t_v4
+    row_constraints:
+    - abs(v1 + v2 + v3 + 4.635*cos(v4) + tan(v4 + 4.376) - 2.841) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-080:
@@ -7374,6 +7698,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(0.181*cos(0.669*v2 - tan(0.554*v1) + tan(cos(v3)) + 5.198)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-081:
@@ -7422,6 +7750,10 @@ expressions:
       vars:
         v1:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
+    row_constraints:
+    - abs(tan(0.449*sin(v1) + 1.025067) - tan(-v1 + cos(0.428*v1 - 2.722936) + 8.369)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-082:
@@ -7470,6 +7802,10 @@ expressions:
       vars:
         v1:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
+    row_constraints:
+    - abs(v1 - exp(cos(cos(v1))) + tan(v1)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-083:
@@ -7582,6 +7918,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(sin(2.204*v1 + v2 - 7.455*v3 + exp(cos(0.096*v1)))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-084:
@@ -7662,6 +8002,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(4.872*v1 + tan(sin(v1)) - tan(tan(v2 + 7.308))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-085:
@@ -7838,6 +8182,10 @@ expressions:
           expr: lo_v4 + (1 + w_v4 * (9 - lo_v4)) * t_v4
         v5:
           expr: lo_v5 + (1 + w_v5 * (9 - lo_v5)) * t_v5
+    row_constraints:
+    - abs(v1 + v2 - v3 + tan(v3 + v4 + v5)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-086:
@@ -7950,6 +8298,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(sin(v1 - 2.875*v3 + sin(sin(tan(v2))))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-087:
@@ -8030,6 +8382,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(0.093*sin(v2 + tan(4.76705159722568*exp(v1 + 0.224*v2))) + 0.764553) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-088:
@@ -8110,8 +8466,12 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(-v1 + 4.41196137631276*exp(v1 + exp(v1 + exp(v2)))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
-      finite_fraction: 0.297
+      finite_fraction: 0.1469
   not_included-089:
     subset: "reproduction-bias-not-included-test-sets"
     problem_type: "synthetic"
@@ -8222,6 +8582,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(sin(v1 + v3 - exp(sin(2*v2)) - 2.297)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-090:
@@ -8334,6 +8698,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(0.07*v1 + 6.9*v2 + v3 + sin(sin(tan(v1)))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-091:
@@ -8446,6 +8814,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(v1 + tan(cos(v3) + cos(v1 + v2))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-092:
@@ -8526,6 +8898,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(sin(0.401*sin(v1 + v2 + exp(v1 - v2) - 7.782)) + 2.943) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-093:
@@ -8638,6 +9014,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(v1 - exp(sin(v2) - cos(v2 - v3))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-094:
@@ -8718,6 +9098,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(v1 + sin(v2 + cos(v2) + tan(v2))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-095:
@@ -8830,6 +9214,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(-v2 + v3 + tan(cos(v2) + tan(v1))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-096:
@@ -8942,6 +9330,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(-v2 - v3 + cos(exp(exp(v1)))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-097:
@@ -9022,8 +9414,12 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(exp(v1 - tan(v1 + v2 - sin(v1)))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
-      finite_fraction: 0.9996
+      finite_fraction: 0.9836
   not_included-098:
     subset: "reproduction-bias-not-included-test-sets"
     problem_type: "synthetic"
@@ -9134,6 +9530,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(v1 + exp(sin(v2 - cos(v3)))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-099:
@@ -9246,6 +9646,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(v2 - v3 + exp(v1 - exp(cos(v1))) + 2.88) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-100:
@@ -9358,6 +9762,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(tan(v1 + v2 + tan(tan(v3)) + 3.499)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-101:
@@ -9470,6 +9878,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(v1 + exp(v2 + 0.775*v3) + sin(sin(v1))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-102:
@@ -9614,6 +10026,10 @@ expressions:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
         v4:
           expr: lo_v4 + (1 + w_v4 * (9 - lo_v4)) * t_v4
+    row_constraints:
+    - abs(v1 + v2 + cos(sin(v1 + v3 - v4))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-103:
@@ -9694,6 +10110,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(tan(v1 + sin(sin(exp(v2))))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-104:
@@ -9806,6 +10226,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(v2 + v3 - sin(v1 - v2) + cos(v1)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-105:
@@ -9950,6 +10374,10 @@ expressions:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
         v4:
           expr: lo_v4 + (1 + w_v4 * (9 - lo_v4)) * t_v4
+    row_constraints:
+    - abs(v1 - 0.355*v3 - v4 - sin(v3 + exp(v2)) - 0.742) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-106:
@@ -10030,6 +10458,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(v1 - sin(sin(2*v2 + sin(v2 + 2.449)) + 2.014)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-107:
@@ -10142,6 +10574,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(v3 + sin(v2) + cos(sin(cos(v1)))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-108:
@@ -10222,6 +10658,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(v1 - v2 - cos(v2 + exp(tan(v1)))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 0.9995
   not_included-109:
@@ -10302,6 +10742,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(v1 + exp(cos(tan(v2 + exp(v2))))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-110:
@@ -10414,6 +10858,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(sin(tan(v1 + v3 + exp(v1 - v2) - 3.042))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-111:
@@ -10494,8 +10942,12 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(exp(v2 + exp(v1)) + tan(tan(v2 - 4.808))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.5287
   not_included-112:
     subset: "reproduction-bias-not-included-test-sets"
     problem_type: "synthetic"
@@ -10574,6 +11026,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(sin(sin(v1 + exp(2*v1 + v2)))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-113:
@@ -10654,6 +11110,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(sin(v1 + cos(v2 + cos(cos(v1)))) - 7.092) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-114:
@@ -10734,6 +11194,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(v1 + tan(exp(v2) + tan(v1 + v2 - 3.271))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-115:
@@ -10846,6 +11310,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(tan(cos(sin(exp(2.037*v1 - v2 - v3))))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-116:
@@ -10894,6 +11362,10 @@ expressions:
       vars:
         v1:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
+    row_constraints:
+    - abs(v1 + sin(exp(sin(v1)) - cos(v1))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-117:
@@ -10974,6 +11446,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(-sin(exp(tan(2*v2)) - cos(v1) + 5.602)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 0.9997
   not_included-118:
@@ -11054,6 +11530,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(-v1 + v2 + sin(v1 - sin(exp(v1)))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-119:
@@ -11198,6 +11678,10 @@ expressions:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
         v4:
           expr: lo_v4 + (1 + w_v4 * (9 - lo_v4)) * t_v4
+    row_constraints:
+    - abs(2.793*v4 + cos(v2 + v3 + v4 + tan(v1))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-120:
@@ -11310,6 +11794,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(exp(exp(2*v1) - exp(v2 + v3))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-121:
@@ -11358,6 +11846,10 @@ expressions:
       vars:
         v1:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
+    row_constraints:
+    - abs(exp(tan(sin(v1))) + 0.068*sin(2*v1 + 9.08)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-122:
@@ -11438,6 +11930,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(cos(v1 - sin(v1 + v2) + tan(v1) + 0.483)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-123:
@@ -11582,8 +12078,12 @@ expressions:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
         v4:
           expr: lo_v4 + (1 + w_v4 * (9 - lo_v4)) * t_v4
+    row_constraints:
+    - abs(0.058601206141004*exp(v1 + v2 + v3 + v4 + cos(v3))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9945
   not_included-124:
     subset: "reproduction-bias-not-included-test-sets"
     problem_type: "synthetic"
@@ -11758,6 +12258,10 @@ expressions:
           expr: lo_v4 + (1 + w_v4 * (9 - lo_v4)) * t_v4
         v5:
           expr: lo_v5 + (1 + w_v5 * (9 - lo_v5)) * t_v5
+    row_constraints:
+    - abs(v4 + v5 + sin(v1 + v2) + tan(v3)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-125:
@@ -11870,6 +12374,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(sin(v1 + v2 - v3 - exp(cos(v3)))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-126:
@@ -12014,6 +12522,10 @@ expressions:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
         v4:
           expr: lo_v4 + (1 + w_v4 * (9 - lo_v4)) * t_v4
+    row_constraints:
+    - abs(cos(tan(v1 - v3 + v4 + tan(v2)))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-127:
@@ -12126,6 +12638,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(v3 + cos(-v1 + 0.051*cos(v1) + 0.249*cos(v2) + 0.242505) + 4.115) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-128:
@@ -12206,6 +12722,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(v1 - v2 + cos(v1 - 7.653) + cos(tan(v2 + 4.409)) - 8.57) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-129:
@@ -12286,8 +12806,12 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(v1 - 3.53067354957215*exp(v1 - v2 - sin(sin(v2))) - 10.126) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9831
   not_included-130:
     subset: "reproduction-bias-not-included-test-sets"
     problem_type: "synthetic"
@@ -12398,6 +12922,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(v3 + tan(exp(v1 - cos(v2)))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-131:
@@ -12542,6 +13070,10 @@ expressions:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
         v4:
           expr: lo_v4 + (1 + w_v4 * (9 - lo_v4)) * t_v4
+    row_constraints:
+    - abs(v1 + v2 + v3 + v4 + exp(v2 - v3)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-132:
@@ -12654,6 +13186,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(-v3 + tan(v1 + sin(exp(sin(v2))) + 6.035)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-133:
@@ -12734,6 +13270,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(exp(v1) + cos(sin(4.317*v1 - v2))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-134:
@@ -12846,6 +13386,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(3.407*v1 + exp(sin(cos(v2 - v3)))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-135:
@@ -12926,6 +13470,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(sin(v1) + tan(cos(tan(v2) - 9.339))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-136:
@@ -13006,6 +13554,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(v1 - v2 + sin(cos(sin(cos(v2)))) - 8.189) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-137:
@@ -13118,6 +13670,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(-2.47669787807836*exp(-v3 + 0.57*cos(v2 - tan(v1)))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-138:
@@ -13198,6 +13754,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(cos(v1 + exp(exp(v1)) + 6.139*cos(0.115*v2 - 0.15801) - 0.339)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 0.0
       low_validity: true
@@ -13311,6 +13871,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(v3 + exp(cos(v2)) + cos(v1 + v2)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-140:
@@ -13391,6 +13955,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(exp(v2 + sin(v1 - v2) + cos(1.996*v1))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-141:
@@ -13471,8 +14039,12 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(v1 + 0.0587453353368195*exp(v1) + exp(v1 + tan(v2)) + 4.458) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
-      finite_fraction: 0.999
+      finite_fraction: 0.9174
   not_included-142:
     subset: "reproduction-bias-not-included-test-sets"
     problem_type: "synthetic"
@@ -13583,6 +14155,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(0.247*cos(v1 + cos(tan(v2) - 8.22)) + 1.119*tan(v3 - 5.129)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-143:
@@ -13695,6 +14271,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(2*v1 + v2 + 3.19951744500975*exp(v3 + cos(v3))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-144:
@@ -13871,6 +14451,10 @@ expressions:
           expr: lo_v4 + (1 + w_v4 * (9 - lo_v4)) * t_v4
         v5:
           expr: lo_v5 + (1 + w_v5 * (9 - lo_v5)) * t_v5
+    row_constraints:
+    - abs(v2 - v5 + exp(v1) + cos(v3 - v4)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-145:
@@ -13951,6 +14535,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(v1 + tan(tan(v1 + v2 - cos(v1)))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-146:
@@ -14063,6 +14651,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(v2 + sin(v2 + cos(v3)) + tan(v1)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-147:
@@ -14175,6 +14767,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(cos(v2 + exp(v1 + v3 - tan(v2)))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-148:
@@ -14255,6 +14851,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(0.075*v1 + sin(0.551*v2) + sin(exp(1.484*v1 - v2))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   not_included-149:
@@ -14367,6 +14967,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(exp(-v2 - v3 + cos(v1 - cos(v2)))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-000:
@@ -14479,6 +15083,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(3*v1 + 2*v2 + v3) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-001:
@@ -14591,6 +15199,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(3*v1 + v2 + v3 - 8.166) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-002:
@@ -14671,6 +15283,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(4*v1 + v2) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-003:
@@ -14751,6 +15367,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(tan(4*v1 + v2)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-004:
@@ -14831,6 +15451,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(v1 - 3.138*v2 + sin(v1) + 0.517) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-005:
@@ -14911,6 +15535,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(v1 + v2 + tan(v1)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-006:
@@ -14959,8 +15587,12 @@ expressions:
       vars:
         v1:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
+    row_constraints:
+    - abs(v1 + exp(exp(v1))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.7651
   baseline-007:
     subset: "reproduction-bias-not-included-test-sets"
     problem_type: "synthetic"
@@ -15007,6 +15639,10 @@ expressions:
       vars:
         v1:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
+    row_constraints:
+    - abs(sin(sin(cos(1.952*v1)))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-008:
@@ -15087,8 +15723,12 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(v2 + exp(-v2 + tan(v1)) - 1.798) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
-      finite_fraction: 0.9993
+      finite_fraction: 0.973
   baseline-009:
     subset: "reproduction-bias-not-included-test-sets"
     problem_type: "synthetic"
@@ -15167,6 +15807,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(3.273*v1 + 6.117*v2 + cos(2*v2 - exp(v1)) + 1.01003574824404) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-010:
@@ -15279,6 +15923,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(v1 - v3 + 0.065*cos(1.592*v2 + 3.92428) - 7.973) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-011:
@@ -15359,6 +16007,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(cos(-v2 + sin(9.552*v1) + 6.677)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-012:
@@ -15439,6 +16091,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(v1 - cos(v2) - tan(v1)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-013:
@@ -15487,6 +16143,10 @@ expressions:
       vars:
         v1:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
+    row_constraints:
+    - abs(v1 - 2.998) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-014:
@@ -15599,6 +16259,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(-v1 - v3 + 0.0226634904386401*exp(v1 - cos(v2 + 0.787)) + 1.519) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-015:
@@ -15679,8 +16343,13 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(-v1 - exp(v1 + v2) + cos(8.405*v1 - 0.54538356453696)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.0
+      low_validity: true
   baseline-016:
     subset: "reproduction-bias-not-included-test-sets"
     problem_type: "synthetic"
@@ -15791,6 +16460,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(-tan(v1 + v2 + v3 - tan(0.682*v1) - 1.589)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-017:
@@ -15871,6 +16544,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(sin(7.271*v1 + 0.127*v2) + 1.714) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-018:
@@ -15983,6 +16660,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(v1 + 2*v3 + exp(v1) + sin(v2)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-019:
@@ -16063,6 +16744,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(sin(v1 + 2*v2 + sin(cos(v1)))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-020:
@@ -16175,6 +16860,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(2*v1 - 0.352*v2 + v3) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-021:
@@ -16223,6 +16912,10 @@ expressions:
       vars:
         v1:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
+    row_constraints:
+    - abs(2*v1 + exp(v1) + tan(v1)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-022:
@@ -16303,6 +16996,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(v2 - tan(-v1 + sin(cos(v1)) + 6.639)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-023:
@@ -16383,6 +17080,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(v1 + sin(v2) + sin(exp(v1))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-024:
@@ -16463,6 +17164,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(2*v1 + sin(tan(v2))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-025:
@@ -16543,6 +17248,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(3*v1 + v2 + cos(v2)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-026:
@@ -16623,6 +17332,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(v1 + v2 - tan(v1) + 0.93) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-027:
@@ -16735,6 +17448,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(tan(0.541*v1 - v3 - cos(v2 - exp(v1)) + 3.549) - 4.708) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-028:
@@ -16815,6 +17532,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(0.129*v1 - v2) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-029:
@@ -16895,6 +17616,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(v1 + v2 + sin(tan(exp(sin(v1))))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-030:
@@ -17039,6 +17764,10 @@ expressions:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
         v4:
           expr: lo_v4 + (1 + w_v4 * (9 - lo_v4)) * t_v4
+    row_constraints:
+    - abs(v1 - v4 - cos(0.452*v2 - v3) - 2.218) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-031:
@@ -17087,6 +17816,10 @@ expressions:
       vars:
         v1:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
+    row_constraints:
+    - abs(2.249*cos(v1 + sin(tan(v1 + 4.965)))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-032:
@@ -17167,6 +17900,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(0.164*exp(sin(v1 - 0.57*cos(v2 - 0.324) + 8.515)) - 1.232296) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-033:
@@ -17247,6 +17984,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(-v2 + tan(exp(sin(v1)))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-034:
@@ -17359,6 +18100,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(v1 + v3 + tan(v1 + v2 - v3)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-035:
@@ -17439,6 +18184,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(sin(3*v1 + 5.686*v2)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-036:
@@ -17551,6 +18300,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(v1 + v2 - v3 + tan(v2)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-037:
@@ -17599,6 +18352,10 @@ expressions:
       vars:
         v1:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
+    row_constraints:
+    - abs(sin(1.374*sin(cos(cos(0.052*v1)))) + 3.299) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-038:
@@ -17647,6 +18404,10 @@ expressions:
       vars:
         v1:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
+    row_constraints:
+    - abs(v1 - exp(v1) + sin(v1) - 9.666) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-039:
@@ -17727,6 +18488,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(-0.42*v1 - v2 + sin(tan(2*v1)) - 2.331) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-040:
@@ -17775,6 +18540,10 @@ expressions:
       vars:
         v1:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
+    row_constraints:
+    - abs(sin(v1)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-041:
@@ -17855,6 +18624,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(v1 + cos(v2) + cos(v1 - 2.159)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-042:
@@ -17935,6 +18708,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(v1 + v2) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-043:
@@ -18047,6 +18824,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(0.198*cos(2.06337345249837*v1 - v2 + v3 + 2.06337345249837)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-044:
@@ -18127,6 +18908,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(sin(-v1 + v2 + exp(0.508*v1) + 6.738)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-045:
@@ -18207,6 +18992,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(v1 + exp(v2) + cos(tan(v1))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-046:
@@ -18287,6 +19076,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(tan(v1) + tan(sin(v1 + v2))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-047:
@@ -18399,6 +19192,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(v1 + v3 + sin(v2)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-048:
@@ -18479,6 +19276,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(v1 - v2 - 0.693) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-049:
@@ -18591,6 +19392,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(cos(v3 + sin(v1 - v2)) + tan(v1)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-050:
@@ -18703,6 +19508,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(v1 + cos(v2 + v3)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-051:
@@ -18783,6 +19592,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(v2 + exp(v1)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-052:
@@ -18863,6 +19676,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(-exp(v2) + 2*sin(v1)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-053:
@@ -18975,8 +19792,13 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(v1 + v2 + exp(2*v3)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.0
+      low_validity: true
   baseline-054:
     subset: "reproduction-bias-not-included-test-sets"
     problem_type: "synthetic"
@@ -19055,6 +19877,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(2*v1 + v2 + exp(v2) + cos(v1) + 0.446742875835193) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-055:
@@ -19103,6 +19929,10 @@ expressions:
       vars:
         v1:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
+    row_constraints:
+    - abs(2*v1 - tan(v1)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-056:
@@ -19183,6 +20013,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(-0.08*v1 - tan(v2)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-057:
@@ -19263,6 +20097,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(tan(v1 + v2) + tan(v1 - sin(v1))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-058:
@@ -19375,8 +20213,12 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(-v2 - 2*v3 + 3.087*tan(v1) + 0.0565907379830799) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9999
   baseline-059:
     subset: "reproduction-bias-not-included-test-sets"
     problem_type: "synthetic"
@@ -19423,6 +20265,10 @@ expressions:
       vars:
         v1:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
+    row_constraints:
+    - abs(v1 + exp(v1) - sin(v1 - 5.386) - 5.154) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-060:
@@ -19535,6 +20381,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(v1 + tan(sin(v2 + v3 - 3.119))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-061:
@@ -19647,6 +20497,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(-v1 - v2 - v3 - exp(v3) + sin(v1)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-062:
@@ -19759,8 +20613,12 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(v1 + tan(2*v1) + tan(v2 + v3) + 5.522) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9999
   baseline-063:
     subset: "reproduction-bias-not-included-test-sets"
     problem_type: "synthetic"
@@ -19871,6 +20729,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(2*v1 + v3 + exp(v2)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-064:
@@ -19951,8 +20813,13 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(0.988358903297698*exp(3.507*v1 + 3.323042*v2) + tan(v1) + 2.303) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.0
+      low_validity: true
   baseline-065:
     subset: "reproduction-bias-not-included-test-sets"
     problem_type: "synthetic"
@@ -19999,6 +20866,10 @@ expressions:
       vars:
         v1:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
+    row_constraints:
+    - abs(0.404*v1 + cos(sin(0.21*v1)) - tan(8.898*v1 - 2.87686521661969) - 3.481268) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-066:
@@ -20079,6 +20950,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(v2 + cos(cos(v1)) - 6.283) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-067:
@@ -20127,6 +21002,10 @@ expressions:
       vars:
         v1:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
+    row_constraints:
+    - abs(-2*v1 + cos(v1) + 6.294) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-068:
@@ -20239,6 +21118,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(sin(2*v2 + v3 + sin(v1))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-069:
@@ -20319,6 +21202,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(v1 - 2*v2 - tan(sin(v1)) - 11.43) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-070:
@@ -20367,6 +21254,10 @@ expressions:
       vars:
         v1:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
+    row_constraints:
+    - abs(3.49959537179019*v1 + tan(v1 - 4.101)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-071:
@@ -20479,6 +21370,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(v1 + sin(v2 + 2*v3)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-072:
@@ -20527,6 +21422,10 @@ expressions:
       vars:
         v1:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
+    row_constraints:
+    - abs(0.086*cos(4.10244282137518*exp(v1)) - 0.757832) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-073:
@@ -20575,6 +21474,10 @@ expressions:
       vars:
         v1:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
+    row_constraints:
+    - abs(3*exp(v1) + 1.087*cos(v1) - 2.95383) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-074:
@@ -20687,6 +21590,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(tan(v1 + v2 + tan(v3 - sin(0.213*v2)))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-075:
@@ -20767,6 +21674,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(v1 - v2 - tan(v1 - 1.586) + 6.971) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-076:
@@ -20847,6 +21758,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(3.854*sin(2*v1 - v2 + cos(v1 + 0.192*v2))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-077:
@@ -20927,6 +21842,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(-v1 - 2*v2 - sin(v1)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-078:
@@ -21007,6 +21926,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(0.0644168001742645*v1 + v2 + 4.042) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-079:
@@ -21119,6 +22042,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(v1 - v2 + 2*v3) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-080:
@@ -21263,6 +22190,10 @@ expressions:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
         v4:
           expr: lo_v4 + (1 + w_v4 * (9 - lo_v4)) * t_v4
+    row_constraints:
+    - abs(-v2 + v3 - v4 + sin(v1) + cos(v3)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-081:
@@ -21311,6 +22242,10 @@ expressions:
       vars:
         v1:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
+    row_constraints:
+    - abs(-1.26*tan(0.691*v1 - sin(0.654*v1) + 3.099826)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-082:
@@ -21391,8 +22326,12 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(4.152*exp(1.172*v2 + sin(v2) + 9.68*cos(v1))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.8636
   baseline-083:
     subset: "reproduction-bias-not-included-test-sets"
     problem_type: "synthetic"
@@ -21439,6 +22378,10 @@ expressions:
       vars:
         v1:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
+    row_constraints:
+    - abs(2*v1 + tan(1.158*v1)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-084:
@@ -21487,6 +22430,10 @@ expressions:
       vars:
         v1:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
+    row_constraints:
+    - abs(exp(v1 + tan(cos(v1)))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-085:
@@ -21567,6 +22514,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(2*v1 - v2 + tan(0.859*v2 - 0.737881) + 13.182) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-086:
@@ -21615,6 +22566,10 @@ expressions:
       vars:
         v1:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
+    row_constraints:
+    - abs(sin(exp(v1) - tan(v1))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-087:
@@ -21663,6 +22618,10 @@ expressions:
       vars:
         v1:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
+    row_constraints:
+    - abs(-2*v1 + 0.65*cos(v1 + 1.111) - 2.39) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-088:
@@ -21743,6 +22702,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(2.623*v1 + 2*v2 + 7.224) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-089:
@@ -21823,6 +22786,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(cos(4*v1 + exp(v2))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-090:
@@ -21871,6 +22838,10 @@ expressions:
       vars:
         v1:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
+    row_constraints:
+    - abs(v1) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-091:
@@ -21951,6 +22922,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(v1 - v2 + tan(sin(v1))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-092:
@@ -22031,6 +23006,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(v1 + tan(sin(v2))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-093:
@@ -22143,6 +23122,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(v1 + tan(v1 + v3 + tan(v1 + v2))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-094:
@@ -22255,6 +23238,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(1.80659405521502*v1 + v2 + v3) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-095:
@@ -22303,6 +23290,10 @@ expressions:
       vars:
         v1:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
+    row_constraints:
+    - abs(5.909*v1 + sin(v1 - 3.202)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-096:
@@ -22383,6 +23374,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(-1.3593253975376*exp(-v1 + v2 + cos(v1 + tan(v1)))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-097:
@@ -22495,6 +23490,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(-sin(-v1 + 3*v2 + cos(v3))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-098:
@@ -22575,6 +23574,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(sin(2*v2 + exp(v1))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-099:
@@ -22623,6 +23626,10 @@ expressions:
       vars:
         v1:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
+    row_constraints:
+    - abs(sin(cos(3.259*sin(v1) - 3.67209131534435)) + 9.664) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-100:
@@ -22735,6 +23742,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(exp(v3) + cos(v1 + tan(v2 + v3))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-101:
@@ -22847,6 +23858,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(-sin(-v1 - v2 + sin(2.218*v3) + tan(2.434*v1) + 1.699)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-102:
@@ -22927,6 +23942,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(3.413*sin(v1 - 3.65516115809289*v2) + 3.65516115809289) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-103:
@@ -22975,6 +23994,10 @@ expressions:
       vars:
         v1:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
+    row_constraints:
+    - abs(0.28*v1) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-104:
@@ -23055,6 +24078,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(1.837*sin(v1) + sin(v2)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-105:
@@ -23103,6 +24130,10 @@ expressions:
       vars:
         v1:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
+    row_constraints:
+    - abs(sin(4*v1)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-106:
@@ -23183,6 +24214,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(0.0168889658195651*exp(-v2 + cos(0.059*v1 + 0.363617)) + sin(0.094*v1 - 0.147768)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-107:
@@ -23263,6 +24298,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(tan(v1 - cos(v2))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-108:
@@ -23375,6 +24414,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(0.357*v1 - v2 - sin(0.216*sin(v3)) - 9.812) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-109:
@@ -23455,6 +24498,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(cos(v2 + cos(v1))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-110:
@@ -23503,6 +24550,10 @@ expressions:
       vars:
         v1:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
+    row_constraints:
+    - abs(v1) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-111:
@@ -23583,6 +24634,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(v1 + sin(2*v1 - v2)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-112:
@@ -23631,6 +24686,10 @@ expressions:
       vars:
         v1:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
+    row_constraints:
+    - abs(2*v1 + tan(tan(v1))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-113:
@@ -23743,6 +24802,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(v1 - 2*v3 + sin(v2)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-114:
@@ -23823,8 +24886,13 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(0.1*v2 + 13.7632225220187*exp(2*v1 + v2) + 0.1162) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.0
+      low_validity: true
   baseline-115:
     subset: "reproduction-bias-not-included-test-sets"
     problem_type: "synthetic"
@@ -23871,6 +24939,10 @@ expressions:
       vars:
         v1:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
+    row_constraints:
+    - abs(tan(cos(v1))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-116:
@@ -23951,6 +25023,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(v1 + tan(exp(v2) + tan(v1))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-117:
@@ -24063,6 +25139,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(v1 - 0.066*v2 - v3 + 3.611*exp(v2) + 3.29925526311067) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-118:
@@ -24239,6 +25319,10 @@ expressions:
           expr: lo_v4 + (1 + w_v4 * (9 - lo_v4)) * t_v4
         v5:
           expr: lo_v5 + (1 + w_v5 * (9 - lo_v5)) * t_v5
+    row_constraints:
+    - abs(2*v1 + v2 - v3 - v4 + v5) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-119:
@@ -24383,6 +25467,10 @@ expressions:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
         v4:
           expr: lo_v4 + (1 + w_v4 * (9 - lo_v4)) * t_v4
+    row_constraints:
+    - abs(2*v1 + 2*v2 + v3 + v4) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-120:
@@ -24431,6 +25519,10 @@ expressions:
       vars:
         v1:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
+    row_constraints:
+    - abs(sin(3*v1 + cos(v1 - 1.389) - 8.123)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-121:
@@ -24511,6 +25603,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(v1 + v2 + sin(2*v2)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-122:
@@ -24591,6 +25687,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(v1 - 0.052*v2 + sin(0.199*v1)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-123:
@@ -24671,6 +25771,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(v1 - 8.275*v2 + 0.0868942029153178*exp(6.102*v1)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-124:
@@ -24751,6 +25855,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(v1 + 0.083*v2 - cos(v1)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-125:
@@ -24863,6 +25971,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(0.0289460893005736*exp(0.733*v1 + 2*v2 + v3)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-126:
@@ -24975,6 +26087,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(v1 - 0.07*sin(-v2 + exp(0.31*v2 + v3) + 1.851)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-127:
@@ -25087,6 +26203,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(cos(v1 + v2 + v3 - 2.328)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-128:
@@ -25167,6 +26287,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(v1 - v2 - 7.213) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-129:
@@ -25247,6 +26371,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(cos(1.993*exp(2*v1 + v2))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-130:
@@ -25327,6 +26455,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(v1 - 0.361*v2) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-131:
@@ -25375,6 +26507,10 @@ expressions:
       vars:
         v1:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
+    row_constraints:
+    - abs(cos(2*v1 + cos(v1 - 8.061) - 3.086) + 3.455) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-132:
@@ -25487,6 +26623,10 @@ expressions:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
         v3:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
+    row_constraints:
+    - abs(2.468*v1 - v2 - v3 + tan(0.473*v1) - 5.703548) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-133:
@@ -25535,6 +26675,10 @@ expressions:
       vars:
         v1:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
+    row_constraints:
+    - abs(-v1 + exp(2*v1) - tan(cos(v1)) - 2.341) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-134:
@@ -25615,6 +26759,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(2*v1 + exp(-v1 + v2)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-135:
@@ -25663,6 +26811,10 @@ expressions:
       vars:
         v1:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
+    row_constraints:
+    - abs(1.057*tan(tan(3*v1) + 2.474)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-136:
@@ -25711,6 +26863,10 @@ expressions:
       vars:
         v1:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
+    row_constraints:
+    - abs(v1 + exp(v1)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-137:
@@ -25791,6 +26947,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(-sin(exp(v1) - sin(v1 - v2))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-138:
@@ -25839,6 +26999,10 @@ expressions:
       vars:
         v1:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
+    row_constraints:
+    - abs(3*v1 - exp(v1)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-139:
@@ -25919,6 +27083,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(2*v1 - cos(v1 + cos(v2)) + 8.123) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-140:
@@ -25967,6 +27135,10 @@ expressions:
       vars:
         v1:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
+    row_constraints:
+    - abs(exp(3*v1)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-141:
@@ -26015,6 +27187,10 @@ expressions:
       vars:
         v1:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
+    row_constraints:
+    - abs(7.908*exp(v1) + 1.31797341936081*exp(5.563*exp(0.292*v1))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-142:
@@ -26095,6 +27271,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(-2*v1 - 3*v2) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-143:
@@ -26175,6 +27355,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(2*v1 - tan(v2)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-144:
@@ -26319,6 +27503,10 @@ expressions:
           expr: lo_v3 + (1 + w_v3 * (9 - lo_v3)) * t_v3
         v4:
           expr: lo_v4 + (1 + w_v4 * (9 - lo_v4)) * t_v4
+    row_constraints:
+    - abs(4.936*v1 + v2 - v3 + 1.438*v4 + 3.61906352635953) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-145:
@@ -26399,6 +27587,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(v1 + tan(v1 + v2 - 6.082) - 4.971) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-146:
@@ -26479,6 +27671,10 @@ expressions:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
         v2:
           expr: lo_v2 + (1 + w_v2 * (9 - lo_v2)) * t_v2
+    row_constraints:
+    - abs(2*v1 + 2*v2) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-147:
@@ -26527,6 +27723,10 @@ expressions:
       vars:
         v1:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
+    row_constraints:
+    - abs(-v1 + cos(exp(cos(v1)))) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0
   baseline-148:
@@ -26575,8 +27775,13 @@ expressions:
       vars:
         v1:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
+    row_constraints:
+    - abs(2*v1 + exp(2*v1)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.0
+      low_validity: true
   baseline-149:
     subset: "reproduction-bias-not-included-test-sets"
     problem_type: "synthetic"
@@ -26623,5 +27828,9 @@ expressions:
       vars:
         v1:
           expr: lo_v1 + (1 + w_v1 * (9 - lo_v1)) * t_v1
+    row_constraints:
+    - abs(-v1 + exp(v1)) < 65504
+    y_rule: Reproduction-bias keeps only points with |y| < 65504 (Sato and Sato; data.py l.1060 @7a153ec, called for the points
+      to fit in exp.py l.772 and for the points to test in l.566)
     meta:
       finite_fraction: 1.0

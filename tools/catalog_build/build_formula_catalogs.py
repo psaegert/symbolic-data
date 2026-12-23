@@ -43,6 +43,7 @@ import paths  # noqa: E402  the curated inputs (assets/upstream/catalog-prep) an
 import as_written  # noqa: E402  the authors' formula with 1:1 renames
 import authors_tests  # noqa: E402  the authors' test sets
 import formula_gate  # noqa: E402  the numeric check that each prepared formula computes its raw formula
+import y_limits  # noqa: E402  the authors' own limits on y
 
 # the public rules texts of the catalogs (no internal labels or record ids)
 RULES = ("srbf formula catalogs: the benchmark's formulas, constants and input distributions; srbf draws the points (512 "
@@ -817,6 +818,8 @@ def real_anywhere(entry: dict[str, Any], n: int = 4096) -> bool:
 # names a per-run value cannot take: the functions a derived input may use (symbolic_data.inputs)
 _RESERVED = {"pi", "e", "sqrt", "exp", "log", "log10", "sin", "cos", "tan", "arcsin", "arccos", "arctan", "sinh", "cosh",
              "tanh", "abs", "minimum", "maximum", "floor", "ceil"}
+#: The problems whose formula has no real value anywhere in its authors' test region: they are tested on the training range.
+NO_TEST_POINT = {"sgpt-2v-555", "sgpt-gen-d1-075"}
 PER_RUN_ATTEMPTS = 20   # runs' values tried before an entry whose authors draw values per run counts as unrealizable
 PER_RUN_SKELETON_RUNS = 5   # runs whose ground-truth skeleton is compared with the reference draw's
 
@@ -853,6 +856,9 @@ def check(entries: dict[str, dict[str, Any]], n: int, engine, skeleton_differs: 
                 try:
                     cat.realize(entry, n, rng, engine=engine, part="test")
                 except Exception as exc:   # the authors' test region has no valid point: keep the problem, test in range
+                    if eq_id not in NO_TEST_POINT:
+                        raise SystemExit(f"{eq_id}: no valid point in the authors' test region ({exc}); give the entry more "
+                                         "draws_per_point, or add it to NO_TEST_POINT if the region has none") from exc
                     del entries[eq_id]["test"]
                     entries[eq_id]["authors_test_unrealizable"] = f"{type(exc).__name__}: {exc}"[:200]
             if "per_run" in entries[eq_id] and skeleton_differs is not None:
@@ -1018,7 +1024,7 @@ def main() -> None:
                 skipped[p["id"]] = "dropped by rule (tags/dropped.json)"
                 continue
             try:
-                entries.update(with_tests(p, entry_of(p, slug)))
+                entries.update({k: y_limits.limited(tag, k, e) for k, e in with_tests(p, entry_of(p, slug)).items()})
             except formula_gate.GateError:
                 raise
             except authors_tests.Pending as why:

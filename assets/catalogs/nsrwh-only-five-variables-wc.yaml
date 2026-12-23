@@ -1,11 +1,13 @@
 metadata:
   name: nsrwh-only-five-variables-wc
-  version: 2
+  display_name: "nsrwh-only-five-variables-wc*"
+  version: 3
   benchmark: "nsrwh"
-  tags: {"tags": ["generator in-distribution"]}
+  tags: {"tags": ["generator in-distribution", "srbf-modified"]}
   license: "MIT (SymposiumOrganization/ControllableNeuralSymbolicRegression)"
   citation: {"paper": {"short": "Bendinelli et al. 2023", "title": "Controllable Neural Symbolic Regression", "venue": "ICML 2023 (PMLR 202)", "url": "https://arxiv.org/abs/2304.10336"}, "data": {"short": "GitHub SymposiumOrganization/ControllableNeuralSymbolicRegression@3060cb8", "title": "NSRwH test_set/only_five_variables_wc.csv (MIT)", "url": "https://github.com/SymposiumOrganization/ControllableNeuralSymbolicRegression/blob/3060cb8d2b79071f80c51cd35c2808833ae15ec8/test_set/only_five_variables_wc.csv"}}
-  srbf_changes: []
+  srbf_changes: [{"kind": "changed", "problems": 31, "text": "srbf computes y in double precision. The authors compute the points to fit in half precision, which loses further points, for example where a value on the way to y exceeds 65504: in srbf's first draw this concerns 31 of the 301 expressions (512 points to fit each)."}, {"kind": "kept", "problems": 22, "text": "The authors' code leaves out an expression when none of 100 tries gives more than 1,000 valid points among 5,000 (data.py, l.992 to l.1031); srbf keeps the 22 of the 301 that this concerns."}]
+  srbf_notes: ["Follows the defining publication: points with |y| >= 65504 are drawn again, to fit and to test, as in the authors' code (data.py, MAX_NUM) and paper (App. A.1 and C.2)."]
   problem_types: {"synthetic": 301}
   description: NSRwH only_five_variables_wc
   sources:
@@ -89,6 +91,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1*(v4 - v5 + (v2 + 1.86)*(v3 - 7.708))) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-001:
@@ -146,8 +152,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(0.451875282422051*(v1 + v2**2*v3 + 0.011*(v2 + v5)*(v4 - 1.89))/v4) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9999
   only_five_variables_wc-002:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -203,8 +213,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1/v3 + 5*v2*v4*exp(-v5) + (-v2 - 1.571)/(v3 - 2.967)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.8421
   only_five_variables_wc-003:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -260,6 +274,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v5*(v1 + v2 + 5.953)*arcsin(v3 + v4)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 0.0974
   only_five_variables_wc-004:
@@ -317,6 +335,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((v4 - 3.833*v5)*arcsin(v1 + v2*v3**4)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 0.0118
       low_validity: true
@@ -375,6 +397,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(0.402*cos(v1*(v5 - 7.226)/(v4*(v2 + 2.674)*cos(v3))) - 1.59393) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-006:
@@ -432,6 +458,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(tan((v1 - 7.765)*(v2*v3*(v3 + v4) + 0.03*v5))) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-007:
@@ -489,6 +519,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(-v1*(v4 + v5 + 6.298)/(v4 - (v2 - v3)*(v4 + v5))) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-008:
@@ -546,6 +580,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v3 + v4*v5 + 1.042441*v3*sin(v1)/v2) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-009:
@@ -603,6 +641,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1*(v3 - v4 + 4.603)/(v2 + (v1 + v5)*(v3 - v4))) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-010:
@@ -660,6 +702,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((6.074*v1 + v2 - 2*v3*(0.139275766016713*v4 - 1)**2)/v5) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-011:
@@ -717,6 +763,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v3*tan(v1 + arcsin(v2 - 4.357))/v4 + v5) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 0.1001
   only_five_variables_wc-012:
@@ -774,6 +824,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(sqrt(-v5*sin(v1*(-0.354*v2 + v3 + v4)))) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 0.4939
   only_five_variables_wc-013:
@@ -831,6 +885,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1*(0.067*v2 + cos(5*v3*v4*v5) - 9.227325)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-014:
@@ -888,6 +946,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1*v2*v5*(v3 + v4 - 3.855)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-015:
@@ -945,6 +1007,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1 + (v1 + 5.111)*(v2 - v3/(v4*(v4 + v5)))) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-016:
@@ -1002,6 +1068,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v4*(v1 + 4.952)*(v1 + 2*v2*v3 + 1.419) - 0.006*v5) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-017:
@@ -1059,6 +1129,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(-5*v5*cos(5*v1**2*(v2*v3 - 0.0596868279024282*v4)**2)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-018:
@@ -1116,8 +1190,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v4 + v5**5 + 1.63737594949969*(v1 + v2)*sqrt(0.372995151063036*v3 - 1)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 0.3649
+      finite_fraction: 0.3355
   only_five_variables_wc-019:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -1173,6 +1251,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((0.023*v3 - v4*v5)*log(v1 + sin(v2))) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 0.5052
   only_five_variables_wc-020:
@@ -1230,8 +1312,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(1.585081*v5*(v1 - 0.79428117553614*v4**2*(v2 - v3))**2) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.5624
   only_five_variables_wc-021:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -1287,6 +1373,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((1.426*v1*v5 - v2 - sqrt(1/v4)*abs(v3))/v5) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 0.5008
   only_five_variables_wc-022:
@@ -1344,6 +1434,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v5 + sin(v1 + v2*(0.01*v3 + v4))) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-023:
@@ -1401,8 +1495,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1*v4*(0.097*v2 - v3)/(v4 + v5)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9999
   only_five_variables_wc-024:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -1458,8 +1556,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1*(1.723969*(v3 + 0.761614623000762*v4)**2 + exp(v2)) + v5) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9752
   only_five_variables_wc-025:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -1515,8 +1617,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(0.980392156862745*(v3*v5*(v3 + v4) + 7.441*(v1 + v2)*(v4 - 3.324))/v4) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9997
   only_five_variables_wc-026:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -1574,8 +1680,13 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(1.35155721232804*v1**2*(0.358701839664495*v2 + (v3 - 6.652)*sqrt(0.128667009778693*v4 - 1))**2/(0.417014178482068*v3
+      + 1)**2 + v5) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 0.1107
+      finite_fraction: 0.1085
   only_five_variables_wc-027:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -1631,6 +1742,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((v1 - 1.758)*(v2*v5 + v3 + v4)/v5) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-028:
@@ -1688,8 +1803,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((v5 + 0.569)*(v2*v3 + v4*(v1 + v2))/(v4 - 9.88)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9997
   only_five_variables_wc-029:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -1745,6 +1864,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1*v2 + v3 - 0.872*v4 - v5**3) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-030:
@@ -1802,6 +1925,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1*v2*(v1 + 0.196*v2)*(v3 + v4) - v5) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-031:
@@ -1859,8 +1986,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((v1 + 5.372)*(-v3 + v4*(v2 - v5 + cos(v2)))/(v4 + 5.521)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9998
   only_five_variables_wc-032:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -1916,8 +2047,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(-v1*(v2 - tan(v2*(v3 + 5.901)))*(0.037*v4 - v5)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9996
   only_five_variables_wc-033:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -1973,6 +2108,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1*(v3 + v4*v5*(4.303*v1 + v2 + v3))) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-034:
@@ -2030,8 +2169,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(4.92610837438424*(0.011*v2*v5*tan(v1) - v4 - sin(v3))/(v5 - 6.275)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9999
   only_five_variables_wc-035:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -2087,6 +2230,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1 - v2**2*(v3 - 5.395)*(v4 + 0.214) - v5) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-036:
@@ -2144,6 +2291,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v5*(v1 - v2 - 1.544)/(sqrt(v4) + v5*(v3 - v5))) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 0.5008
   only_five_variables_wc-037:
@@ -2201,8 +2352,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1*(2.432*v1 + v2*v3 - v4*v5*(v3 - 5.334))/(v3 - 0.076)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9993
   only_five_variables_wc-038:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -2258,8 +2413,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1*(v4 + v5)*exp(-v2)/(v3 - 3.138)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9536
   only_five_variables_wc-039:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -2315,8 +2474,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1*(v2 - v3 - 8.232) + v4*exp(v5)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.973
   only_five_variables_wc-040:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -2372,6 +2535,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1/((v2 + 5.723)*(v2 - v3 + v4*v5 + v4))) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-041:
@@ -2429,6 +2596,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1*v2 - sqrt(v4)*(v3 - 1.855) - v5) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 0.5008
   only_five_variables_wc-042:
@@ -2486,8 +2657,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((v1 + 5.577)*(-v2 + (v2 + v5)*(-v2 + v3 + v4) - 4.289)/(-v2 + v3 + v4 - 5.242)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9997
   only_five_variables_wc-043:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -2543,6 +2718,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1 + 2.703*v2/(2*v3 + 0.129*v4 + 0.005*v5) - 2.581) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-044:
@@ -2600,6 +2779,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1*(v5*(v3 + v4) + arcsin(v2 + 0.412) + 6.242)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 0.0992
   only_five_variables_wc-045:
@@ -2657,6 +2840,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((v3 + 8.352)*(0.365*v4 - v5)/(v1 - v2)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-046:
@@ -2714,6 +2901,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v3*v4*(3.634*v1 + v2)*arcsin(v2 + v5)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 0.0983
   only_five_variables_wc-047:
@@ -2771,6 +2962,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(0.129*(v1 + 5.616)*(2*v2 + v3*v4*v5)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-048:
@@ -2828,8 +3023,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1 - 0.07*v2 + v3 + v5 + v4**2/v2**2) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.998
   only_five_variables_wc-049:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -2885,8 +3084,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v2*v4*(v1 + 4.013)/v3 + v5**2) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9999
   only_five_variables_wc-050:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -2942,6 +3145,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1 + 2*v4 + 0.032*v5 - 2*(v2 + 0.187863986473793*v3)**3) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-051:
@@ -2999,8 +3206,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v5*(v1*v3 + v2*(v1*v4 + v3))/(v3 - 0.738)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9991
   only_five_variables_wc-052:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -3056,6 +3267,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v2*(v1 - 0.392)/(v3 - 8.362) - v4/v5 + (7.962 - v2)/(v3 + 6.532)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-053:
@@ -3113,6 +3328,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(0.162409*v5*(v4 + 0.425) + (v1 - 5.966)*(v3 - 0.2)*log(v1*v2)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 0.4991
   only_five_variables_wc-054:
@@ -3170,8 +3389,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1*v5*tan((v3 - 9.47)/v4)/v2**3) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9927
   only_five_variables_wc-055:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -3227,6 +3450,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(0.006*v1 - v3/v4 + v5/(v1 + 7.633) + 0.034854 - v2/v1) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-056:
@@ -3284,6 +3511,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1*(v2 + 7.706) + v5 + arcsin(v3**2*v4) + 5.118) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 0.0623
   only_five_variables_wc-057:
@@ -3341,6 +3572,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(0.938*v1 + log(v1 + v2 + v5*(v3 - v4))) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 0.4921
   only_five_variables_wc-058:
@@ -3398,6 +3633,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v2*(v1 + 8.979)*(v2*(0.596*v1 + v3 + v4) - v5)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-059:
@@ -3455,6 +3694,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1**2/(v4*(v2 - 5.601)*(v3*v4 + v5))) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-060:
@@ -3512,8 +3755,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v2*(v1 - 2.163)*(v3*(6.978*v3 + v4) + 0.114*v5)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9987
   only_five_variables_wc-061:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -3569,8 +3816,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((v3 + (v1 - 5.929)*(v2 + 2.97) - tan(4*v4*v5))**2) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.997
   only_five_variables_wc-062:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -3626,6 +3877,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(6.459*arcsin(0.197*v4 + v5 + (v1 + v2)*(v3 + v4))) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 0.029
       low_validity: true
@@ -3684,6 +3939,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((v1 + (v4 + v5)*log(v2 + 0.008*v3))**2) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 0.5001
   only_five_variables_wc-064:
@@ -3741,8 +4000,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(-3*v4*v5 + (v1 + v2*v3 + 0.018*v2)**3) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.7632
   only_five_variables_wc-065:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -3798,8 +4061,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1*v5 - v2*v3*v5/(v1*(v4 - 4.585))) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9998
   only_five_variables_wc-066:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -3855,6 +4122,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(0.008869743*v1*v2 + v1 + v3 + v4**4 + v5) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-067:
@@ -3912,6 +4183,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(log(0.096*v1*(v1 + v2 - v3 + v4/v5 - 6.654))) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 0.6574
   only_five_variables_wc-068:
@@ -3969,6 +4244,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1*(v2*v3 + v2 - 2.357*v4*(v3 - v5 + 9.56) + 2.213)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-069:
@@ -4026,6 +4305,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(sqrt((v2*v4 + (v3 - v4)*(v1 + v5 + 9.8))/(v3 - v4))) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 0.7961
   only_five_variables_wc-070:
@@ -4083,6 +4366,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v5*cos(0.518*v4*(v1 - v2 + v3**5))) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-071:
@@ -4140,8 +4427,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((v2*(v1 - 9.629)*(v4 + v5) + exp(v3))/(0.014*v4 + 0.367*v5)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9952
   only_five_variables_wc-072:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -4197,8 +4488,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1*(v2 + v3*v5*(v3 + v4))/(v3 + v4 - 5.869)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9994
   only_five_variables_wc-073:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -4254,6 +4549,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((v1 + 6.165)/((v2 + 9.147)*(v3 + v4 + cos(0.015069223*v5) + 2.461))) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-074:
@@ -4311,6 +4610,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(0.442*v5*(0.02*v1 + v2*v3 + 0.013*v3 + v4 + 0.005457)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-075:
@@ -4368,6 +4671,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(-v5 + (v1 - 9.723)*tan(v2*(2*v3 - v4))) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-076:
@@ -4425,8 +4732,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1*v2/v3 - v4/arcsin(0.007*v2) + v5) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9989
   only_five_variables_wc-077:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -4482,6 +4793,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(0.314267756128221*(v1*(v3 - v4) + 5*v5*(v2 - 0.841)**2)/v2) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-078:
@@ -4539,8 +4854,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v4**4*v5*(0.018*v1 + v3*(v2 - v3 - 0.996) + 0.047826)/(v2 - v3)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.7819
   only_five_variables_wc-079:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -4596,6 +4915,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1*v5*(0.08*v1 + v4*(v2 + v3) + 0.79856)/(v2 + 6.308*v3 - 3)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-080:
@@ -4653,6 +4976,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1*(v2 + v3)/((v2 - 9.074)*(2.079364*v4*(v3 - 2.292) + 1.047*v5 + 6.980349))) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-081:
@@ -4710,6 +5037,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(0.076225024*v3*v5*(v1 - v2)*(v4 - 9.996)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-082:
@@ -4767,6 +5098,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1*v4*(0.808*v2 - v3) + tan(v2 + v5)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-083:
@@ -4824,6 +5159,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v5*(v1 - v2 + v3 + v4 - 3.544)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-084:
@@ -4881,6 +5220,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1*(v2 + 2.185) - 5*(v5 + 1.917)*cos(v3/v4)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-085:
@@ -4938,6 +5281,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1 + v5*(-v2*v3*v4 + 4*(0.185013876040703*v1 + 1)**4)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-086:
@@ -4995,6 +5342,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(0.01*(v1*(v2 + v3) + v5*exp(v4))*exp(-v4)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-087:
@@ -5054,6 +5405,11 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(1.15560480268351*sqrt(0.1933114247052*v1 + 0.1933114247052*v4 + 0.286531616591703*sqrt(0.455166135639508*v2 + 0.455166135639508*v3
+      - 1) + 1)/v5) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 0.3171
   only_five_variables_wc-088:
@@ -5111,6 +5467,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v4*tan(v1*v3/v2) + 0.949*v5) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-089:
@@ -5168,6 +5528,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1 + sin(2*v2*(v3 + 4.177)/(v3 + v4 - v5)) - 5.087) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-090:
@@ -5225,8 +5589,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1 + v2*v3/v4 - v5 - 5/(0.180603214737222*v2 + 1)**2) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9952
   only_five_variables_wc-091:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -5282,6 +5650,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(0.616*(v1 - 3.148)*(-v1 - v2 + v3*v4*v5 + 3.903)/(5.883*v1 + v2)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-092:
@@ -5339,6 +5711,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((v1 - 0.023*v2)*(v3 + v4)/v5) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-093:
@@ -5396,8 +5772,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(sin(2*v1*v3/(v2 + (v3 + 7.299)*(v4 + v5)))**(-2)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.992
   only_five_variables_wc-094:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -5453,8 +5833,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(2*(v1 + v4**2*v5*(v2 - v3**5))/((v4 - 3.026)*(v2 - 2.318 - 1/v3**2))) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.6287
   only_five_variables_wc-095:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -5510,8 +5894,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1**2*v2*(v3 + 0.5)*(v4 - 4.975)/v5) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9919
   only_five_variables_wc-096:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -5567,8 +5955,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(-v3 - 2*v4 - v5 + exp(v1 - v2) + 4.775) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.8993
   only_five_variables_wc-097:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -5624,6 +6016,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1 + v4 + v5 + 9.553 + sin(v1 - 8.476)/(v2*v3)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-098:
@@ -5681,6 +6077,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v2*(v1 - 9.125)*(0.013*v4 + v5 + sin(v3))) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-099:
@@ -5738,6 +6138,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1 - 5*v2*v3 + v4 - 2.071*v5 - 5) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-100:
@@ -5795,8 +6199,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((v1 + 6.624)*(-v3 - v4 + (v1 - 6.4)*(v4 - v5))/(v2*(0.011*v4 - v5))) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9997
   only_five_variables_wc-101:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -5852,6 +6260,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1*v2 + v2*v3 + v4 - v5 + 1.627) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-102:
@@ -5909,8 +6321,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1*(v2 + v3)*(v3 + v5)/(v4 + 4.687)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9997
   only_five_variables_wc-103:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -5966,6 +6382,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((0.096721*v1*v2 + v5*(v1 + v3 + v4 + 5.659))/(v1 + v3 + v4 - 0.0970000000000004)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-104:
@@ -6023,6 +6443,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(arcsin((-v1*v3 + 0.044*v1*(v5 + 2.231) - v2 + v4)/v5) + 4.229) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 0.1461
   only_five_variables_wc-105:
@@ -6080,6 +6504,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(sqrt(v1)*v2*(1.092*v3 + v4 + v5 + 0.037)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 0.505
   only_five_variables_wc-106:
@@ -6137,8 +6565,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1**2*v2*exp(0.173*v4 - v5)/v3) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9002
   only_five_variables_wc-107:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -6194,8 +6626,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1 + (v1*v3 + v2*(v1 - 9.02) + v4*v5)**5/v4**5) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.4173
   only_five_variables_wc-108:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -6251,6 +6687,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1/(cos(5*(v2 - 3.924)*sin(v3*v4*v5)) - 1.415)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-109:
@@ -6308,8 +6748,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1*v2*(v3 + 4.748)/(0.013*v3 - v4*v5)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9997
   only_five_variables_wc-110:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -6365,8 +6809,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((v3*(v1 + v2*(v3 + v4 - 5.825) + v3) - v5)/(v3 + 6.997)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9995
   only_five_variables_wc-111:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -6422,8 +6870,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1**2*v5/(v4**2*(v2 - 0.079*v3)**2)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9959
   only_five_variables_wc-112:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -6479,8 +6931,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(3*(v3*(v1 + v2) + (v4 + 9.534)*cos(tan(v5)))/(v4 + 1.085)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9997
   only_five_variables_wc-113:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -6536,8 +6992,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v2*(exp(0.008*v1) - 5.041)/(v3**4*v4) + v5) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9903
   only_five_variables_wc-114:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -6593,6 +7053,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1*v2*(-0.574*sqrt(v3) + v4 + v5 + 1)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 0.494
   only_five_variables_wc-115:
@@ -6650,6 +7114,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1 - v2 - v3 + v4 + 8.079*v5) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-116:
@@ -6707,8 +7175,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((v4 - (v2 - cos(v1))*(v3 - v4)*(v5 - 0.76))/(v5 + 2.73)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9999
   only_five_variables_wc-117:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -6764,6 +7236,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(5.370732*v1 - 4.152*v2 - v3 - 0.007*v4 - v5 + 1) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-118:
@@ -6821,8 +7297,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((v5 - 8.37)*(v1*v2*v4 + v2 + v3)/(v2*v4**4)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.989
   only_five_variables_wc-119:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -6878,8 +7358,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((v1 + v2/(v3*(v4 - 5.744)) - v5)**3) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9917
   only_five_variables_wc-120:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -6935,6 +7419,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(2.48756218905473*(0.16*v1 + v2 - 5.899)/arcsin((v3 + 0.077)*(v4*(v3 - 7.181) - v5))) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 0.0133
       low_validity: true
@@ -6993,6 +7481,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1*(v2 - 3.863) + v5 + tan(v1 - v3*v4) - 1.676) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-122:
@@ -7050,8 +7542,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((v1 + 1.23)*(v1 + v2)*(v1*v3*v4 - v5)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9878
   only_five_variables_wc-123:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -7107,8 +7603,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((0.515*v1 + v2)*(v3 + v4 - exp(v5))) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9709
   only_five_variables_wc-124:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -7164,6 +7664,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(0.044521*(v5 + 4.883)*(v1 - v2 + 5.544)*tan(v3 + v4)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-125:
@@ -7221,6 +7725,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(-4*(0.132978723404255*v1 - 1)**3*(v2 + 0.01*tan(v4*v5*(v3 + 9.056)))) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-126:
@@ -7278,6 +7786,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(2.752*v2*(v1 + v2) + v3*v4 + v5) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-127:
@@ -7335,6 +7847,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(-v1*(v2 + 3.605*v3 + v4 + v5 + 1.248) + log(v1)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 0.505
   only_five_variables_wc-128:
@@ -7392,6 +7908,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(0.015*v1 + v1/v2 - v3/v4 - v5) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-129:
@@ -7449,6 +7969,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(-(v1 + v2)*(v1 - v4*v5)*(v3 + 6.601)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-130:
@@ -7506,6 +8030,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1**2*v2 + sqrt(v3*(v4 - 2.834) - v5)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 0.4975
   only_five_variables_wc-131:
@@ -7563,6 +8091,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(0.005*exp(sin(v1 - v5*(v2 - 0.459)*(0.027*v3 - v4 - 9.764)))) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-132:
@@ -7620,8 +8152,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(1.653*(v2 - 1.604)*(0.094*v3 + v4 - v5) + v1**(-3)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9978
   only_five_variables_wc-133:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -7677,6 +8213,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((v1 + 0.201)/(0.013*v2 + v3*v4*(-3*v2 - 3) + v5 - 3.208)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-134:
@@ -7734,6 +8274,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1 - 4*v2 - 4*v3*(v4 + 0.43*v5) + v3 - 7.356) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-135:
@@ -7791,8 +8335,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((0.116964*v2*(v3 - 3.544) + exp(v1) + arcsin(v4))/v5) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 0.0998
+      finite_fraction: 0.0997
   only_five_variables_wc-136:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -7848,6 +8396,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(0.145*v1 + v2*(9.247776299*v1 - 1) - 0.175746924428822*v3/(v5*(v4 - 8.323))) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-137:
@@ -7905,6 +8457,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1 + tan((v2 - 0.434)*(v3 + 6.789)/(v4*v5)) + 5.798) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-138:
@@ -7962,6 +8518,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v3*(v1 + v2 + 9.416)/(v1*v3*v5 + v4)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-139:
@@ -8019,6 +8579,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(0.041*v1 - sin(3.038*v2 + (v3 + 5.434)/(v4*v5)) + 1.575387) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-140:
@@ -8076,6 +8640,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(0.100542931831892*(v5*(v1*(v3 + v4) + v2) - 2*(0.244738130200685*v1 - 1)**2)/v1) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-141:
@@ -8133,6 +8701,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1 + 0.039*v2 - 1.582564*v4*(0.794912559618442*v3 - 1)**2 + v5) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-142:
@@ -8190,6 +8762,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(2*(v1 - 2.615)*arcsin(v2 - v3 + 2*v4*v5)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 0.0194
       low_validity: true
@@ -8248,6 +8824,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v2*v3*(v1 - 8.541) + 1.823*v4 - cos(v3*(v5 + 9.337))) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-144:
@@ -8305,6 +8885,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v5 + sin(v4*(v1 + 0.018*v2)*(tan(v3) + 0.339)) - 0.462) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-145:
@@ -8362,6 +8946,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(0.778*v1/(v2 + v3 + v4 + arcsin(v5**3) - 4.219)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 0.0979
   only_five_variables_wc-146:
@@ -8419,6 +9007,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1 + v2 - 0.027*v3 + sin(v4 - 5*v5) + 3.997) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-147:
@@ -8476,6 +9068,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((v4 + v5)*(v1*v2 + v1 - v3 - 9.681)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-148:
@@ -8533,6 +9129,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(0.450555213042752*sqrt(v5)*(v1 - v2 + 4*v4*(0.106689427077777*v3 - 1)**2)/(v3 - 6.841)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 0.5034
   only_five_variables_wc-149:
@@ -8590,6 +9190,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((v1 - 6.819)*(v3 - 7.898)/(v2*(-v2 + arcsin(v4*v5)))) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 0.0539
   only_five_variables_wc-150:
@@ -8647,8 +9251,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((v1*v2 + v5*(v1 + v4)*(v3 - 3.899))/v3) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9999
   only_five_variables_wc-151:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -8704,6 +9312,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(-v1*tan(-v2 + v3 + v4) + v5 + 9.291) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-152:
@@ -8761,6 +9373,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(0.803*(v5 - 8.025)*(2*v1 + 0.011*v3 + v4 - sin(v2))) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-153:
@@ -8818,6 +9434,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1/(v5*(v2 - v3 + 0.054*exp(v4)))) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-154:
@@ -8875,6 +9495,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(1.256*v1 + v2 + sin(v2*v4 - v3 + v5)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-155:
@@ -8932,8 +9556,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((v4*(v1 + v2*v3) - 0.881*v5*(v1 + v4)*(v2 + 9.665))/v2) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9995
   only_five_variables_wc-156:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -8989,6 +9617,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(2*v2*v4*v5*(v1 - 0.187*v2 - v3)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-157:
@@ -9046,8 +9678,13 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v4**6*v5**3*(v4**5*(v1 - 4.629) + (v2 - v3)**5)**3) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.0256
+      low_validity: true
   only_five_variables_wc-158:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -9103,8 +9740,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(4*v1*v4*(v3 - 4.368)*(v5 + 0.39)/(v2 - 0.473)**3) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9734
   only_five_variables_wc-159:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -9160,6 +9801,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v5*arcsin((v1 - v3 + 2.958*v4*(v1 - v2))/(v4 - 4.806))) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 0.0673
   only_five_variables_wc-160:
@@ -9217,6 +9862,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((v2**2 + 0.033*v5*(v1 - v5)*(v3 + v4))/((v5 + 3.738)*(v3 + 0.194*v4 + 1.5908))) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-161:
@@ -9274,8 +9923,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(exp(sin(v1 - v2)/(0.397408192470037*v3*v4 - 0.01*v5))) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9954
   only_five_variables_wc-162:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -9331,8 +9984,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((v1 - 2.085)*(v1 + v2*v3**2*v4 + 5.079)/(v5 + 8.895)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9931
   only_five_variables_wc-163:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -9388,6 +10045,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(2.102*v1 + v5*(v2 - 1.597)*(0.02*v3 + v4)*(v3 + 0.35)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-164:
@@ -9445,8 +10106,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((v1 + 3.023*exp(v2*v4*(v2 + v3)) - 3.077414)/v5) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 0.9709
+      finite_fraction: 0.5822
   only_five_variables_wc-165:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -9502,6 +10167,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((0.014*v2 + cos(v5*(5.754*v3 + v4)) - 1.817)*exp(v1)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-166:
@@ -9559,6 +10228,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(1.085*v4*(v1 + v2 - v3 + 1.226) - v5) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-167:
@@ -9616,6 +10289,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(6.640929*v3*v4*v5*(0.388048117966628*v2 + 1)**2 + arcsin(7.567*v1 - 5)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 0.0118
       low_validity: true
@@ -9674,6 +10351,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1 + (v3 + v4*cos(2.822*v5))*(tan(0.022*v2 + 0.102586) - 5.328) + 5.064) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-169:
@@ -9731,6 +10412,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((v1 + 0.187)*(0.048*v2 - (5.315*v3 + 0.473*v4)*(v5 + arcsin(v3)) + 0.25128)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 0.0984
   only_five_variables_wc-170:
@@ -9788,6 +10473,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((v1 + v2 + 0.029*v3)/(0.027*v4 - 0.63*v5 - 4.16682)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-171:
@@ -9845,6 +10534,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1 - v2*v3 - v2 - v4*v5*(v2 + 6.424)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-172:
@@ -9902,8 +10595,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(0.164*v1 - 5*v2*v3*(v5 - 1.397)/v4) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9992
   only_five_variables_wc-173:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -9959,8 +10656,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((v3*(v1 + v2) - v5*(v4 + 7.602))/(v4 + 7.114)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9999
   only_five_variables_wc-174:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -10016,6 +10717,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1*(0.012*v2 + v3*v4*cos(v5) + 1)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-175:
@@ -10073,8 +10778,13 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1**5/(0.267881060809001*v3 + 0.267881060809001*v4 + 0.267881060809001*v5 + 0.267881060809001*tan(v2) - 1)**5) <
+      65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.8669
   only_five_variables_wc-176:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -10130,6 +10840,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((v1 + 2.121)*(v2 + 0.532)*(-v1 + v3 + v4 - v5 - 5.203)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-177:
@@ -10187,8 +10901,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((v1 + (v1 + v2)*(v2*v5 + v3*v4))/(v1 + v2 + 5.662)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9998
   only_five_variables_wc-178:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -10244,8 +10962,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(0.062001*v1**3*v2/v3 + v4 - exp(6.527*v5)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.5812
   only_five_variables_wc-179:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -10301,6 +11023,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1 - v2 + v3 + 0.074*v4 + v5 + 6.835) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-180:
@@ -10358,6 +11084,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1 + (v4 + tan(v2 + 4.525*v3))*(3.025*v4 + v5)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-181:
@@ -10415,8 +11145,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1**3*(v2 - 4.121)/v3 + 2*v4*(v5 - 6.584)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9977
   only_five_variables_wc-182:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -10472,6 +11206,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(0.117*tan(v1*exp((v2 - 4.174)*(7.058*v3*(v5 - 1.141) + v4)/v5)) + 1.019304) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 0.9636
   only_five_variables_wc-183:
@@ -10529,8 +11267,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1**4/(v2 - 0.011*v3)**3 - v4 + 0.005*v5 + 3.658) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9761
   only_five_variables_wc-184:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -10586,6 +11328,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((v3*(v5 - sin(v2)) + 2.306*v4*(v1 + v2))/v4) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-185:
@@ -10643,6 +11389,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(0.006889*v1*(v2 - 0.614) + 3*v4*v5*(v3 - 6.762)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-186:
@@ -10700,6 +11450,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((v1*v3 + v2*v4)/(v3*(v5 - 2.658))) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-187:
@@ -10757,8 +11511,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(2.33100233100233*(-v3 + 2.952*(v1 + v2)*(v4 + 2.917)*(v1 - v4 + v5 + 3.93))/(v4*(v1 - v4 + v5))) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9991
   only_five_variables_wc-188:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -10814,8 +11572,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((v2 + 9.638)*(v1 + 0.036*v2*v3*v4 + v2)/v5) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9999
   only_five_variables_wc-189:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -10871,8 +11633,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1**5 + v2 + v4*(v1 + v3) - v5 + 4.255) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9202
   only_five_variables_wc-190:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -10928,8 +11694,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(1.27388535031847*(v1 + 0.25*v2*(-v3 + v5*(v3 - v4)))/(v2 + 6.528)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9999
   only_five_variables_wc-191:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -10985,6 +11755,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(-(-2.562*v1 + 0.039*v2 + v3 + 6.432)*(-0.332*v2 + v4 + v5 + 5.654)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-192:
@@ -11042,6 +11816,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((v1 + v2 - 0.16*v3)*(-v4 + v5 + 1.949*cos(v2))) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-193:
@@ -11099,6 +11877,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(tan(v1/(v4*(0.172*v2 + v3) + v5))) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-194:
@@ -11156,6 +11938,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1 + v2**3*v3 + v2 - v5*(v4 - 2.675) - 2.396) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-195:
@@ -11213,6 +11999,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v5*cos(v1)/(v2*v3 - 0.095*v4)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-196:
@@ -11270,6 +12060,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1 - v2 + v3 - v4 + 1.38875484901217*sqrt(0.255122950819672*v2 + 0.512295081967213*v5 - 1) - 8.088) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 0.4039
   only_five_variables_wc-197:
@@ -11327,6 +12121,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v3*(v1 - v2 + 5.809) + v4 - sin(v2 - v5)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-198:
@@ -11384,8 +12182,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((v1 - v2 - v3*(v4 + v5**5))/(v3 - 0.198)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9164
   only_five_variables_wc-199:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -11441,6 +12243,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(-2*v2*v5 + 0.103*(v1 - 8.791)*(v2 + sqrt(v4*(v3 + 0.903)) + 8.186)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 0.4965
   only_five_variables_wc-200:
@@ -11498,6 +12304,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(sqrt(v1*v2*v4*v5/(v3 + 7.388))) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 0.4949
   only_five_variables_wc-201:
@@ -11555,8 +12365,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(2*sqrt(v2)*v4*(v1 - 5.53)*sqrt(0.111433028749721*v3 + 1)/v5) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 0.4762
+      finite_fraction: 0.476
   only_five_variables_wc-202:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -11612,8 +12426,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(1.01900344838782*v3*v4**2*v5*(v1 + v2)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9948
   only_five_variables_wc-203:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -11669,6 +12487,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(0.022*v1*(v2 - 6.024)*cos(2.995*v2 - v3 - v4 + 3)/v5) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-204:
@@ -11726,8 +12548,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1*(8.44*v3 + 3.176*v4 - 0.012*v5)/v2) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9997
   only_five_variables_wc-205:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -11783,8 +12609,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((v3 - v4 + v5*(-0.012*v1 + v2 + 3.672))**2/v5**2) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9973
   only_five_variables_wc-206:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -11840,6 +12670,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(-(v4 + 0.005*v5 + 1.339)*(-v1 + v2 + v3**2 + 4.354)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-207:
@@ -11897,8 +12731,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(5*v5*(v1 + 0.012*v2)*(v2 - 3.54)*tan(0.344*v3)/v4) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9959
   only_five_variables_wc-208:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -11954,8 +12792,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1**2*(v2 + v3*(v1 + v4)*(v5 + 1.66))) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9861
   only_five_variables_wc-209:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -12011,6 +12853,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1/(v2 + 0.052*v3 + 0.019*sin(tan(v4/v5) - 7.707) + 0.086268)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-210:
@@ -12068,6 +12914,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(arcsin(v5*(-v4 + (v3 + 7.04)*(v1*v2 + v3)))) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 0.0085
       low_validity: true
@@ -12126,6 +12976,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v3*(v1 + v2 - 9.015) + 0.008*v4 + 2*v5 - 2) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-212:
@@ -12183,6 +13037,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(-v1*(v2*v5 - 0.011*(v2 + v3)*sin(v4))) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-213:
@@ -12240,8 +13098,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(5*v3**3*v5**3*(0.12045290291496*v1 + 0.0422187424716936*v2 - 1)**2/(0.148323939483833*v4 + 1)**3) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.5727
   only_five_variables_wc-214:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -12297,6 +13159,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(0.524487261253399*(v2 - 4*(0.13873473917869*v1 + 1)**2 - 4.387)/(v4*v5*(v3 + 4.777))) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-215:
@@ -12354,6 +13220,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v5*(v1 + v3*(v2 + 0.803) + v4)*cos(v5)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-216:
@@ -12411,6 +13281,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v5*(v1 + v2)*arcsin(4.22838594420899*v3*v4)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 0.0158
       low_validity: true
@@ -12469,8 +13343,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(1.648*v1*v2/((v3 + 1.161)*(2*v4 + v5)**2)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.999
   only_five_variables_wc-218:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -12526,8 +13404,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((2.982*v1*v2*v5 + v3 + exp(v4))/(v5 + 6.644)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9978
   only_five_variables_wc-219:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -12583,6 +13465,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((v1 - 2.033)*(v2*(v3 - v4 - 6.634) + v3 + v5)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-220:
@@ -12640,8 +13526,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1*(v2 - 3.844)*(v2 + v5)*(v2 + v3*v4)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9939
   only_five_variables_wc-221:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -12697,6 +13587,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v5*(v1 - 5.591)*(-0.024*v3 + cos(sin(v2 - 0.155)))*(v4 - 0.489)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-222:
@@ -12754,6 +13648,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1 - cos(6.2111801242236*(v3 - 0.893*v4)*log(v2)/(v5 + 8.645))) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 0.5003
   only_five_variables_wc-223:
@@ -12811,6 +13709,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(-4*v2*v3*(v1 - 1.042) - 0.005*v4 - v5 + tan(v1) + 4.463) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-224:
@@ -12868,6 +13770,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1 + sqrt((v2 + v3 + v4 + 1.586)/v5) + 3.885) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 0.4974
   only_five_variables_wc-225:
@@ -12925,6 +13831,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(0.017*v5*(v1 + v2 + 2*v3*v4)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-226:
@@ -12982,8 +13892,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1**2*(v2 + 1)*(v5 - 7.087)/(v1*v3*(v5 - 2.595) + v4)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9999
   only_five_variables_wc-227:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -13039,6 +13953,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(2*v1 - 5.161984*v2**2 + v3 - v4 - v5 - 3.837) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-228:
@@ -13096,6 +14014,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1**2*(5.886*v2 - v3 + v4) + v5 + 4.667) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-229:
@@ -13153,6 +14075,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((v1 + v4*(0.417*v2 - v3))*(v1**2 + v5)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-230:
@@ -13210,8 +14136,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(6.134*v1 + v2 + v3*v4*(v2 - 6.035)*tan(v5) + 4) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.998
   only_five_variables_wc-231:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -13267,6 +14197,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1**2 + v2*(v3 + v4 - 7.736) + v5 - 6.272) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-232:
@@ -13324,8 +14258,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((v1*v3*(v2 + v4) + (v2 + 3.459)*(v5 - 7.729))**3/v2**3) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.6282
   only_five_variables_wc-233:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -13381,6 +14319,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(2*v1 - v2 + 2*v3 - 0.007*v4 + 0.018*v5 - 4) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-234:
@@ -13438,8 +14380,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((-v2 + v3*v4*(v1 - 2*v2))/(v5*(v4 + 6.081))) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9996
   only_five_variables_wc-235:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -13495,8 +14441,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((v1 + v2)*exp(v5)/(v3*(v4 - 0.686))) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9929
   only_five_variables_wc-236:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -13552,8 +14502,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(0.048*v2 + v5 + exp((v1*v4*(v2 - 5.616) + v3)/v4) - 8.558912) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 0.9999
+      finite_fraction: 0.6636
   only_five_variables_wc-237:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -13609,8 +14563,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(sqrt(v5)*(5.47*v1*(v3 - 1.864*v4) + v2)/(v3 - v4)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 0.5034
+      finite_fraction: 0.5033
   only_five_variables_wc-238:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -13666,8 +14624,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(3*v1*(-7.796 + exp(-(v5 - 1.635)*(0.1024*v2**3*v3 - v4)))) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 0.8703
+      finite_fraction: 0.5518
   only_five_variables_wc-239:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -13723,6 +14685,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1 + 0.425104*v5*(v3 - v4)*(tan(sqrt(v2)) + 7.889)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 0.5003
   only_five_variables_wc-240:
@@ -13780,8 +14746,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v5 + (v4 + v5)*exp(v3*(v1 + v2)) + 8.356) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.6412
   only_five_variables_wc-241:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -13837,8 +14807,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(2.388*v2*v3**2*(v1 + v2)*(v4 + v5 - 2.145)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9122
   only_five_variables_wc-242:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -13894,6 +14868,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1*(v2 - 2.631)*sin(v3/v4 + 2*v5)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-243:
@@ -13951,6 +14929,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(-v1 + v2*(v1 - 2.764) - 0.026569*v3*(v4 + 0.958) - v5) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-244:
@@ -14008,6 +14990,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(0.081*v5 + 5.763*(v1 + 6.291)*(0.008*v1 - 2*v2 + v3 + v4 - 0.063952)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-245:
@@ -14065,6 +15051,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v5 + (v1 + 1.201)/(v3*v4 + sqrt((v1 + 7.389)/v2)) + 4.508) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 0.5024
   only_five_variables_wc-246:
@@ -14122,6 +15112,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((v5 - 5.543)*(0.808*v2 + v3**2*v4 + sin(v1) - 3.077)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-247:
@@ -14179,6 +15173,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(0.291*v5*(v1 + v2 + 0.638*v3 + v4 - 6.398)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-248:
@@ -14236,6 +15234,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1*(v2*v4*v5 + 0.012*v2*(v1 + 7.285) + v3)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-249:
@@ -14293,6 +15295,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(-v3*(v1 + sqrt(v2))/((v4 - 7.824)*(v4 - v5))) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 0.5003
   only_five_variables_wc-250:
@@ -14350,8 +15356,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((v5 + 2.93)*(6.722*v2*(v1 - 7.286)*(v2 + v3) + 0.362*v4)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.969
   only_five_variables_wc-251:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -14407,8 +15417,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((v1 + v2 - 7.305)/cos(v3 + v4 - v5)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9999
   only_five_variables_wc-252:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -14464,6 +15478,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1 - v4*v5**3 + sin(v2*v3) + 1.062) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-253:
@@ -14521,6 +15539,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1 - v2 + v3*v4*v5 - 1.802) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-254:
@@ -14578,8 +15600,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((2.581*v1*v2*(v5 - 9.96) + v3*(v3 + v4))/v5) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9989
   only_five_variables_wc-255:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -14635,6 +15661,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1*(v5 - 9.156)*(v2 + 0.047*v3 - v4 - 3.325)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-256:
@@ -14692,8 +15722,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((v1 + 1.79)*(0.028*v2 - exp(v5*(v3 - v4 - 9.19)) + 1)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.6085
   only_five_variables_wc-257:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -14749,6 +15783,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((v1 - 3.578)*(-v1 + v2 + v3 + cos(v4 + v5))) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-258:
@@ -14806,6 +15844,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v5*(v1 + v2*v3*(v3 - v4) + 4.931*v2)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-259:
@@ -14863,6 +15905,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1**2*v2 + 0.005*v3 + 2*v4 + v5 + 2.462) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-260:
@@ -14920,6 +15966,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(-0.005*v5 + 0.264*sin(v4*(v1 + v2 + v3 + 6.494))) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-261:
@@ -14977,6 +16027,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((v2 + 0.546*v3*(sqrt(v1) - v2))*(v4 + v5)/v3) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 0.505
   only_five_variables_wc-262:
@@ -15034,8 +16088,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(exp((-v2 - v3*v4 + v3*v5*tan(v1))/(v5*(v3 + 9.841)))) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 0.9966
+      finite_fraction: 0.9348
   only_five_variables_wc-263:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -15091,6 +16149,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1 + 0.028*v2 - 3.607*v3 - v4*(9.514*v1 + v5) - 0.998287000000001) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-264:
@@ -15148,6 +16210,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v5*(v1*(v2 + 9.538) - 5*v3*(0.140370578326783*v1 + v4)**2)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-265:
@@ -15205,6 +16271,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1 + v2 + v3*(tan(v4 + 9.451) + 3.708) + v5 - 1.136) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-266:
@@ -15262,8 +16332,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(2*v1**2*v5*(0.275785990071704*v4 - 1)**2/(v2*v3)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9989
   only_five_variables_wc-267:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -15319,8 +16393,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((v1 - 2.822)*(v2 + 9.233)*(v3 + 8.861*(v4 - 8.079)*(-v1 + v5 - 7.592))/v4) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9559
   only_five_variables_wc-268:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -15376,6 +16454,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(2*v1 - sqrt(v2) + v3*v5*(v4 - 5.52)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 0.5003
   only_five_variables_wc-269:
@@ -15433,6 +16515,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1 - v2 - v4*v5*(v3 - 2.837) + 3.932) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-270:
@@ -15490,6 +16576,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((v1 + 4.341)/(-4.958*v1 + v2 - v3 + v4 + v5 - 2)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-271:
@@ -15547,6 +16637,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v4*(v1 + v2**2)/((v2 - 5.87)*(v1*v3 + v4*v5))) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-272:
@@ -15604,8 +16698,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(4*v1*v3*v4*(v5 - 6.595)/v2) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9944
   only_five_variables_wc-273:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -15661,6 +16759,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(3.319*(v1 + 8.962)/(v4*(v3 + arcsin(0.008*v1 - v2)) - v5)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 0.0966
   only_five_variables_wc-274:
@@ -15718,6 +16820,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1 + 0.042*v4*(v2 - v3**2) + 0.067*v5) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-275:
@@ -15775,6 +16881,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1*v4*v5 + v2*(v3 + v4 - 7.118)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-276:
@@ -15832,8 +16942,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(5.1529*v1*v2*(0.440528634361233*v3 - 1)**2*(v4 + v5)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9895
   only_five_variables_wc-277:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -15889,6 +17003,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1/(v2 - v3 + v4*(v3 + tan(v5) - 4.911))) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-278:
@@ -15946,8 +17064,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1 + v2 + (v4 - 8.227)/(v3**4*v5**3)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9931
   only_five_variables_wc-279:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -16003,6 +17125,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(-v4*(v1 - 6.22)*(v1*v2 - v2 + v3) + v5 - 5.073) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-280:
@@ -16060,8 +17186,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1 - 0.005*v2 + v3 + v4 + v5**4/v4**2) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9861
   only_five_variables_wc-281:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -16117,6 +17247,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v3*v4*(4.236*v1 + 0.021*v2) + 0.495*v5) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-282:
@@ -16174,6 +17308,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((v5 - 8.075)*(0.018*v1 - 7.897*v2 - v3 - v4 - 6.281)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-283:
@@ -16231,6 +17369,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(0.387146728610143*(v1 + 3*v2*v3)*(v4 + v5 + 8.142)/v2) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-284:
@@ -16288,6 +17430,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1/(v5 + cos(v2**2*v3 + v4) - 5.339)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-285:
@@ -16345,6 +17491,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(0.011*v1*(v2 - 8.257)/(v3 - 6.755) + v3*v4/v5 + (-v3 - 4.888)/v5) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-286:
@@ -16402,6 +17552,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v5 + sin(0.017*v2 + v3*v4 + cos(v1))) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-287:
@@ -16459,8 +17613,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(5.91715976331361*(v1*(v1 - v2) - v3 + v4*v5)/v4) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9998
   only_five_variables_wc-288:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -16516,8 +17674,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(4*(v1 + 5.242)*(v2 - 4.112)*(v4*(0.277729*v1**2 - v3) + v5)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9746
   only_five_variables_wc-289:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -16573,8 +17735,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((0.226*v1*(v5 - 3.6) + v2*(v3*v4 - 0.465737822994093*(0.184740439682246*v5 + 1)**(3/2)))/v5) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 0.7729
+      finite_fraction: 0.7727
   only_five_variables_wc-290:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -16630,6 +17796,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((0.029*v1 - sqrt(v2) + 0.084883)/(v3*v4*cos(0.015*v5))) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 0.5003
   only_five_variables_wc-291:
@@ -16687,8 +17857,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((v2 - 0.784)*(sqrt(v1)*(v5 - 9.505) + v3 + v4)/((v5 + 5.946)*(v3 + 0.475*v4 - 7.434))) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 0.505
+      finite_fraction: 0.5049
   only_five_variables_wc-292:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -16744,6 +17918,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((v1 + v2 + v3 - v4 - 1.195)/(v5 + 2.368)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-293:
@@ -16801,6 +17979,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1 + v2 - sqrt(v3) - 0.969*v4 - v5) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 0.494
   only_five_variables_wc-294:
@@ -16858,6 +18040,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(2*v1 - v2 - sin(v3*v4/v5) - 0.744) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-295:
@@ -16915,6 +18101,10 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v4/v5 + 0.183*(v1 - 0.688)/(5.313*v2 + v3 + 5.76)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
       finite_fraction: 1.0
   only_five_variables_wc-296:
@@ -16972,8 +18162,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((v1 + 4.174)*(v2*v3 + 0.899*(v4 - 8.519)*(0.221*v1 + v5 + 0.168623))/v4) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9996
   only_five_variables_wc-297:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -17029,8 +18223,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(8.544*v1*v2/tan(v5*(v3 + 9.492)/v4**2)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9926
   only_five_variables_wc-298:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -17086,8 +18284,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v1*v2*(v2 + v3)*(v5 + 9.43)/(v3 - v4)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9974
   only_five_variables_wc-299:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -17143,8 +18345,12 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs(v5 + 4*v3*v4*(0.173280194073817*v1 + 1)**2/v2) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9998
   only_five_variables_wc-300:
     subset: "only-five-variables-wc"
     problem_type: "synthetic"
@@ -17200,5 +18406,9 @@ expressions:
       x_3: U[-10,10]
       x_4: U[-10,10]
       x_5: U[-10,10]
+    row_constraints:
+    - abs((v1 + 7.789)*(0.205*v1*(v2 - v3 + v4) + v4)/(v5 - 5.06)) < 65504
+    y_rule: NSRwH keeps only points with |y| < 65504, to fit and to test (Bendinelli et al. 2023, App. A.1 and C.2; data.py
+      l.1039 and l.1228 @3060cb8)
     meta:
-      finite_fraction: 1.0
+      finite_fraction: 0.9998

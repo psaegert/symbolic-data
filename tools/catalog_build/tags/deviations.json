@@ -1166,23 +1166,56 @@
   "changes": [
    {
     "kind": "changed",
-    "problems": 2,
-    "text": "For 2 expressions the authors' out-of-distribution test region [-25, 25] contains no point where the expression is defined; srbf tests them on the training range."
+    "problems": 32,
+    "text": "srbf computes y in double precision. The authors compute the points to fit in half precision, which loses further points, for example where a value on the way to y exceeds 65504: in srbf's first draw this concerns 32 of the 301 expressions (512 points to fit each)."
+   },
+   {
+    "kind": "kept",
+    "problems": 23,
+    "text": "The authors' code leaves out an expression when none of 100 tries gives more than 1,000 valid points among 5,000 (data.py, l.992 to l.1031); srbf keeps the 23 of the 301 that this concerns."
    }
   ],
-  "follows_first_publication": []
+  "follows_first_publication": [
+   "points with |y| >= 65504 are drawn again, to fit and to test, as in the authors' code (data.py, MAX_NUM) and paper (App. A.1 and C.2)."
+  ]
  },
  {
   "catalog": "nsrwh-only-five-variables-wc",
   "authors_total": 301,
-  "changes": [],
-  "follows_first_publication": []
+  "changes": [
+   {
+    "kind": "changed",
+    "problems": 31,
+    "text": "srbf computes y in double precision. The authors compute the points to fit in half precision, which loses further points, for example where a value on the way to y exceeds 65504: in srbf's first draw this concerns 31 of the 301 expressions (512 points to fit each)."
+   },
+   {
+    "kind": "kept",
+    "problems": 22,
+    "text": "The authors' code leaves out an expression when none of 100 tries gives more than 1,000 valid points among 5,000 (data.py, l.992 to l.1031); srbf keeps the 22 of the 301 that this concerns."
+   }
+  ],
+  "follows_first_publication": [
+   "points with |y| >= 65504 are drawn again, to fit and to test, as in the authors' code (data.py, MAX_NUM) and paper (App. A.1 and C.2)."
+  ]
  },
  {
   "catalog": "nsrwh-train-nc",
   "authors_total": 301,
-  "changes": [],
-  "follows_first_publication": []
+  "changes": [
+   {
+    "kind": "changed",
+    "problems": 27,
+    "text": "srbf computes y in double precision. The authors compute the points to fit in half precision, which loses further points, for example where a value on the way to y exceeds 65504: in srbf's first draw this concerns 27 of the 301 expressions (512 points to fit each)."
+   },
+   {
+    "kind": "kept",
+    "problems": 21,
+    "text": "The authors' code leaves out an expression when none of 100 tries gives more than 1,000 valid points among 5,000 (data.py, l.992 to l.1031); srbf keeps the 21 of the 301 that this concerns."
+   }
+  ],
+  "follows_first_publication": [
+   "points with |y| >= 65504 are drawn again, to fit and to test, as in the authors' code (data.py, MAX_NUM) and paper (App. A.1 and C.2)."
+  ]
  },
  {
   "catalog": "nsrwh-train-wc",
@@ -1192,9 +1225,21 @@
     "kind": "part",
     "problems": 2,
     "text": "srbf runs 299 of the 301 expressions: 2 have no point where they are defined on the input range [-10, 10]."
+   },
+   {
+    "kind": "changed",
+    "problems": 29,
+    "text": "srbf computes y in double precision. The authors compute the points to fit in half precision, which loses further points, for example where a value on the way to y exceeds 65504: in srbf's first draw this concerns 29 of the 299 expressions (512 points to fit each)."
+   },
+   {
+    "kind": "kept",
+    "problems": 20,
+    "text": "The authors' code leaves out an expression when none of 100 tries gives more than 1,000 valid points among 5,000 (data.py, l.992 to l.1031); srbf keeps the 20 of the 299 that this concerns."
    }
   ],
-  "follows_first_publication": []
+  "follows_first_publication": [
+   "points with |y| >= 65504 are drawn again, to fit and to test, as in the authors' code (data.py, MAX_NUM) and paper (App. A.1 and C.2)."
+  ]
  },
  {
   "catalog": "nuclear-misr",
@@ -1334,8 +1379,21 @@
  {
   "catalog": "reproduction-bias-not-included-test-sets",
   "authors_total": 300,
-  "changes": [],
-  "follows_first_publication": []
+  "changes": [
+   {
+    "kind": "changed",
+    "problems": 26,
+    "text": "srbf computes y in double precision. The authors compute the points to fit and to test in half precision, which loses further points, for example where a value on the way to y exceeds 65504: in srbf's first draw this concerns 24 of the 300 expressions among the 512 points to fit, 25 among the 512 to test, and 26 in all."
+   },
+   {
+    "kind": "changed",
+    "problems": 4,
+    "text": "The authors draw an expression's input ranges again unless more than 1,000 of 5,000 points are valid, and leave the expression out after five tries. srbf draws them again only where 102,400 points hold fewer than 512 valid ones, at most 100 times. In srbf's first draw 4 of the 300 expressions have ranges that the authors would draw again."
+   }
+  ],
+  "follows_first_publication": [
+   "points with |y| >= 65504 are drawn again, to fit and to test, as in the authors' code (data.py, MAX_NUM)."
+  ]
  },
  {
   "catalog": "rils-rols-random-instances",

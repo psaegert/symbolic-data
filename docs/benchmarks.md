@@ -289,6 +289,33 @@ rows on purpose, and the catalog's notes say so: `I.34.14` and `B13` are the law
 slip in SRSD's code computed the rows with `omega_0` in place of the speed of light, and with the vacuum permittivity in
 place of the input `epsilon`. `III.21.20` draws the charge from the range in SRSD's code; in the rows it is 1e20 times larger.
 
+## The authors' limits on y
+
+Two benchmarks' authors draw a point again when its target is too large. The catalogs do the same (`row_constraints`, with
+the source in each problem's `y_rule`):
+
+| benchmark (info only) | a point is kept where (info only) | problems with a point beyond the limit among 200,000 from their fitting range (info only) | stated in (info only) |
+|---|---|---|---|
+| NSRwH, 4 catalogs | \|y\| < 65504, to fit and to test | 121 of 301, 120 of 299, 168 of 301, 161 of 301 | code (`data.py`, `MAX_NUM`) and paper (App. A.1 and C.2) |
+| Reproduction-bias | \|y\| < 65504, to fit and to test | 108 of 300 (50 random ranges, 10,000 points each) | code (`data.py`, `MAX_NUM`) |
+
+The four NSRwH catalogs stand in the order `train-nc`, `train-wc`, `only-five-variables-nc`, `only-five-variables-wc`. A set
+whose authors draw its points without a limit has none. SymFormer, for example, uses one (`|y| <= 1e7`) only to choose
+formulas; the points of its scoring just have to be finite.
+
+- **65504 is the largest number of half precision**, in which NSRwH computes the points to fit and Reproduction-bias all
+  points. There a point is also lost, for example, when a value on the way to y exceeds it. srbf computes in double
+  precision and keeps such points; each catalog says for how many problems this matters (24 to 32 of about 300 among the
+  512 points to fit of srbf's first draw).
+- **Where few points are valid, the authors' code does more than draw a point again.** NSRwH's leaves a formula out when none
+  of 100 tries gives more than 1,000 valid points among 5,000; srbf keeps these formulas (20 to 23 of about 300).
+  Reproduction-bias draws a problem's ranges again under the same condition and leaves the problem out after five tries; srbf
+  draws them again only where 102,400 points hold fewer than 512 valid ones. In srbf's first draw 4 of the 300 problems have
+  ranges that the authors would draw again.
+- **Five formulas of `nsrwh-only-five-variables-nc`** (004, 062, 142, 157 and 210) are defined and within the limit on fewer
+  than 1 in 150 points of the authors' test region [-25, 25]. NSRwH's code draws 5,000 rows per test point, and these five
+  problems do so too (`draws_per_point`).
+
 ## Provenance
 
 A loaded `ProblemCatalog` carries its `name`, `version`, and `source` (`"local"` or `"huggingface"`)
