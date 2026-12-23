@@ -80,7 +80,8 @@ renames cannot write is reported, not rewritten. A formula that yields no usable
 a small set that needs an operator SimpliPy lacks (`tags/dropped.json`, per problem where only some go; the builders
 skip what it lists, a dropped `-points` catalog included). `tags/problem_changes.json` lists every problem-level change
 of the as-written rebuild (removed, returned, truth-now-exists, rows-changed), one row per problem. A catalog whose prepared formulas change gets a version above the
-latest published or rendered one (`paths.VERSIONS`, `tags/versions_in_use.json`).
+latest published or rendered one (`paths.VERSIONS`, `tags/versions_in_use.json`). The builders stop otherwise. After an upload and after a
+render, `versions_in_use.py` brings that table up to date from their manifests.
 
 Gates (2026-11-27 audit): every formula builder checks numerically that each entry's prepared formula, as SimpliPy
 reads and evaluates it, computes the formula the authors wrote, as sympy reads it (`formula_gate.py`; pinned-points

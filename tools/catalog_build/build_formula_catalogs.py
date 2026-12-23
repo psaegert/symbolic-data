@@ -980,6 +980,14 @@ def _content(entry: dict[str, Any] | None) -> str:
     return json.dumps({k: v for k, v in entry.items() if k not in _TAGGED}, sort_keys=True, default=str)
 
 
+def check_version(slug: str, before: dict[str, Any], entries: dict[str, Any]) -> None:
+    """Stop where a catalog's problems changed and ``paths.VERSIONS`` names a version that is published or was rendered."""
+    changed = sorted(k for k in set(before) | set(entries) if _content(before.get(k)) != _content(entries.get(k)))
+    if changed and paths.version_of(slug) <= paths.used_version(slug):
+        raise SystemExit(f"{slug}: {len(changed)} problem{'s' * (len(changed) != 1)} changed ({', '.join(changed[:5])}); paths.VERSIONS "
+                         f"must name a version above {paths.used_version(slug)}, the latest published or used one")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(paths.CATALOGS), help="where the catalogs go (default: assets/catalogs)")
@@ -1067,16 +1075,9 @@ def main() -> None:
                 pending[eq_id] = failed.pop(eq_id)
             else:                    # no valid point on the authors' domain, or a formula that cannot be compiled
                 entries.pop(eq_id)
-        version_note = {}
         target = out / f"{slug}.yaml"
-        if entries and target.exists():             # changed problems need a version above any published or rendered
-            before = paths.load_yaml(target).get("expressions") or {}
-            changed = sorted(k for k in set(before) | set(entries) if _content(before.get(k)) != _content(entries.get(k)))
-            if changed and paths.version_of(slug) <= paths.used_version(slug):
-                version_note = {"needs_version_above": paths.used_version(slug), "changed": changed[:20],
-                                "n_changed": len(changed)}
-                print(f"{tag:14s} {slug}: {len(changed)} entries change; paths.VERSIONS must name a version above "
-                      f"{paths.used_version(slug)}", flush=True)
+        if entries and target.exists():
+            check_version(slug, paths.load_yaml(target).get("expressions") or {}, entries)
         if entries:
             modified = {"display_name": f"{rec['name']}*", "modified_by_srbf": MODIFIED[tag]} if tag in MODIFIED else {}
             doc = {"metadata": {"name": slug, "version": paths.version_of(slug), "description": rec["name"], **modified, "sources": rec.get("sources"),
@@ -1095,7 +1096,7 @@ def main() -> None:
                                            "unchecked": unchecked},
                        "skipped": skipped,
                        "check_failed": failed, "needs_simplipy_015": sorted(pending),
-                       **({"per_run_skeleton_differs": differs} if differs else {}), **version_note}
+                       **({"per_run_skeleton_differs": differs} if differs else {})}
         print(f"{tag:14s} {slug:50s} built {len(entries):5d}+{len(pinned)}/{len(by_set[tag]):5d} skipped {len(skipped):4d} "
               f"check-failed {len(failed):4d}" + (f" per-run skeleton differs {len(differs)}" if differs else ""), flush=True)
         report_path.write_text(json.dumps(report, indent=1) + "\n")

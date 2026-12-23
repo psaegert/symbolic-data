@@ -33,6 +33,9 @@ All notable changes to `symbolic-data` are documented here. The format follows
 - The five catalogs of NSRwH and Reproduction-bias name a difference that stays (`srbf_changes`): their authors compute the
   points to fit in half precision, which loses further points in 14 to 36 of about 300 problems.
 - A formula that finds no valid point in its authors' test region stops the build, unless it is listed as having none.
+- **The builders stop where a catalog's problems change under a version in use**, one that is published or that frozen draws
+  were rendered from. `tools/catalog_build/versions_in_use.py` writes the table of versions in use from the manifests of
+  the asset repositories and of the renders, and `--check` stops where the table is behind them.
 
 ### Added
 
