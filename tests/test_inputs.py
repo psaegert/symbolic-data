@@ -5,7 +5,7 @@ import pytest
 
 from symbolic_data.catalog import ProblemCatalog
 from symbolic_data.distributions import fastsrb_dist
-from symbolic_data.errors import CatalogEntryError
+from symbolic_data.errors import CatalogEntryError, NoValidSampleFoundError
 from symbolic_data.inputs import JOINT_INPUTS, constraint_mask, draw_rows, draw_variable, spec_for_test_rows
 from symbolic_data.source import ProblemSource
 
@@ -65,6 +65,36 @@ def test_realize_keeps_only_rows_that_satisfy_the_constraints(engine):
     cat = _catalog({"prepared": "v1 - v2", "vars": {"v1": dict(box), "v2": dict(box)}, "row_constraints": ["v1 > v2"]})
     rex = cat.realize(cat["e"], 200, np.random.default_rng(3), engine=engine)
     assert rex.x.shape == (200, 2) and (rex.x[:, 0] > rex.x[:, 1]).all() and (rex.y > 0).all()
+
+
+def test_an_entry_may_draw_more_rows_per_point(engine):
+    """One row in 1,000 satisfies the constraint: too few for the 200 draws per point every entry gets, enough for 5,000."""
+    entry = {"prepared": "v1 * 2", "vars": {"v1": {"sample_range": [0.0, 1.0], "sample_type": ["uni", "pos"]}}, "row_constraints": ["v1 < 0.001"]}
+    cat = _catalog(entry)
+    with pytest.raises(NoValidSampleFoundError, match="within 12800 draws"):
+        cat.realize(cat["e"], 64, np.random.default_rng(3), engine=engine)
+    cat = _catalog({**entry, "draws_per_point": 5000})
+    rex = cat.realize(cat["e"], 64, np.random.default_rng(3), engine=engine)
+    assert rex.x.shape == (64, 1) and (rex.x < 0.001).all()
+    cat = _catalog({**entry, "row_constraints": ["v1 < -1"], "draws_per_point": 300})
+    with pytest.raises(NoValidSampleFoundError, match="only 0/64 valid points within 19200 draws"):
+        cat.realize(cat["e"], 64, np.random.default_rng(3), engine=engine)
+
+
+def test_a_test_block_may_draw_more_rows_per_point_than_the_fitting_rows(engine):
+    entry = {"prepared": "v1 * 2", "vars": {"v1": {"sample_range": [0.0, 1.0], "sample_type": ["uni", "pos"]}}}
+    few = {"row_constraints": ["v1 < 0.001"]}
+    cat = _catalog({**entry, "test": {**few, "draws_per_point": 5000}})
+    p = _first_problem(cat, engine, 32, 64)
+    assert p.x_validation.shape == (64, 1) and (p.x_validation < 0.001).all() and p.x_support.max() > 0.1
+    assert _first_problem(_catalog({**entry, "test": few}), engine, 32, 64).is_placeholder
+
+
+@pytest.mark.parametrize("value", [0, -5, 2.5, "5000", True, None])
+def test_draws_per_point_is_a_whole_number(engine, value):
+    cat = _catalog({"prepared": "v1", "vars": {"v1": {"sample_range": [0.0, 1.0], "sample_type": ["uni", "pos"]}}, "draws_per_point": value})
+    with pytest.raises(CatalogEntryError, match="draws_per_point is a whole number of at least 1"):
+        cat.realize(cat["e"], 10, np.random.default_rng(5), engine=engine)
 
 
 def test_realize_draws_from_a_dist_and_rejects_a_malformed_spec(engine):

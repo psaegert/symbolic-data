@@ -39,8 +39,8 @@ from symbolic_data.numeric import STORAGE_DTYPE, STORAGE_DTYPE_MARKER
 import yaml
 
 from symbolic_data._evaluation import broadcast_target, compile_expression, evaluate
-from symbolic_data.inputs import (constraint_mask, draw_per_run, draw_rows, override_vars, spec_for_test_rows,
-                                  with_per_run)
+from symbolic_data.inputs import (constraint_mask, draw_per_run, draw_rows, draws_per_point, override_vars,
+                                  spec_for_test_rows, with_per_run)
 from symbolic_data.errors import CatalogEntryError, NoValidSampleFoundError
 from symbolic_data.problem import Problem
 from symbolic_data.resolver import resolve
@@ -54,17 +54,18 @@ _ENTRY_FIELDS = {"raw", "prepared", "n_variables", "vars"}
 # The per-Problem array fields a FROZEN catalog stores in its .npz sidecar.
 # Per-point rejection budget: total draws allowed = cap * n_points before an entry is declared
 # transiently unsamplable (mean valid-domain fraction below ~1/cap). 200 admits f >= ~0.005.
+# An entry may set its own cap (``draws_per_point``, :func:`symbolic_data.inputs.draws_per_point`).
 _PER_POINT_REJECTION_CAP = 200
 
 
-def _adaptive_batch(needed: int, collected: int, drawn: int, budget_left: int) -> int:
+def _adaptive_batch(needed: int, collected: int, drawn: int, budget_left: int, cap: int = _PER_POINT_REJECTION_CAP) -> int:
     """Oversample the top-up batch by the observed rejection rate.
 
     Instead of drawing only the missing points (and iterating ~1/f times), size the next batch
     as needed / f_hat with a 25% safety margin, where f_hat is the valid fraction observed so
     far (floored at 1/cap so a pathological first batch cannot divide the estimate to zero).
     Typically collects everything in one extra round."""
-    f_hat = max(collected / max(drawn, 1), 1.0 / _PER_POINT_REJECTION_CAP)
+    f_hat = max(collected / max(drawn, 1), 1.0 / cap)
     return max(1, min(int(needed / f_hat * 1.25) + 8, budget_left))
 
 
@@ -413,6 +414,10 @@ class ProblemCatalog(Catalog):
             variables, meta = (own_vars, own_meta) if part == "fit" else spec_for_test_rows(own_vars, own_meta)
         except ValueError as exc:
             raise CatalogEntryError(f"malformed test block for {entry.id!r}: {exc}") from exc
+        try:
+            cap = draws_per_point(meta, _PER_POINT_REJECTION_CAP)
+        except ValueError as exc:
+            raise CatalogEntryError(f"malformed entry {entry.id!r}: {exc}") from exc
         # First-draw oversampling: when the entry discloses its valid-domain fraction (the yaml entry's
         # ``meta: {finite_fraction: ...}``, written by tools/audit_finite_fraction.py; it arrives as
         # entry.meta["meta"], since every key outside the structured fields lands in entry.meta), size
@@ -422,8 +427,7 @@ class ProblemCatalog(Catalog):
         f_meta = disclosed.get("finite_fraction") if part == "fit" and isinstance(disclosed, dict) else None
         n_first = n_points
         if isinstance(f_meta, (int, float)) and 0.0 < f_meta < 1.0:
-            n_first = min(int(n_points / max(f_meta, 1.0 / _PER_POINT_REJECTION_CAP) * 1.25) + 8,
-                          _PER_POINT_REJECTION_CAP * n_points)
+            n_first = min(int(n_points / max(f_meta, 1.0 / cap) * 1.25) + 8, cap * n_points)
 
         def draw(size: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
             """``size`` rows, their targets, and which of them are valid."""
@@ -456,7 +460,7 @@ class ProblemCatalog(Catalog):
         # A joint sampler's rows are not i.i.d.: one call is one point set (E2E's clusters, ERBench's
         # mixtures), so a point set short of valid rows is drawn again as a whole, larger, and its
         # first n_points valid rows are kept (the samplers permute their rows).
-        max_draws = _PER_POINT_REJECTION_CAP * n_points
+        max_draws = cap * n_points
         if finite_mask.all() and n_first > n_points:
             x_all, y_all = x_all[:n_points], y_all[:n_points]
         elif not finite_mask.all() and meta.get("inputs") is not None:
@@ -476,7 +480,7 @@ class ProblemCatalog(Catalog):
             collected = int(finite_mask.sum())
             drawn = n_first
             while collected < n_points and drawn < max_draws:
-                batch = _adaptive_batch(n_points - collected, collected, drawn, max_draws - drawn)
+                batch = _adaptive_batch(n_points - collected, collected, drawn, max_draws - drawn, cap)
                 xb, yb, mask = draw(batch)
                 keep_x.append(xb[mask])
                 keep_y.append(yb[mask])

@@ -23,11 +23,14 @@ their own notes). A constraint acts like the expression's
 domain: rows that violate it are redrawn, so the accepted rows follow the declared distribution
 conditioned on the constraint.
 
+Rows without a finite target or outside the constraints are drawn again, at most 200 draws per point asked for. An entry
+whose authors search longer for its points sets its own number, ``draws_per_point: 5000``.
+
 A benchmark that defines its test points apart from its fitting points gives the entry a ``test`` block: its
-``vars``, ``inputs``, ``latent`` and ``row_constraints`` replace the entry's own for the test rows (a variable's
-``name`` and ``units`` stay), and the test rows are drawn separately from the fitting rows. ``test: {}`` is the
-entry's own distribution drawn afresh, which is what E2E asks for: its test points come from a fresh instance of its
-mixture. An entry without ``test`` draws its fitting and test rows together, as before.
+``vars``, ``inputs``, ``latent``, ``row_constraints`` and ``draws_per_point`` replace the entry's own for the test rows
+(a variable's ``name`` and ``units`` stay), and the test rows are drawn separately from the fitting rows. ``test: {}``
+is the entry's own distribution drawn afresh, which is what E2E asks for: its test points come from a fresh instance of
+its mixture. An entry without ``test`` draws its fitting and test rows together, as before.
 """
 from __future__ import annotations
 
@@ -137,7 +140,7 @@ def with_per_run(template: str, values: Mapping[str, float]) -> str:
 
 
 #: What an entry's ``test`` block may change about how its test rows are drawn.
-TEST_KEYS = ("vars", "inputs", "latent", "row_constraints")
+TEST_KEYS = ("vars", "inputs", "latent", "row_constraints", "draws_per_point")
 _SAMPLING_KEYS = ("sample_range", "sample_type", "dist", "expr")
 
 
@@ -163,6 +166,15 @@ def override_vars(variables: Mapping[str, Mapping[str, Any]],
         kept = {k: v for k, v in out.get(key, {}).items() if k not in _SAMPLING_KEYS}
         out[key] = {**kept, **dict(s)}
     return out
+
+
+def draws_per_point(meta: Mapping[str, Any], default: int) -> int:
+    """The most rows drawn per point asked for before the entry counts as unsamplable: its own ``draws_per_point``, or
+    ``default``. ValueError where it is not a whole number of at least 1."""
+    value = meta.get("draws_per_point", default)
+    if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+        raise ValueError(f"draws_per_point is a whole number of at least 1, got {value!r}")
+    return value
 
 
 def constraint_mask(meta: Mapping[str, Any], x: np.ndarray, variable_order: Sequence[str]) -> np.ndarray:

@@ -26,6 +26,10 @@ All notable changes to `symbolic-data` are documented here. The format follows
 
 ### Added
 
+- **An entry may set how many rows are drawn per point**, `draws_per_point: 5000`, for its fitting rows or in its `test`
+  block for its test rows. Rows without a finite target or outside `row_constraints` are drawn again, at most 200 times
+  per point; an entry whose valid rows are rarer could not be drawn even where its authors draw it. Entries without the
+  key are drawn as before.
 - **`tools/build_srsd_dummy.py --sample`** writes the first 5 rows of each of SRSD's published test files (CC BY 4.0) to
   `assets/upstream/srsd/published_rows.json`, and the test suite holds `srsd-dummy` against them.
 - **`tools/catalog_build/scrbenchmark_rows.py`** checks every formula of `scrbenchmark` against all rows its authors
