@@ -289,6 +289,27 @@ rows on purpose, and the catalog's notes say so: `I.34.14` and `B13` are the law
 slip in SRSD's code computed the rows with `omega_0` in place of the speed of light, and with the vacuum permittivity in
 place of the input `epsilon`. `III.21.20` draws the charge from the range in SRSD's code; in the rows it is 1e20 times larger.
 
+## The authors' limits on y
+
+Three benchmarks' authors draw a point again when its target is too large. The catalogs do the same (`row_constraints`, with
+the source in each problem's `y_rule`):
+
+| benchmark (info only) | a point is kept where (info only) | problems with points beyond the limit in their fitting range (info only) | stated in (info only) |
+|---|---|---|---|
+| NSRwH, 4 catalogs | \|y\| < 65504, to fit and to test | 121 of 301, 120 of 299, 168 of 301, 161 of 301 | code (`data.py`, `MAX_NUM`) and paper (App. A.1 and C.2) |
+| Reproduction-bias | \|y\| < 65504, to fit and to test | 108 of 300 | code (`data.py`, `MAX_NUM`) |
+| SymFormer | \|y\| <= 10,000,000 | 92 of 1,024 | code (`dataset_utils/expression.py`) and paper (arXiv:2205.15764) |
+
+The four NSRwH catalogs stand in the order `train-nc`, `train-wc`, `only-five-variables-nc`, `only-five-variables-wc`. A set
+whose authors name no limit has none.
+
+- **65504 is the largest number of half precision**, in which NSRwH and Reproduction-bias compute the points to fit. There a
+  point is also lost when a value on the way to y exceeds it. srbf computes in double precision and keeps such points; each
+  catalog says for how many problems this matters (14 to 36 of about 300).
+- **Three formulas of `nsrwh-only-five-variables-nc`** (004, 157 and 210) are defined and within the limit on fewer than 1 in
+  200 points of the authors' test region [-25, 25]. NSRwH's code draws 5,000 rows per test point, and these three problems
+  do so too (`draws_per_point`).
+
 ## Provenance
 
 A loaded `ProblemCatalog` carries its `name`, `version`, and `source` (`"local"` or `"huggingface"`)

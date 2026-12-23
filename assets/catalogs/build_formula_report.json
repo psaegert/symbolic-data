@@ -2427,13 +2427,7 @@
   },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": [],
-  "needs_version_above": 1,
-  "changed": [
-   "train_nc-108",
-   "train_nc-117"
-  ],
-  "n_changed": 2
+  "needs_simplipy_015": []
  },
  "fresh-76": {
   "catalog": "nsrwh-train-wc",
@@ -2450,13 +2444,7 @@
    "train_wc-128": "NoValidSampleFoundError: non-finite support/target for 'train_wc-128': only 0/64 valid points within 12800 draws (valid-domain fraction too low)",
    "train_wc-233": "NoValidSampleFoundError: non-finite support/target for 'train_wc-233': only 0/64 valid points within 12800 draws (valid-domain fraction too low)"
   },
-  "needs_simplipy_015": [],
-  "needs_version_above": 1,
-  "changed": [
-   "train_wc-117",
-   "train_wc-275"
-  ],
-  "n_changed": 2
+  "needs_simplipy_015": []
  },
  "fresh-77": {
   "catalog": "nsrwh-only-five-variables-nc",
@@ -2470,14 +2458,7 @@
   },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": [],
-  "needs_version_above": 1,
-  "changed": [
-   "only_five_variables_nc-021",
-   "only_five_variables_nc-191",
-   "only_five_variables_nc-206"
-  ],
-  "n_changed": 3
+  "needs_simplipy_015": []
  },
  "fresh-78": {
   "catalog": "nsrwh-only-five-variables-wc",
@@ -2491,16 +2472,7 @@
   },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": [],
-  "needs_version_above": 1,
-  "changed": [
-   "only_five_variables_wc-021",
-   "only_five_variables_wc-129",
-   "only_five_variables_wc-191",
-   "only_five_variables_wc-206",
-   "only_five_variables_wc-238"
-  ],
-  "n_changed": 5
+  "needs_simplipy_015": []
  },
  "fresh-79": {
   "catalog": "symbolicgpt-test-sets",
@@ -2675,31 +2647,7 @@
   },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": [],
-  "needs_version_above": 1,
-  "changed": [
-   "symformer-biv-p000-d02",
-   "symformer-biv-p006-d52",
-   "symformer-biv-p006-d58",
-   "symformer-biv-p011-d52",
-   "symformer-biv-p014-d69",
-   "symformer-biv-p018-d30",
-   "symformer-biv-p020-d57",
-   "symformer-biv-p020-d67",
-   "symformer-biv-p021-d08",
-   "symformer-biv-p024-d71",
-   "symformer-biv-p026-d18",
-   "symformer-biv-p034-d26",
-   "symformer-biv-p034-d66",
-   "symformer-biv-p039-d41",
-   "symformer-biv-p039-d45",
-   "symformer-biv-p039-d67",
-   "symformer-biv-p044-d75",
-   "symformer-biv-p045-d37",
-   "symformer-biv-p045-d45",
-   "symformer-biv-p046-d22"
-  ],
-  "n_changed": 73
+  "needs_simplipy_015": []
  },
  "fresh-86": {
   "catalog": "dgsr-synthetic-d-12",
@@ -2742,13 +2690,7 @@
   },
   "skipped": {},
   "check_failed": {},
-  "needs_simplipy_015": [],
-  "needs_version_above": 1,
-  "changed": [
-   "not_included-038",
-   "not_included-040"
-  ],
-  "n_changed": 2
+  "needs_simplipy_015": []
  },
  "fresh-88": {
   "catalog": "pre-trained-sr-generalization-regimes",

@@ -1166,23 +1166,41 @@
   "changes": [
    {
     "kind": "changed",
-    "problems": 2,
-    "text": "For 2 expressions the authors' out-of-distribution test region [-25, 25] contains no point where the expression is defined; srbf tests them on the training range."
+    "problems": 36,
+    "text": "srbf computes y in double precision. The authors compute the points to fit in half precision, where a point is also lost if a value on the way to y exceeds 65504: 36 of the 301 expressions have such points among 512."
    }
   ],
-  "follows_first_publication": []
+  "follows_first_publication": [
+   "points with |y| >= 65504 are drawn again, to fit and to test, as in the authors' code (data.py, MAX_NUM) and paper (App. A.1 and C.2)."
+  ]
  },
  {
   "catalog": "nsrwh-only-five-variables-wc",
   "authors_total": 301,
-  "changes": [],
-  "follows_first_publication": []
+  "changes": [
+   {
+    "kind": "changed",
+    "problems": 36,
+    "text": "srbf computes y in double precision. The authors compute the points to fit in half precision, where a point is also lost if a value on the way to y exceeds 65504: 36 of the 301 expressions have such points among 512."
+   }
+  ],
+  "follows_first_publication": [
+   "points with |y| >= 65504 are drawn again, to fit and to test, as in the authors' code (data.py, MAX_NUM) and paper (App. A.1 and C.2)."
+  ]
  },
  {
   "catalog": "nsrwh-train-nc",
   "authors_total": 301,
-  "changes": [],
-  "follows_first_publication": []
+  "changes": [
+   {
+    "kind": "changed",
+    "problems": 26,
+    "text": "srbf computes y in double precision. The authors compute the points to fit in half precision, where a point is also lost if a value on the way to y exceeds 65504: 26 of the 301 expressions have such points among 512."
+   }
+  ],
+  "follows_first_publication": [
+   "points with |y| >= 65504 are drawn again, to fit and to test, as in the authors' code (data.py, MAX_NUM) and paper (App. A.1 and C.2)."
+  ]
  },
  {
   "catalog": "nsrwh-train-wc",
@@ -1192,9 +1210,16 @@
     "kind": "part",
     "problems": 2,
     "text": "srbf runs 299 of the 301 expressions: 2 have no point where they are defined on the input range [-10, 10]."
+   },
+   {
+    "kind": "changed",
+    "problems": 28,
+    "text": "srbf computes y in double precision. The authors compute the points to fit in half precision, where a point is also lost if a value on the way to y exceeds 65504: 28 of the 299 expressions have such points among 512."
    }
   ],
-  "follows_first_publication": []
+  "follows_first_publication": [
+   "points with |y| >= 65504 are drawn again, to fit and to test, as in the authors' code (data.py, MAX_NUM) and paper (App. A.1 and C.2)."
+  ]
  },
  {
   "catalog": "nuclear-misr",
@@ -1334,8 +1359,16 @@
  {
   "catalog": "reproduction-bias-not-included-test-sets",
   "authors_total": 300,
-  "changes": [],
-  "follows_first_publication": []
+  "changes": [
+   {
+    "kind": "changed",
+    "problems": 14,
+    "text": "srbf computes y in double precision. The authors compute the points to fit in half precision, where a point is also lost if a value on the way to y exceeds 65504: 14 of the 300 expressions have such points among 512."
+   }
+  ],
+  "follows_first_publication": [
+   "points with |y| >= 65504 are drawn again, to fit and to test, as in the authors' code (data.py, MAX_NUM)."
+  ]
  },
  {
   "catalog": "rils-rols-random-instances",
@@ -1679,7 +1712,9 @@
     "text": "The authors never published their evaluation formulas; srbf regenerated the 20,000 with the authors' generator and seed and runs a fixed sample of 1,024 of them."
    }
   ],
-  "follows_first_publication": []
+  "follows_first_publication": [
+   "points with |y| > 1e7 are drawn again, as in the authors' code (dataset_utils/expression.py) and paper (arXiv:2205.15764)."
+  ]
  },
  {
   "catalog": "symtree-benchmark-functions",

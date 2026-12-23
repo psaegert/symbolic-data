@@ -23,6 +23,16 @@ All notable changes to `symbolic-data` are documented here. The format follows
   `fastsrb` keeps FastSRB's form. The problem now shares its law with SCRBenchmark's `FeynmanIIICh9Eq52` and no longer
   with FastSRB's; the totals of `tags/overlap.json` stay at 1,237 and 495.
 - The docs describe both corrections (docs/benchmarks.md, "Corrected formulas").
+- **NSRwH, Reproduction-bias and SymFormer keep their authors' limits on y** (their 6 catalogs, version 3). NSRwH and
+  Reproduction-bias draw a point again where |y| >= 65504, to fit and to test, and SymFormer where |y| > 1e7. Each
+  of the 2,526 problems has the limit in `row_constraints` and its source in `y_rule`; 510 of them have other data than in
+  version 2 (repeat 1). The formulas, their inputs and every other catalog stay.
+- **Two formulas of `nsrwh-only-five-variables-nc` (004 and 210) are tested on their authors' region**, [-25, 25]. They have
+  a value on 0.21% and 0.06% of it. These two and 157 set `draws_per_point: 5000`: the authors draw up to 5,000 rows per test
+  point.
+- The five catalogs of NSRwH and Reproduction-bias name a difference that stays (`srbf_changes`): their authors compute the
+  points to fit in half precision, which loses further points in 14 to 36 of about 300 problems.
+- A formula that finds no valid point in its authors' test region stops the build, unless it is listed as having none.
 
 ### Added
 

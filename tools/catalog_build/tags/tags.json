@@ -503,14 +503,22 @@
  },
  {
   "catalog": "nsrwh-only-five-variables-wc",
-  "display_name": "nsrwh-only-five-variables-wc",
+  "display_name": "nsrwh-only-five-variables-wc*",
   "kind": "formula",
   "problems": 301,
   "file": "assets/catalogs/nsrwh-only-five-variables-wc.yaml",
   "tags": [
-   "generator in-distribution"
+   "generator in-distribution",
+   "srbf-modified"
   ],
   "detail": {
+   "srbf-modified": {
+    "share": [
+     301,
+     301
+    ],
+    "source": "the catalog files"
+   },
    "generator in-distribution": {
     "share": [
      301,
@@ -524,15 +532,23 @@
  },
  {
   "catalog": "nsrwh-train-nc",
-  "display_name": "nsrwh-train-nc",
+  "display_name": "nsrwh-train-nc*",
   "kind": "formula",
   "problems": 301,
   "file": "assets/catalogs/nsrwh-train-nc.yaml",
   "tags": [
    "extrapolation",
-   "generator in-distribution"
+   "generator in-distribution",
+   "srbf-modified"
   ],
   "detail": {
+   "srbf-modified": {
+    "share": [
+     301,
+     301
+    ],
+    "source": "the catalog files"
+   },
    "extrapolation": {
     "share": [
      301,
@@ -553,12 +569,22 @@
  },
  {
   "catalog": "reproduction-bias-not-included-test-sets",
-  "display_name": "reproduction-bias-not-included-test-sets",
+  "display_name": "reproduction-bias-not-included-test-sets*",
   "kind": "formula",
   "problems": 300,
   "file": "assets/catalogs/reproduction-bias-not-included-test-sets.yaml",
-  "tags": [],
-  "detail": {},
+  "tags": [
+   "srbf-modified"
+  ],
+  "detail": {
+   "srbf-modified": {
+    "share": [
+     300,
+     300
+    ],
+    "source": "the catalog files"
+   }
+  },
   "below_half": {},
   "notes": null
  },
