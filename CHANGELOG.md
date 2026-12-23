@@ -7,6 +7,10 @@ All notable changes to `symbolic-data` are documented here. The format follows
 
 ### Added
 
+- **Holdout key `nameless`** (`holdout_family: nameless`, see [docs/holdout.md](docs/holdout.md)): compares everything
+  `precise` compares, and adds two keys that do not depend on the variables' names: the prototype written without them
+  (`symbolic_data._generate.labelling`), registered for the orders of a law's variables, and images at points closed
+  under exchanging variables. The default stays `precise`; `precise` and `legacy` prototypes and images are unchanged.
 - **Derivation prior** (`type: derivation`, `symbolic_data.derivation`): a generative catalog whose fresh skeletons
   are drawn as derivations: a law for the output, then a recursive elimination of its inputs, each law solved exactly
   on a small expression tree (no sympy), with variable names drawn after the shape from the catalog's `variables`. A

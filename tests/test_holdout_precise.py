@@ -74,7 +74,7 @@ def _prefix(catalog, infix):
 
 def test_precise_is_the_default():
     assert DEFAULT_HOLDOUT_FAMILY == "precise"
-    assert HOLDOUT_FAMILIES == ("legacy", "precise")
+    assert HOLDOUT_FAMILIES == ("legacy", "precise", "nameless")
     # every entry point that can build a catalog without naming the key
     assert inspect.signature(LampleChartonCatalog.__init__).parameters["holdout_family"].default == "precise"
     assert inspect.signature(LampleChartonCatalog.from_dict).parameters["holdout_family"].default == "precise"

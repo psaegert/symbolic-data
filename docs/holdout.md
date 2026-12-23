@@ -50,14 +50,32 @@ so the output-affine family `a*f + b` shares one key. The prototype is chosen by
 |---|---|---|---|
 | `precise` (default since 0.19.0) | fittable literals only (by role); exponents and root indices are structure | affine reparametrizations only (`X+c`, `c*X`, `X/c` -> `X`; `c/X` -> `inv X`; `c^X` -> `exp X`); additive term signs are spelling; one pass over the constant-free prototype | standardized over the finite entries |
 | `legacy` | every literal, exponents and root indices included | every operator with a constant operand collapses to its other operand (`x^2`, `c/(x+a)` and `a*x+b` all become `x`) | non-finite entries zeroed, then standardized |
+| `nameless` | as `precise` | as `precise`; the prototype is also compared without its variable names | as `precise`, and also at points closed under exchanging variables, keyed by their sorted values |
 
-Under `precise` each law additionally registers the prototypes of its sign variants and of two generic-coefficient
-members (an affine wrap and a seeded redraw of its constants).
+The canonical form orders operands by variable name, and where a sum factors in two ways it picks one by variable name.
+`nameless` registers and compares everything `precise` does, so it holds out everything `precise` holds out, and adds
+two keys that do not depend on the names:
+
+* **The spelling.** The prototype is written by its structure alone: variables named, and the operands of `+` and `*`
+  ordered, by colour refinement over the expression tree, with `a - b` read as a sum and `a / b` as a product. A held-out
+  law registers the spellings it gets when its variables are named in every order (up to five variables; 120 orders
+  drawn from a seed that depends on the law only for more), because the factoring it arrives in depends on the names.
+* **The image at closed points.** The points are closed under exchanging variables and the values are sorted, so the
+  image is one for all namings. With more than five variables, two of them are moved at a time.
+
+With more than five variables the 120 orders are a sample of all orders; a law that factors differently under another
+order is compared by its image alone. An expression that would need more than 2,000 orders of look-alike variables is held out;
+as a held-out law it stops the registration. Registering a law takes about ten times as long as under `precise` (see the
+holdout cache below), checking a draw about as long. The other two keys are unaffected; a catalog that names no key gets
+`precise`.
+
+Under `precise` and `nameless` each law additionally registers the prototypes of its sign variants and of two
+generic-coefficient members (an affine wrap and a seeded redraw of its constants).
 
 ```yaml
 type: lample_charton
 holdout_pools: [fastsrb, feynman]
-holdout_family: precise   # the default; `legacy` reproduces a catalog built before 0.19.0
+holdout_family: precise   # the default; `legacy` reproduces a catalog built before 0.19.0; or `nameless`
 ```
 
 Any other value is an error.

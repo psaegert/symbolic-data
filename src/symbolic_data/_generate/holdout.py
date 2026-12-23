@@ -2,6 +2,7 @@
 from dataclasses import dataclass, field
 from typing import Callable, Sequence, Tuple
 import functools
+import itertools
 import warnings
 
 import numpy as np
@@ -50,6 +51,43 @@ def _default_constant_fills() -> np.ndarray:
     return rng.uniform(-10, 10, (3, 100))
 
 
+# Marks a nameless spelling among the skeleton hashes.
+_SPELLING = "<nameless>"
+
+
+def _columns_used(tokens: Sequence[str]) -> tuple[int, ...]:
+    """The grid columns of the x<i> variables a token list names."""
+    return tuple(sorted({int(token[1:]) - 1 for token in tokens if token.startswith("x") and token[1:].isdigit()}))
+
+
+# Evaluations per probe grid that an order-free image aims at, and the widest expression whose variables it puts in
+# every order (5! = 120 orders). Wider ones are probed at points where two variables stand out from all others, in
+# every choice of the two.
+_ORBIT_IMAGE_POINTS = 480
+_ORBIT_FULL_VARIABLES = 5
+
+
+@functools.lru_cache(maxsize=256)
+def _orbit_points(grid_index: int, n_variables: int) -> tuple[np.ndarray, int]:
+    """Probe points in blocks, each block closed under exchanging variables: renaming the variables of a function only
+    reorders its values within a block. Returns the points and the block length."""
+    source = _default_holdout_grid()[0] if grid_index == 0 else _default_extra_grids()[grid_index - 1]
+    if n_variables <= _ORBIT_FULL_VARIABLES:
+        orders = np.array(list(itertools.permutations(range(n_variables))), dtype=int)
+        blocks = max(1, -(-_ORBIT_IMAGE_POINTS // len(orders)))
+        return source[:blocks, :n_variables][:, orders].reshape(-1, n_variables), len(orders)
+    pairs = list(itertools.permutations(range(n_variables), 2))
+    blocks = max(2, -(-_ORBIT_IMAGE_POINTS // len(pairs)))
+    points = np.empty((blocks * len(pairs), n_variables))
+    for block in range(blocks):
+        first, second, others = source[block, :3]
+        for index, (i, j) in enumerate(pairs):
+            row = points[block * len(pairs) + index]
+            row[:] = others
+            row[i], row[j] = first, second
+    return points, len(pairs)
+
+
 @dataclass
 class HoldoutManager:
     """Track held-out expressions by both skeleton hash AND functional image (evaluated on a
@@ -73,6 +111,10 @@ class HoldoutManager:
     # matching: on the 29 production holdout pools, every law whose image is partly NaN (sqrt of a sign-changing term, log of one)
     # had affine variants that escaped. The NaN pattern itself is affine-invariant, so keying it is exact.
     finite_standardization: bool = False
+    # Also probe at points closed under exchanging variables and key the SORTED values: these images do not depend on
+    # which variable is called x1 (the nameless family key). They come on top of the images on the plain grids, which
+    # see more of a wide expression: above _ORBIT_FULL_VARIABLES the closed points move two variables at a time.
+    orbit_images: bool = False
 
     def register_skeleton(
         self,
@@ -92,7 +134,7 @@ class HoldoutManager:
         try:
             with warnings.catch_warnings():
                 warnings.filterwarnings("ignore", category=RuntimeWarning)
-                keys = self._evaluate_to_keys(compiled_fn, num_constants, n_variables)
+                keys = self._evaluate_to_keys(compiled_fn, num_constants, n_variables, _columns_used(skeleton_key))
         except (OverflowError, NameError) as exc:
             if not report:
                 return
@@ -132,6 +174,15 @@ class HoldoutManager:
         """Whether this exact skeleton (normalized) is already registered."""
         return tuple(self._normalize_tokens(skeleton_tokens)) in self.skeleton_hashes
 
+    def register_spelling(self, spelling: Sequence[str]) -> None:
+        """Hold out every expression with this nameless spelling. Spellings share the set of the skeletons, marked as
+        what they are: a skeleton that happens to read like a spelling is not registered by it."""
+        self.skeleton_hashes.add((_SPELLING, *self._normalize_tokens(spelling)))
+
+    def has_spelling(self, spelling: Sequence[str]) -> bool:
+        """Whether this nameless spelling is registered."""
+        return (_SPELLING, *self._normalize_tokens(spelling)) in self.skeleton_hashes
+
     def is_held_out(
         self,
         skeleton_tokens: Sequence[str],
@@ -146,7 +197,7 @@ class HoldoutManager:
 
         with warnings.catch_warnings():
             warnings.filterwarnings("ignore", category=RuntimeWarning)
-            keys = self._evaluate_to_keys(compiled_fn, num_constants, n_variables)
+            keys = self._evaluate_to_keys(compiled_fn, num_constants, n_variables, _columns_used(skeleton_key))
         # Symmetric with registration: an unevaluable CANDIDATE cannot be shown equivalent to
         # anything, so its sentinel is not a match either. Registration no longer emits one,
         # but a manager restored from an older key set could still carry them.
@@ -176,6 +227,41 @@ class HoldoutManager:
             return (grid_index, "finite", tuple(standardized.tolist()))
         return (grid_index, "finite", tuple(tuple(row) for row in standardized.tolist()))
 
+    def _orbit_keys(self, compiled_fn: Callable[..., np.ndarray | float], num_constants: int, n_variables: int,
+                    used: tuple[int, ...]) -> set:
+        """Image keys under ``orbit_images``. The values at each block of :func:`_orbit_points`, standardized over all
+        finite entries as in :meth:`_finite_image_key`, sorted within the block. ``f`` and ``-f`` sort in opposite
+        order, so the key is the smaller of the two readings. An image with one value only, or with none, says that the
+        points do not suit the expression (they give several variables one value), not what it computes: it is
+        unevaluable, which matches nothing."""
+        fills: list[np.ndarray | None] = [None]
+        if num_constants:
+            fills = [np.asarray(row[:num_constants]) for row in (self.holdout_C, *self.extra_constant_fills)
+                     if len(row) >= num_constants]
+        keys: set = set()
+        for grid_index in range(1 + len(self.extra_grids)):
+            points, block = _orbit_points(grid_index, len(used))
+            samples = np.zeros((len(points), n_variables))
+            samples[:, list(used)] = points
+            for fill in fills:
+                try:
+                    image = np.asarray(safe_f(compiled_fn, samples, fill), dtype=np.float64).reshape(-1)
+                except (TypeError, OverflowError, ValueError):
+                    keys.add((grid_index, "__unevaluable__"))
+                    continue
+                finite = np.isfinite(image)
+                mean, std = (float(image[finite].mean()), float(image[finite].std())) if finite.any() else (0.0, 0.0)
+                spread = 1e-12 * float(np.abs(image[finite]).max()) if finite.any() else 0.0
+                if not (np.isfinite(std) and std > spread and np.isfinite(mean)):
+                    keys.add((grid_index, "__unevaluable__"))
+                    continue
+                scaled = np.where(finite, (image - mean) / std, np.inf).reshape(-1, block)
+                # + 0.0 turns -0.0 into 0.0; a non-finite entry sorts last under either sign
+                readings = [tuple((np.sort(np.round(np.where(np.isfinite(scaled), sign * scaled, np.inf), 4), axis=1)
+                                   + 0.0).reshape(-1).tolist()) for sign in (1.0, -1.0)]
+                keys.add((grid_index, "orbit", len(used), min(readings)))
+        return keys
+
     def _normalize_tokens(self, tokens: Sequence[str]) -> list[str]:
         # Canonicalize before hashing: variable renames (v1 -> x1) and numeric literals
         # (3.5 -> <constant>) must not defeat the exact-match layer; literal skeletons
@@ -192,6 +278,7 @@ class HoldoutManager:
         compiled_fn: Callable[..., np.ndarray | float],
         num_constants: int,
         n_variables: int | None = None,
+        used: tuple[int, ...] = (),
     ) -> set:
         """Image keys over every probe grid (and, for parametric skeletons, every
         constant fill). One key per (grid, fill); registration stores them all and a
@@ -216,6 +303,8 @@ class HoldoutManager:
                     fills.append(np.asarray(row[:num_constants]))
 
         keys: set = set()
+        if self.orbit_images and used and used[-1] < variable_count:    # a wider expression fails below, under any key
+            keys |= self._orbit_keys(compiled_fn, num_constants, variable_count, used)
         for grid_index, grid in enumerate(grids):
             samples = grid[:, :variable_count]
             for fill in fills:

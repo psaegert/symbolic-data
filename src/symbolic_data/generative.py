@@ -15,12 +15,14 @@ import pickle
 import zlib
 import copy
 import functools
+import itertools
+import math
 from abc import ABC, abstractmethod
 from copy import deepcopy
 from dataclasses import dataclass
 
 from types import CodeType
-from typing import Any, Callable, Iterator, Mapping, Sequence
+from typing import Any, Callable, Iterable, Iterator, Mapping, Sequence
 
 from tqdm import tqdm
 from sklearn.model_selection import train_test_split
@@ -40,6 +42,7 @@ from symbolic_data.sympy_timeout import _sympy_simplify_with_timeout
 from simplipy.utils import codify
 from symbolic_data.prior_factory import build_iid_prior_callable
 from symbolic_data._generate.holdout import HoldoutManager
+from symbolic_data._generate.labelling import LabellingTooLarge, canonical_spelling, is_variable
 from symbolic_data._generate.skeleton_sampling import SkeletonSampler
 from symbolic_data._generate.support_sampling import SupportSampler, SupportSamplingError
 from symbolic_data.distributions import sampler_dist
@@ -82,7 +85,16 @@ HOLDOUT_SIGN_PATTERNS = 63
 # frees them), TYPED literals (pow exponents, rootn indices) are structure, and the fold removes a constant only where
 # it is an affine reparametrization of its operand (X+c, c-X, c*X, X/c -> X), maps c/X to inv(X) and c^X to exp(X),
 # and leaves pow(X, 2) alone.
-HOLDOUT_FAMILIES = ("legacy", "precise")
+#
+# "nameless" is "precise" without the variable names. The canonical form orders operands, and picks between factorings, by
+# variable name. "nameless" keeps everything "precise" registers and compares, and adds two things that do not depend on
+# the names: the prototype written by its structure alone (_generate/labelling.py), registered for every order of the
+# law's variables (HOLDOUT_NAMINGS), and images at points closed under exchanging variables (HoldoutManager.orbit_images).
+# Whatever "precise" holds out, "nameless" therefore holds out too.
+HOLDOUT_FAMILIES = ("legacy", "precise", "nameless")
+# Orders of a law's variables whose spellings the nameless key registers: every order while there are at most this many
+# (five variables), else a sample of this size, seeded by the law itself.
+HOLDOUT_NAMINGS = 120
 # The key a catalog gets when it names none ("precise" since 0.19.0, previously "legacy"). Leak audit of precise against
 # legacy on the 29 production holdout pools: canonical laws missed 3 -> 0, redrawn family members 53 -> 0, affine wraps
 # 1,660 -> 7, while the share of ordinary draws held out falls 6.42% -> 2.80% (+4.7 ms per draw). "legacy" stays
@@ -436,8 +448,9 @@ class LampleChartonCatalog(GenerativeCatalog):
         self.typed_slots = typed_slots or {}
 
         self.holdout_manager = HoldoutManager(n_variables=self.n_variables, allow_nan=allow_nan,
-                                              keep_literals=holdout_family == "precise",
-                                              finite_standardization=holdout_family == "precise")
+                                              keep_literals=holdout_family != "legacy",
+                                              finite_standardization=holdout_family != "legacy",
+                                              orbit_images=holdout_family == "nameless")
 
         self.holdout_pools: list["LampleChartonCatalog | str"] = []
         self.holdout_cache_status = "off"
@@ -666,7 +679,7 @@ class LampleChartonCatalog(GenerativeCatalog):
             Whether to allow NaNs in the support points.
         simplify : bool, optional
             Whether to simplify sampled skeletons.
-        holdout_family : {"legacy", "precise"}, optional
+        holdout_family : {"legacy", "precise", "nameless"}, optional
             The holdout family key (see ``HOLDOUT_FAMILIES``); default ``DEFAULT_HOLDOUT_FAMILY`` ("precise").
             Pass "legacy" to reproduce a catalog built before 0.19.0.
 
@@ -814,6 +827,12 @@ class LampleChartonCatalog(GenerativeCatalog):
         no_constant_expression = self.holdout_family_prototype(skeleton, assume_canonical=assume_canonical)
         if no_constant_expression is None:
             return True    # cannot canonicalize -> fail closed (by design)
+        if self.holdout_family == "nameless":
+            try:
+                if self.holdout_manager.has_spelling(self._nameless_spelling(no_constant_expression)):
+                    return True
+            except LabellingTooLarge:
+                return True    # too many look-alike variables to write it without its names -> fail closed
 
         if code is None:
             try:
@@ -939,7 +958,7 @@ class LampleChartonCatalog(GenerativeCatalog):
         # it removes ~21% of generation wall time.
         # The masking step and the fold are the only places the two keys differ (HOLDOUT_FAMILIES): legacy masks
         # every literal and folds every constant-bearing operator; precise masks by role and folds by operator.
-        precise = self.holdout_family == "precise"
+        precise = self.holdout_family != "legacy"
         mask = self._mask_fittable_literals if precise else normalize_skeleton
         fold = self._precise_structural_prototype if precise else self.get_structural_prototype
         try:
@@ -1118,7 +1137,8 @@ class LampleChartonCatalog(GenerativeCatalog):
     def _holdout_law_prototypes(self, tokens: list[str]) -> tuple[list[tuple[list[str], bool]], bool]:
         """What one held-out law registers: its own prototype (none when it cannot be canonicalized, which the caller
         reports) and the distinct prototypes of its sign variants, each flagged ``True`` as a variant; and whether
-        the variants could be derived (the caller reports a law registered without them).
+        the variants could be derived (the caller reports a law registered without them). Under the nameless key the
+        spellings of the law and of these variants are registered here too (:meth:`_register_spellings`).
 
         A variant that loses a variable is dropped. Flipping the sign of one occurrence of a value the law writes
         twice can cancel terms exactly ((a - x)/(x - a) is constant), which no member of the family with independent
@@ -1128,10 +1148,11 @@ class LampleChartonCatalog(GenerativeCatalog):
         if prototype is None:
             return [], True
         prototypes = [(prototype, False)]
+        self._register_spellings(tokens, prototype)
         seen = {tuple(prototype)}
         n_variables = _count_variables(prototype)
         variants = self.holdout_sign_variants(tokens)
-        if variants is not None and self.holdout_family == "precise":
+        if variants is not None and self.holdout_family != "legacy":
             variants = variants + self._holdout_generic_members(tokens)
         for variant in variants or []:
             variant_prototype = self.holdout_family_prototype(variant, strict=True)
@@ -1139,7 +1160,41 @@ class LampleChartonCatalog(GenerativeCatalog):
                     and _count_variables(variant_prototype) == n_variables):
                 seen.add(tuple(variant_prototype))
                 prototypes.append((variant_prototype, True))
+                self._register_spellings(variant, variant_prototype)
         return prototypes, variants is not None
+
+    def _nameless_spelling(self, prototype: list[str]) -> list[str]:
+        """A prototype written by its structure alone: the same tokens however its variables were named."""
+        return canonical_spelling(prototype, self.simplipy_engine.operator_arity_compat)
+
+    def _register_spellings(self, tokens: list[str], prototype: list[str]) -> None:
+        """The nameless key's NAMING closure: the spellings of the prototypes ``tokens`` gets when its variables are
+        named in every order (``HOLDOUT_NAMINGS``).
+
+        The spelling itself does not depend on the names, but the prototype it is read from can: where a sum factors in
+        two ways (x1*x2 + x1*x3^2 + x2*x3), the canonical form picks one by variable name, and renaming its result does
+        not take the choice back. A draw may arrive in any of these forms, already canonical, so the law registers them
+        all; the probe side stays one lookup. A law that cannot be spelled raises, which stops the registration."""
+        if self.holdout_family != "nameless":
+            return
+        self.holdout_manager.register_spelling(self._nameless_spelling(prototype))
+        tokens = normalize_expression(tokens) or []
+        names = sorted({token for token in tokens if is_variable(token)})
+        fresh = [f"x{index + 1}" for index in range(len(names))]
+        orders: Iterable[tuple[str, ...]]
+        if math.factorial(len(names)) <= HOLDOUT_NAMINGS:
+            orders = itertools.permutations(fresh)
+        else:
+            rng = random.Random(zlib.crc32(" ".join(tokens).encode()))
+            orders = (tuple(rng.sample(fresh, len(fresh))) for _ in range(HOLDOUT_NAMINGS))
+        seen = {tuple(prototype)}
+        n_variables = _count_variables(prototype)
+        for order in orders:
+            named = dict(zip(names, order))
+            other = self.holdout_family_prototype([named.get(token, token) for token in tokens], strict=True)
+            if other is not None and tuple(other) not in seen and _count_variables(other) == n_variables:
+                seen.add(tuple(other))
+                self.holdout_manager.register_spelling(self._nameless_spelling(other))
 
     def _holdout_generic_members(self, tokens: list[str] | tuple[str, ...]) -> list[list[str]]:
         """The precise key's GENERIC-MEMBER closure: two members of a law's family with generic coefficients, whose
@@ -1270,7 +1325,7 @@ class LampleChartonCatalog(GenerativeCatalog):
         # laws registered without their sign variants (the variants could not be derived): the law itself is held
         # out, so this fails safe, but it is a coverage loss and is reported below
         without_variants: list[str] = []
-        if isinstance(holdout_pool_obj, GenerativeCatalog) and self.holdout_family == "precise":
+        if isinstance(holdout_pool_obj, GenerativeCatalog) and self.holdout_family != "legacy":
             # The precise key registers what it probes with: this catalog's family prototype of each skeleton.
             items = []
             unregistered = []
@@ -1279,6 +1334,7 @@ class LampleChartonCatalog(GenerativeCatalog):
                 if prototype is None:
                     unregistered.append(" ".join(map(str, sk))[:60])
                     continue
+                self._register_spellings(list(sk), prototype)
                 items.append((prototype, self.simplipy_engine, self.variables, self.n_variables, False))
             if unregistered:
                 raise ValueError(
@@ -1539,8 +1595,9 @@ class LampleChartonCatalog(GenerativeCatalog):
         """Remove all registered holdout pools and associated constraints."""
         self.holdout_pools = []
         self.holdout_manager = HoldoutManager(n_variables=self.n_variables, allow_nan=self.allow_nan,
-                                              keep_literals=self.holdout_family == "precise",
-                                              finite_standardization=self.holdout_family == "precise")
+                                              keep_literals=self.holdout_family != "legacy",
+                                              finite_standardization=self.holdout_family != "legacy",
+                                              orbit_images=self.holdout_family == "nameless")
 
     def save(self, directory: str, config: dict[str, Any] | str | None = None, reference: str = 'relative', recursive: bool = True) -> None:
         '''
