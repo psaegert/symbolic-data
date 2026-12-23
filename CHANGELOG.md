@@ -199,7 +199,8 @@ All notable changes to `symbolic-data` are documented here. The format follows
   [docs/sampling.md](docs/sampling.md)): the clean y is the double nearest to the law's real value at the drawn x,
   instead of float64's evaluation (`symbolic_data.exact_eval`: an extended-precision interval pass, then `mpmath` at
   rising precision for unsettled rows). Applies to clean draws and to noisy draws with every y level below
-  `noise_below`, where the noise is drawn around the correct value. Consumes no random numbers. A row whose reference
+  `noise_below`, where the noise is drawn around the correct value. Consumes no random numbers. A literal like
+  `1/6.8239` is the quotient of its two numbers, each an integer or the double its decimal parses to. A row whose reference
   does not settle, or passes through a magnitude of 2^65536 or more, keeps its float64 value. The per-row time limit
   needs an interval timer (`signal.setitimer`: not on Windows), the main thread and no other interval timer; without
   them rows run unlimited, and the record's `row_limit_active` says so. Per-problem record in

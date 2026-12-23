@@ -47,6 +47,25 @@ def test_literals_are_exact_or_their_parsed_double():
     assert E.substitute(["*", "<constant>", "x1"], [0.1]) == ["*", "0.1", "x1"]
 
 
+@pytest.mark.parametrize("token, numerator, denominator", [("1/6.8239", "1", "6.8239"), ("-2.5/3", "-2.5", "3"), ("1.5/1e-05", "1.5", "1e-05")])
+def test_a_fraction_with_a_decimal_is_the_quotient_of_its_two_numbers(token, numerator, denominator):
+    X = np.random.default_rng(3).uniform(0.5, 2, (2000, 1))
+    for law in ("* {} * x1 tanh x1", "sin + {} * x1 tanh x1", "pow * x1 tanh x1 / {} 1e6"):
+        y, stats = _cr(law.format(token).split(), ["x1"], X)
+        written_out, _ = _cr(law.format(f"/ {numerator} {denominator}").split(), ["x1"], X)
+        assert np.array_equal(y, written_out) and np.array_equal(y[:200], _reference(law.format(token).split(), ["x1"], X[:200]))
+        assert stats.kept_float == 0
+    # rounding the quotient to a double first gives another y at some inputs (2 in 100 for 1/6.8239, whose double is very close)
+    rounded, exact = (_cr(["*", literal, "*", "x1", "tanh", "x1"], ["x1"], X)[0] for literal in (repr(float(numerator) / float(denominator)), token))
+    assert (rounded != exact).any()
+
+
+@pytest.mark.parametrize("token", ["1/0", "1.5/0", "1/0.0", "1/x2", "1/2/3.5", "1/", "/2.5"])
+def test_other_tokens_with_a_slash_are_refused(token):
+    with pytest.raises(E.Unsupported):
+        E.parse(["*", "x1", token], ["x1"])
+
+
 def test_a_cancellation_float64_gets_wrong():
     # (x + 1) - x at x = 1e17: float64 rounds x + 1 to x and returns 0; the real value is 1
     y, stats = _cr(["-", "+", "x1", "1", "x1"], ["x1"], [[1e17], [3.0]])

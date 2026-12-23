@@ -25,7 +25,7 @@ exponents are unbounded, so a nested exponential reaches magnitudes like ``2**(1
 function of such a value needs its constants (ln 2, pi) to that many bits, in single integer operations that no time
 limit can interrupt. The bound keeps every operation's cost small. Literals: integers and fractions (``3/2``) are exact; ``pi`` and ``e`` (also
 ``np.pi``, ``np.e``) are the true constants; a decimal is the double it parses to, the value the generator drew and
-evaluated.
+evaluated; a fraction with a decimal in it (``1/6.8239``) is the quotient of its two numbers, each read this way.
 """
 from __future__ import annotations
 
@@ -93,6 +93,20 @@ def _literal(token: str) -> Any:
     return float(token)
 
 
+def _leaf(token: str) -> _Node:
+    """The node of a literal. ``1/6.8239`` is a division: the quotient is not a double, so it is not rounded to one."""
+    numerator, slash, denominator = token.partition("/")
+    if slash:
+        try:
+            return _Node("lit", literal=_literal(token))
+        except Unsupported:
+            parts = (_literal(numerator), _literal(denominator))
+            if parts[1] == 0:
+                raise
+            return _Node("/", tuple(_Node("lit", literal=part) for part in parts))
+    return _Node("lit", literal=_literal(token))
+
+
 def parse(tokens: Sequence[str], variables: Sequence[str]) -> _Node:
     """A prefix token list over ``variables`` (the input columns, in order) as a tree. Raises :class:`Unsupported`."""
     col = {str(v): i for i, v in enumerate(variables)}
@@ -111,7 +125,7 @@ def parse(tokens: Sequence[str], variables: Sequence[str]) -> _Node:
             return _Node(t, (node(),))
         if t in col:
             return _Node("var", column=col[t])
-        return _Node("lit", literal=_literal(t))
+        return _leaf(t)
 
     root = node()
     if pos != len(tokens):

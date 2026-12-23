@@ -145,7 +145,8 @@ sampling:
   harmonic or Bessel functions, are evaluated with `mpmath` at rising precision until two consecutive precisions
   round to the same double. That second step is not a proof: a cancellation deeper than both precisions would
   fool it. Integers, fractions (`3/2`), `pi` and `e` are exact. A decimal literal is the double it parses to,
-  which is the value the law was drawn and evaluated with.
+  which is the value the law was drawn and evaluated with. A fraction with a decimal in it (`1/6.8239`) is the
+  quotient of its two numbers.
 - **What is kept:** a row whose reference does not settle in time, has no real value, overflows, or passes through
   an intermediate of magnitude 2^65536 or more (`magnitude`; a nested exponential, where the next function would
   need its constants to millions of bits) keeps its float64 value. `Problem.meta["exact_y"]` records per problem
