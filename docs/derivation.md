@@ -251,7 +251,9 @@ A draw is redrawn, and counted by cause in `DerivationCatalog.derivation_redrawn
   (`EmptyPremise`), or a slot for which 100 drawn relations each make a constant depend on its law's variable
   (`TiedConstant`);
 - it is longer than `max_written` tokens as written;
-- simplification fails, removes every variable, or leaves more than `sample_strategy.max_length` tokens;
+- simplification fails or removes every variable;
+- it is too long once simplified: more than `sample_strategy.max_length` tokens, or refused by the consumer's length
+  test ([Length](sampling.md#length));
 - a literal is non-finite;
 - it repeats a stored skeleton, its infix form fails, or the holdout rejects it.
 

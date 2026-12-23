@@ -121,6 +121,11 @@ _NO_ROW_EVIDENCE = float("inf")
 # optimization: acceptance, the rng stream and every accepted sample are bit-identical.
 _VALIDITY_PROBE_ROWS = 32
 
+#: Why a fresh skeleton is redrawn for its length (LampleChartonCatalog.too_long): its stored, simplified form has more
+#: than ``sample_strategy.max_length`` tokens, or the consumer's ``length_test`` returned False.
+LONG_STORED = "longer than max_length simplified"
+LONG_FOR_TEST = "refused by the length test"
+
 
 def _call_expression(expression_callable, *args):
     """Evaluate a lambdified expression; a ufunc refusal (lambdify's bigint folds:
@@ -472,6 +477,11 @@ class LampleChartonCatalog(GenerativeCatalog):
                 self.register_holdout_pool(holdout_pool)
             if cache_path is not None:
                 self._save_holdout_cache(cache_path)
+
+        #: An optional second length test for fresh skeletons, set by the consumer (see too_long).
+        self.length_test: Callable[[Sequence[str]], bool] | None = None
+        #: The fresh skeletons redrawn for their length, by cause (LONG_STORED, LONG_FOR_TEST).
+        self.length_redrawn: Counter[str] = Counter()
 
         self.skeletons: set[tuple[str]] = set()
         self.skeleton_codes: dict[tuple[str], tuple[CodeType, list[str]]] = {}
@@ -1807,6 +1817,24 @@ class LampleChartonCatalog(GenerativeCatalog):
 
         return prefix
 
+    def too_long(self, skeleton: Sequence[str]) -> str | None:
+        """Why a fresh, simplified skeleton is too long to keep (then counted in ``length_redrawn``), or None.
+
+        Two tests, in this order. :data:`LONG_STORED`: it has more than ``sample_strategy.max_length`` tokens. A
+        consumer that writes skeletons in a format of its own knows better which of them it can use: it sets
+        ``length_test``, a function of the skeleton's tokens that returns True for a skeleton to keep, and
+        ``max_length`` becomes the limit on what the function is asked about. :data:`LONG_FOR_TEST`: the function
+        returned False. Without a function (the default) the first test is the only one. Neither draws a random
+        number. The function sees fresh skeletons only, never the stored ones (``skeletons``)."""
+        if len(skeleton) > self.sample_strategy['max_length']:
+            cause = LONG_STORED
+        elif self.length_test is not None and not self.length_test(skeleton):
+            cause = LONG_FOR_TEST
+        else:
+            return None
+        self.length_redrawn[cause] += 1
+        return cause
+
     def sample_skeleton(self, new: bool = False, decontaminate: bool = True, rng: np.random.Generator | None = None) -> tuple[tuple[str], CodeType, list[str]]:
         '''
         Sample a skeleton from the pool.
@@ -1887,7 +1915,7 @@ class LampleChartonCatalog(GenerativeCatalog):
                 # literals; abstracting a literal into a fittable `<constant>` is a
                 # downstream, vocabulary-dependent decision (which numbers a given model
                 # can emit), so it belongs to the consumer, not to the data layer.
-                if tuple(skeleton) not in self.skeletons and len(skeleton) <= self.sample_strategy['max_length']:
+                if tuple(skeleton) not in self.skeletons and self.too_long(skeleton) is None:
                     executable_prefix_expression = self.simplipy_engine.operators_to_realizations(skeleton)
                     prefix_expression_with_constants, constants = explicit_constant_placeholders(executable_prefix_expression, inplace=True)
                     try:

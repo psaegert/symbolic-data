@@ -119,6 +119,28 @@ train = ProblemSource({
 })
 ```
 
+### Length
+
+A generative catalog redraws a fresh skeleton whose simplified form has more than `sample_strategy.max_length` tokens.
+A consumer that writes skeletons in a format of its own, such as a model with a vocabulary and a longest sequence,
+knows better which of them it can use: the length there can be shorter or longer than the stored one. It can give the
+catalog a test of its own:
+
+```python
+source.catalog.length_test = lambda skeleton: my_encoded_length(skeleton) <= my_longest_sequence
+```
+
+- The function gets the tokens of each fresh, simplified skeleton and returns True for one to keep. A skeleton it
+  refuses is redrawn as one over `max_length` is, before the holdout check and before any data are drawn. A draw of the derivation prior that is to
+  be a network stays one.
+- `max_length` is tested first and limits what the function is asked about. Set it well above the longest stored form
+  that can still fit, or formulas that would fit are lost unseen. It saves the time of the function and of what
+  follows, not the memory of the simplification, which has run by then.
+- `catalog.length_redrawn` counts the redraws by cause: `longer than max_length simplified` and `refused by the length
+  test`. The derivation prior counts them in `derivation_redrawn` too.
+- Stored skeletons (a frozen catalog's) are not tested. The function is not part of the config and is not saved.
+- Without a function (the default) every draw is as before.
+
 ### Correctly rounded y (`exact_y`)
 
 In 64-bit arithmetic every operation of a law rounds, so a float64 y carries the pattern of its evaluation in

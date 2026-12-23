@@ -4,10 +4,11 @@ A fresh skeleton is one draw of ``derive.sample``: a law for the output, then a 
 solved exactly, with variable names drawn after the shape from the catalog's own variables. A draw is redrawn when
 the generator raises (an unsolvable or cyclic elimination, an exact number or a substitution beyond its bound), when it
 is longer than ``derivation.max_written`` tokens as written (default 128; ``null`` turns the check off), when
-simplification fails or removes every variable, when it is longer than ``max_length`` simplified, or when a literal
-is non-finite. Every redraw is counted by cause in ``derivation_redrawn``. After ``derivation.max_redraws``
-consecutive redraws (default 10,000) the draw raises ``NoValidSampleFoundError`` with the counts, so a config that
-lets no draw through stops instead of looping.
+simplification fails or removes every variable, when it is too long simplified (``max_length`` tokens, or the
+consumer's ``length_test``: ``LampleChartonCatalog.too_long``), or when a literal is non-finite. Every redraw is
+counted by cause in ``derivation_redrawn``. After ``derivation.max_redraws`` consecutive redraws (default 10,000) the
+draw raises ``NoValidSampleFoundError`` with the counts, so a config that lets no draw through stops instead of
+looping.
 
 With ``derivation.networks.share`` > 0, each accepted skeleton is a network draw (``symbolic_data.derivation.network``)
 with that probability, decided once per skeleton, and its redraws are network draws too; a refused network or readout
@@ -164,8 +165,9 @@ class DerivationCatalog(LampleChartonCatalog):
             if not any(t in self.variables for t in simplified):
                 redraw("every variable cancelled")
                 continue
-            if len(simplified) > self.sample_strategy["max_length"]:
-                redraw("longer than max_length simplified")
+            cause = self.too_long(simplified)
+            if cause is not None:
+                redraw(cause)
                 continue
             if any("inf" in t or "nan" in t for t in simplified):
                 redraw("non-finite literal")

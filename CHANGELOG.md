@@ -171,6 +171,12 @@ All notable changes to `symbolic-data` are documented here. The format follows
   every box of a chunk drawn, and its first rows evaluated, in one pass. Same distribution of problems, fewer calls;
   a given seed yields other problems than without the key. `SupportSampler.sample_box_batch` takes one row count per
   box, and `SupportSampler.sample_n_supports(n)` draws `n` support sizes.
+- **A length test from the consumer** (`LampleChartonCatalog.length_test`, default none; see
+  [docs/sampling.md](docs/sampling.md#length)): a function of a fresh skeleton's tokens that returns True for one to
+  keep, so that a model can decide by the length its own encoding gives instead of the stored one. A refused skeleton
+  is redrawn by the rule of `sample_strategy.max_length`, which stays the limit on what the function is asked about.
+  `length_redrawn` counts the redraws of both kinds by cause, in both generative catalogs; the tree sampler counted
+  none before. Without a function every draw is unchanged.
 - **Networks in the derivation prior** (`derivation.networks`, default off; see [docs/derivation.md](docs/derivation.md)):
   with probability `share`, a draw is a network of typed two-terminal components (series, parallel or bridge, 2 to 5
   components, one driving source, power-law material laws), solved jointly and read out explicitly for a flow, a
