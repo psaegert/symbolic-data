@@ -23,8 +23,10 @@ P, Q = S.Poly, X.Q
 # sha256 over the first 100 network draws (rng [SEED, i], networks {share: 1}): the prefix tokens of an accepted draw,
 # or the cause of a refused one, one line per draw. Re-pinned when sums began to collect like terms (4 draws changed,
 # none between accepted and refused; independent of PYTHONHASHSEED, checked with two seeds), and when balances began to
-# take both signs where one sign has no real solution (2 draws changed, none between accepted and refused).
-NET_GOLDEN = "5965677b5752a6dd95c6d1f8c7ec335046c5783cb4bb298c86f15a5b76bd60eb"
+# take both signs where one sign has no real solution (2 draws changed, none between accepted and refused), and when
+# relations that make a constant of a law depend on the law's variable began to be drawn again (the 2 draws that had one,
+# 21 and 45; none between accepted and refused).
+NET_GOLDEN = "cba69a3cd9d2ac7dbb90bbf3486920b187587ae0772f7236f52ee5e94176519b"
 
 CAUSES = {"network singular", "network inconsistent", "network too large", "network no state", "consequence zero",
           "target cancels", "readout zero", "consequence divisible by target", "readout degree > 2",

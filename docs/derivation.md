@@ -130,6 +130,17 @@ domain:
   So is one with no force left at all. A source that cancels beside other terms leaves the law's case and is kept, as
   for order 1. On the 20,000 draws per configuration of the table below, this changes 6, 7 and 7 draws: 17 redraw the
   law, 3 are refused.
+- A law's constants are kept apart from its variable. An order-1 or order-2 law is
+  integrated along its variable with its coefficients, reference value and start values constant, and dx/ds is taken
+  with everything but s constant in x's relation. So no law drawn below such a constant holds the law's variable (or
+  its state, where the law is solved for something else): with dy/dt = v and y(0) = c/t^2 the formula c/t^2 + v t would
+  not solve the law. In a law solved for one of its constants, k = ln(y0/y)/t, neither the state is given by the
+  variable nor the variable by the state: with y = a t^2 the constant k would depend on t. Each quantity carries what
+  it must not depend on (`Gen.apart`) and passes it to the relation drawn for it. A relation that breaks this is drawn
+  again with its slot, order and role kept (counted in `Gen.redraws`); after `TIE_TRIES` = 100 attempts the draw is
+  refused (`TiedConstant`). A rate that would break it is not eliminated and stays an input. The variable itself may be
+  given by any law (t = L / v), and a start value by another place. The rule follows the relations from quantity to
+  quantity: a constant and the variable that are given by the same input (k = a / b, t = b) are not kept apart.
 - A start is drawn at 0 only where the rate side has no obstacle there (a fractional power, or a lowest power other
   than 0: a pole or a root of the rate), on which the solution through the start is not unique or does not exist.
 - A balance q^p = sum of terms, with p of even numerator or denominator, has a real solution only where the sum is not
@@ -237,7 +248,8 @@ A draw is redrawn, and counted by cause in `DerivationCatalog.derivation_redrawn
   substitution that would build more than 100,000 nodes or nest more than 250 levels deep (`ExpressionTooLarge`;
   the depth bound is half the depth at which Python's default recursion limit stops the substitution, so such a draw
   is refused by name instead of raising `RecursionError`), or a law whose sign premises hold nowhere it is evaluated
-  (`EmptyPremise`);
+  (`EmptyPremise`), or a slot for which 100 drawn relations each make a constant depend on its law's variable
+  (`TiedConstant`);
 - it is longer than `max_written` tokens as written;
 - simplification fails, removes every variable, or leaves more than `sample_strategy.max_length` tokens;
 - a literal is non-finite;

@@ -20,9 +20,12 @@ COMPLETIONS = ("matched an existing quantity", "matched a new quantity of a sett
 # accepted draw, or the cause of a refused one, one line per draw; independent of PYTHONHASHSEED (checked with two
 # seeds). Re-pinned when sums began to collect like terms (22 draws changed, none between accepted and refused), and
 # when balances began to take both signs where one sign has no real solution (3 draws changed) and a draw whose sign
-# premises hold at no point began to be refused (draw 47; no other draw between accepted and refused), and when an
-# order-2 law whose time can lie before its start began to be redrawn (draw 95: t = asin((y - r) / A) / w).
-BOUND_GOLDEN = "a734ed28fd6695db35f7061f85db8e7ef4682249ef316a37ff056c1e5fe49fd6"
+# premises hold at no point began to be refused (draw 47; no other draw between accepted and refused), when an
+# order-2 law whose time can lie before its start began to be redrawn (draw 95: t = asin((y - r) / A) / w), and when
+# relations that make a constant of a law depend on the law's variable began to be drawn again (the 15 draws that had
+# one: 5, 25, 29, 31, 37, 48, 53, 55, 75, 77, 81, 87, 89, 93 and 95; draw 29 is now refused, `ZeroRate`). In draws 81 and
+# 95 the relation drawn instead leads to an order-2 law whose time can lie before its start, so both rules act on them.
+BOUND_GOLDEN = "f208b389e84fa7b027cea35173b61ee2cfb7c120d1b254690073d6e107ed7ef2"
 
 
 def _rank(units):

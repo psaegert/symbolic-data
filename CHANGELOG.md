@@ -59,6 +59,13 @@ All notable changes to `symbolic-data` are documented here. The format follows
   C2 outcomes so their priced rates hold) and then its rate law or the draw (`NoUnitCompletion`). `Gen.unit_stats`
   counts the accepted tree's terms and completions, `Gen.unit_tries` the discarded attempts; the knobs are validated.
   With the flag off, draws are unchanged.
+- **Derivation prior: a law's constants are kept apart from its variable.** A rate law is integrated along its variable,
+  and dx/ds is taken, with every other quantity held constant. So no relation drawn below such a constant names the
+  law's variable or state: with dy/dt = v and y(0) = c/t^2 the formula c/t^2 + v t would not solve the law. In a law
+  solved for one of its constants, the state is not given by the variable, nor the variable by the state. A relation that
+  breaks this is drawn again with its slot, order and role kept; after 100 attempts the draw is refused (`TiedConstant`),
+  and a rate that would break it stays an input. The rule follows the relations from quantity to quantity; a constant and
+  the variable may still be given by the same input. Draws that meet no such relation are unchanged.
 - **Derivation prior: sums collect like terms.** `expr.add` combines terms equal but for their numeric coefficient,
   functions included, so +r - r cancels instead of reaching the solver as a zero coefficient (a rate law in y t whose
   terms cancel was solved as y = y0) or the simplified target as 0 r, which is undefined wherever r is. A rate law

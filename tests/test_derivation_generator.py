@@ -64,11 +64,11 @@ def test_a_start_is_not_drawn_at_zero_where_the_rate_has_an_obstacle_there(monke
     if not fixed:
         zero_ok = D.zero_ok
         monkeypatch.setattr(D, "zero_ok", lambda pl, plain: zero_ok({**pl, "zero_obstacle": False}, plain))
-    rng = np.random.default_rng([DRAW, 1115])
+    rng = np.random.default_rng([DRAW, 1649])
     rng.random()                                               # the prior's share draw comes first in this stream
     tr, e = N.sample(rng, {"share": 1.0})[:2]
     ctx, qs = _laws(tr, e, lambda n: n[0] == "R1" and n[2] == "dependent")
-    r = _check(tr, e, 1115)
+    r = _check(tr, e, 1649)
     assert r["verdict"] == ("pass" if fixed else "undecided")
 
 
@@ -114,7 +114,7 @@ def _doubles(seed, i):
     return tr, e, [ctx.rel[q][3] for q in qs], qs
 
 
-@pytest.mark.parametrize("seed,i", [(41, 269), (43, 131)])
+@pytest.mark.parametrize("seed,i", [(41, 269), (43, 9027)])
 def test_a_double_root_that_cannot_be_written_critical_is_redrawn(monkeypatch, seed, i):
     """A law drawn as a double root whose restoring coefficient has no exact float is refused and redrawn, so no
     double root of the draw is off critical as written. The control folds the fitted factors as a float product
@@ -135,23 +135,29 @@ def test_a_double_root_that_cannot_be_written_critical_is_redrawn(monkeypatch, s
     assert ds and not any(R.critical_as_written(d) for d in ds)
 
 
-@pytest.mark.parametrize("seed,i", [(41, 617)])
-def test_a_double_root_is_written_with_the_exact_decimal_product(monkeypatch, seed, i):
+def test_a_double_root_is_written_with_the_exact_decimal_product(monkeypatch):
     """A double root whose restoring coefficient is a product of fitted factors with an exact decimal (0.25 * 1.6 *
-    1.6 = 0.64) is written with it, so the law is critical as written. The control writes the float product
-    (0.6400000000000001): the same law, barely off critical as written."""
-    ds = _doubles(seed, i)[2]
-    assert ds and all(R.critical_as_written(d) for d in ds)
+    1.6 = 0.64) is written with it, so the law is critical as written, and passes. The control writes the float product
+    (0.6400000000000001): the same law, barely off critical as written. Built by hand: none of 6,000 recorded
+    draws holds such a product."""
+    damping = ("v", Fr(1), Fr(0), ("T", -1, ("c", "fit", 1.6), [(("q", 2), Fr(1)), (("q", 3), Fr(1))]))
+
+    def law():
+        return ("R2", ("q", 0), "dependent", {"y": ("q", 0), "t": ("q", 1), "r": None, "terms": D.critical([damping], None),
+                                              "param": None, "regime": "double", "form": "sin", "A": ("q", 8), "B": ("q", 9),
+                                              "phi": None})
+    tr = law()
+    assert tr[3]["terms"][0][3][2] == ("c", "fit", 0.64) and R.critical_as_written(tr[3])
+    assert _check(tr, D.execute(tr), 0)["verdict"] == "pass"
     monkeypatch.setattr(D, "_written_product", D.coef_mul)
-    ds = _doubles(seed, i)[2]
-    assert ds and not all(R.critical_as_written(d) for d in ds)
+    assert law()[3]["terms"][0][3][2] == ("c", "fit", 0.6400000000000001) and not R.critical_as_written(law()[3])
 
 
-@pytest.mark.parametrize("i,fixed", [(1045, True), (217, True), (131, False)])
+@pytest.mark.parametrize("i,fixed", [(1045, True), (217, True), (9027, False)])
 def test_a_drawn_double_root_with_fitted_factors_passes_on_its_double_root(monkeypatch, i, fixed):
     """A double root with fitted factors, written critical in its decimals, passes (1045 and 217 are drawn critical
     by either construction: they check the pass, not the fix). The redraw's control fails: a double root whose
-    restoring coefficient has no exact float, kept as a float product, fails against its law as written (131 of
+    restoring coefficient has no exact float, kept as a float product, fails against its law as written (9027 of
     the second stream, the control of the redraw test above)."""
     seed = 41 if fixed else 43
     if not fixed:
@@ -190,7 +196,7 @@ def test_a_law_built_without_its_start_convention_takes_a_phase_by_its_outer_fun
     assert not D.phase_start({**d, "phase": False})
 
 
-@pytest.mark.parametrize("scheme,i", [((41, 6), 757), ((9, 10), 430), ((41, 6), 1720)])
+@pytest.mark.parametrize("scheme,i", [((41, 6), 757), ((9, 10), 430), ((41, 6), 1076)])
 @pytest.mark.parametrize("fixed", [True, False])
 def test_a_rate_in_the_restoring_force_is_solved_for_in_the_cos_form_only(monkeypatch, scheme, i, fixed):
     """Solved for a parameter in its restoring force, an oscillation is kept in the cos form, where acos of the
@@ -202,7 +208,7 @@ def test_a_rate_in_the_restoring_force_is_solved_for_in_the_cos_form_only(monkey
     points of negative displacement included, and fails."""
     if not fixed:
         monkeypatch.setattr(D, "RATE_NOT_INVERTED", ())
-    sampler = (lambda rng: D.sample(rng, bind_units=True)) if i == 1720 else D.sample
+    sampler = (lambda rng: D.sample(rng, bind_units=True)) if i == 1076 else D.sample
     tr, e = sampler(np.random.default_rng([scheme[0], i]))[:2]
     ctx, qs = _laws(tr, e, lambda n: n[0] == "R2" and n[2] == "parameter")
     forms = {ctx.rel[q][3]["form"] for q in qs if any(ctx.rel[q][1][1] in D.quantities(T)
@@ -542,21 +548,37 @@ def test_a_root_premise_real_nowhere_does_not_hide_a_sign_premise_that_holds_now
         D.sample(np.random.default_rng([DRAW, 755]))
 
 
+def _root_solved_for_its_rate():
+    """q1'' = -(q0 q4 / q3) q1 from q1 = q5 at rest, solved for q0, where q4 = q5 / q6 and q6 = -q7 exp(q8) / q5: q4 is
+    negative at every positive point, so q0 is too."""
+    def T(sign, *factors):
+        return ("T", sign, None, [(base, Fr(e)) for base, e in factors])
+    q = {i: ("q", i) for i in range(9)}
+    root = ("R2", q[0], "parameter", {"y": q[1], "t": q[2], "r": None, "param": q[0], "regime": "complex", "form": "cos",
+                                      "A": q[5], "B": None, "phi": None,
+                                      "terms": [("u", Fr(1), Fr(0), T(-1, (q[0], 1), (q[3], -1), (q[4], 1)))]})
+    q4 = ("BAL", q[4], "subject", [T(-1, (q[4], 1)), T(1, (q[5], 1), (q[6], -1))])
+    q6 = ("BAL", q[6], "subject", [T(-1, (q[6], 1)), T(-1, (("f", "exp", 1, T(1, (q[8], 1))), 1), (q[5], -1), (q[7], 1))])
+    return ("SUB", root, [(4, ("SUB", q4, [(6, q6)]))])
+
+
 @pytest.mark.parametrize("fixed", [True, False])
 def test_the_region_test_reads_the_root_laws_own_quantity_from_the_formula(monkeypatch, fixed):
-    """A premise of the root law can hold the root's own quantity (here q0, the parameter the formula is solved for):
-    the region test takes its value from the draw's formula, as the checker does, and keeps the draw. The control,
-    which leaves q0 a free positive leaf, finds the premise negative everywhere and refuses it."""
-    if not fixed:
-        region = D.premise_region
-        monkeypatch.setattr(D, "premise_region",
-                            lambda P, memo, tr=None: region(P, {q: v for q, v in memo.items() if q != 0}, tr))
-    rng = np.random.default_rng([DRAW, 575])
+    """A premise of the root law can hold the root's own quantity (here q0 q4 / q3 > 0, with q0 the parameter the
+    formula is solved for): the region test takes its value from the draw's formula, as the checker does, and keeps the
+    draw. The control, which leaves q0 a free positive leaf, finds the premise negative everywhere and refuses it. Built
+    by hand: none of 6,000 recorded draws holds such a premise."""
+    tr = _root_solved_for_its_rate()
+    (p,) = D.premises(tr)[0]
+    assert X.prefix(p, None) == ["/", "*", "q0", "q4", "q3"]
     if fixed:
-        assert D.sample(rng)[1] is not None
-    else:
-        with pytest.raises(D.EmptyPremise):
-            D.sample(rng)
+        assert D.premised(tr) is not None
+        return
+    region = D.premise_region
+    monkeypatch.setattr(D, "premise_region",
+                        lambda P, memo, tr=None: region(P, {q: v for q, v in memo.items() if q != 0}, tr))
+    with pytest.raises(D.EmptyPremise):
+        D.premised(tr)
 
 
 @pytest.mark.parametrize("sampler,i", [(lambda rng: D.sample(rng), 575), (lambda rng: D.sample(rng, bind_units=True), 849),
@@ -570,13 +592,14 @@ def test_the_premise_test_leaves_the_formula_and_the_state_unchanged(sampler, i)
 
 
 @pytest.mark.parametrize("bind_units,i,at,stops", [(False, 810, [0, 0], 1), (False, 1617, [5], 0), (True, 921, [1, 1], 1),
-                                                   (True, 1711, [9, 10, 11, 13, 14], 3), (True, 175, [4], 1),
-                                                   (False, 877, [2, 10, 11, 11], 3)])
+                                                   (True, 161, [1, 6, 1], 1), (True, 175, [4], 1),
+                                                   (False, 641, [26, 29, 34], 3), (False, 1782, [5, 13, 17, 13], 3)])
 def test_the_flip_test_resumes_at_its_law_and_stops_where_it_is_unchanged(monkeypatch, bind_units, i, at, stops):
     """The flip test resumes the draw's execution at the law holding the reversed decision, and stops there where that
     law comes out as the draw built it. On each decision of these draws its answer is the one the whole execution
     gives: decisions that leave their law unchanged, and decisions that change it, with the formula changed or (1617's
-    q3, 1711's q13 and q15) not. On 175 and 877 the resumed law reads a possibly negative quantity of an earlier law."""
+    q3, the second decision of 161) not. On 175 and 641 the resumed law reads a possibly negative quantity of an earlier
+    law: resumed without them (the control below), the test gives another answer."""
     tr = D.sample(np.random.default_rng([DRAW, i]), bind_units=bind_units)[0]
     D.ASSUME.update(on=True, calls=[], flip=None, own=None, law=None, asked=set(), roots=[], marks=[])
     signed, memo = set(), {}
@@ -606,6 +629,21 @@ def test_the_flip_test_resumes_at_its_law_and_stops_where_it_is_unchanged(monkey
         finally:
             D.ASSUME.update(base=None, start=None)
     assert len(seen) == stops
+
+
+@pytest.mark.parametrize("bind_units,i", [(True, 175), (False, 641)])
+def test_a_flip_test_resumed_without_the_possibly_negative_quantities_gives_another_answer(monkeypatch, bind_units, i):
+    """The control of the test above: a law resumed as if every earlier quantity were positive no longer comes out as
+    the draw built it, on these two draws."""
+    resume = D._resume
+
+    def forgetful(*a, **k):
+        at = resume(*a, **k)
+        return None if at is None else (at[0], at[1], type(at[2])(), at[3])
+    monkeypatch.setattr(D, "_resume", forgetful)
+    at, stops = {175: ([4], 1), 641: ([26, 29, 34], 3)}[i]
+    with pytest.raises(AssertionError):
+        test_the_flip_test_resumes_at_its_law_and_stops_where_it_is_unchanged(monkeypatch, bind_units, i, at, stops)
 
 
 # ---------------------------------------------------------------- an even-numerator inversion's z > 0

@@ -53,14 +53,19 @@ def test_a_cube_root_is_written_real_and_records_nothing(roots):
     assert roots == []
 
 
-def test_a_drawn_principal_odd_root_is_real_where_its_law_is():
-    """A seeded draw whose law solves b^7 = R with b < 0 at its start: before the radicand was recorded and such a
-    start refused, its written R^(1/7) was not real at every point of that law (the checker failed it as "no real
-    formula" at 16 points). Now the draw passes."""
-    tr, e, toks, names = D.sample(np.random.default_rng([31, 1202]), bind_units=True, angle=1.0, approx=1.0)
-    r = R.check(tr, None, rng=np.random.default_rng([32, 1202]))
-    assert not any(L["checks"].get("no real formula", [0, 0])[1] for L in r["laws"])
-    assert r["verdict"] == "pass"
+def test_a_drawn_principal_odd_root_is_real_where_its_law_is(monkeypatch):
+    """A seeded draw whose law solves b^5 = R with b < 0 at its start: before the radicand was recorded and such a
+    start refused, its written R^(1/5) was not real at every point of that law (the checker failed it as "no real
+    formula" at 16 points: the control). Now the draw passes. Rates under a square root and powers -2 of the state,
+    which lead to such a root, are drawn more often than by default."""
+    def check():
+        tr = D.sample(np.random.default_rng([31, 332]), bind_units=True, angle=1.0, approx=1.0, order={**D.W["order"], "root": {1: 1.0}},
+                      subject_exp={1: 0.5, Fr(1, 2): 0.5}, factor_exp={1: 0.6, -2: 0.4})[0]
+        r = R.check(tr, None, rng=np.random.default_rng([32, 332]))
+        return r["verdict"], sum(L["checks"].get("no real formula", [0, 0])[1] for L in r["laws"])
+    assert check() == ("pass", 0)
+    monkeypatch.setattr(X, "principal_odd_root", lambda e: False)
+    assert check() == ("fail", 16)
 
 
 # ---------------------------------------------------------------- a phase start meeting a partial-fraction integral

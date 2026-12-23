@@ -89,6 +89,8 @@ W = dict(
     approx_rtol=0.01,        # the step's criterion: the composed formula within this relative error of its parent's
 )
 MATCH = [1, -1, 2, -2, Fr(1, 2), Fr(-1, 2)]
+TIE_TRIES = 100     # relations drawn for one slot that tie a constant to its law's variable, before the draw is refused
+TIED = "a constant depends on the variable of its law"         # the cause Gen.redraws counts them under
 
 
 def uadd(a, b, s=1):
@@ -168,6 +170,8 @@ class Gen:
         self.tau_of = {}                                       # id(relation node) -> tau it was drawn at (explorer)
         self.redraws, self.solved = collections.Counter(), collections.Counter()   # solver conditioning
         self.rate_of, self.law_of = {}, {}                     # rate quantity -> (quantity, independent); eliminated -> law
+        self.below = {}                                        # eliminated -> the quantities its relation holds
+        self.apart = collections.defaultdict(set)              # quantity -> the quantities it must not depend on
         self.unit_stats = collections.Counter()                # terms of the accepted tree, how incomplete ones were completed
         self.unit_tries = collections.Counter()                # binding units: attempts discarded for want of a completion
         self.kinds, self.scale_budget, self.sites = None, 0, []    # sites: the C1/C2 rolls of the terms being drawn
@@ -676,6 +680,9 @@ class Gen:
         """Eliminate a rate quantity q = dx/ds: differentiate x's law, drawn with s forced in.
         x is eliminated by the same law, so x and dx/ds keep one meaning. None: not eliminable (x's law lacks s)."""
         x, s_ = self.rate_of[q]
+        if self.apart[q] & (self.reach(x) | self.reach(s_)) or s_ in self.apart[x]:
+            self.redraws[f"rate kept: {TIED}"] += 1            # it stays an input: its law would tie a constant
+            return None
         if s_ in self.dead and (s_ not in self.law_of or q in quantities(self.law_of[s_])):
             return None                                        # s's own law contains this rate: a cycle
         if x in self.dead:
@@ -683,11 +690,20 @@ class Gen:
             rel = L[1] if L is not None and L[0] == "SUB" else L
             if rel is None or s_ not in quantities(rel) or q in quantities(L):
                 return None                                    # x's law lacks s, or contains this rate (a cycle)
+            held = [c for c in quantities(rel) if c not in (x, s_)]
+            if any(s_ in self.reach(c) for c in held):         # x's law is not one with constants along s
+                self.redraws[f"rate kept: {TIED}"] += 1
+                return None
+            self.keep_apart(held, {s_})
+            self.below[q] = [x, s_]
+            self.keep_apart([x, s_], self.apart[q])
             self.dead.add(q)
             return [(q, ("DIFF", ("q", q), ("q", s_), rel))]
         if x in self.outs:
             return None
         self.dead.update({q, x})
+        self.below[q] = [x, s_]
+        self.keep_apart([x, s_], self.apart[q])
         kx = "indep" if self.role[x] == "indep" else "ratio" if self.unit[x] == Z else "param"
         L = self.law(kx, x, force=s_)
         self.law_of[x] = L
@@ -704,15 +720,74 @@ class Gen:
         self.at_root = kind == "root"
         budget, self.scale_budget = self.scale_budget, self.W["scales"]      # binding units: scales per relation
         if order == 0:
-            node = self.balance(U, out, self.cat(self.W["role_balance"]) if force is None else "subject", force=force)
+            role, draw = self.cat(self.W["role_balance"]) if force is None else "subject", self.balance
         else:
-            role = self.cat(self.W["role_rate"]) if force is None else "dependent"
-            node = (self.rate1 if order == 1 else self.rate2)(U, out, role, force=force)
+            role, draw = self.cat(self.W["role_rate"]) if force is None else "dependent", self.rate1 if order == 1 else self.rate2
+        node = self.untied(lambda: draw(U, out, role, force=force), out, f"order {order}, {role}")
+        self.settle_constants(node, out, force)
         self.at_root = False
         self.scale_budget = budget
         self.tau_of[id(node)] = self.eps
         self.viol_of[id(node)] = dict(self.violations - v0)
         return self.substitute(node, out, kind, ex(node))
+
+    # What a solution holds constant. An order-1 or order-2 law is integrated along its variable t with everything but t
+    # and the state y constant, and dx/ds is taken with everything but s constant in x's relation. So no law drawn below
+    # such a constant may bring the variable (or the state) back; and where the law is solved for a constant,
+    # k = ln(y0 / y) / t, no law may give the state by the variable or the variable by the state: with y = a t^2 the
+    # constant k would depend on t. ``apart`` keeps, for each quantity, what it must not
+    # depend on; the relation drawn for it must not hold any of that, and passes it on to its own quantities.
+    def reach(self, q):
+        """q and every quantity that the relations drawn so far make it depend on."""
+        out, stack = set(), [q]
+        while stack:
+            q = stack.pop()
+            if q not in out:
+                out.add(q)
+                stack.extend(self.below.get(q, ()))
+        return out
+
+    def keep_apart(self, qs, own):
+        """The quantities qs, and all they depend on, must not depend on the quantities own."""
+        if own:
+            for q in qs:
+                for p in self.reach(q):
+                    self.apart[p] |= own
+
+    def ties(self, node, out):
+        """Whether the relation drawn for out makes a constant depend on the variable it is constant along: it holds a
+        quantity that out must not depend on, or a term of a rate law names the law's own variable or state (only a
+        variable exponent can: the terms are drawn without them)."""
+        if self.apart[out] & set(quantities(node)):
+            return True
+        if node[0] not in ("R1", "R2"):
+            return False
+        d = node[3]
+        return bool(({d["y"][1], d["t"][1]} - {out}) & set(quantities([d["r"], [term[-1] for term in d["terms"]]])))
+
+    def untied(self, draw, out, slot):
+        """The relation drawn for out, drawn again while it ties a constant to its law's variable (ties): the slot, the
+        order and the role stay, as where a rate law has no solution (rate1). Counted in redraws. Refused by name
+        (TiedConstant) after TIE_TRIES attempts."""
+        for _ in range(TIE_TRIES):
+            snap, scales, angle = self.snapshot(), self.scale_budget, (self.angle_pending, self.approx_stats.copy())
+            node = draw()
+            if not self.ties(node, out):
+                return node
+            self.restore(snap)
+            self.scale_budget, (self.angle_pending, self.approx_stats) = scales, angle
+            self.redraws[f"{slot}: {TIED}"] += 1
+        raise TiedConstant(f"q{out}: every relation drawn depends on what it must be constant along")
+
+    def settle_constants(self, node, out, force=None):
+        """Record the relation accepted for out: what it holds, and what its quantities must not depend on. force: the
+        quantity it will be differentiated by."""
+        held = [q for q in quantities(node) if q != out]
+        self.below[out] = held
+        self.keep_apart(held, self.apart[out])
+        own = {node[3]["y"][1], node[3]["t"][1]} - {out} if node[0] in ("R1", "R2") else set() if force is None else {force}
+        for q in held:                                         # a law solved for a parameter holds both: y apart from t,
+            self.keep_apart([q], own - {q})                    # and t from y, or the parameter would depend on them
 
     def substitute(self, node, out, kind, e, only=None):
         """Substitute: each quantity of the relation node (executed: e) other than out may be eliminated by a law of
@@ -750,9 +825,14 @@ class Gen:
         self.count[phi] += 1
         self.count[q] += 1
         budget, self.scale_budget = self.scale_budget, self.W["scales"]
-        M = self.term(self.unit[q], {q, phi}, coef_ok=False)
+
+        def product():
+            M = self.term(self.unit[q], {q, phi}, coef_ok=False)
+            return ("BAL", ("q", q), "factorise",
+                    [("T", -1, None, [(("q", q), Fr(1))]), ("T", 1, M[2], M[3] + [(("q", phi), Fr(1))])])
+        node = self.untied(product, q, "factorise")
         self.scale_budget = budget
-        node = ("BAL", ("q", q), "factorise", [("T", -1, None, [(("q", q), Fr(1))]), ("T", 1, M[2], M[3] + [(("q", phi), Fr(1))])])
+        self.settle_constants(node, q)
         self.dead.add(phi)
         eps, self.eps = self.eps, float(self.rng.beta(*self.W["tau_beta"]))
         sub = self.law("ratio", phi)
@@ -853,6 +933,10 @@ class Unsolvable(ValueError):
 class NoUnitCompletion(Unsolvable):
     """Binding units: a term found no completion in term_tries tries. Raised as an unsolvable relation, so a rate
     law's retry catches it, and otherwise the catalog redraws the draw (cause `generator refused NoUnitCompletion`)."""
+
+
+class TiedConstant(Unsolvable):
+    """A quantity that a solution holds constant found no relation free of the variable it is constant along."""
 
 
 class ZeroRate(Unsolvable):

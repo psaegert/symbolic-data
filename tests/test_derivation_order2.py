@@ -239,16 +239,24 @@ def test_a_term_of_open_sign_leaves_the_case_open():
     assert D.discriminant_sign({"u": [T, ("T", 1, None, [log])]}) == 0      # the terms cancel, whatever their sign
 
 
-@pytest.mark.parametrize("kw,i", [({"bind_units": True, "n_names": 24}, 9219), ({"regime": {"double": 1.0}}, 193),
+@pytest.mark.parametrize("kw,i", [({"bind_units": True, "n_names": 24}, 1472), ({"regime": {"double": 1.0}}, 193),
                                   ({"regime": {"double": 1.0}}, 256)])
-def test_a_draw_whose_collected_terms_contradict_its_regime_takes_their_case(kw, i):
-    """Draw [77, i] drew two real roots (9219) or a double root for a law whose discriminant is negative for all positive
+def test_a_draw_whose_collected_terms_contradict_its_regime_takes_their_case(monkeypatch, kw, i):
+    """Draw [77, i] drew two real roots (1472) or a double root for a law whose discriminant is negative for all positive
     quantities: 193 has y'' = -q y - sqrt(q) y', with q/4 - q = -3 q / 4, and 256 has y'' = -y - y'. The first was
     refused, since its condition held nowhere, and the other two had their restoring term replaced by a quarter of it.
-    Each is now the damped law its terms make."""
-    tr, e, _, _ = D.sample(np.random.default_rng([77, i]), **kw)
-    laws = [n for n in D._law_nodes(tr) if n[0] == "R2" and "v" in D.plan2(n[3])["G"] and "u" in D.plan2(n[3])["G"]]
-    assert laws and all(D.plan2(n[3])["case"] == "damped" and n[3]["regime"] == "complex" for n in laws)
+    Each is now the damped law its terms make. The control keeps the drawn regime, and shows both faults."""
+    def laws():
+        tr = D.sample(np.random.default_rng([77, i]), **kw)[0]
+        return [n for n in D._law_nodes(tr) if n[0] == "R2" and "v" in D.plan2(n[3])["G"] and "u" in D.plan2(n[3])["G"]]
+    found = laws()
+    assert found and all(D.plan2(n[3])["case"] == "damped" and n[3]["regime"] == "complex" for n in found)
+    monkeypatch.setattr(D, "CASE_OF", {})
+    if "regime" in kw:
+        assert any(D.plan2(n[3])["case"] == "double" for n in laws())
+    else:
+        with pytest.raises(D.EmptyPremise):
+            laws()
 
 
 # ---------------------------------------------------------------- terms that cancel

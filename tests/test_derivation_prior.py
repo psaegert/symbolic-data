@@ -21,10 +21,11 @@ SEED = 20261216
 # even powers began to be inverted on the branch through the initial value (draw 29 changed, the other 99 did not), and
 # when sums began to collect like terms (18 draws changed, none between accepted and refused), and when balances began
 # to take both signs where one sign has no real solution (5 draws changed), a start at 0 stopped sitting on a pole or
-# root of the rate (1) and restoring-force rates began to be solved in the cos form only (1); in both name sets, none
-# between accepted and refused.
-GOLDEN = {17: "99b3edcccc4d8ca25ddd0563ffcbaa7aad4172d1edf381111c332896c4cf2506",
-          24: "85e5c0b5e0f9b28875df2814b0ca7c2a5f278bcb1c9df169ed42c74bd7f75b8f"}
+# root of the rate (1) and restoring-force rates began to be solved in the cos form only (1), and when relations that make
+# a constant of a law depend on the law's variable began to be drawn again (the 12 draws that had one: 0, 10, 21, 28, 32,
+# 36, 46, 65, 78, 82, 88 and 92); in both name sets, none between accepted and refused.
+GOLDEN = {17: "7c9bffd8c373ea8cd73b3098c67dd37f531d9ec69a0d69e45353d920837a5b98",
+          24: "e3cc56bd24b789d4c76d321740432e85612e78d2dddcf40ccf47a2fb04bb689e"}
 
 
 def _draws_hash(n_names: int, n: int = 100) -> str:
@@ -112,15 +113,16 @@ def test_the_depth_bound_stands_in_for_a_recursion_error(monkeypatch):
         X.subst(x, 1, X.Q(2))
 
 
-def test_a_draw_whose_elimination_nests_past_the_recursion_limit_is_refused_by_name():
-    """A recorded generator state whose elimination chain nests past a thousand levels (it raised RecursionError before
-    the depth bound)."""
-    rng = np.random.default_rng()
-    rng.bit_generator.state = {"bit_generator": "PCG64", "has_uint32": 0, "uinteger": 3903341151,
-                               "state": {"state": 26692072422483084032852399926137197244,
-                                         "inc": 67055187474417677082408328211669548967}}
+def test_a_draw_whose_elimination_nests_past_the_depth_bound_is_refused_by_name(monkeypatch):
+    """A draw whose elimination chain nests past SUBST_DEPTH levels is refused for it. With the bound out of the way the
+    same draw goes on to a cycle in its elimination, another refusal, so the bound is what stops it."""
+    def draw():
+        return D.sample(np.random.default_rng([77, 13821]), n_names=24, bind_units=True, angle=0.0, approx=0.0)
     with pytest.raises(X.ExpressionTooLarge, match="nest beyond"):
-        D.sample(rng, n_names=24, bind_units=True, angle=0.0, approx=0.0)
+        draw()
+    monkeypatch.setattr(X, "SUBST_DEPTH", 10 ** 6)
+    with pytest.raises(D.CyclicElimination):
+        draw()
 
 
 def _config(**derivation):
