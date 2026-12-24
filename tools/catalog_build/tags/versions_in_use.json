@@ -1,5 +1,5 @@
 {
- "about": "The latest version of each catalog that is published on the Hugging Face assets repositories or was read by a frozen-draw render (versions_in_use.py writes it from their manifests; as of 2026-12-23). A catalog whose problems change gets a version above both (paths.VERSIONS); tests/test_as_written.py checks every catalog against this table.",
+ "about": "The latest version of each catalog that is published on the Hugging Face assets repositories or was read by a frozen-draw render (versions_in_use.py writes it from their manifests; as of 2026-12-24). A catalog whose problems change gets a version above both (paths.VERSIONS); tests/test_as_written.py checks every catalog against this table.",
  "catalogs": {
   "ai-descartes": {
    "published": 1,
@@ -518,19 +518,19 @@
    "rendered": 1
   },
   "nsrwh-only-five-variables-nc": {
-   "published": 2,
+   "published": 3,
    "rendered": 2
   },
   "nsrwh-only-five-variables-wc": {
-   "published": 2,
+   "published": 3,
    "rendered": 2
   },
   "nsrwh-train-nc": {
-   "published": 2,
+   "published": 3,
    "rendered": 2
   },
   "nsrwh-train-wc": {
-   "published": 2,
+   "published": 3,
    "rendered": 2
   },
   "nuclear-misr": {
@@ -610,7 +610,7 @@
    "rendered": 1
   },
   "reproduction-bias-not-included-test-sets": {
-   "published": 2,
+   "published": 3,
    "rendered": 2
   },
   "rils-rols-random-instances": {
@@ -642,7 +642,7 @@
    "rendered": 2
   },
   "scrbenchmark": {
-   "published": 2,
+   "published": 3,
    "rendered": 2
   },
   "shadow-economies": {
@@ -730,7 +730,7 @@
    "rendered": null
   },
   "srsd-dummy": {
-   "published": 3,
+   "published": 4,
    "rendered": 3
   },
   "superconductor-tc": {
