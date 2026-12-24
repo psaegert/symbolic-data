@@ -5,6 +5,21 @@ All notable changes to `symbolic-data` are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-12-24
+
+### Catalog versions
+
+This release goes with seven new catalog versions on Hugging Face: `scrbenchmark@3`, `srsd-dummy@4`, `nsrwh-train-nc@3`,
+`nsrwh-train-wc@3`, `nsrwh-only-five-variables-nc@3`, `nsrwh-only-five-variables-wc@3` and
+`reproduction-bias-not-included-test-sets@3`. A bare catalog name resolves to the newest hosted version, in older installs
+too. To keep the earlier problems, name their version: `srsd-dummy@3`, and `@2` for the other six. To repeat a training that
+holds out one of these catalogs, name the version it held out.
+
+symbolic-data 0.19.0 to 0.21.1 do not know `draws_per_point`. They return five problems of
+`nsrwh-only-five-variables-nc@3` (004, 062, 142, 157 and 210) as placeholders without data, without a warning;
+`placeholder_reason` names the problem and the unknown key. They draw every other problem of the seven catalogs as this
+release does.
+
 ### Fixed
 
 - **SCRBenchmark's `FeynmanBonus6` squares epsilon** (`scrbenchmark@3`):
