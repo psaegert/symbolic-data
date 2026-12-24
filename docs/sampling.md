@@ -127,18 +127,32 @@ knows better which of them it can use: the length there can be shorter or longer
 catalog a test of its own:
 
 ```python
-source.catalog.length_test = lambda skeleton: my_encoded_length(skeleton) <= my_longest_sequence
+def fits(skeleton: tuple[str, ...]) -> bool:
+    return my_encoded_length(skeleton) <= my_longest_sequence
+
+source.catalog.length_test = fits
 ```
 
-- The function gets the tokens of each fresh, simplified skeleton and returns True for one to keep. A skeleton it
-  refuses is redrawn as one over `max_length` is, before the holdout check and before any data are drawn. A draw of the derivation prior that is to
-  be a network stays one.
+- The function gets the tokens of each fresh, simplified skeleton as a tuple and returns True for one to keep and
+  False for one to redraw (numpy's bool counts). Any other answer, such as the `None` of a function without a
+  `return`, raises `TypeError`.
+- A skeleton it refuses is redrawn as one over `max_length` is, before the holdout check and before any data are
+  drawn. A draw of the derivation prior that is to be a network stays one.
+- It is asked once, about the skeleton as drawn. A consumer that changes the formula later, by a change of units for
+  example, has to check the length of the result itself.
+- It must not draw random numbers: its answer has to depend on the skeleton alone, or a seed no longer fixes the
+  draws.
+- Set it inside each worker process. It is an attribute of the catalog, so it is pickled with it, and a lambda or a
+  function defined inside another one cannot be pickled.
 - `max_length` is tested first and limits what the function is asked about. Set it well above the longest stored form
   that can still fit, or formulas that would fit are lost unseen. It saves the time of the function and of what
   follows, not the memory of the simplification, which has run by then.
 - `catalog.length_redrawn` counts the redraws by cause: `longer than max_length simplified` and `refused by the length
-  test`. The derivation prior counts them in `derivation_redrawn` too.
-- Stored skeletons (a frozen catalog's) are not tested. The function is not part of the config and is not saved.
+  test`. The derivation prior counts them in `derivation_redrawn` too. A source whose function refuses every skeleton
+  draws without end; look at `length_redrawn` first when no problem comes.
+- Stored skeletons (a frozen catalog's) are not tested, and a catalog of fixed problems (`ProblemCatalog`) raises
+  `TypeError` when it is given a function. The two parts of `LampleChartonCatalog.split` keep the function, as they
+  keep `max_length`. It is not part of the config, and `save` leaves it out.
 - Without a function (the default) every draw is as before.
 
 ### Correctly rounded y (`exact_y`)

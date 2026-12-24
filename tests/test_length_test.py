@@ -1,12 +1,14 @@
 """A consumer's length test for fresh skeletons (``LampleChartonCatalog.length_test``): a skeleton it refuses is redrawn
 by the rule of ``sample_strategy.max_length`` and counted; without one, nothing changes."""
 import os
+import pickle
 
 import numpy as np
 import pytest
 import yaml
 
-from symbolic_data import ProblemSource, build_catalog
+from symbolic_data import ProblemCatalog, ProblemSource, build_catalog
+from symbolic_data.derivation import derive, network
 from symbolic_data.errors import NoValidSampleFoundError
 from symbolic_data.generative import LONG_FOR_TEST, LONG_STORED
 
@@ -46,8 +48,8 @@ KINDS = ["derivation", "lample_charton"]
 
 @pytest.mark.parametrize("kind", KINDS)
 def test_a_refused_skeleton_is_redrawn_by_the_rule_of_max_length(kind):
-    """The same bound as ``max_length`` and as a length test: the same draws from the same random numbers (so a refused
-    network is redrawn as a network), and as many redraws, under the test's own cause."""
+    """The same bound as ``max_length`` and as a length test: the same draws from the same random numbers, and as many
+    redraws, each under its own cause by name."""
     by_config = _catalog(kind, max_length=SHORT)
     by_test = _catalog(kind)
     by_test.length_test = lambda skeleton: len(skeleton) <= SHORT
@@ -57,11 +59,28 @@ def test_a_refused_skeleton_is_redrawn_by_the_rule_of_max_length(kind):
     assert max(map(len, draws)) <= SHORT
     n = by_config.length_redrawn[LONG_STORED]
     assert n > 0
-    assert dict(by_config.length_redrawn) == {LONG_STORED: n}
-    assert dict(by_test.length_redrawn) == {LONG_FOR_TEST: n}
+    assert dict(by_config.length_redrawn) == {"longer than max_length simplified": n}
+    assert dict(by_test.length_redrawn) == {"refused by the length test": n}
     if kind == "derivation":
         assert by_test.derivation_redrawn[LONG_FOR_TEST] == n
         assert by_test.derivation_redrawn[LONG_STORED] == 0
+
+
+def test_a_refused_network_is_redrawn_as_a_network(monkeypatch):
+    """Whether a draw is a network is decided once: every redraw of a call comes from the generator of its first."""
+    catalog = _catalog("derivation", networks={"share": 0.5}, max_redraws=10)
+    catalog.length_test = lambda skeleton: False
+    calls = []
+    for name, module in (("network", network), ("plain", derive)):
+        sample = module.sample
+        monkeypatch.setattr(module, "sample", lambda *args, _name=name, _sample=sample, **kwargs:
+                            (calls[-1].append(_name), _sample(*args, **kwargs))[1])
+    rng = np.random.default_rng(SEED)
+    for _ in range(8):
+        calls.append([])
+        with pytest.raises(NoValidSampleFoundError):
+            catalog.draw_skeleton(rng)
+    assert {tuple(sorted(set(generators))) for generators in calls} == {("network",), ("plain",)}
 
 
 @pytest.mark.parametrize("kind", KINDS)
@@ -80,11 +99,12 @@ def test_max_length_limits_what_the_test_is_asked(kind):
     asked = []
 
     def length_test(skeleton):
-        asked.append(tuple(skeleton))
+        asked.append(skeleton)
         return len(skeleton) > 3
 
     catalog.length_test = length_test
     draws, _ = _draws(catalog)
+    assert {type(skeleton) for skeleton in asked} == {tuple}      # the function cannot edit the skeleton
     assert max(map(len, asked)) <= SHORT
     assert set(draws) <= set(asked)
     assert min(map(len, draws)) > 3
@@ -97,6 +117,62 @@ def test_a_test_that_refuses_everything_stops_the_draw():
     catalog.length_test = lambda skeleton: False
     with pytest.raises(NoValidSampleFoundError, match=LONG_FOR_TEST):
         catalog.draw_skeleton(np.random.default_rng(SEED))
+
+
+@pytest.mark.parametrize("cause, attribute", [("refused by the length test", "length_test"),
+                                              ("held out", "is_held_out")])
+def test_the_tree_catalog_names_what_it_gave_up_on(cause, attribute):
+    catalog = _catalog("lample_charton")
+    setattr(catalog, attribute, lambda *args, **kwargs: attribute == "is_held_out")
+    with pytest.raises(NoValidSampleFoundError) as error:
+        catalog.sample_skeleton(new=True, rng=np.random.default_rng(1))
+    assert str(error.value) == f"No skeleton accepted in 50 tries; redrawn by cause: {{'{cause}': 50}}"
+
+
+@pytest.mark.parametrize("kind", KINDS)
+def test_an_answer_that_is_not_a_bool_is_an_error(kind):
+    """At the first skeleton: a source draws again after a refusal, so a function without a ``return`` would never
+    show itself."""
+    catalog = _catalog(kind)
+    for answer in (None, 1, "yes"):
+        catalog.length_test = lambda skeleton, answer=answer: answer
+        with pytest.raises(TypeError, match=f"length_test must return True .* got {answer!r}"):
+            catalog.too_long(["x1"])
+    source = ProblemSource({"catalog": catalog, "sampling": {"n_support": 16}}, rng=np.random.default_rng(SEED))
+    source.catalog.length_test = len
+    with pytest.raises(TypeError, match="length_test must return True"):
+        next(iter(source))
+    assert not catalog.length_redrawn
+    catalog.length_test = lambda skeleton: np.bool_(len(skeleton) < 2)
+    assert catalog.too_long(["x1"]) is None
+    assert catalog.too_long(["sin", "x1"]) == "refused by the length test"
+
+
+@pytest.mark.parametrize("kind", KINDS)
+def test_a_catalog_pickled_before_the_length_test_draws(kind):
+    catalog = _catalog(kind)
+    del catalog.length_test, catalog.length_redrawn
+    restored = pickle.loads(pickle.dumps(catalog))
+    assert restored.length_test is None and restored.length_redrawn == {}
+    assert _draws(restored) == _draws(_catalog(kind))
+    assert restored.too_long(["x1"] * (LONG + 1)) == LONG_STORED and restored.length_redrawn == {LONG_STORED: 1}
+
+
+def test_a_catalog_of_fixed_problems_refuses_a_length_test():
+    catalog = ProblemCatalog.from_problems([])
+    with pytest.raises(TypeError, match="a ProblemCatalog takes no length_test"):
+        catalog.length_test = lambda skeleton: True
+    assert not hasattr(catalog, "length_test")
+
+
+def test_the_parts_of_a_split_keep_the_test():
+    catalog = _catalog("lample_charton")
+    catalog.create(4, rng=np.random.default_rng(SEED))
+    catalog.length_test = lambda skeleton: len(skeleton) <= SHORT
+    for part in catalog.split(0.5, random_state=0):
+        assert max(map(len, _draws(part)[0])) <= SHORT
+        assert part.length_redrawn[LONG_FOR_TEST] > 0
+    assert not catalog.length_redrawn
 
 
 def test_stored_skeletons_are_not_tested():

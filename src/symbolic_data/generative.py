@@ -479,7 +479,7 @@ class LampleChartonCatalog(GenerativeCatalog):
                 self._save_holdout_cache(cache_path)
 
         #: An optional second length test for fresh skeletons, set by the consumer (see too_long).
-        self.length_test: Callable[[Sequence[str]], bool] | None = None
+        self.length_test: Callable[[tuple[str, ...]], bool] | None = None
         #: The fresh skeletons redrawn for their length, by cause (LONG_STORED, LONG_FOR_TEST).
         self.length_redrawn: Counter[str] = Counter()
 
@@ -758,6 +758,9 @@ class LampleChartonCatalog(GenerativeCatalog):
         # Pickled before the key existed -> built with the legacy key, whatever today's default is.
         state.setdefault("holdout_family", "legacy")
         state.setdefault("holdout_values", None)
+        # Pickled before the length test existed -> none is set, and no redraw for length was counted.
+        state.setdefault("length_test", None)
+        state.setdefault("length_redrawn", Counter())
         self.__dict__.update(state)
         self.skeleton_codes = self.compile_codes() if getattr(self, "skeletons", None) else {}
 
@@ -1822,16 +1825,23 @@ class LampleChartonCatalog(GenerativeCatalog):
 
         Two tests, in this order. :data:`LONG_STORED`: it has more than ``sample_strategy.max_length`` tokens. A
         consumer that writes skeletons in a format of its own knows better which of them it can use: it sets
-        ``length_test``, a function of the skeleton's tokens that returns True for a skeleton to keep, and
+        ``length_test``, a function of the skeleton's tokens (a tuple) that returns True for a skeleton to keep, and
         ``max_length`` becomes the limit on what the function is asked about. :data:`LONG_FOR_TEST`: the function
-        returned False. Without a function (the default) the first test is the only one. Neither draws a random
-        number. The function sees fresh skeletons only, never the stored ones (``skeletons``)."""
+        returned False. An answer that is not a bool raises ``TypeError``. Without a function (the default) the first
+        test is the only one. Neither draws a random number, and the function must not either. It sees fresh skeletons
+        only, never the stored ones (``skeletons``)."""
         if len(skeleton) > self.sample_strategy['max_length']:
             cause = LONG_STORED
-        elif self.length_test is not None and not self.length_test(skeleton):
-            cause = LONG_FOR_TEST
-        else:
+        elif self.length_test is None:
             return None
+        else:
+            keep = self.length_test(tuple(skeleton))
+            if not isinstance(keep, (bool, np.bool_)):
+                raise TypeError("length_test must return True for a skeleton to keep and False for one to redraw, "
+                                f"got {keep!r}")
+            if keep:
+                return None
+            cause = LONG_FOR_TEST
         self.length_redrawn[cause] += 1
         return cause
 
@@ -1851,6 +1861,7 @@ class LampleChartonCatalog(GenerativeCatalog):
         '''
         rng = rng if rng is not None else np.random.default_rng()
         if len(self.skeletons) == 0 or new:
+            redrawn: Counter[str] = Counter()      # this call's redraws by cause
             for _ in range(self.sample_strategy['max_tries']):
                 match self.sample_strategy['n_operator_distribution']:
                     case "equiprobable_lengths":
@@ -1900,6 +1911,7 @@ class LampleChartonCatalog(GenerativeCatalog):
                     # training instances. A skeleton drawn WITHOUT variables (the constant
                     # slot alone) is a deliberate constant law and passes.
                     if had_variable and not any(token in self._variable_set for token in skeleton):
+                        redrawn["every variable cancelled"] += 1
                         continue
                 elif self.simplify == 'sympy':
                     try:
@@ -1915,7 +1927,8 @@ class LampleChartonCatalog(GenerativeCatalog):
                 # literals; abstracting a literal into a fittable `<constant>` is a
                 # downstream, vocabulary-dependent decision (which numbers a given model
                 # can emit), so it belongs to the consumer, not to the data layer.
-                if tuple(skeleton) not in self.skeletons and self.too_long(skeleton) is None:
+                cause = "a stored skeleton" if tuple(skeleton) in self.skeletons else self.too_long(skeleton)
+                if cause is None:
                     executable_prefix_expression = self.simplipy_engine.operators_to_realizations(skeleton)
                     prefix_expression_with_constants, constants = explicit_constant_placeholders(executable_prefix_expression, inplace=True)
                     try:
@@ -1928,6 +1941,8 @@ class LampleChartonCatalog(GenerativeCatalog):
                             skeleton, constants,
                             assume_canonical=self._skeleton_is_holdout_canonical):
                         return tuple(skeleton), code, constants   # type: ignore
+                    cause = "held out"
+                redrawn[cause] += 1
         else:
             # Resample the existing (fixed / append-only) skeleton set. Cache the indexable tuple and
             # rebuild only when the set size changes, instead of materializing it on every draw (the
@@ -1942,7 +1957,8 @@ class LampleChartonCatalog(GenerativeCatalog):
 
             return skeleton, code, constants  # type: ignore
 
-        raise NoValidSampleFoundError(f"Failed to sample a non-contaminated skeleton after {self.sample_strategy['max_tries']} retries")
+        raise NoValidSampleFoundError(f"No skeleton accepted in {self.sample_strategy['max_tries']} tries; redrawn by cause: "
+                                      f"{dict(redrawn)}")
 
     def _first_valid_box(
             self,
@@ -2489,7 +2505,8 @@ class LampleChartonCatalog(GenerativeCatalog):
         Returns
         -------
         tuple[LampleChartonCatalog, LampleChartonCatalog]
-            The two disjoint catalogs.
+            The two disjoint catalogs. Fresh skeletons drawn from either meet the length tests of this catalog
+            (``sample_strategy.max_length`` and ``length_test``); each counts its own redraws.
         """
         train_keys, test_keys = train_test_split(list(self.skeletons), train_size=train_size, random_state=random_state)
         train_set, test_set = set(train_keys), set(test_keys)   # O(1) membership below (was O(n) -> O(n^2) split)
@@ -2534,6 +2551,7 @@ class LampleChartonCatalog(GenerativeCatalog):
             holdout_pools=self.holdout_pools,
             holdout_family=self.holdout_family,
             allow_nan=self.allow_nan)
+        train_pool.length_test = test_pool.length_test = self.length_test
 
         return train_pool, test_pool
 

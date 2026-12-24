@@ -261,8 +261,10 @@ The two generator bounds keep a rare draw whose exact arithmetic grows without l
 data worker; on seeded draws they fire in about one generator call in 5,000.
 
 After `max_redraws` consecutive redraws, the draw raises `NoValidSampleFoundError` with that call's redraws by cause.
-This is an error path, not a limit on the prior: it changes no accepted draw. It stops a config that lets no draw
-through (for example, an override that makes every generator call fail) instead of looping.
+This is an error path, not a limit on the prior: it changes no accepted draw. It stops a direct draw
+(`draw_skeleton`, `sample_skeleton`) under a config that lets none through, for example an override that makes every
+generator call fail. A `ProblemSource` and `create` draw again after the error, as after any failed draw, so there such
+a config runs without end: `derivation_redrawn` shows why.
 
 ## Binding units (`derivation.weights.bind_units`)
 

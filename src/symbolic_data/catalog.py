@@ -179,6 +179,13 @@ class ProblemCatalog(Catalog):
     source: str | None = None
     problems: list[Problem] | None = None      # present iff frozen (materialized (X, y) data)
 
+    def _refuse_length_test(self, length_test: Any) -> None:
+        raise TypeError("a ProblemCatalog takes no length_test: it serves the problems it holds and draws none anew. "
+                        "The generative catalogs take one (symbolic_data.generative.LampleChartonCatalog)")
+
+    #: A generative catalog redraws the fresh skeletons its consumer's ``length_test`` refuses; here setting one raises.
+    length_test = property(fset=_refuse_length_test)
+
     # --- construction -------------------------------------------------------------------------
     @classmethod
     def from_problems(cls, problems: list[Problem], *, name: str = "materialized", version: int | None = 1, meta: dict[str, Any] | None = None) -> "ProblemCatalog":

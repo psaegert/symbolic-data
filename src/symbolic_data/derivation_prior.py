@@ -7,8 +7,8 @@ is longer than ``derivation.max_written`` tokens as written (default 128; ``null
 simplification fails or removes every variable, when it is too long simplified (``max_length`` tokens, or the
 consumer's ``length_test``: ``LampleChartonCatalog.too_long``), or when a literal is non-finite. Every redraw is
 counted by cause in ``derivation_redrawn``. After ``derivation.max_redraws`` consecutive redraws (default 10,000) the
-draw raises ``NoValidSampleFoundError`` with the counts, so a config that lets no draw through stops instead of
-looping.
+draw raises ``NoValidSampleFoundError`` with the counts. That stops a direct draw (``draw_skeleton``,
+``sample_skeleton``) under a config that lets none through; ``create`` and the entries of a source draw again after it.
 
 With ``derivation.networks.share`` > 0, each accepted skeleton is a network draw (``symbolic_data.derivation.network``)
 with that probability, decided once per skeleton, and its redraws are network draws too; a refused network or readout

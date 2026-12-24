@@ -176,7 +176,9 @@ All notable changes to `symbolic-data` are documented here. The format follows
   keep, so that a model can decide by the length its own encoding gives instead of the stored one. A refused skeleton
   is redrawn by the rule of `sample_strategy.max_length`, which stays the limit on what the function is asked about.
   `length_redrawn` counts the redraws of both kinds by cause, in both generative catalogs; the tree sampler counted
-  none before. Without a function every draw is unchanged.
+  none before. An answer that is not a bool, and a function set on a `ProblemCatalog`, which draws no skeletons, raise
+  `TypeError`; the two parts of `split` keep the function. When the tree sampler finds no skeleton in `max_tries`, its
+  `NoValidSampleFoundError` names the redraws of that call by cause. Without a function every draw is unchanged.
 - **Networks in the derivation prior** (`derivation.networks`, default off; see [docs/derivation.md](docs/derivation.md)):
   with probability `share`, a draw is a network of typed two-terminal components (series, parallel or bridge, 2 to 5
   components, one driving source, power-law material laws), solved jointly and read out explicitly for a flow, a
