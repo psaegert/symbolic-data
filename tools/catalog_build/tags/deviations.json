@@ -1388,7 +1388,7 @@
    {
     "kind": "changed",
     "problems": 4,
-    "text": "The authors draw an expression's input ranges again unless more than 1,000 of 5,000 points are valid, and leave the expression out after five tries. srbf draws them again only where 102,400 points hold fewer than 512 valid ones, at most 100 times. In srbf's first draw 4 of the 300 expressions have ranges that the authors would draw again."
+    "text": "The authors draw an expression's input ranges again unless more than 1,000 of 5,000 points are valid, and leave the expression out after five tries. srbf draws the 512 points to fit and the 512 to test together, and draws the ranges again only where 204,800 points hold fewer than 1,024 valid ones, at most 100 times. In srbf's first draw 4 of the 300 expressions have ranges that the authors would draw again."
    }
   ],
   "follows_first_publication": [

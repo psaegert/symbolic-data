@@ -310,8 +310,8 @@ formulas; the points of its scoring just have to be finite.
 - **Where few points are valid, the authors' code does more than draw a point again.** NSRwH's leaves a formula out when none
   of 100 tries gives more than 1,000 valid points among 5,000; srbf keeps these formulas (20 to 23 of about 300).
   Reproduction-bias draws a problem's ranges again under the same condition and leaves the problem out after five tries; srbf
-  draws them again only where 102,400 points hold fewer than 512 valid ones. In srbf's first draw 4 of the 300 problems have
-  ranges that the authors would draw again.
+  draws the points to fit and to test together, and the ranges again only where 204,800 points hold fewer than 1,024 valid
+  ones. In srbf's first draw 4 of the 300 problems have ranges that the authors would draw again.
 - **Five formulas of `nsrwh-only-five-variables-nc`** (004, 062, 142, 157 and 210) are defined and within the limit on fewer
   than 1 in 150 points of the authors' test region [-25, 25]. NSRwH's code draws 5,000 rows per test point, and these five
   problems do so too (`draws_per_point`).
