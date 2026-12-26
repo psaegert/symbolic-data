@@ -12,6 +12,7 @@ catalogs built before the change), so every legacy fixture here names it explici
 import inspect
 import os
 import re
+import types
 import warnings
 
 import numpy as np
@@ -74,7 +75,7 @@ def _prefix(catalog, infix):
 
 def test_precise_is_the_default():
     assert DEFAULT_HOLDOUT_FAMILY == "precise"
-    assert HOLDOUT_FAMILIES == ("legacy", "precise", "nameless")
+    assert HOLDOUT_FAMILIES == ("legacy", "precise", "nameless", "values")
     # every entry point that can build a catalog without naming the key
     assert inspect.signature(LampleChartonCatalog.__init__).parameters["holdout_family"].default == "precise"
     assert inspect.signature(LampleChartonCatalog.from_dict).parameters["holdout_family"].default == "precise"
@@ -296,3 +297,22 @@ def test_every_catalog_law_and_its_family_is_held_out(name):
             if not _held(catalog, member):
                 missed.append((entry.id, " ".join(member)))
     assert not missed, f"{len(missed)} family members of {name} are not held out: {missed[:5]}"
+
+
+# --- split ---------------------------------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("family, law, draw", [
+    ("legacy", "pow x1 2", "pow x1 3"), ("precise", "tanh * x1 x2", "+ 1.5 * 2.5 tanh * x1 x2"),
+    ("nameless", "/ * x1 x2 + x1 x3", "/ * x3 x1 + x3 x2"), ("values", "* x1 exp neg * 2 x2", "exp - log x1 * 2 x2")])
+def test_the_halves_of_a_split_keep_the_holdout_key(family, law, draw):
+    """Each draw is held out under its own key; all but the second are not under ``precise``, the key of a catalog that names none."""
+    pool = types.SimpleNamespace(frozen=True, name="laws", problems=[types.SimpleNamespace(
+        skeleton=law.split(), expression=None, meta={}, gt_kind="formula", eq_id="law", variables=["x1", "x2", "x3"], x_support=None)])
+    whole = _build(family, [pool])
+    whole.skeletons = {("sin", "x1"), ("cos", "x1"), ("exp", "x1"), ("sinh", "x1")}
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        halves = whole.split(0.5, random_state=0)
+    assert [half.holdout_family for half in halves] == [family, family] and [len(half) for half in halves] == [2, 2]
+    assert [_held(catalog, draw.split()) for catalog in (whole, *halves)] == [True] * 3
+    assert _held(_build("precise", [pool]), draw.split()) == (family == "precise")

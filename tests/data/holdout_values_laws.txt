@@ -1,0 +1,276 @@
+* x6 log neg + / + x4 cosh x1 3 4
++ x10 acosh atanh + / - abs * 3.71453155 x4 x9 x10 1
+- + pow x7 1.1634856180988278 * x5 x9 sinh acosh - x4 pow x10 2
+- + x3 log asin * rootn / log x8 x6 3 sinh x2 asin x3
+- - + rootn * acos x2 log x2 2 tanh x1 x1 x5
+- - + x10 inv pow * x4 log * x1 x5 2.3 x4 asin x1
+- - atanh * x5 - x1 3.735463 x10 abs log / - x5 2 x9
+- acosh tan log neg x4 / x5 pow + x2 x10 3
+- asin + x3 / inv rootn x3 3 x3 tan pow x3 2
+- x6 / + acos x10 / pow acosh x7 2 x1 asin x8
+/ * x4 inv pow - acosh atanh x6 / 2 x9 1/4 * x1 x8
+/ acos + x6 inv pow + pow x6 2 * x6 tan x6 0.392078496 x6
+/ inv + acosh * -2 x8 + * 10.89 asin x7 71.6837517 x5
+/ x1 pow atanh * x6 acosh x6 1/2
+acos neg * x9 * pow x10 4 acosh x10
+acosh - atanh asin + x6 x7 x1
+acosh - x4 / 2.3104 pow / -0.05286 x3 2.29280578
+asin + x4 / + x2 + x5 + x8 exp x5 x1
+asin + x5 + x10 / + x1 + atanh x6 4.34302353 x3
+atanh + x3 + x4 / exp neg x5 pow x5 2
+atanh / atan x6 tanh + x6 inv pow / neg asin x7 x6 2.280268
+rootn - x8 atanh x8 2
+rootn / * x1 acos * x10 acosh x10 x10 2
+rootn abs asin * x1 * + x2 acosh x10 + x3 atanh x8 2
+sinh acosh - - asin rootn x6 2 x2 / 2 x7
+* x3 * atanh + x4 + x7 + x9 sin cosh 1 sinh x6
+/ neg - + x7 acosh * x2 x7 atanh pow x2 2 x7
+- cos + x4 * x7 * x9 acosh / x9 - x3 x7 x4
+* x9 - + x5 log x6 pow cos x9 0.34443245
+- / + pow x10 2 * x3 x10 pow x6 2 * x10 exp x6
+/ * x6 - inv pow - 5.54 cosh x6 1/4 7.7981018 tan 1
+/ sinh + x6 x7 pow x7 1/2
+* x4 exp neg + x2 x6
+/ neg - + x1 tan x6 * 2 * x3 x7 x9
+inv pow * x1 + atan - pow x1 4 / asin x1 x1 3 1/4
+inv pow - inv pow atan x9 3 x9 1.86452146057076
+/ neg * x1 * pow x7 2 inv - + x1 x4 exp x1 x4
+/ cos x1 cos + x1 atan - x9 rootn x9 3
+- + abs x2 sin - / sin x7 x4 x8 x6
+sin inv * x1 x7
+neg asinh / * 5.910785 x9 asin x2
+* x1 cosh + * 2 x1 atanh * pow x1 2 cos x1
+/ + x6 / - + x6 tan inv cos x6 x4 x2 x4
++ * cos x7 exp / neg x7 + x7 / x7 rootn x7 5 1
+- - 1 x6 / pow x3 6 * x6 x8
+* x2 - / sinh / * x5 x9 8.06 * x4 x8 1
+tanh / + x4 1 asinh - x2 / * x6 x7 x9
++ x4 * abs x4 * atan rootn x4 4 exp neg x4
+rootn + x10 / sin x10 tanh x10 3
+inv rootn + x9 * x1 x3 3
+pow x6 3.262335
+/ neg * inv rootn x10 3 inv tan + x8 x9 x1
+inv rootn acos x3 3
+- * x8 - x9 cos x9 inv x8
+/ atan x9 pow x9 1/4
+tan tanh - x7 inv * x3 x7
+- 1 / * acos x7 * asinh x7 + atan x7 1 x4
+neg * x9 + pow x2 2 * x2 asinh x6
+/ - sin tanh pow x5 6 x5 pow x5 3
+- log - * cosh x6 - acos x8 x3 x3 inv pow x4 1/2
++ x5 tan / - rootn asinh x5 2 x3 x5
+rootn - x3 acosh x4 2
+/ * pow x7 2 pow x8 2 pow x1 2
+- - pow x7 5 pow x7 2 / log x7 sinh x7
+- / * 3.2414882009 x4 x2 cosh x1
+/ * x7 cosh - * 2 x1 1 x1
+- - tanh x1 * 2 x1 sinh x1
+- - + x6 + x7 asin x10 x3 inv pow x4 0.715
+/ * x9 - x3 x7 log x8
+- x7 inv + cosh x7 * x7 + inv cos * 3 x7 1
+/ x8 pow inv tanh x9 1/4
+* + x7 abs + x4 x7 * inv atanh x1 inv cos * x4 x10
+* x2 - 2 / * x6 tanh x2 tan x6
+cos + / cos rootn x1 4 x1 1
+exp - - - x2 x3 tan x5 * x3 * x6 x8
+acosh acos / sin * atanh / tanh x7 x6 - x3 x10 x7
+* x3 - + rootn x6 2 inv pow * x3 x6 1/2 * 2 x6
++ cosh x3 tanh x3
+neg * x10 * inv tan x7 inv + x7 * 2 x10
+/ pow x7 5/4 acos - - pow x7 2.73512203 x5 / pow x7 2 x5
+pow neg + asinh / - + x8 exp x2 x1 x4 inv x7 0.431534373665767
++ / x6 pow tan x4 1.3817760022 np.pi
++ * 2 x9 + x10 log atanh x2
+/ + cosh 2 exp x9 sinh exp abs x4
+sinh inv - inv pow x7 1/4 x7
+/ log / x5 x7 x6
+/ x1 sin rootn inv rootn - + x4 x5 x3 3 3
+asinh - abs atan x8 / * x1 asin / x7 x8 x5
+/ x1 acos x1
+- - - x1 * 2 x10 abs + x1 * 2 x10 cos x10
+* x1 * pow x5 2 * abs x1 tanh tan x1
+acos / * x1 inv - 1 inv x5 x10
+- - exp x1 x5 / x10 acos * x1 - x3 x8
+- + atanh / x3 rootn x3 3 inv x3 * 3 x3
+neg inv + x5 + / x4 x5 1
+sinh pow x1 1.05176657525101
++ x4 * x3 rootn / pow x6 0.39 pow x1 1/2 4
+atan - + x4 / 8.0152702 x5 * x7 + x4 + / x6 x5 1
+pow + x3 x5 0.0024689307038882847
++ log / * inv pow x9 4 inv cosh pow x7 2.4 x7 1.762253330887
+- * 12 x3 / * 3 * x2 pow x3 2 acos x6
+- / tan / x4 x5 + x6 / x6 tanh x6 pow x4 3
+- * inv sin x5 inv + x8 / x2 x4 2
+* x9 + rootn x2 4 * x6 - x4 1
+* x5 + x4 sinh / * x4 - x5 x6 pow x6 1/2
+* x6 * x10 - tanh inv x7 atan x7
+neg asin * x1 x10
++ tanh x1 * asin x5 + atanh x3 / x3 x1
+* x5 acos inv - 1 pow x5 3
+- / pow x9 2.0214 x3 / x2 acos tan x2
+* x4 - x4 acos * pow x4 2 abs inv pow x4 3
+/ x6 + asinh * x3 + x5 inv rootn inv pow x5 0.1773470981993594 5 1
+neg acosh * cos rootn x1 3 - inv x1 x1
+log / rootn tanh x3 4 - pow x3 2 inv pow x3 1/2
++ x4 / * 0.6904350084746185 cos x6 atan x7
+* x5 tanh / * x5 cosh * 2 x5 rootn * 2 x10 5
+pow * x4 atanh / * x5 inv - x6 x4 x10 0.2651435
+* -2.795560297289278 asinh / x7 + log x9 + sinh x1 / * x1 x5 x8
+- - 1 x2 * x9 + inv tan - x9 x2 1
+- atanh inv pow x2 2 cosh x2
+inv pow + log * -3.361518 + x9 tan acosh x7 / x1 x4 1/2
+tanh - + x3 * x10 asin + sinh -1 * x6 acosh x3 x6
++ exp cosh 1 / + x4 / exp inv rootn x4 5 sin x4 x1
+* pow x3 2.15474 * x5 + x6 + x9 inv pow atanh x10 1/2
+atan - - + x4 x7 x1 * x10 exp x7
++ x9 / - x4 x5 log log x6
++ x5 / + x5 abs x5 pow x5 1.110541873017
+* acos x6 rootn * pow x6 2 cosh x3 2
++ asinh x7 sinh * x6 - * x10 rootn x4 3 1
+/ * x6 asin x9 x5
+/ pow x1 5/4 pow x5 4.1556
+/ * x3 x10 - / x3 tan x10 cosh x5
+/ sin x9 asinh pow x9 0.0020609664
+/ + x6 / x8 x4 x4
+rootn * x3 x6 3
+* x10 sinh inv pow inv log x2 1/2
+inv pow / * x5 pow x6 2 - x5 x6 1/2
+atanh - x10 rootn x2 4
++ rootn * log x1 - pow x1 4 pow x1 2 2 1
+/ + pow x9 4 3 + inv tan - / x9 x7 x7 8.269242456034359
+log / - rootn + * 2 x4 sin x4 2 x4 cosh cos x4
+* x8 rootn - x1 x9 4
+/ acosh x8 - + x5 x8 * x6 x7
+- * x6 cosh x6 tan x2
+- x8 exp / neg sinh x8 3
+neg tanh / x6 + x1 * x4 x10
+/ * x2 * x6 inv + inv pow tanh x4 0.74270150982 * x8 x10 x4
+- * 2 x4 sin / pow + tanh x3 inv x7 2.7106636773934984 x3
+* x1 - tanh x1 cos rootn inv rootn x1 3 2
++ x7 + rootn x7 3 tanh x8
+/ * atanh x4 sin x4 x3
+/ x9 pow - acos x6 x6 2.729791638934
+* x5 - 2 exp neg pow x5 2
+cosh rootn asin cos x8 3
+/ neg x1 - + x6 acosh - x2 asinh + x3 2 asinh x10
+* x8 - inv pow neg + x8 * 9.455593304198366 rootn x7 3 0.1708880275 x7
+log / inv tan x6 x6
+* x7 rootn / * x2 * x8 inv log - x6 x5 x7 4
+neg + exp x1 + rootn x4 3 / + x3 inv pow x4 4 x9
+/ + x2 + asin - x5 1.8876684 tanh x1 x7
+- x4 * rootn + x1 6.102143696187796 2 - + x9 1 x4
+/ neg * pow x1 3 * x2 pow x5 4 x4
+- rootn atan tanh x6 4 x4
+/ * x1 * x5 * x9 * inv asinh x1 inv tan abs x7 x10
+- inv * x3 x9 sin + x4 x6
+- x6 sin sinh x5
+/ x2 pow cos x2 0.26281531494141
+/ + x2 inv pow / -2.63168761 x8 4.725469 * x3 x8
+sin / * x10 * abs inv x5 + x6 x7 x5
+log * + x1 0.32279898429566634 + x4 / * x3 - asin x2 x4 x2
+acosh / * x8 exp neg * x8 rootn x8 5 x10
+- - acos + x1 / inv pow x1 5 32 x1 pow x1 2
+/ x1 sinh - asin x1 x1
+* exp x8 pow log + x8 + x9 rootn x8 3 1.1052395635
+/ tanh + tan x5 1 pow x5 1.7410207739687
+- x7 * 0.586762329 * x2 pow + * 4 x2 + x3 x8 4
+acos log acosh x5
+* x10 - + x5 * x6 * x7 atanh x5 abs x7
+cos * x4 asinh + x1 sinh acosh / x3 x8
+- * x1 x4 * sinh x9 + x4 * x8 - inv x9 1
+/ * rootn x7 2 * sinh - x10 3.270783916117245 inv - x1 tanh x5 x2
+- / + / * cosh x3 + x3 x9 x5 1 x6 1
+/ * x5 inv acos cos inv pow - asin x5 x2 2.939462171802 x7
+cosh + x7 / pow x5 2 cos + x4 + x5 1
+asinh / x9 - * x5 pow asin tan x9 3 inv x5
+rootn inv pow log x3 2.7 5
+atan - - + * 2 x3 9.1718009 exp -8.934792936802 * 2.4620063297891 pow x3 2
+inv pow - / * pow x5 4 x8 tan -5 x9 1.82845067411
+* 2.819885427235 * x10 atan - / * x2 * x6 sin x6 x10 3.60277457170523
+atanh atan2 x9 1/2
+* x10 tanh + x6 + acosh x6 log x6
+- x2 * x7 * inv acosh * x2 x7 inv cos x7
++ acos - x10 * 9.203504 x5 6.593
+/ * x1 log x2 - x10 / * x1 atanh x2 x2
+/ pow x8 3 - * 2 x8 cos x8
+- / tan atan2 / x8 pow x5 3 2 rootn * x5 x8 3 x8
+tanh - x5 / x6 pow x7 1.43111
++ x5 atan / x5 + x5 * atan pow x5 2 - 1 x5
+- * x1 cosh inv pow + x2 inv pow x2 1/2 1/2 x2
+/ * x9 + x6 + x7 asinh x9 + x3 x7
++ x9 + / * pow x2 5 pow x8 5 pow x10 5 0.16860334226320325
+sinh + x7 / x8 * 6.35503449606367 * x5 x10
+- - / sinh inv pow x7 4 + x1 x5 x10 4.2922849957
+* - rootn x1 4 1 - * 3 x5 pow cosh asinh x1 2
+- x8 * x5 * + x3 rootn - x3 3 8 + x9 2.802243956
+neg * x10 * asin x10 log 8.615
++ x10 pow - + x2 pow x2 0.082051204694 inv + x2 x10 2
+acosh - + x8 / x10 pow x8 1/4 * 2 pow x10 2
+- acosh x8 exp inv rootn cos x8 3
+asinh - inv pow x9 15 acos neg pow x9 2
++ pow x7 3 * pow x7 2 + x1 cos x7
+- - / 2 x9 pow x4 0.1476111 1
+- rootn x4 2 sin - + x9 rootn x4 2 atanh x5
+- x3 asinh - + x3 acosh x6 1
+/ acosh x2 log inv pow + x6 * x2 x4 2
+- * x4 acosh / x7 x8 x5
+/ inv - + x2 + x3 + x5 x7 x8 x3
+atanh / pow x4 2 pow pow x4 4 2.254284257496
+* x2 * abs inv x9 asinh x6
++ x1 cosh - * x1 x10 / pow x10 5 pow + x1 x8 3
+/ + x6 atan + * 2 x5 tan x7 sinh + x3 x10
++ pow x4 3 * log x4 tan + x4 inv rootn * 2 x6 5
+* x8 - asin acosh x6 x10
++ * x2 x9 / x6 rootn x7 3
+- x5 / + x5 inv pow x5 2 rootn cos x5 3
+* x8 * x10 log * acosh x2 log x3
+- + x1 inv x1 * 3.4 * x4 rootn * x2 x10 3
+- x3 * x10 tan sinh / inv pow x3 1.9957 * x1 x10
+log - - inv pow x4 1.145 pow x4 4 * x4 x5
++ x8 cosh + x5 / x3 log / neg + x7 / x5 x7 x3
+/ * x1 x5 pow rootn x5 3 2
+acosh tan inv rootn - x7 acosh x7 3
+- - - x4 x3 / x7 atanh * x2 x6 1
+/ exp tanh * 16 x7 cosh x6
+- inv x4 * x3 x4
+* tan x5 pow * 2 x5 4.36
+* x7 * - x5 atanh x4 - * 2 x2 cosh x6
+/ x10 atan tanh sinh + atan x1 * x2 * x7 rootn x7 3
++ asin x8 rootn * x5 rootn + x8 log x5 3 2
+/ - / x1 - + x4 sinh x6 x9 5 pow + x1 x5 1/4
+inv + inv pow x1 3 * x5 + x10 1
+neg inv rootn * 2 x9 3
+* 2 * pow x10 2 exp - x10 exp x10
+/ * x6 * asin x6 inv - x4 1 x4
+/ + x10 / x7 + x7 atanh - x6 x10 x6
+/ asinh atan x8 x6
+* x9 * acos + x1 / x5 - x4 x1 cos atan x9
++ x4 + inv pow x4 0.419184217449759 * x9 + x4 1
++ x4 / - * x4 x6 pow x6 2 x3
+- x4 rootn + x3 / * x1 * x7 x9 pow x3 4.7 2
+- pow x1 0.419942354986 / pow x1 1.419942354986 x6
++ x7 + acosh x3 * x8 + x5 1
+atan sin - * x6 x9 0.67
+* x4 * x5 - x3 / * x8 atanh inv sinh atanh x2 atanh x5
+* x6 - + x8 log x6 exp x1
+/ x3 pow + x3 pow x3 2 1/2
+exp cos + x1 / * tan + x4 acosh x4 - x10 x1 x7
+/ * 2 pow x3 2 sinh x3
+- rootn / 0.43402540978359305 - * 2 x7 x5 2 x7
+neg + exp x1 tan inv pow + pow x1 2 1 1/2
+/ cos rootn x3 3 * 2 x7
+/ neg acos - + tanh x5 1 x5 pow x5 1/4
+cos / log * x6 log x6 2
++ x1 + x3 atan / * x8 * x9 cosh x10 x1
+- + log x6 / tanh pow x6 1.2070309 x6 pow x6 0.188367198
+- * x1 * x8 x10 inv rootn x2 3
+* pow x3 3 * inv log x3 inv tanh pow x3 2
+sinh / x9 + * 2 x6 inv pow x6 1/2
+* x7 + x3 tan + x3 4.842113510381
+inv pow / x8 * x3 x5 0.945604956247461
+- + acos tanh / sinh x8 x5 / x5 - x1 x8 x7
+* x6 rootn / sin x4 * x2 x5 2
+/ * x8 inv log sinh x8 x7
+- x3 cos tanh / x9 - x6 3
+- * x2 + x8 / x5 + x7 / 3 x10 x5
+/ + x3 abs tan x1 asin x1

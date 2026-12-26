@@ -7,6 +7,15 @@ All notable changes to `symbolic-data` are documented here. The format follows
 
 ### Added
 
+- **Holdout key `values`** (`holdout_family: values`, see [docs/holdout.md](docs/holdout.md#comparing-by-value-values)):
+  compares everything `nameless` compares, and adds a comparison by value: a draw is held out when it equals a held-out law
+  with its own numbers, up to `a*f + b` and the order of its variables, at nine tenths or more of the inputs at which both have
+  values. That finds laws that are multiplied out, written with other functions, or extended by a variable that cancels;
+  what still passes is listed in the docs with examples. Off unless chosen.
+  `LampleChartonCatalog.holdouts_by_form_only` lists the laws that cannot be compared by value, with the reason (the build
+  warns with their number, and the holdout cache keeps the list), and `LampleChartonCatalog.holdout_values.refused`
+  counts the comparison's refusals by finding. The other keys register the same laws and give the same draws; cache files
+  are written anew, as after any change of the package.
 - **Holdout key `nameless`** (`holdout_family: nameless`, see [docs/holdout.md](docs/holdout.md)): compares everything
   `precise` compares, and adds two keys that do not depend on the variables' names: the prototype written without them
   (`symbolic_data._generate.labelling`), registered for the orders of a law's variables, and images at points closed
@@ -214,6 +223,11 @@ All notable changes to `symbolic-data` are documented here. The format follows
   x and any rounding). Before, the bar widths revealed the true order of that column wherever its errors in x
   reordered it. Only problems with y bars under `input` and an error in x on its input column change; every other
   problem is byte-identical to 0.21.1.
+
+### Fixed
+
+- **`LampleChartonCatalog.split`: both halves keep the catalog's `holdout_family`.** For a catalog with the default, `precise`,
+  nothing changes.
 
 ## [0.21.1] - 2026-12-13
 
